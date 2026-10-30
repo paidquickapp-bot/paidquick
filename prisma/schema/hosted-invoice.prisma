@@ -1,0 +1,23 @@
+// @polsia:user-owned — Pro hosted invoice records and delivery state.
+model HostedInvoice {
+  id           String    @id @default(cuid())
+  token        String    @unique
+  userId       String
+  savedClientId String?
+  language     String    @default("en")
+  senderName   String
+  clientName   String
+  clientEmail  String
+  invoiceNumber String
+  documentSpec Json
+  sourceDraft  Json?
+  paymentRequestCents Int?
+  paymentRequestKind  String?
+  lateFeeEnabled Boolean @default(false)
+  lateFeeDays    Int     @default(7)
+  createdAt    DateTime  @default(now())
+  sentAt       DateTime?
+  firstViewedAt DateTime?
+
+  @@index([userId, createdAt])
+}

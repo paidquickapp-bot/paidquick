@@ -1,0 +1,13 @@
+// @polsia:user-owned — bearer-token client invoice portals.
+model ClientPortal {
+  id           String   @id @default(cuid())
+  token        String   @unique
+  userId       String
+  clientEmail  String
+  clientName   String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, clientEmail])
+  @@index([userId, clientEmail])
+}

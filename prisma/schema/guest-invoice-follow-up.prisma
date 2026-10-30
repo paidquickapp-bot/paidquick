@@ -1,0 +1,20 @@
+// @polsia:user-owned — consent-gated promotional delivery ledger for guest invoices.
+model GuestInvoiceFollowUp {
+  id                    String    @id @default(cuid())
+  guestInvoiceSessionId String
+  step                  Int
+  status                String    @default("pending")
+  dueAt                 DateTime
+  claimedAt             DateTime?
+  lockUntil             DateTime?
+  attemptCount          Int       @default(0)
+  sentAt                DateTime?
+  lastError             String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([guestInvoiceSessionId, step])
+  @@index([status, dueAt])
+  @@index([guestInvoiceSessionId, sentAt])
+  @@index([lockUntil])
+}

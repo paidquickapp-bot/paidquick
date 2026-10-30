@@ -1,0 +1,68 @@
+// @polsia:user-owned — Holiday annual membership tracking and renewal reminders.
+
+model ProHolidayAnnualSubscriber {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  firstPaymentEventId Int      @unique
+  firstPaidAt         DateTime
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model ProHolidayAnnualRenewalReminder {
+  id          String   @id @default(cuid())
+  userId      String
+  renewalAt   DateTime
+  sentAt      DateTime?
+  lockedUntil DateTime?
+  lockToken   String?
+  attempts    Int      @default(0)
+  lastError   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, renewalAt])
+  @@index([sentAt, lockedUntil])
+}
+
+enum ProHolidayAnnualAccessReminderKind {
+  day_30
+  day_7
+}
+
+model ProHolidayAnnualPurchase {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  paymentEventId     Int?     @unique
+  checkoutSessionId  String   @unique
+  offerLabel         String   @default("Holiday annual (one-time)")
+  paymentType        String   @default("one_time")
+  amountCents        Int      @default(3900)
+  paidAt             DateTime
+  accessStartsAt     DateTime
+  accessEndsAt       DateTime
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  reminders          ProHolidayAnnualAccessReminder[]
+
+  @@index([accessEndsAt])
+}
+
+model ProHolidayAnnualAccessReminder {
+  id            String                              @id @default(cuid())
+  purchaseId    String
+  kind          ProHolidayAnnualAccessReminderKind
+  accessEndsAt  DateTime
+  sentAt        DateTime?
+  suppressedAt  DateTime?
+  lockedUntil   DateTime?
+  lockToken     String?
+  attempts      Int                                 @default(0)
+  lastError     String?
+  createdAt     DateTime                            @default(now())
+  updatedAt     DateTime                            @updatedAt
+  purchase      ProHolidayAnnualPurchase            @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  @@unique([purchaseId, kind])
+  @@index([sentAt, lockedUntil])
+}

@@ -1,0 +1,40 @@
+// @polsia:user-owned — append-only Phase 0 product telemetry.
+
+enum ProductEventName {
+  page_view
+  visitor_seen
+  visitor_session_started
+  invoice_started
+  preview
+  email_entered
+  email_verified
+  invoice_created
+  email_submitted
+  pdf_delivered
+  pdf_downloaded
+  budget_saved
+  signup
+  trial_started
+  trial_converted
+  pro
+  invoice_sent
+  invoice_paid
+  reminder_sent
+}
+
+model ProductEvent {
+  id         String           @id @default(cuid())
+  eventName  ProductEventName
+  visitorId  String?
+  userId     String?
+  dedupeKey  String?          @unique
+  metadata   Json?
+  isTestTraffic Boolean @default(false)
+  isBotTraffic  Boolean @default(false)
+  occurredAt DateTime         @default(now())
+
+  @@index([eventName, occurredAt])
+  @@index([visitorId, occurredAt])
+  @@index([userId, occurredAt])
+  @@index([isTestTraffic, isBotTraffic, occurredAt])
+}

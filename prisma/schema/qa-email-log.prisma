@@ -1,0 +1,16 @@
+// @polsia:user-owned — outbound email snapshots for explicitly QA-labelled accounts.
+model QaEmailLog {
+  id             String   @id @default(cuid())
+  recipient      String
+  subject        String
+  sentAt         DateTime
+  htmlBody       String
+  textBody       String
+  qaAccountKind  String
+  qaAccountId    String
+  links          Json
+  pdfLinks       Json
+
+  @@index([sentAt])
+  @@index([qaAccountKind, qaAccountId, sentAt])
+}

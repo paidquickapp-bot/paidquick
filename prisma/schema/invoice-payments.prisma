@@ -1,0 +1,91 @@
+// @polsia:user-owned — additive invoice payment ledger and payment instructions.
+model InvoicePaymentSettings {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  stripePaymentLink String?
+  zelle     String?
+  venmo     String?
+  paypal    String?
+  cashApp   String?
+  squarePaymentLink String?
+  bankTransfer String?
+  check     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model InvoicePaymentInstructions {
+  id        String   @id @default(cuid())
+  invoiceId String   @unique
+  stripePaymentLink String?
+  zelle     String?
+  venmo     String?
+  paypal    String?
+  cashApp   String?
+  squarePaymentLink String?
+  bankTransfer String?
+  check     String?
+  createdAt DateTime @default(now())
+}
+
+model InvoicePayment {
+  id                         String    @id @default(cuid())
+  invoiceId                  String
+  userId                     String
+  ownerEmail                 String
+  clientEmail                String
+  providerSessionId          String    @unique
+  providerEventId            String?   @unique
+  amountCents                Int
+  status                     String    @default("pending")
+  mode                       String    @default("full")
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+  succeededAt                DateTime?
+  clientReceiptSentAt        DateTime?
+  freelancerNotificationSentAt DateTime?
+  notificationLastError      String?
+
+  @@index([invoiceId, status])
+  @@index([userId, createdAt])
+}
+
+model InvoiceOfflinePayment {
+  id         String   @id @default(cuid())
+  invoiceId  String
+  userId     String
+  amountCents Int
+  method     String
+  note       String?
+  paidAt     DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([invoiceId, paidAt])
+  @@index([userId, createdAt])
+}
+
+model InvoicePaymentReport {
+  id                         String   @id @default(cuid())
+  invoiceId                  String
+  userId                     String
+  ownerEmail                 String
+  clientEmail                String
+  reportedAmountCents        Int
+  method                     String
+  note                       String?
+  status                     String   @default("reported")
+  reportedAt                 DateTime @default(now())
+  confirmedAt                DateTime?
+  notificationSentAt         DateTime?
+  notificationLastError      String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  @@index([invoiceId, status])
+  @@index([userId, reportedAt])
+}
+
+model StripeBillingCursor {
+  id     Int @id @default(1)
+  cursor Int @default(0)
+}

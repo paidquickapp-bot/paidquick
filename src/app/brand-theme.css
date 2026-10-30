@@ -1,0 +1,92 @@
+/* @polsia:user-owned — the app's visual theme. Edit freely; write it, don't tune it.
+ *
+ * globals.css imports this file LAST and keeps its own fallback inside
+ * `@layer base`, so any unlayered `:root` / `.dark` rule written here wins the
+ * cascade without `!important`. An empty file leaves the neutral, achromatic
+ * fallback in place — which is the "unfinished" look, not a design.
+ *
+ * Every semantic role is independently settable in each mode (light and dark do
+ * NOT have to be the same hue, and accent does not have to be a tint of primary):
+ *   --background / --foreground, --card / --card-foreground,
+ *   --popover / --popover-foreground, --primary / --primary-foreground,
+ *   --secondary / --secondary-foreground, --muted / --muted-foreground,
+ *   --accent / --accent-foreground, --destructive, --border, --input, --ring,
+ *   the optional --brand-50..900 ramp, --elevation-1..3 and --shadow-brand-color.
+ *
+ * Typography: --font-body, --font-display (load the files first — see
+ * AGENTS.md "Fonts"), plus --text-display / --text-h1 … --text-caption and their
+ * --text-<step>--line-height / --font-weight / --letter-spacing companions.
+ * Shape and density: --radius (drives the ramp) or individual
+ * --radius-sm/md/lg/xl/2xl, --spacing-stack/block/gutter/section/section-lg,
+ * --container-page. A `@theme { … }` block here can also add or replace
+ * Tailwind utility tokens (new colors, sizes, shadows).
+ *
+ * Shape of a theme — the values are placeholders, not a suggested look. Derive
+ * them from the brief and the references you inspected; nothing in this starter
+ * is a customer choice. The fallback page color is not a suggestion either —
+ * pick the background from the references, not a default off-white:
+ *
+ *   :root {
+ *     --background: <page>; --foreground: <text on page>; --card: <surface>;
+ *     --primary: <action>; --primary-foreground: <text on action>;
+ *     --accent: <secondary emphasis>; --accent-foreground: <text on accent>;
+ *     --border: <hairline>; --ring: <focus>;
+ *     --font-display: "<display family>", <fallback stack>;
+ *     --font-body: "<body family>", <fallback stack>;
+ *   }
+ *   .dark { …the same roles; hues may differ from light mode… }
+ *
+ * Load a Google Fonts family you chose with `npm run font:add -- "<Family>" 400 700`
+ * (self-hosted, CSP-safe); if it fails, fix it — never swap in another family.
+ *
+ * Set the matching foreground for every surface you change and check contrast in
+ * both modes; nothing here validates colors for you.
+ */
+
+:root {
+  --background: #fffaf5;
+  --foreground: #26211e;
+  --card: #ffffff;
+  --card-foreground: #26211e;
+  --popover: #ffffff;
+  --popover-foreground: #26211e;
+  --primary: #dd633f;
+  --primary-foreground: #1c1714;
+  --secondary: #f4e8df;
+  --secondary-foreground: #3e332c;
+  --muted: #f5ede7;
+  --muted-foreground: #635d57;
+  --accent: #f8d6c4;
+  --accent-foreground: #8f3625;
+  --destructive: #b42318;
+  --border: #e7dcd2;
+  --input: #d8c9bd;
+  --ring: #dd633f;
+  --radius: 0.75rem;
+  --font-body:
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display:
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --shadow-brand-color: 76 46 32;
+}
+
+.dark {
+  --background: #211b18;
+  --foreground: #fff7ef;
+  --card: #2c231f;
+  --card-foreground: #fff7ef;
+  --popover: #2c231f;
+  --popover-foreground: #fff7ef;
+  --primary: #f08462;
+  --primary-foreground: #16100d;
+  --secondary: #3c2f29;
+  --secondary-foreground: #fff1e8;
+  --muted: #352a25;
+  --muted-foreground: #d8c5b9;
+  --accent: #4c3028;
+  --accent-foreground: #ffd0bd;
+  --destructive: #f07167;
+  --border: #55433a;
+  --input: #665047;
+  --ring: #f08462;
+}

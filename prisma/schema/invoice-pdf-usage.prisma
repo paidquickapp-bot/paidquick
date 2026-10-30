@@ -1,0 +1,33 @@
+// @polsia:user-owned — monthly allowance for free invoice PDF generations.
+model InvoicePdfUsagePeriod {
+  id              String   @id @default(cuid())
+  identityKey     String
+  userId          String?
+  periodKey       String
+  generationCount Int      @default(0)
+  reservedCount   Int      @default(0)
+  lastSuccessfulDownloadAt DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([identityKey, periodKey])
+  @@index([userId, periodKey])
+}
+
+// @polsia:user-owned — durable PDF reservation and successful-download ledger.
+model InvoicePdfDownload {
+  id                    String   @id @default(cuid())
+  identityKey           String
+  userId                String?
+  guestInvoiceSessionId String?
+  periodKey             String
+  status                String   @default("reserved")
+  reservedAt            DateTime @default(now())
+  completedAt           DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([guestInvoiceSessionId])
+  @@index([identityKey, periodKey, status])
+  @@index([guestInvoiceSessionId, status])
+}

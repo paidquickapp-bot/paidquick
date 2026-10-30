@@ -1,0 +1,464 @@
+.planner {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 0 1.5rem 5rem;
+}
+
+.summary {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.summaryCard {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 1rem;
+  padding: 1rem 1.15rem;
+}
+
+.summaryLabel {
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.summaryValue {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 4vw, 2.2rem);
+  letter-spacing: -0.04em;
+  margin-top: 0.35rem;
+}
+
+.summaryPositive {
+  background: color-mix(in srgb, var(--accent) 58%, var(--card));
+}
+
+.summaryNegative {
+  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--destructive) 35%, var(--border));
+}
+
+.examplePrompt,
+.sampleState {
+  align-items: flex-start;
+  background: color-mix(in srgb, var(--accent) 58%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 1rem;
+  display: flex;
+  gap: 1.25rem;
+  justify-content: space-between;
+  padding: 1.2rem 1.35rem;
+}
+
+.sampleState {
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+}
+
+.sampleEyebrow {
+  color: var(--accent-foreground);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.examplePrompt h2,
+.sampleState h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 0.25rem;
+}
+
+.examplePrompt p:last-child,
+.sampleState p:last-child {
+  color: var(--muted-foreground);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin-top: 0.35rem;
+  max-width: 42rem;
+}
+
+.exampleButton,
+.startOwnButton {
+  border: 0;
+  border-radius: 0.65rem;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  min-height: 2.7rem;
+  padding: 0.65rem 0.9rem;
+  white-space: nowrap;
+}
+
+.exampleButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.startOwnButton {
+  background: var(--card);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+.exampleButton:hover,
+.startOwnButton:hover {
+  filter: brightness(0.96);
+}
+
+.panels {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.expected {
+  background: color-mix(in srgb, var(--accent) 50%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 0.85rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.expected h2 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.expected p {
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin-top: 0.25rem;
+}
+
+.expectedList {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.expectedList li {
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding-top: 0.6rem;
+}
+
+.expectedList span {
+  overflow-wrap: anywhere;
+}
+
+.expectedList strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 1.15rem;
+  min-width: 0;
+  padding: 1.35rem;
+}
+
+.panelHeader {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panelHeader h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+
+.panelHeader p,
+.helper,
+.empty {
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.panelHeader p {
+  margin-top: 0.3rem;
+}
+
+.entryForm {
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.7fr) auto;
+  margin-top: 1.2rem;
+  padding-bottom: 1.2rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.field input {
+  background: var(--background);
+  border: 1px solid var(--input);
+  border-radius: 0.65rem;
+  color: var(--foreground);
+  font: inherit;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+}
+
+.field input:focus-visible,
+.action:focus-visible,
+.cancel:focus-visible,
+.rowButton:focus-visible,
+.remove:focus-visible,
+.retry:focus-visible,
+.exampleButton:focus-visible,
+.startOwnButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.error {
+  color: var(--destructive);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.formAction {
+  align-self: end;
+  min-height: 2.6rem;
+}
+
+.action,
+.cancel,
+.remove {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.action {
+  background: var(--primary);
+  border-radius: 0.65rem;
+  color: var(--primary-foreground);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.65rem 0.85rem;
+  white-space: nowrap;
+}
+
+.action:hover {
+  filter: brightness(0.96);
+}
+
+.cancel {
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  justify-self: start;
+  margin-top: 0.15rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.entryList {
+  display: grid;
+  gap: 0.7rem;
+  list-style: none;
+  margin: 1.1rem 0 0;
+  padding: 0;
+}
+
+.entryRow {
+  align-items: center;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.entryLabel {
+  overflow-wrap: anywhere;
+}
+
+.sampleEntryRow {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+.entryAmount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rowButton {
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.76rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.15rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.remove {
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 1.2rem;
+  line-height: 1;
+  min-height: 2rem;
+  min-width: 2rem;
+  padding: 0.25rem;
+}
+
+.remove:hover {
+  color: var(--destructive);
+}
+
+.helper {
+  margin-top: 0.9rem;
+}
+
+.readOnlyNote {
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin-top: 1.2rem;
+  padding-bottom: 1.2rem;
+}
+
+.status {
+  color: var(--muted-foreground);
+  padding: 1.5rem 0;
+  text-align: center;
+}
+
+.statusError {
+  background: color-mix(in srgb, var(--destructive) 9%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--destructive) 28%, var(--border));
+  border-radius: 0.8rem;
+  color: var(--destructive);
+  padding: 1rem;
+}
+
+.retry {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.55rem;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  margin-left: 0.6rem;
+  padding: 0.4rem 0.65rem;
+}
+
+.planner {
+  gap: 1.25rem;
+  padding-bottom: 3.5rem;
+}
+
+.summaryCard,
+.panel {
+  border-radius: 0.85rem;
+  box-shadow: 0 14px 34px rgb(var(--shadow-brand-color) / 0.06);
+}
+
+.summaryValue,
+.panelHeader h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.field input {
+  background: var(--card);
+  border-radius: 0.55rem;
+}
+
+@media (max-width: 720px) {
+  .planner {
+    padding-inline: 1rem;
+  }
+
+  .summary,
+  .panels {
+    grid-template-columns: 1fr;
+  }
+
+  .examplePrompt,
+  .sampleState {
+    flex-direction: column;
+  }
+
+  .entryForm {
+    grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.7fr);
+  }
+
+  .formAction {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 420px) {
+  .panel {
+    padding: 1rem;
+  }
+
+  .entryRow {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sampleEntryRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .exampleButton,
+  .startOwnButton {
+    width: 100%;
+  }
+
+  .entryAmount {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .rowButton,
+  .remove {
+    grid-row: 2;
+  }
+}

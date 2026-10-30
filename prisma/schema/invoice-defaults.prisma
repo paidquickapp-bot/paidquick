@@ -1,0 +1,16 @@
+// @polsia:user-owned — per-user defaults for new Pro invoices.
+model InvoiceDefaults {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  numberPrefix         String   @default("INV")
+  nextSequence         Int      @default(1)
+  estimateNumberPrefix String   @default("EST")
+  estimateNextSequence Int      @default(1001)
+  paymentTermsDays     Int      @default(14)
+  defaultNotes         String   @default("")
+  timeZone             String?
+  lateFeeEnabled       Boolean  @default(false)
+  lateFeeDays          Int      @default(7)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1080" role="img" aria-labelledby="title desc">
+  <title id="title">PaidQuick hosted invoice preview</title>
+  <desc id="desc">Hosted invoice from Sample Studio to Sample Client for Website design, totaling 850 dollars, with Cash App, Venmo, and PayPal payment choices.</desc>
+  <rect width="720" height="1080" rx="32" fill="#f8fafb"/>
+  <rect x="32" y="28" width="656" height="1024" rx="24" fill="#fff" stroke="#d9e1e5" stroke-width="2"/>
+  <rect x="32" y="28" width="656" height="106" rx="24" fill="#17212b"/>
+  <rect x="32" y="82" width="656" height="52" fill="#17212b"/>
+  <circle cx="78" cy="82" r="22" fill="#c94b32"/>
+  <text x="78" y="90" fill="#fff" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">P</text>
+  <text x="118" y="78" fill="#fff" font-family="Arial, sans-serif" font-size="24" font-weight="700">PaidQuick</text>
+  <text x="118" y="103" fill="#cbd5dc" font-family="Arial, sans-serif" font-size="13" letter-spacing="1.5">HOSTED INVOICE</text>
+  <rect x="566" y="62" width="82" height="34" rx="17" fill="#fff" fill-opacity=".12"/>
+  <text x="607" y="84" fill="#fff" font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">OPEN</text>
+  <text x="72" y="176" fill="#68747d" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2">INVOICE</text>
+  <text x="72" y="214" fill="#17212b" font-family="Arial, sans-serif" font-size="30" font-weight="700">Sample Studio</text>
+  <text x="72" y="244" fill="#68747d" font-family="Arial, sans-serif" font-size="15">Billed to Sample Client</text>
+  <line x1="72" y1="280" x2="648" y2="280" stroke="#d9e1e5" stroke-width="2"/>
+  <text x="72" y="324" fill="#68747d" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">DESCRIPTION</text>
+  <text x="72" y="370" fill="#17212b" font-family="Arial, sans-serif" font-size="22" font-weight="700">Website design</text>
+  <text x="648" y="370" fill="#17212b" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="end">$850.00</text>
+  <text x="72" y="397" fill="#68747d" font-family="Arial, sans-serif" font-size="14">1 × $850.00</text>
+  <line x1="72" y1="438" x2="648" y2="438" stroke="#d9e1e5" stroke-width="2"/>
+  <text x="72" y="484" fill="#68747d" font-family="Arial, sans-serif" font-size="15">Total due</text>
+  <text x="648" y="492" fill="#c94b32" font-family="Arial, sans-serif" font-size="34" font-weight="700" text-anchor="end">$850.00</text>
+  <rect x="72" y="530" width="576" height="66" rx="14" fill="#fff5f1" stroke="#f0c2b5" stroke-width="2"/>
+  <text x="94" y="558" fill="#c94b32" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4">CHOOSE HOW TO PAY</text>
+  <text x="94" y="581" fill="#68747d" font-family="Arial, sans-serif" font-size="13">Pay Sample Studio directly through a saved provider.</text>
+  <rect x="72" y="626" width="576" height="82" rx="16" fill="#00d64f"/>
+  <circle cx="110" cy="667" r="22" fill="#062d16" fill-opacity=".22"/>
+  <text x="110" y="675" fill="#062d16" font-family="Arial, sans-serif" font-size="21" font-weight="700" text-anchor="middle">$</text>
+  <text x="150" y="676" fill="#03220e" font-family="Arial, sans-serif" font-size="23" font-weight="700">Pay with Cash App</text>
+  <rect x="72" y="728" width="576" height="82" rx="16" fill="#008cff"/>
+  <circle cx="110" cy="769" r="22" fill="#fff" fill-opacity=".2"/>
+  <text x="110" y="777" fill="#fff" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle">V</text>
+  <text x="150" y="778" fill="#fff" font-family="Arial, sans-serif" font-size="23" font-weight="700">Pay with Venmo</text>
+  <rect x="72" y="830" width="576" height="82" rx="16" fill="#003087"/>
+  <circle cx="110" cy="871" r="22" fill="#009cde"/>
+  <text x="110" y="879" fill="#fff" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle">P</text>
+  <text x="150" y="880" fill="#fff" font-family="Arial, sans-serif" font-size="23" font-weight="700">Pay with PayPal</text>
+  <text x="72" y="976" fill="#68747d" font-family="Arial, sans-serif" font-size="13">PaidQuick never touches your money.</text>
+  <text x="72" y="1002" fill="#68747d" font-family="Arial, sans-serif" font-size="13">Your client pays you through your own provider.</text>
+</svg>

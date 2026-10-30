@@ -1,0 +1,10 @@
+// @polsia:user-owned — private invoice branding preferences for Pro members.
+model InvoiceBrandingSettings {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  invoiceAccentColor String?
+  logoDataUrl        String?
+  hidePaidQuickFooter Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}

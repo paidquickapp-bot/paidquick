@@ -1,0 +1,47 @@
+// @polsia:user-owned — reviewed, consent-only Pro upgrade campaign ledger.
+model ProUpgradeCampaign {
+  id              String   @id @default(cuid())
+  createdByUserId String
+  status          String   @default("preview")
+  previewedAt     DateTime @default(now())
+  reviewedAt      DateTime?
+  completedAt     DateTime?
+  recipientCount  Int      @default(0)
+  sentCount       Int      @default(0)
+  excludedCount   Int      @default(0)
+  suppressedCount  Int      @default(0)
+  failedCount     Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  recipients      ProUpgradeCampaignRecipient[]
+
+  @@index([createdByUserId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ProUpgradeCampaignRecipient {
+  id                   String   @id @default(cuid())
+  campaignId           String
+  email                String
+  source               String
+  sourceIds            Json
+  plan                 String
+  pdfUsage             Json
+  affirmativeConsent   Boolean
+  consentState         String
+  unsubscribed         Boolean
+  eligible              Boolean
+  exclusionReason      String?
+  unsubscribeSessionId String?
+  status               String   @default("excluded")
+  resultReason         String?
+  externalMessageId    String?
+  sentAt               DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  campaign             ProUpgradeCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, status])
+  @@index([campaignId, email])
+  @@index([email])
+}

@@ -1,0 +1,75 @@
+/* @polsia:user-owned */
+.trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: inherit;
+  cursor: zoom-in;
+}
+
+.trigger:focus-visible {
+  outline: 3px solid #c94b32;
+  outline-offset: 4px;
+}
+
+.content {
+  width: min(calc(100vw - 1.5rem), 90rem);
+  max-width: 90rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: #17212b;
+  border: 1px solid rgb(248 250 251 / 0.2);
+  color: #f8fafb;
+}
+
+.content > button {
+  color: #f8fafb;
+  opacity: 1;
+}
+
+.title {
+  max-width: calc(100% - 3rem);
+  color: #f8fafb;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.description {
+  margin-top: 0.25rem;
+  color: rgb(248 250 251 / 0.72);
+  font-size: 0.75rem;
+}
+
+.imageFrame {
+  position: relative;
+  min-height: min(72vh, 54rem);
+  margin-top: 1rem;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 0.5rem;
+}
+
+.imageFrame img {
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .content {
+    width: calc(100vw - 1rem);
+    padding: 0.85rem;
+  }
+
+  .imageFrame {
+    min-height: 62vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
+}

@@ -1,0 +1,13 @@
+// @polsia:user-owned — account-level marketing consent kept outside better-auth's User model.
+model AccountMarketingConsent {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  marketingOptIn      Boolean  @default(false)
+  marketingOptedInAt  DateTime?
+  marketingOptedOutAt DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([marketingOptIn, marketingOptedOutAt])
+  @@index([userId])
+}

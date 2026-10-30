@@ -1,0 +1,101 @@
+.form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.form label {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.help,
+.notice {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.notice {
+  color: var(--primary);
+}
+
+.checkboxLabel {
+  align-items: flex-start;
+  color: var(--muted-foreground);
+  display: flex;
+  font-size: 0.78rem;
+  gap: 0.55rem;
+  line-height: 1.45;
+}
+
+.checkboxLabel input {
+  accent-color: var(--primary);
+  flex: 0 0 auto;
+  margin-top: 0.18rem;
+}
+
+.marketingFieldset {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.2rem 0;
+  padding: 0.7rem;
+}
+
+.marketingFieldset legend {
+  color: var(--foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0 0.25rem;
+}
+
+.error {
+  color: var(--destructive);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.status {
+  align-items: flex-start;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  border-radius: 0.65rem;
+  color: var(--foreground);
+  display: flex;
+  font-size: 0.82rem;
+  gap: 0.55rem;
+  line-height: 1.45;
+  padding: 0.75rem;
+}
+
+.status svg {
+  color: var(--primary);
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+.changeEmail {
+  background: none;
+  border: 0;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  justify-self: start;
+  padding: 0.2rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.changeEmail:hover {
+  color: var(--foreground);
+}
+
+.changeEmail:focus-visible {
+  border-radius: 0.2rem;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

@@ -1,0 +1,47 @@
+// @polsia:user-owned — configurable hosted-invoice reminder settings and delivery ledger.
+enum InvoiceReminderKind {
+  before_due_3
+  due
+  overdue_3
+  overdue_7
+  overdue_14
+}
+
+model InvoiceReminderSettings {
+  id                         String   @id @default(cuid())
+  invoiceId                  String   @unique
+  userId                     String
+  paused                     Boolean  @default(false)
+  trialPausedAt              DateTime?
+  threeDaysBeforeEnabled     Boolean  @default(true)
+  dueDateEnabled             Boolean  @default(true)
+  overdueThreeDaysEnabled    Boolean  @default(true)
+  overdueSevenDaysEnabled    Boolean  @default(true)
+  overdueFourteenDaysEnabled Boolean  @default(true)
+  subjectTemplate            String
+  bodyTemplate               String
+  unsubscribedAt             DateTime?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model InvoiceReminderDelivery {
+  id          String              @id @default(cuid())
+  invoiceId   String
+  userId      String
+  kind        InvoiceReminderKind
+  targetDate  String
+  claimedAt   DateTime?
+  attemptedAt DateTime?
+  lockUntil   DateTime?
+  attemptCount Int                @default(0)
+  sentAt      DateTime?
+  lastError   String?
+
+  @@unique([invoiceId, kind])
+  @@index([invoiceId, sentAt])
+  @@index([userId, sentAt])
+  @@index([lockUntil])
+}

@@ -1,0 +1,72 @@
+/* @polsia:user-owned */
+.billing {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.15rem;
+}
+
+.toggle {
+  display: inline-flex;
+  width: fit-content;
+  margin: 0;
+  padding: 0.22rem;
+  border: 1px solid rgb(23 33 43 / 0.16);
+  border-radius: 999px;
+  background: #f8fafb;
+}
+
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.toggle button {
+  min-height: 2rem;
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  color: #68747d;
+  background: transparent;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.toggle button[aria-pressed="true"] {
+  color: #fff;
+  background: #c94b32;
+}
+
+.toggle button:focus-visible {
+  outline: 3px solid #f49c83;
+  outline-offset: 2px;
+}
+
+.price {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.price strong {
+  color: #17212b;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.price span,
+.savings {
+  color: #68747d;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.savings {
+  color: #8e321f;
+  font-weight: 800;
+}

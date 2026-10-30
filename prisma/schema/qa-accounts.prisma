@@ -1,0 +1,21 @@
+// @polsia:user-owned — explicit labels for admin-created QA accounts.
+model QaUserAccount {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  email           String
+  kind            String
+  createdByUserId String
+  createdAt       DateTime @default(now())
+
+  @@index([kind, createdAt])
+}
+
+model QaClientAccount {
+  id              String   @id @default(cuid())
+  savedClientId   String   @unique
+  ownerUserId     String
+  createdByUserId String
+  createdAt       DateTime @default(now())
+
+  @@index([ownerUserId, createdAt])
+}

@@ -1,0 +1,30 @@
+// @polsia:user-owned — anonymous invoice PDF verification and delivery state.
+model GuestInvoiceSession {
+  id                      String    @id @default(cuid())
+  accessTokenHash         String    @unique
+  guestIdentityId         String?
+  visitorId               String?
+  email                   String
+  documentSpec            Json
+  fileName                String
+  challengeHash           String
+  challengeExpiresAt      DateTime
+  challengeUsedAt         DateTime?
+  verifiedAt              DateTime?
+  usageCountedAt          DateTime?
+  challengeDeliveryStatus String    @default("pending")
+  deliveryStatus          String    @default("locked")
+  marketingOptIn          Boolean   @default(false)
+  marketingOptedInAt      DateTime?
+  marketingOptedOutAt     DateTime?
+  ownerAlertSentAt        DateTime?
+  lastError               String?
+  resendCount             Int       @default(0)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  @@index([email, createdAt])
+  @@index([deliveryStatus, updatedAt])
+  @@index([marketingOptIn, marketingOptedOutAt])
+  @@index([visitorId, createdAt])
+}

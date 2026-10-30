@@ -1,0 +1,295 @@
+// @polsia:user-owned — private daily event and lifecycle conversion reporting island.
+
+'use client';
+
+import { BarChart3, LoaderCircle, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ReportDateFilter } from '@/components/custom/admin/report-date-filter';
+import { type DataColumn, DataTable } from '@/components/custom/app-ui/data-table';
+import { EmptyState } from '@/components/custom/app-ui/empty-state';
+import { MetricCard, MetricGrid } from '@/components/custom/app-ui/metrics';
+import { PageHeader } from '@/components/custom/app-ui/page-header';
+import { Panel } from '@/components/custom/app-ui/panel';
+import { Button } from '@/components/ui/button';
+import { apiFetch } from '@/lib/api-client';
+import {
+  type ProductEventDaily,
+  type ProductEventReport,
+  productEventReportSchema,
+} from '@/lib/contracts/product-events';
+
+const requestedEventNames = [
+  'page_view',
+  'invoice_started',
+  'preview',
+  'email_entered',
+  'email_verified',
+  'pdf_delivered',
+  'signup',
+  'pro',
+] as const;
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}T00:00:00.000Z`));
+}
+
+export function ProductFunnelDashboard() {
+  const [report, setReport] = useState<ProductEventReport | null>(null);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [appliedRange, setAppliedRange] = useState({ start: '', end: '' });
+  const [rangeError, setRangeError] = useState<string | null>(null);
+  const [error, setError] = useState<'unauthorized' | 'forbidden' | 'failed' | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadReport = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setReport(null);
+    try {
+      const params = new URLSearchParams();
+      if (appliedRange.start && appliedRange.end) {
+        params.set('start', appliedRange.start);
+        params.set('end', appliedRange.end);
+      }
+      const next = await apiFetch(
+        `/api/admin/analytics${params.size ? `?${params.toString()}` : ''}`,
+        { schema: productEventReportSchema },
+      );
+      setReport(next);
+    } catch (cause) {
+      const message =
+        cause instanceof Error && cause.cause && typeof cause.cause === 'object'
+          ? String((cause.cause as { error?: unknown }).error ?? '')
+          : '';
+      setError(
+        message.toLowerCase().includes('unauthorized')
+          ? 'unauthorized'
+          : message.toLowerCase().includes('forbidden')
+            ? 'forbidden'
+            : 'failed',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [appliedRange.end, appliedRange.start]);
+
+  useEffect(() => {
+    void loadReport();
+  }, [loadReport]);
+
+  function applyRange() {
+    if (!startDate && !endDate) {
+      setRangeError(null);
+      setAppliedRange({ start: '', end: '' });
+      return;
+    }
+    if (!startDate || !endDate) {
+      setRangeError('Choose both a UTC start and end date.');
+      setReport(null);
+      return;
+    }
+    if (startDate > endDate) {
+      setRangeError('The end date must be on or after the start date.');
+      setReport(null);
+      return;
+    }
+    setRangeError(null);
+    setAppliedRange({ start: startDate, end: endDate });
+  }
+
+  function clearRange() {
+    setStartDate('');
+    setEndDate('');
+    setRangeError(null);
+    setAppliedRange({ start: '', end: '' });
+  }
+
+  const columns = useMemo<readonly DataColumn<ProductEventDaily>[]>(
+    () => [
+      {
+        id: 'date',
+        header: 'UTC date',
+        cell: (row) => <time dateTime={row.date}>{formatDate(row.date)}</time>,
+      },
+      {
+        id: 'visitor_session_started',
+        header: 'visitor_session_started',
+        cell: (row) => row.counts.visitor_session_started,
+        align: 'right',
+      },
+      ...requestedEventNames.map((eventName) => ({
+        id: eventName,
+        header: eventName,
+        cell: (row: ProductEventDaily) => row.counts[eventName],
+        align: 'right' as const,
+      })),
+    ],
+    [],
+  );
+
+  const totalEvents = report?.daily.reduce(
+    (total, day) => total + Object.values(day.counts).reduce((sum, count) => sum + count, 0),
+    0,
+  );
+  const pageViewRows = report?.daily.reduce((total, day) => total + day.counts.page_view, 0) ?? 0;
+  const distinctVisitors = report?.funnel.find((step) => step.stage === 'visit')?.count ?? 0;
+  const noEvents = report !== null && totalEvents === 0;
+
+  return (
+    <div className="app-ui" data-density="compact">
+      <PageHeader
+        title="PaidQuick product analytics"
+        description="Private first-party telemetry. Choose an inclusive UTC date range; QA/test email exclusions and bot traffic are removed."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void loadReport()}
+            disabled={loading}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={loading ? 'animate-spin motion-reduce:animate-none' : undefined}
+            />
+            Refresh
+          </Button>
+        }
+      />
+
+      <ReportDateFilter
+        start={startDate}
+        end={endDate}
+        onStartChange={setStartDate}
+        onEndChange={setEndDate}
+        onApply={applyRange}
+        onClear={clearRange}
+        busy={loading}
+      />
+      {rangeError ? (
+        <p className="text-sm text-destructive" role="alert">
+          {rangeError}
+        </p>
+      ) : null}
+
+      {loading && !report ? (
+        <div className="flex min-h-48 items-center justify-center rounded-xl border border-border bg-card">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+            <LoaderCircle
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            Loading event analytics…
+          </p>
+        </div>
+      ) : error ? (
+        <Panel
+          title={
+            error === 'forbidden'
+              ? 'Admin access required'
+              : error === 'unauthorized'
+                ? 'Sign in required'
+                : 'Analytics unavailable'
+          }
+          description="The private report did not return usable counts."
+        >
+          <div className="flex flex-col items-start gap-4">
+            <p className="text-sm text-muted-foreground" role="alert">
+              {error === 'forbidden'
+                ? 'Your account is signed in but does not have permission to view this report.'
+                : error === 'unauthorized'
+                  ? 'Sign in with an authorized admin account to view this report.'
+                  : 'Try the report again. Public tools continue to work if telemetry is unavailable.'}
+            </p>
+            {error === 'failed' ? (
+              <Button type="button" variant="outline" onClick={() => void loadReport()}>
+                <RefreshCw aria-hidden="true" />
+                Try again
+              </Button>
+            ) : null}
+          </div>
+        </Panel>
+      ) : report ? (
+        <>
+          <MetricGrid label="Visit identities and page view events">
+            <MetricCard
+              label="Distinct visitors"
+              value={distinctVisitors.toLocaleString('en-US')}
+              detail="Unique visitor IDs, with account IDs as fallback, across page_view events in this range."
+            />
+            <MetricCard
+              label="page_view event rows"
+              value={pageViewRows.toLocaleString('en-US')}
+              detail="Sum of daily page_view rows after the same date, QA, bot, and email-exclusion filters."
+            />
+          </MetricGrid>
+          <MetricGrid label="Conversion funnel stages">
+            {report.funnel.map((step) => (
+              <MetricCard
+                key={step.stage}
+                label={step.label}
+                value={step.count.toLocaleString('en-US')}
+                detail={
+                  step.stage === 'visit'
+                    ? 'unique visitor/account identities with one or more recorded page_view events; daily rows show the event count'
+                    : step.stage === 'invoice_started'
+                      ? 'distinct linked visitors or accounts with a first edit'
+                      : step.stage === 'preview'
+                        ? 'distinct linked visitors or accounts with a preview'
+                        : step.stage === 'email_entered'
+                          ? 'distinct linked visitors or accounts that entered an email'
+                          : step.stage === 'email_verified'
+                            ? 'distinct linked visitors, accounts, or requests verified'
+                            : step.stage === 'pdf_delivered'
+                              ? 'distinct linked visitors, accounts, or requests delivered'
+                              : step.stage === 'signup'
+                                ? 'distinct linked visitors or accounts created'
+                                : 'distinct linked visitors or accounts with active Pro'
+                }
+              />
+            ))}
+          </MetricGrid>
+
+          {noEvents ? (
+            <Panel
+              title="No events yet"
+              description="No usable ProductEvent records were found in this UTC reporting window."
+            >
+              <EmptyState
+                title="No recorded events in this window"
+                description="Daily buckets below are honest zeroes. The funnel shows zero until real milestone events are persisted."
+                icon={<BarChart3 className="size-5" />}
+              />
+            </Panel>
+          ) : null}
+
+          <Panel
+            title="Daily event counts"
+            description={`UTC ${report.range.from} through ${report.range.to}. Every row is a date bucket; zeroes mean no persisted record for that event on that UTC day.`}
+          >
+            <section
+              className="overflow-x-auto rounded-xl"
+              aria-label="Daily event counts table region"
+            >
+              <div className="min-w-[1120px]">
+                <DataTable
+                  label="Daily PaidQuick product event counts"
+                  rows={report.daily}
+                  columns={columns}
+                  rowKey={(row) => row.date}
+                  loading={loading}
+                  error={error ? 'The report could not be loaded.' : undefined}
+                  empty="No daily buckets are available."
+                />
+              </div>
+            </section>
+          </Panel>
+        </>
+      ) : null}
+    </div>
+  );
+}

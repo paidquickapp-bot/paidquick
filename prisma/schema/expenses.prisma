@@ -1,0 +1,17 @@
+// @polsia:user-owned — app-specific Pro expense ledger.
+
+model Expense {
+  id                 String   @id @default(cuid())
+  userId             String
+  expenseDate        DateTime @db.Date
+  amountCents        Int
+  category           String
+  note               String?
+  receiptUrl         String?
+  receiptKey         String?
+  receiptFileName    String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([userId, expenseDate])
+}

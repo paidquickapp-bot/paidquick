@@ -1,0 +1,14 @@
+// @polsia:user-owned — private Pro member saved clients.
+model SavedClient {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  company   String?
+  email     String?
+  phone     String?
+  language  String   @default("en")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}

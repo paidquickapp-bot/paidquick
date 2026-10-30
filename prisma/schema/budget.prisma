@@ -1,0 +1,9 @@
+// @polsia:user-owned — anonymous monthly budget planner storage.
+model BudgetPlan {
+  id           String   @id @default(cuid())
+  anonymousKey String   @unique
+  income       Json
+  bills        Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

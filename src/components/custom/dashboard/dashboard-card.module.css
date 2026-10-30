@@ -1,0 +1,24 @@
+.card {
+  border-radius: 1.1rem;
+  box-shadow: 0 12px 30px rgb(var(--shadow-brand-color) / 6%);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+  box-shadow: 0 16px 36px rgb(var(--shadow-brand-color) / 9%);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

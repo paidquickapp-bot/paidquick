@@ -1,0 +1,179 @@
+// @polsia:user-owned — shared client/server contract for Phase 0 telemetry.
+
+import { z } from 'zod';
+
+export const PRODUCT_EVENT_NAMES = [
+  'page_view',
+  'visitor_seen',
+  'visitor_session_started',
+  'invoice_started',
+  'preview',
+  'email_entered',
+  'email_verified',
+  'invoice_created',
+  'email_submitted',
+  'pdf_delivered',
+  'pdf_downloaded',
+  'budget_saved',
+  'signup',
+  'trial_started',
+  'trial_converted',
+  'pro',
+  'invoice_sent',
+  'invoice_paid',
+  'reminder_sent',
+] as const;
+
+export const productEventNameSchema = z.enum(PRODUCT_EVENT_NAMES);
+
+// Lifecycle events are recorded by trusted server transitions only. This
+// allowlist is the contract for browser-originated telemetry.
+export const PRODUCT_EVENT_BROWSER_NAMES = [
+  'page_view',
+  'visitor_session_started',
+  'invoice_started',
+  'preview',
+  'email_entered',
+  'pdf_downloaded',
+  'budget_saved',
+] as const;
+
+export const productEventBrowserNameSchema = z.enum(PRODUCT_EVENT_BROWSER_NAMES);
+
+const safeMetadataValueSchema = z.union([z.string().max(256), z.number().finite(), z.boolean()]);
+
+export const productEventMetadataSchema = z
+  .record(z.string().regex(/^[a-z][a-z0-9_]{0,31}$/), safeMetadataValueSchema)
+  .refine((metadata) => Object.keys(metadata).length <= 16, 'Too much event metadata')
+  .refine(
+    (metadata) =>
+      Object.keys(metadata).every((key) =>
+        /^(surface|source|variant|reason|status|invoice_id|account_id|landing_path|referrer|utm_source|utm_medium|utm_campaign|utm_content|utm_term|ttclid|fbclid|attribution_verified|attribution_method)$/.test(
+          key,
+        ),
+      ),
+    'Unsupported event metadata key',
+  )
+  .refine(
+    (metadata) =>
+      Object.values(metadata).every(
+        (value) => typeof value !== 'string' || !/\S+@\S+\.\S+/.test(value),
+      ),
+    'Personal contact values are not allowed in event metadata',
+  );
+
+export const productEventRequestSchema = z
+  .object({
+    event: productEventNameSchema,
+    visitorId: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{8,128}$/)
+      .optional(),
+    dedupeHint: z
+      .string()
+      .regex(/^[A-Za-z0-9_.:-]{1,128}$/)
+      .optional(),
+    metadata: productEventMetadataSchema.optional(),
+  })
+  .strict()
+  .superRefine((input, context) => {
+    if (input.event === 'visitor_seen' && !input.visitorId) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['visitorId'],
+        message: 'visitorId is required for visitor_seen',
+      });
+    }
+  });
+
+export const productEventBrowserRequestSchema = z
+  .object({
+    event: productEventBrowserNameSchema,
+    visitorId: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{8,128}$/)
+      .optional(),
+    dedupeHint: z
+      .string()
+      .regex(/^[A-Za-z0-9_.:-]{1,128}$/)
+      .optional(),
+    metadata: productEventMetadataSchema.optional(),
+  })
+  .strict()
+  .superRefine((input, context) => {
+    if (input.event === 'visitor_session_started' && !input.visitorId) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['visitorId'],
+        message: 'visitorId is required for visitor_session_started',
+      });
+    }
+  });
+
+export const productEventAcceptedSchema = z.object({
+  accepted: z.literal(true),
+  event: productEventNameSchema,
+});
+
+export const productEventCountsSchema = z.object({
+  page_view: z.number().int().nonnegative(),
+  visitor_session_started: z.number().int().nonnegative(),
+  invoice_started: z.number().int().nonnegative(),
+  preview: z.number().int().nonnegative(),
+  email_entered: z.number().int().nonnegative(),
+  email_verified: z.number().int().nonnegative(),
+  invoice_created: z.number().int().nonnegative(),
+  email_submitted: z.number().int().nonnegative(),
+  pdf_delivered: z.number().int().nonnegative(),
+  pdf_downloaded: z.number().int().nonnegative(),
+  budget_saved: z.number().int().nonnegative(),
+  signup: z.number().int().nonnegative(),
+  trial_started: z.number().int().nonnegative(),
+  trial_converted: z.number().int().nonnegative(),
+  pro: z.number().int().nonnegative(),
+  invoice_sent: z.number().int().nonnegative(),
+  invoice_paid: z.number().int().nonnegative(),
+  reminder_sent: z.number().int().nonnegative(),
+});
+
+export const productEventDailySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  counts: productEventCountsSchema,
+});
+
+export const productFunnelStageSchema = z.enum([
+  'visit',
+  'invoice_started',
+  'preview',
+  'email_entered',
+  'email_verified',
+  'pdf_delivered',
+  'signup',
+  'pro',
+]);
+
+export const productFunnelStepSchema = z.object({
+  stage: productFunnelStageSchema,
+  label: z.string().min(1).max(40),
+  count: z.number().int().nonnegative(),
+});
+
+export const productEventReportSchema = z.object({
+  range: z.object({
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    timeZone: z.literal('UTC'),
+  }),
+  daily: z.array(productEventDailySchema),
+  funnel: z.array(productFunnelStepSchema).length(8),
+});
+
+export type ProductEventName = z.infer<typeof productEventNameSchema>;
+export type ProductEventBrowserName = z.infer<typeof productEventBrowserNameSchema>;
+export type ProductEventRequest = z.infer<typeof productEventRequestSchema>;
+export type ProductEventBrowserRequest = z.infer<typeof productEventBrowserRequestSchema>;
+export type ProductEventAccepted = z.infer<typeof productEventAcceptedSchema>;
+export type ProductEventCounts = z.infer<typeof productEventCountsSchema>;
+export type ProductEventDaily = z.infer<typeof productEventDailySchema>;
+export type ProductFunnelStep = z.infer<typeof productFunnelStepSchema>;
+export type ProductEventReport = z.infer<typeof productEventReportSchema>;

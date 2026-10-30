@@ -1,0 +1,1034 @@
+.page {
+  width: min(100%, 74rem);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) 0 5rem;
+}
+
+.upgradePage {
+  max-width: 68rem;
+  padding-top: clamp(2rem, 6vw, 4.5rem);
+}
+
+.upgradeIntro {
+  max-width: 48rem;
+  margin: 0 auto 2.25rem;
+  text-align: center;
+}
+
+.upgradeIntro h1 {
+  margin: 0.7rem 0 1rem;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 4.35rem);
+  font-weight: 750;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.upgradeIntro > p:not(.eyebrow) {
+  max-width: 43rem;
+  margin: 0 auto;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.upgradeIntro .offerDeadline {
+  margin-top: 0.9rem;
+  color: var(--foreground);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.choiceCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: clamp(1.1rem, 2.4vw, 1.55rem);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+  box-shadow: 0 0.8rem 2rem rgb(var(--shadow-brand-color) / 0.05);
+}
+
+.holidayChoice {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  background: color-mix(in srgb, var(--primary) 4%, var(--card));
+}
+
+.choiceEyebrow {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.choiceCard h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(1.35rem, 2.7vw, 1.8rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.choiceCard > p:not(.choiceEyebrow) {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.choiceCard .choiceFinePrint {
+  font-size: 0.8rem;
+}
+
+.choiceCta {
+  width: 100%;
+  height: auto;
+  min-height: 3rem;
+  margin-top: auto;
+  padding-block: 0.65rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.choiceFootnote,
+.safetyNote {
+  max-width: 48rem;
+  margin: 1.25rem auto 0;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.safetyNote {
+  margin-top: 2rem;
+}
+
+.payingState {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+}
+
+.payingState strong {
+  color: var(--foreground);
+  font-size: 1.15rem;
+}
+
+.payingState p {
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+
+.loadingState {
+  display: grid;
+  min-height: 60vh;
+  place-items: center;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(2.75rem, 7vw, 6rem);
+  grid-template-columns: minmax(0, 0.92fr) minmax(20rem, 0.8fr);
+  padding: clamp(2rem, 6vw, 5rem) 0 clamp(4rem, 9vw, 8rem);
+}
+
+.heroCopy {
+  max-width: 40rem;
+}
+
+.eyebrow,
+.sectionKicker,
+.cardKicker,
+.invoiceKicker,
+.paperKicker {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.heroTitle,
+.sectionIntro h2,
+.purchaseCopy h2,
+.finalCta h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.heroTitle {
+  max-width: 11ch;
+  margin: 1rem 0 1.5rem;
+  color: var(--foreground);
+  font-size: clamp(2.7rem, 6vw, 5.35rem);
+  font-weight: 750;
+  line-height: 0.98;
+}
+
+.heroLead {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: clamp(1.05rem, 1.7vw, 1.22rem);
+  line-height: 1.7;
+}
+
+.heroCta {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.heroCta p,
+.cardFinePrint,
+.signInPrompt,
+.trialNote {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.trialNote {
+  margin-top: 1rem;
+}
+
+.primaryCta {
+  min-height: 3.2rem;
+  padding-inline: 1.35rem;
+  box-shadow: 0 14px 30px rgb(var(--shadow-brand-color) / 0.14);
+}
+
+.mockupStage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+}
+
+.mockupGlow {
+  position: absolute;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  filter: blur(1rem);
+}
+
+.phone {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 23rem);
+  padding: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-radius: 2.6rem;
+  background: #10171c;
+  box-shadow:
+    0 2rem 4rem rgb(var(--shadow-brand-color) / 0.2),
+    0 0 0 0.4rem rgb(255 255 255 / 0.28);
+}
+
+.phoneTop {
+  display: grid;
+  height: 1.35rem;
+  place-items: start center;
+}
+
+.phoneTop span {
+  width: 5rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: #28343c;
+}
+
+.phoneScreen {
+  overflow: hidden;
+  border-radius: 2.1rem;
+  background: var(--background);
+}
+
+.mockupHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.15rem 1rem;
+  background: var(--card);
+}
+
+.mockupHeader h2 {
+  margin: 0.3rem 0 0;
+  color: var(--foreground);
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+
+.invoiceIcon {
+  color: var(--primary);
+}
+
+.invoicePaper {
+  margin: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.2rem;
+  background: var(--card);
+  box-shadow: 0 0.8rem 2rem rgb(var(--shadow-brand-color) / 0.06);
+}
+
+.paperHeader,
+.invoiceTotal,
+.invoiceStatus,
+.payNowHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.paperHeader h3 {
+  margin: 0.2rem 0 0;
+  color: var(--foreground);
+  font-size: 1.1rem;
+}
+
+.sampleBadge {
+  border-radius: 999px;
+  background: var(--accent);
+  padding: 0.25rem 0.5rem;
+  color: var(--accent-foreground);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.invoiceMeta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+  padding: 0.85rem 0;
+  border-block: 1px solid var(--border);
+}
+
+.invoiceMeta div {
+  min-width: 0;
+}
+
+.invoiceMeta dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted-foreground);
+  font-size: 0.63rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.invoiceMeta dd {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.7rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.invoiceMeta svg {
+  width: 0.75rem;
+  color: var(--primary);
+}
+
+.invoiceLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--foreground);
+  font-size: 0.73rem;
+}
+
+.invoiceLine div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.invoiceLine span,
+.invoiceStatus small {
+  color: var(--muted-foreground);
+  font-size: 0.65rem;
+}
+
+.invoiceTotal {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+}
+
+.invoiceTotal strong {
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+.invoiceStatus {
+  display: grid;
+  justify-content: stretch;
+  gap: 0.15rem;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.7rem;
+}
+
+.invoiceStatus span {
+  color: var(--muted-foreground);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.invoiceStatus small {
+  color: var(--muted-foreground);
+}
+
+.payNow {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.payNowHeading h4 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+}
+
+.payNowHeading p {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+.payNowHeading svg {
+  width: 0.9rem;
+  color: var(--primary);
+}
+
+.methodGrid {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.methodCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+}
+
+.methodCard > div {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.methodTitle {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.methodLogo {
+  width: 1.35rem;
+  height: 1.5rem;
+}
+
+.methodCard strong {
+  color: var(--foreground);
+  font-size: 0.7rem;
+}
+
+.methodCard span {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.58rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.methodCard button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 0.45rem;
+  background: var(--primary);
+  padding: 0.4rem 0.5rem;
+  color: var(--primary-foreground);
+  font-size: 0.57rem;
+  font-weight: 700;
+}
+
+.methodCard button:disabled {
+  cursor: not-allowed;
+  opacity: 0.82;
+}
+
+.mockupNote {
+  margin: 0.75rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.58rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.contentSection,
+.comparisonSection,
+.purchaseSection,
+.finalCta {
+  padding-block: clamp(3.75rem, 8vw, 7rem);
+  border-top: 1px solid var(--border);
+}
+
+.sectionIntro {
+  max-width: 40rem;
+}
+
+.sectionIntro h2,
+.purchaseCopy h2,
+.finalCta h2 {
+  margin: 0.65rem 0 0;
+  color: var(--foreground);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  min-height: 12rem;
+  padding: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--card) 82%, var(--background));
+}
+
+.stepNumber {
+  display: inline-grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.step p {
+  margin: 1.3rem 0 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 2rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.featureGrid li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.checkmark {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 1.35rem;
+  height: 1.35rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin-top: 3rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  outline: none;
+  background: var(--card);
+}
+
+.tableWrap:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.comparisonTable {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  color: var(--foreground);
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.comparisonTable th,
+.comparisonTable td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.comparisonTable thead th {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.comparisonTable thead th:not(:first-child),
+.comparisonTable td {
+  width: 8rem;
+  text-align: center;
+}
+
+.comparisonTable tbody th {
+  font-weight: 600;
+}
+
+.comparisonTable tbody tr:last-child th,
+.comparisonTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.purchaseSection {
+  display: grid;
+  align-items: center;
+  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.7fr);
+}
+
+.purchaseCopy > p:last-child {
+  max-width: 44rem;
+  margin: 1.5rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 1.03rem;
+  line-height: 1.75;
+}
+
+.purchaseCard {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 1.35rem;
+  background: linear-gradient(
+    145deg,
+    var(--card),
+    color-mix(in srgb, var(--accent) 44%, var(--card))
+  );
+  box-shadow: 0 1.25rem 3rem rgb(var(--shadow-brand-color) / 0.1);
+}
+
+.planOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.planCard {
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--card) 88%, var(--background));
+}
+
+.planCardSelected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.planSelector {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+}
+
+.planSelector:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ring) 55%, transparent);
+  outline-offset: 0.25rem;
+}
+
+.planName {
+  color: var(--foreground);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.planPrice {
+  color: var(--foreground);
+  font-size: 1.65rem;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.planTrial,
+.planSavings {
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.planSavings {
+  min-height: 2.2rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.planCta {
+  width: 100%;
+}
+
+.priceLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.price {
+  color: var(--foreground);
+  font-size: 3.7rem;
+  font-weight: 750;
+  letter-spacing: -0.08em;
+  line-height: 0.9;
+}
+
+.purchaseCard > .primaryCta {
+  width: 100%;
+}
+
+.cardFinePrint,
+.signInPrompt {
+  text-align: center;
+}
+
+.holidayDealPanel {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+  padding: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+
+.holidayDealTitle {
+  margin: 0.35rem 0 0.5rem;
+  color: var(--foreground);
+  font-size: 1.4rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.holidayDealCopy {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.holidayDealOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.holidayDealOption {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--background);
+}
+
+.holidayDealDetail {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.holidayDealCta {
+  width: 100%;
+  min-height: 2.75rem;
+  height: auto;
+  white-space: normal;
+  text-align: center;
+}
+
+.signInPrompt a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.notice,
+.error {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.7rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.notice {
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.error {
+  border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent);
+  background: color-mix(in srgb, var(--destructive) 10%, transparent);
+  color: var(--destructive);
+}
+
+.activeState {
+  display: grid;
+  gap: 0.6rem;
+  color: var(--foreground);
+}
+
+.activeState p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.5rem;
+}
+
+.actionRow button,
+.actionRow a {
+  flex: 1 1 10rem;
+}
+
+.finalCta {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.finalCta h2 {
+  max-width: 25ch;
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .purchaseSection {
+    grid-template-columns: 1fr;
+  }
+
+  .heroCopy {
+    max-width: 48rem;
+  }
+
+  .heroTitle {
+    max-width: 15ch;
+  }
+
+  .mockupStage {
+    padding-top: 1rem;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding-bottom: 2rem;
+  }
+
+  .hero {
+    gap: 2.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .heroTitle {
+    max-width: none;
+    font-size: clamp(2.55rem, 13vw, 4rem);
+  }
+
+  .heroLead {
+    font-size: 1rem;
+  }
+
+  .heroCta,
+  .heroCta a,
+  .heroCta button,
+  .finalCta a,
+  .finalCta button {
+    width: 100%;
+  }
+
+  .phone {
+    width: min(100%, 21rem);
+  }
+
+  .steps,
+  .featureGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .steps,
+  .tableWrap {
+    margin-top: 2rem;
+  }
+
+  .step {
+    min-height: auto;
+  }
+
+  .step p {
+    margin-top: 0.9rem;
+  }
+
+  .comparisonTable th,
+  .comparisonTable td {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .purchaseSection {
+    gap: 2rem;
+  }
+
+  .purchaseCard {
+    padding: 1.2rem;
+  }
+
+  .planOptions {
+    grid-template-columns: 1fr;
+  }
+
+  .holidayDealOptions {
+    grid-template-columns: 1fr;
+  }
+
+  .actionRow {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryCta {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .planGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .upgradeIntro {
+    text-align: left;
+  }
+
+  .upgradeIntro > p:not(.eyebrow) {
+    margin-inline: 0;
+  }
+
+  .upgradeIntro .offerDeadline {
+    margin-top: 0.75rem;
+  }
+}

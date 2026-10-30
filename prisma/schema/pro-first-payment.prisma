@@ -1,0 +1,16 @@
+// @polsia:user-owned — first confirmed PaidQuick Pro payment used by browser conversion tracking.
+model ProFirstPayment {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  paymentEventId Int      @unique
+  occurredAt     String
+  trackable      Boolean  @default(false)
+  dispatchedAt   DateTime?
+  createdAt      DateTime @default(now())
+}
+
+model ProPaymentEventCursor {
+  id                    Int      @id @default(1)
+  cursor                Int      @default(0)
+  trackingStartedAt     DateTime @default(now())
+}

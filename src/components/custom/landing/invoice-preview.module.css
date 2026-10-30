@@ -1,0 +1,171 @@
+/* @polsia:user-owned */
+
+.preview {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+  justify-self: end;
+  color: #17212b;
+}
+
+.invoiceStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  isolation: isolate;
+}
+
+.invoiceStage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8% 3% 2%;
+  background: radial-gradient(
+    circle at 50% 25%,
+    rgb(255 255 255 / 0.98),
+    rgb(255 238 232 / 0.9) 48%,
+    rgb(238 241 243 / 0.7)
+  );
+  border-radius: 2.5rem;
+  content: "";
+}
+
+.captureTrigger {
+  display: block;
+  width: min(100%, 31rem);
+  min-height: 0;
+  cursor: zoom-in;
+}
+
+.phoneFrame {
+  position: relative;
+  width: 100%;
+  padding: clamp(0.45rem, 1.2vw, 0.7rem);
+  background: #17212b;
+  border: 1px solid #0c1115;
+  border-radius: clamp(1.45rem, 3vw, 2.25rem);
+  box-shadow:
+    0 28px 55px rgb(23 33 43 / 0.2),
+    0 8px 18px rgb(201 75 50 / 0.13);
+}
+
+.phoneSpeaker {
+  position: absolute;
+  z-index: 1;
+  top: clamp(0.7rem, 1.8vw, 1rem);
+  left: 50%;
+  width: clamp(2.5rem, 7vw, 4rem);
+  height: clamp(0.2rem, 0.55vw, 0.3rem);
+  background: #0c1115;
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.frameViewport {
+  position: relative;
+  aspect-ratio: 0.66;
+  overflow: hidden;
+  background: #f8fafb;
+  border-radius: clamp(1.1rem, 2.3vw, 1.65rem);
+}
+
+.captureImage {
+  object-fit: cover;
+}
+
+.caption {
+  margin: 0.9rem 0 0;
+  color: #68747d;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.providerRail {
+  width: min(100%, 34rem);
+  margin-top: 1.15rem;
+}
+
+.providerLabel,
+.providerDisclaimer {
+  margin: 0;
+  color: #68747d;
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+.providerLabel {
+  font-weight: 700;
+}
+
+.providerMarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.6rem;
+}
+
+.providerMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.15rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.35rem;
+  background: #fff;
+  border: 1px solid rgb(23 33 43 / 0.15);
+  border-radius: 999px;
+  color: #17212b;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.providerName {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.65rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.providerDisclaimer {
+  margin-top: 0.55rem;
+  font-size: 0.62rem;
+}
+
+@container landing (min-width: 761px) {
+  .preview {
+    width: min(100%, 34rem);
+    transform: translateX(clamp(0px, 1cqw, 1rem));
+  }
+}
+
+@container landing (max-width: 760px) {
+  .preview {
+    width: 100%;
+    max-width: 32rem;
+    justify-self: center;
+    transform: none;
+  }
+
+  .caption {
+    text-align: left;
+  }
+}
+
+@media (max-width: 390px) {
+  .invoiceStage {
+    padding-inline: 0.15rem;
+  }
+
+  .frameViewport {
+    aspect-ratio: 0.67;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phoneFrame {
+    transform: none;
+  }
+}

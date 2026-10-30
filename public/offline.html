@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8fafb" />
+    <title>PaidQuick · You’re offline</title>
+    <style>
+      :root { color-scheme: light; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafb; color: #17212b; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; box-sizing: border-box; }
+      main { width: min(100%, 28rem); border: 1px solid #d9e1e5; border-radius: 1.25rem; background: #fff; padding: clamp(1.5rem, 7vw, 2.5rem); box-shadow: 0 18px 50px rgb(23 33 43 / 0.08); }
+      .mark { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: #e76645; color: #fff; font-size: 1.75rem; font-weight: 800; }
+      h1 { margin: 1.5rem 0 .75rem; font-size: clamp(1.75rem, 8vw, 2.5rem); letter-spacing: -.04em; }
+      p { color: #53616b; line-height: 1.6; margin: 0; }
+      p + p { margin-top: 1rem; }
+      strong { color: #17212b; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">P</div>
+      <h1>You’re offline</h1>
+      <p>Reconnect to load live dashboard data.</p>
+      <p><strong>Drafts saved in this browser can still be available</strong> when the invoice editor has already been loaded.</p>
+    </main>
+  </body>
+</html>

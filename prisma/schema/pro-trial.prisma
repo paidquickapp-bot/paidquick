@@ -1,0 +1,53 @@
+// @polsia:user-owned — no-card PaidQuick Pro trial access and reminder delivery.
+
+enum ProTrialReminderKind {
+  day_1
+  day_3
+  day_5
+  day_7
+}
+
+model ProTrial {
+  id        String              @id @default(cuid())
+  userId    String              @unique
+  startedAt DateTime
+  endsAt    DateTime
+  sendCount Int                  @default(0)
+  reminderCount Int              @default(0)
+  capReachedAt DateTime?
+  paymentHandleHash String?
+  browserHash String?
+  phoneHash String?
+  businessNameHash String?
+  convertedAt DateTime?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  reminders ProTrialReminder[]
+
+  @@index([endsAt])
+}
+
+model ProTrialScreening {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  flaggedAt           DateTime @default(now())
+  matchedSignalCount  Int
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model ProTrialReminder {
+  id          String               @id @default(cuid())
+  trialId     String
+  kind        ProTrialReminderKind
+  sentAt      DateTime?
+  lockedUntil DateTime?
+  lockToken   String?
+  attempts    Int                  @default(0)
+  lastError   String?
+  createdAt   DateTime             @default(now())
+  trial       ProTrial             @relation(fields: [trialId], references: [id], onDelete: Cascade)
+
+  @@unique([trialId, kind])
+  @@index([sentAt, lockedUntil])
+}

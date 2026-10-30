@@ -1,0 +1,45 @@
+// @polsia:user-owned — recurring retainer invoice schedules and deliveries.
+model RecurringInvoiceSchedule {
+  id                   String   @id @default(cuid())
+  userId               String
+  clientName           String
+  clientEmail          String
+  draft                Json
+  template             String
+  intervalKind         String
+  intervalValue        Int
+  intervalUnit         String?
+  firstIssueDate       DateTime @db.Date
+  nextIssueDate        DateTime @db.Date
+  monthlyAnchorDay     Int
+  dueDateOffsetDays    Int
+  invoiceNumberPrefix  String
+  nextInvoiceSequence  Int      @default(1)
+  status               String   @default("active")
+  lastSentAt           DateTime?
+  lastError            String?
+  claimLockUntil       DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([status, nextIssueDate])
+}
+
+model RecurringInvoiceDelivery {
+  id                  String   @id @default(cuid())
+  scheduleId          String
+  hostedInvoiceId     String?
+  scheduledIssueDate  DateTime @db.Date
+  generatedInvoiceNumber String?
+  attemptCount        Int      @default(0)
+  claimedAt           DateTime?
+  lockUntil           DateTime?
+  sentAt              DateTime?
+  lastError           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([scheduleId, scheduledIssueDate])
+  @@index([scheduleId, scheduledIssueDate])
+}

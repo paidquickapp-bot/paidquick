@@ -1,0 +1,81 @@
+// @polsia:user-owned — Pro estimate-to-invoice workflow.
+model Estimate {
+  id                     String    @id @default(cuid())
+  userId                 String
+  savedClientId          String?
+  language               String    @default("en")
+  status                 String    @default("draft")
+  estimateNumber         String
+  senderName             String
+  clientName             String
+  clientEmail            String
+  token                  String    @unique
+  draft                  Json
+  documentSpec           Json
+  depositCents           Int?
+  sentAt                 DateTime?
+  firstViewedAt          DateTime?
+  acceptedAt             DateTime?
+  rejectedAt             DateTime?
+  decisionAt             DateTime?
+  convertedAt            DateTime?
+  convertedHostedInvoiceId String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+}
+
+// Stores create request keys separately so retries can be idempotent without
+// adding a uniqueness constraint to the existing estimates table.
+model EstimateCreationRequest {
+  idempotencyKey String   @id
+  userId         String
+  estimateId     String
+  payloadHash    String
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([estimateId])
+}
+
+model EstimatePayment {
+  id                String    @id @default(cuid())
+  estimateId        String
+  userId            String
+  ownerEmail        String
+  clientEmail       String
+  providerSessionId String    @unique
+  providerEventId   String?   @unique
+  checkoutUrl       String?
+  amountCents       Int
+  status            String    @default("pending")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  succeededAt       DateTime?
+
+  @@index([estimateId, status])
+  @@index([userId, createdAt])
+}
+
+model EstimateDepositReport {
+  id                         String   @id @default(cuid())
+  estimateId                 String   @unique
+  userId                     String
+  ownerEmail                 String
+  clientEmail                String
+  reportedAmountCents        Int
+  method                     String
+  note                       String?
+  status                     String   @default("reported")
+  reportedAt                 DateTime @default(now())
+  confirmedAt                DateTime?
+  notificationSentAt         DateTime?
+  notificationLastError      String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  @@index([estimateId, status])
+  @@index([userId, reportedAt])
+}

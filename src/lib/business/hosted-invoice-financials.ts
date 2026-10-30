@@ -1,0 +1,135 @@
+// @polsia:user-owned — server-side effective hosted-invoice financial projection.
+import 'server-only';
+
+import { storedInvoiceBusinessName } from '@/lib/business/invoice';
+import { getInvoiceCurrency } from '@/lib/business/invoice-currency';
+import { invoicePaymentTermsLabel, paymentTermsDaysBetween } from '@/lib/business/invoice-defaults';
+import { projectLateFee } from '@/lib/business/invoice-late-fees';
+import { getInvoicePaymentData } from '@/lib/business/invoice-payment-data';
+import { buildInvoicePaymentDocument } from '@/lib/business/invoice-payment-document';
+import type { PaymentRequest } from '@/lib/contracts/hosted-invoice';
+import { brandedDocumentSpecSchema } from '@/lib/contracts/hosted-invoice';
+
+export function normalizePaymentRequest(
+  kind: string | null | undefined,
+  amountCents: number | null | undefined,
+  totalCents: number,
+): PaymentRequest | null {
+  if ((kind !== 'deposit' && kind !== 'partial') || !Number.isInteger(amountCents)) return null;
+  if ((amountCents ?? 0) < 100 || (amountCents ?? 0) > totalCents) return null;
+  return { kind, amountCents: amountCents as number };
+}
+
+export function requestedPaymentAmount(
+  request: PaymentRequest | null | undefined,
+  remainingCents: number,
+): number {
+  return request ? Math.min(request.amountCents, remainingCents) : remainingCents;
+}
+
+type HostedInvoiceFinancialInput = {
+  id: string;
+  senderName?: string | null;
+  invoiceNumber: string;
+  documentSpec: unknown;
+  sourceDraft: unknown;
+  sentAt: Date | null;
+  lateFeeEnabled?: boolean | null;
+  lateFeeDays?: number | null;
+  paymentRequestCents?: number | null;
+  paymentRequestKind?: string | null;
+};
+
+function metaValue(document: { meta?: Array<{ label: string; value: string }> }, label: string) {
+  return document.meta?.find((row) => row.label === label)?.value ?? '';
+}
+
+function canonicalizeInvoiceDocument(
+  document: ReturnType<typeof brandedDocumentSpecSchema.parse>,
+  invoice: HostedInvoiceFinancialInput,
+) {
+  const issueDate = metaValue(document, 'Issue date');
+  const dueDate = metaValue(document, 'Due date') || metaValue(document, 'Due');
+  const paymentTerms =
+    metaValue(document, 'Payment terms') ||
+    invoicePaymentTermsLabel(paymentTermsDaysBetween(issueDate, dueDate) ?? 14);
+  const senderName = storedInvoiceBusinessName({
+    storedSenderName: invoice.senderName ?? '',
+    sourceDraft: invoice.sourceDraft,
+    documentSpec: document,
+  });
+  const meta = (document.meta ?? []).map((row) => {
+    if (row.label !== 'From') return row;
+    const [, ...details] = row.value.split(' | ');
+    return { ...row, value: [senderName, ...details].join(' | ') };
+  });
+  if (!meta.some((row) => row.label === 'Payment terms')) {
+    meta.push({ label: 'Payment terms', value: paymentTerms });
+  }
+  return { ...document, meta };
+}
+
+export async function getHostedInvoiceFinancials(
+  invoice: HostedInvoiceFinancialInput,
+  now = new Date(),
+) {
+  const baseDocument = canonicalizeInvoiceDocument(
+    brandedDocumentSpecSchema.parse(invoice.documentSpec),
+    invoice,
+  );
+  const baseRequest = normalizePaymentRequest(
+    invoice.paymentRequestKind,
+    invoice.paymentRequestCents,
+    baseDocument.totalCents ?? 0,
+  );
+  const currency = getInvoiceCurrency(invoice.sourceDraft);
+  const basePayments = await getInvoicePaymentData(
+    invoice.id,
+    baseDocument.totalCents ?? 0,
+    baseRequest,
+    currency,
+    invoice.invoiceNumber,
+  );
+  const lateFee = projectLateFee({
+    document: baseDocument,
+    sentAt: invoice.sentAt,
+    paidCents: basePayments.summary.paidCents,
+    policy: invoice,
+    now,
+  });
+  const payments = lateFee.applied
+    ? await getInvoicePaymentData(
+        invoice.id,
+        lateFee.document.totalCents ?? 0,
+        baseRequest,
+        currency,
+        invoice.invoiceNumber,
+      )
+    : basePayments;
+  return {
+    baseDocument,
+    document: buildInvoicePaymentDocument(
+      lateFee.document,
+      payments.methods,
+      invoice.invoiceNumber,
+    ),
+    lateFeeCents: lateFee.lateFeeCents,
+    overdueDays: lateFee.overdueDays,
+    payments,
+    totalCents: lateFee.document.totalCents ?? 0,
+    paymentRequest: normalizePaymentRequest(
+      invoice.paymentRequestKind,
+      invoice.paymentRequestCents,
+      lateFee.document.totalCents ?? 0,
+    ),
+    paymentAmountCents: requestedPaymentAmount(
+      normalizePaymentRequest(
+        invoice.paymentRequestKind,
+        invoice.paymentRequestCents,
+        lateFee.document.totalCents ?? 0,
+      ),
+      payments.summary.remainingCents,
+    ),
+    currency,
+  };
+}

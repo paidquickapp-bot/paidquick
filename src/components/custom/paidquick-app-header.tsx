@@ -1,0 +1,37 @@
+// @polsia:user-owned — shared PaidQuick navigation for auth and workspace surfaces.
+
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import styles from './paidquick-app-header.module.css';
+
+const homepageLinks = [
+  { href: '/#why-paidquick', label: 'Why PaidQuick' },
+  { href: '/#work', label: 'How it works' },
+  { href: '/#pricing', label: 'Pricing' },
+  { href: '/blog', label: 'Guides' },
+  { href: '/help', label: 'Help' },
+] as const;
+
+export function PaidQuickAppHeader({ children }: { children?: ReactNode }) {
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link href="/" prefetch={false} className={styles.brand} aria-label="PaidQuick home">
+          <Image src="/icon.svg" alt="" width={34} height={34} priority />
+          <span>PaidQuick</span>
+        </Link>
+        <nav className={styles.links} aria-label="PaidQuick homepage">
+          {homepageLinks.map((item) => (
+            <Link key={item.href} href={item.href} className={styles.link}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className={styles.actions}>{children}</div>
+      </div>
+    </header>
+  );
+}

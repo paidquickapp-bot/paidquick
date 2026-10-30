@@ -1,0 +1,8 @@
+// @polsia:user-owned — per-user estimated self-employment tax preference.
+model IncomeTaxSettings {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  ratePercent   Int      @default(25)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

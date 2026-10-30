@@ -1,0 +1,7 @@
+// @polsia:user-owned — normalized guest email identities for invoice PDF usage.
+model GuestInvoiceIdentity {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

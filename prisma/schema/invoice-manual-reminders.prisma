@@ -1,0 +1,26 @@
+// @polsia:user-owned — one-time invoice reminder throttling and delivery history.
+model InvoiceManualReminderState {
+  invoiceId      String   @id
+  userId         String
+  lastAttemptAt  DateTime?
+  lockUntil      DateTime?
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId, lastAttemptAt])
+  @@index([lockUntil])
+}
+
+model InvoiceManualReminderDelivery {
+  id           String   @id @default(cuid())
+  invoiceId    String
+  userId       String
+  recipient    String
+  balanceCents Int
+  hostedUrl    String
+  attemptedAt  DateTime @default(now())
+  sentAt       DateTime?
+  lastError    String?
+
+  @@index([invoiceId, attemptedAt])
+  @@index([userId, attemptedAt])
+}

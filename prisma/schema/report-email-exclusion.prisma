@@ -1,0 +1,9 @@
+// @polsia:user-owned — persistent admin-managed email rules for private reports.
+model ReportEmailExclusion {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  enabled   Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

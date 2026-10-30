@@ -1,0 +1,732 @@
+// @polsia:user-owned — your email templates. Edit, add, or delete freely.
+// Each template returns { subject, html, text }; send it via the framework transport:
+//   import { sendEmail } from '@/lib/email/send';
+//   import { welcomeEmail } from '@/lib/email/templates';
+//   await sendEmail({ to: user.email, ...welcomeEmail({ name: user.name }) });
+// renderEmail() is a plain inline-styled shell — email clients drop <style>/<link>, so style inline.
+// renderEmail() auto-escapes its heading/body/cta/footer, so pass RAW values (don't escapeHtml() them
+// first — that double-escapes). escapeHtml() is only for when you hand-build an html string yourself.
+
+import {
+  formatCustomerDocumentDate,
+  localizedInvoicePaymentTerms,
+  localizedPaymentInstructionText,
+  localizedPaymentMethodLabel,
+} from '@/lib/business/document-language';
+import {
+  formatProDate,
+  HOLIDAY_DEAL_COPY,
+  isHolidayDealAvailable,
+  PRO_CANONICAL_ORIGIN,
+} from '@/lib/business/pro';
+import type { DocumentLanguage } from '@/lib/contracts/document-language';
+
+/** Subject + rendered bodies — spread into sendEmail({ to, ... }). */
+export interface EmailContent {
+  subject: string;
+  html: string;
+  text?: string;
+}
+
+export interface RenderEmailOptions {
+  heading: string;
+  /** Body paragraphs (plain text; escaped for you). */
+  body: string[];
+  /** Optional call-to-action button. */
+  cta?: { label: string; url: string };
+  extraCtas?: Array<{ label: string; url: string }>;
+  /** Optional footer line under the divider. */
+  footer?: string;
+  /** Optional links shown in the footer and repeated in plain text. */
+  footerLinks?: Array<{ label: string; url: string }>;
+}
+
+/** Escape a value for safe interpolation into an HTML attribute or text node. */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Wrap content in a minimal, inline-styled email shell. Restyle to match the brand. */
+export function renderEmail(options: RenderEmailOptions): { html: string; text: string } {
+  const paragraphs = options.body
+    .map(
+      (line) =>
+        `<p style="margin:0 0 16px;color:#333333;font-size:15px;line-height:1.6;">${escapeHtml(line)}</p>`,
+    )
+    .join('');
+  const buttons = [options.cta, ...(options.extraCtas ?? [])].filter(
+    (value): value is { label: string; url: string } => Boolean(value),
+  );
+  const button = buttons.length
+    ? `<div style="margin:24px 0 0;">${buttons
+        .map(
+          (cta) =>
+            `<p style="margin:0 0 10px;"><a href="${escapeHtml(cta.url)}" style="display:inline-block;padding:10px 20px;background:#111111;color:#ffffff;text-decoration:none;font-size:15px;">${escapeHtml(cta.label)}</a></p>`,
+        )
+        .join('')}</div>`
+    : '';
+  const footerLinks = options.footerLinks?.length
+    ? `<p style="margin:8px 0 0;">${options.footerLinks
+        .map(
+          (link) =>
+            `<a href="${escapeHtml(link.url)}" style="color:#777777;text-decoration:underline;">${escapeHtml(link.label)}</a>`,
+        )
+        .join(' <span aria-hidden="true">·</span> ')}</p>`
+    : '';
+  const hasFooterContent = Boolean(options.footer || options.footerLinks?.length);
+  const footer = hasFooterContent
+    ? `<div style="margin-top:24px;padding-top:16px;border-top:1px solid #e5e5e5;color:#999999;font-size:12px;">${options.footer ? escapeHtml(options.footer) : ''}${footerLinks}</div>`
+    : '';
+  const html = [
+    '<div style="max-width:560px;margin:0 auto;padding:24px;font-family:Arial,Helvetica,sans-serif;">',
+    `<h1 style="margin:0 0 16px;color:#111111;font-size:22px;">${escapeHtml(options.heading)}</h1>`,
+    paragraphs,
+    button,
+    footer,
+    '</div>',
+  ].join('');
+  const text = [
+    options.heading,
+    '',
+    ...options.body,
+    ...(buttons.length ? ['', ...buttons.map((cta) => `${cta.label}: ${cta.url}`)] : []),
+    ...(hasFooterContent
+      ? [
+          '',
+          ...(options.footer ? [options.footer] : []),
+          ...(options.footerLinks ?? []).map((link) => `${link.label}: ${link.url}`),
+        ]
+      : []),
+  ].join('\n');
+  return { html, text };
+}
+
+// ─── Example templates — edit / add / remove to fit the app ───
+
+/** Welcome email for a new signup. */
+export function welcomeEmail(input: { name: string; ctaUrl?: string }): EmailContent {
+  const { html, text } = renderEmail({
+    heading: `Welcome to PaidQuick, ${input.name}!`,
+    body: [
+      'Your PaidQuick account is ready. Keep invoices simple and spend more time on the work that pays you.',
+    ],
+    cta: input.ctaUrl ? { label: 'Open PaidQuick', url: input.ctaUrl } : undefined,
+    footer: 'You received this because you created a PaidQuick account.',
+    footerLinks: [
+      { label: 'PaidQuick home', url: 'https://www.paidquickapp.com/' },
+      { label: 'Privacy', url: 'https://www.paidquickapp.com/privacy' },
+      { label: 'Terms', url: 'https://www.paidquickapp.com/terms' },
+    ],
+  });
+  return { subject: 'Welcome to PaidQuick!', html, text };
+}
+
+/** Verification email for the Better Auth signup and resend flows. */
+export function verificationEmail(input: { name: string; verificationUrl: string }): EmailContent {
+  const { html, text } = renderEmail({
+    heading: `Verify your PaidQuick email, ${input.name}`,
+    body: [
+      'Please verify your email address to finish setting up your PaidQuick account.',
+      'This link is personal to you and will expire for your security.',
+    ],
+    cta: { label: 'Verify email address', url: input.verificationUrl },
+    footer: 'You received this because you created a PaidQuick account.',
+    footerLinks: [
+      { label: 'PaidQuick home', url: 'https://www.paidquickapp.com/' },
+      { label: 'Privacy', url: 'https://www.paidquickapp.com/privacy' },
+      { label: 'Terms', url: 'https://www.paidquickapp.com/terms' },
+    ],
+  });
+  return { subject: 'Verify your PaidQuick email', html, text };
+}
+
+/** Single-use password reset email sent by Better Auth's reset flow. */
+export function passwordResetEmail(input: { name: string; resetUrl: string }): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'Reset your PaidQuick password',
+    body: [
+      `Hi ${input.name},`,
+      'Use the button below to choose a new password for your PaidQuick account.',
+      'This link expires in one hour and can be used only once.',
+    ],
+    cta: { label: 'Reset your PaidQuick password', url: input.resetUrl },
+    footer: 'You received this because a password reset was requested for a PaidQuick account.',
+  });
+  return { subject: 'Reset your PaidQuick password', html, text };
+}
+
+/** Generic notification email. */
+export function notificationEmail(input: {
+  subject: string;
+  title: string;
+  lines: string[];
+  cta?: { label: string; url: string };
+}): EmailContent {
+  const { html, text } = renderEmail({ heading: input.title, body: input.lines, cta: input.cta });
+  return { subject: input.subject, html, text };
+}
+
+export function proTrialTwoDaysLeftEmail(input: { endsAt: Date }): EmailContent {
+  const endDate = formatProDate(input.endsAt) ?? 'in two days';
+  const { html, text } = renderEmail({
+    heading: 'Two days left in your PaidQuick Pro trial',
+    body: [
+      `Your 7-day free trial ends ${endDate}. Pro features stay active for two more days. No card was needed to start.`,
+      isHolidayDealAvailable()
+        ? HOLIDAY_DEAL_COPY
+        : 'After 7 days, Pro pauses unless you choose $9/month or $90/year. Your account data stays saved and Free features continue.',
+      'PaidQuick never processes or holds payments from your clients. Invoice payment options connect to your own Venmo, Cash App, PayPal, or Zelle account.',
+    ],
+    cta: { label: 'Review Pro plans', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
+  });
+  return { subject: '2 days left in your PaidQuick Pro trial', html, text };
+}
+
+export function proTrialDayOneEmail(input: { name: string }): EmailContent {
+  const { html, text } = renderEmail({
+    heading: `Welcome to your PaidQuick Pro trial, ${input.name}`,
+    body: [
+      'Your 7-day free trial is underway, and no card was needed to start. Add one of your payment destinations, save a client, and send your first estimate.',
+      'Your trial includes 10 estimate or invoice sends and 20 reminders. Verify your email before sending client-facing messages.',
+      'PaidQuick never processes or holds payments. Clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
+    ],
+    cta: { label: 'Open your checklist', url: `${PRO_CANONICAL_ORIGIN}/dashboard` },
+    extraCtas: [
+      { label: 'Read the PaidQuick help guide', url: `${PRO_CANONICAL_ORIGIN}/help#trial-setup` },
+    ],
+  });
+  return { subject: 'Your first day with PaidQuick Pro', html, text };
+}
+
+export function proTrialDayThreeEmail(): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'A PaidQuick Pro tip for day three',
+    body: [
+      'Add the payment destination you want clients to use before you send an invoice. The hosted invoice then shows the payment options you chose.',
+      'Your 7-day free trial includes 10 estimate or invoice sends and 20 reminders, with no card needed to start. You can check what remains in your dashboard.',
+      'PaidQuick never processes or holds payments. Clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
+    ],
+    cta: { label: 'Review your payment settings', url: `${PRO_CANONICAL_ORIGIN}/dashboard` },
+    extraCtas: [{ label: 'Read the PaidQuick help guide', url: `${PRO_CANONICAL_ORIGIN}/help` }],
+  });
+  return { subject: 'A PaidQuick Pro tip for day three', html, text };
+}
+
+export function proTrialEndedEmail(): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'Your PaidQuick Pro trial has ended',
+    body: [
+      'Your 7-day free trial has ended. No card was needed to start, and Pro features are paused until you choose a plan.',
+      isHolidayDealAvailable()
+        ? HOLIDAY_DEAL_COPY
+        : 'Your account data is retained, and Free features continue working. Choose $9/month or $90/year whenever you want to resume Pro. The $90/year plan gives you two months free compared with monthly billing.',
+      'PaidQuick never processes or holds payments from your clients. Invoice payment options connect to your own Venmo, Cash App, PayPal, or Zelle account.',
+    ],
+    cta: { label: 'Choose a Pro plan', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
+  });
+  return { subject: 'Your PaidQuick Pro trial ended — add a plan', html, text };
+}
+
+export function proHolidayAnnualRenewalEmail(input: { renewalAt: Date }): EmailContent {
+  const renewalDate = formatProDate(input.renewalAt) ?? 'in 7 days';
+  const { html, text } = renderEmail({
+    heading: 'Your PaidQuick Pro one-time year ends in 7 days',
+    body: [
+      `Your Holiday Deal one-time Pro year ends on ${renewalDate}. It does not renew automatically.`,
+      'If you choose to continue after that date, the regular Pro subscription is $90/year.',
+      'Review or choose a plan in the PaidQuick billing portal.',
+    ],
+    cta: { label: 'Manage your subscription', url: `${PRO_CANONICAL_ORIGIN}/pro` },
+  });
+  return { subject: 'PaidQuick Pro one-time year ends in 7 days', html, text };
+}
+
+export function proHolidayAnnualAccessReminderEmail(input: {
+  accessEndsAt: Date;
+  daysBeforeEnd: 30 | 7;
+}): EmailContent {
+  const endDate = formatProDate(input.accessEndsAt) ?? 'the scheduled end date';
+  const daysLabel = `${input.daysBeforeEnd} days`;
+  const { html, text } = renderEmail({
+    heading: `Your PaidQuick Pro access ends in ${daysLabel}`,
+    body: [
+      `Your Holiday annual Pro access ends on ${endDate}.`,
+      'Choose the regular $90/year plan if you want Pro to continue after that date.',
+      'This reminder does not charge you. The Holiday annual purchase does not renew automatically.',
+    ],
+    cta: {
+      label: 'Continue with $90/year',
+      url: `${PRO_CANONICAL_ORIGIN}/pro?plan=annual&continuation=holiday`,
+    },
+  });
+  return {
+    subject: `Your PaidQuick Pro access ends in ${daysLabel}`,
+    html,
+    text,
+  };
+}
+
+/** Owner-only alert for an account signup or a verified guest invoice lead. */
+export function ownerLeadAlertEmail(input: {
+  email: string;
+  occurredAt: Date;
+  status: 'account' | 'guest';
+  consent: 'opted_in' | 'opted_out' | 'not_opted_in';
+}): EmailContent {
+  const occurredAtUtc = input.occurredAt.toISOString();
+  const statusLabel = input.status === 'account' ? 'Account' : 'Guest';
+  const consentLabel = {
+    opted_in: 'Opted in',
+    opted_out: 'Opted out',
+    not_opted_in: 'Not opted in',
+  }[input.consent];
+  const { html, text } = renderEmail({
+    heading: 'New PaidQuick lead',
+    body: [
+      `Email: ${input.email}`,
+      `UTC date: ${occurredAtUtc}`,
+      `Status: ${statusLabel}`,
+      `Marketing opt-in: ${consentLabel}`,
+    ],
+    footer: 'Owner-only alert. No message was sent to the lead by this alert path.',
+  });
+  return { subject: `New PaidQuick ${input.status} lead`, html, text };
+}
+
+function formatCents(cents: number, currency = 'USD'): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
+}
+
+function paymentActionLabel(
+  method: { key: string; label: string },
+  amountCents: number,
+  currency: string,
+  language: DocumentLanguage,
+): string {
+  if (method.key === 'cashApp') {
+    const amount = formatCents(amountCents, currency).replace(/\.00$/, '');
+    return language === 'es' ? `Pagar ${amount} con Cash App` : `Pay ${amount} with Cash App`;
+  }
+  return language === 'es'
+    ? `Pagar con ${localizedPaymentMethodLabel(method.label, language)}`
+    : `Pay with ${method.label}`;
+}
+
+/** Invoice delivery email with hosted invoice and PDF download links. */
+export function invoiceEmail(input: {
+  senderName: string;
+  clientName: string;
+  invoiceNumber: string;
+  amountCents: number;
+  dueDate: string;
+  paymentTermsLabel?: string;
+  hostedUrl: string;
+  pdfUrl: string;
+  portalUrl?: string;
+  methods?: Array<{
+    key: string;
+    label: string;
+    value: string;
+    actionUrl: string | null;
+    prefillNote: string;
+  }>;
+  paymentAmountCents?: number;
+  currency?: string;
+  paymentRequest?: { kind: 'deposit' | 'partial'; amountCents: number } | null;
+  recurring?: boolean;
+  trialAttribution?: boolean;
+  language?: DocumentLanguage;
+}): EmailContent {
+  const language = input.language ?? 'en';
+  const spanish = language === 'es';
+  const methods = (input.methods ?? [])
+    .filter((method) => method.value.trim())
+    .map((method) => ({
+      ...method,
+      label: localizedPaymentMethodLabel(method.label, language),
+      prefillNote: localizedPaymentInstructionText(method.prefillNote, language),
+    }));
+  const methodLines = methods.map((method) => {
+    const invoiceReference =
+      method.key === 'cashApp'
+        ? spanish
+          ? ` Incluya la factura ${input.invoiceNumber} en la nota del pago.`
+          : ` Use invoice ${input.invoiceNumber} in the payment note.`
+        : '';
+    return `${method.label}: ${method.value} (${method.prefillNote})${invoiceReference}`;
+  });
+  const dueDate = formatCustomerDocumentDate(input.dueDate, language);
+  const paymentTerms = input.paymentTermsLabel
+    ? localizedInvoicePaymentTerms(input.paymentTermsLabel, language)
+    : '';
+  const { html, text } = renderEmail({
+    heading: spanish
+      ? `${input.senderName} le envió una factura`
+      : `${input.senderName} sent you an invoice`,
+    body: [
+      spanish ? `Hola ${input.clientName}:` : `Hi ${input.clientName},`,
+      spanish
+        ? `${input.senderName} le envió la factura ${input.invoiceNumber} por ${formatCents(input.amountCents)}${paymentTerms ? ` (${paymentTerms})` : ''}, con fecha de vencimiento ${dueDate}.`
+        : `${input.senderName} sent invoice ${input.invoiceNumber} for ${formatCents(input.amountCents)}, ${paymentTerms ? `${paymentTerms}, ` : ''}due ${dueDate}.`,
+      ...(input.paymentRequest
+        ? [
+            spanish
+              ? `El ${input.paymentRequest.kind === 'deposit' ? 'depósito' : 'pago parcial'} solicitado es de ${formatCents(input.paymentRequest.amountCents)}.`
+              : `The requested ${input.paymentRequest.kind === 'deposit' ? 'deposit' : 'partial payment'} is ${formatCents(input.paymentRequest.amountCents)}.`,
+          ]
+        : []),
+      ...(input.recurring
+        ? [
+            spanish
+              ? 'Esta factura forma parte de un calendario de pagos recurrentes.'
+              : 'This is part of a recurring retainer schedule.',
+          ]
+        : []),
+      spanish
+        ? 'Revise la factura en el enlace seguro de abajo. Pague mediante el proveedor o las instrucciones que eligió quien la envía y luego seleccione “Ya pagué” en la factura para que pueda confirmar el pago. PaidQuick no procesa ni retiene pagos. El dinero va directamente al profesional mediante el proveedor seleccionado por quien envía la factura.'
+        : 'Review the invoice using the secure hosted link below. Pay through the sender’s chosen provider or instructions, then use “I’ve paid” on the hosted invoice so the sender can confirm it. PaidQuick does not process or verify external payments. Money goes directly to the freelancer through the sender’s selected provider. PaidQuick never holds or touches it.',
+      ...(input.portalUrl
+        ? [
+            spanish
+              ? 'Use su portal privado de facturas para ver esta factura y las futuras que se envíen a este correo.'
+              : 'Use your private client invoice portal to see this invoice and future invoices sent to this email address.',
+          ]
+        : []),
+      ...(methodLines.length
+        ? [spanish ? 'Métodos de pago disponibles:' : 'Available payment methods:', ...methodLines]
+        : []),
+    ],
+    cta: { label: spanish ? 'Ver factura' : 'View invoice', url: input.hostedUrl },
+    extraCtas: methods
+      .map((method) => ({
+        label: method.actionUrl
+          ? paymentActionLabel(
+              method,
+              input.paymentAmountCents ?? input.amountCents,
+              input.currency ?? 'USD',
+              language,
+            )
+          : spanish
+            ? `Ver instrucciones de ${method.label}`
+            : `View ${method.label} instructions`,
+        url: method.actionUrl ?? `${input.hostedUrl}#payment-method-${method.key}`,
+      }))
+      .concat(
+        [{ label: spanish ? 'Descargar PDF' : 'Download PDF', url: input.pdfUrl }],
+        input.portalUrl
+          ? [
+              {
+                label: spanish ? 'Abrir portal de facturas' : 'Open client invoice portal',
+                url: input.portalUrl,
+              },
+            ]
+          : [],
+      ),
+    footer: input.trialAttribution
+      ? spanish
+        ? 'Enviado con PaidQuick'
+        : 'Sent with PaidQuick'
+      : spanish
+        ? 'Esta factura se preparó con PaidQuick y se envió en nombre de quien la emite.'
+        : 'This invoice was prepared with PaidQuick and sent on behalf of the sender.',
+  });
+  return {
+    subject: spanish
+      ? `${input.senderName} le envió la factura ${input.invoiceNumber}`
+      : `${input.senderName} sent invoice ${input.invoiceNumber}`,
+    html,
+    text,
+  };
+}
+
+/** Secure client review email for a Pro estimate. */
+export function estimateEmail(input: {
+  senderName: string;
+  clientName: string;
+  estimateNumber: string;
+  amountCents: number;
+  depositCents: number | null;
+  reviewUrl: string;
+  trialAttribution?: boolean;
+  language?: DocumentLanguage;
+}): EmailContent {
+  const spanish = input.language === 'es';
+  const { html, text } = renderEmail({
+    heading: spanish
+      ? `${input.senderName} le envió una cotización`
+      : `${input.senderName} sent you an estimate`,
+    body: [
+      spanish ? `Hola ${input.clientName}:` : `Hi ${input.clientName},`,
+      spanish
+        ? `${input.senderName} le envió la cotización ${input.estimateNumber} por ${formatCents(input.amountCents)}.`
+        : `${input.senderName} sent estimate ${input.estimateNumber} for ${formatCents(input.amountCents)}.`,
+      spanish
+        ? 'Revise la cotización en el enlace seguro de abajo. Puede aprobarla o rechazarla desde la página, sin crear una cuenta ni realizar un pago para enviar su decisión.'
+        : 'Review the estimate using the secure link below. Approve or reject it from the hosted page; no client account or payment is needed to submit your decision.',
+      ...(input.depositCents !== null
+        ? [
+            spanish
+              ? 'Si se solicita un depósito, el pago va directamente al profesional mediante el proveedor seleccionado. PaidQuick no procesa ni retiene pagos.'
+              : 'If a deposit is requested, it goes directly to the freelancer through the selected provider. PaidQuick never holds or touches the money.',
+          ]
+        : []),
+    ],
+    cta: { label: spanish ? 'Revisar cotización' : 'Review estimate', url: input.reviewUrl },
+    footer: input.trialAttribution
+      ? spanish
+        ? 'Enviado con PaidQuick'
+        : 'Sent with PaidQuick'
+      : spanish
+        ? 'Esta cotización se preparó con PaidQuick y se envió en nombre de quien la emite.'
+        : 'This estimate was prepared with PaidQuick and sent on behalf of the sender.',
+  });
+  return {
+    subject: spanish
+      ? `${input.senderName} le envió la cotización ${input.estimateNumber}`
+      : `${input.senderName} sent estimate ${input.estimateNumber}`,
+    html,
+    text,
+  };
+}
+
+type InvoiceReminderKind = 'before_due_3' | 'due' | 'overdue_3' | 'overdue_7' | 'overdue_14';
+
+function reminderStatusLine(kind: InvoiceReminderKind, language: DocumentLanguage): string {
+  if (language === 'es') {
+    switch (kind) {
+      case 'before_due_3':
+        return 'La factura vence en 3 días.';
+      case 'due':
+        return 'Este es un recordatorio: la factura vence hoy.';
+      case 'overdue_3':
+        return 'La factura tiene 3 días de atraso. Revise el saldo cuando pueda.';
+      case 'overdue_7':
+        return 'La factura tiene 7 días de atraso. Revise el saldo a la brevedad.';
+      case 'overdue_14':
+        return 'La factura tiene 14 días de atraso. Revise el saldo o comuníquese con quien la emitió si tiene preguntas.';
+    }
+  }
+  switch (kind) {
+    case 'before_due_3':
+      return 'Your invoice is due in 3 days.';
+    case 'due':
+      return 'This is a reminder that the invoice is due today.';
+    case 'overdue_3':
+      return 'This invoice is 3 days overdue. Please review the balance when you can.';
+    case 'overdue_7':
+      return 'This invoice is 7 days overdue. Please review the balance at your earliest convenience.';
+    case 'overdue_14':
+      return 'This invoice is 14 days overdue. Please review the balance or contact the sender if you have questions.';
+  }
+}
+
+/** Configurable reminder email with a system context block that is always retained. */
+export function invoiceReminderEmail(input: {
+  kind: InvoiceReminderKind;
+  senderName: string;
+  clientName: string;
+  invoiceNumber: string;
+  amountCents: number;
+  currency?: string;
+  dueDate: string;
+  hostedUrl: string;
+  optOutUrl: string;
+  subjectTemplate: string;
+  bodyTemplate: string;
+  trialAttribution?: boolean;
+  language?: DocumentLanguage;
+}): EmailContent {
+  const language = input.language ?? 'en';
+  const spanish = language === 'es';
+  const customLines = input.bodyTemplate
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      if (!spanish) return line;
+      const defaultBody =
+        /^This is a friendly reminder about invoice (.+) for (.+), due (.+)\.$/.exec(line);
+      return defaultBody
+        ? `Este es un recordatorio cordial sobre la factura ${defaultBody[1]} por ${defaultBody[2]}, con vencimiento el ${formatCustomerDocumentDate(defaultBody[3] ?? '', language)}.`
+        : line;
+    });
+  const statusLine = reminderStatusLine(input.kind, language);
+  const dueDate = formatCustomerDocumentDate(input.dueDate, language);
+  const defaultSubject = /^Reminder: invoice (.+) is due (.+)$/.exec(input.subjectTemplate);
+  const subject =
+    spanish && defaultSubject
+      ? `Recordatorio: la factura ${defaultSubject[1]} vence el ${formatCustomerDocumentDate(defaultSubject[2] ?? '', language)}`
+      : input.subjectTemplate;
+  const { html, text } = renderEmail({
+    heading: statusLine,
+    body: [
+      spanish ? `Hola ${input.clientName}:` : `Hi ${input.clientName},`,
+      statusLine,
+      ...customLines,
+      spanish
+        ? `${input.senderName} le da seguimiento a la factura ${input.invoiceNumber}, con un saldo pendiente de ${formatCents(input.amountCents, input.currency)} y vencimiento el ${dueDate}.`
+        : `${input.senderName} is following up on invoice ${input.invoiceNumber} with a current remaining balance of ${formatCents(input.amountCents, input.currency)}, due ${dueDate}.`,
+      spanish
+        ? 'Use el enlace seguro de la factura para revisar los datos y las instrucciones de pago. El dinero va directamente al profesional mediante el proveedor elegido. PaidQuick no procesa ni retiene pagos.'
+        : 'Please use the secure hosted invoice link below to review the invoice and payment instructions. Money goes directly to the freelancer through their chosen provider. PaidQuick never holds or touches it.',
+    ],
+    cta: { label: spanish ? 'Ver factura' : 'View hosted invoice', url: input.hostedUrl },
+    footer: input.trialAttribution
+      ? spanish
+        ? 'Enviado con PaidQuick'
+        : 'Sent with PaidQuick'
+      : spanish
+        ? 'PaidQuick envió este recordatorio en nombre de quien emite la factura.'
+        : 'This reminder was sent by PaidQuick on behalf of the invoice sender.',
+    footerLinks: [
+      {
+        label: spanish
+          ? 'Cancelar los recordatorios automáticos de esta factura'
+          : 'Unsubscribe from automatic reminders for this invoice',
+        url: input.optOutUrl,
+      },
+    ],
+  });
+  return { subject, html, text };
+}
+
+/** One-time reminder with the invoice's current unpaid balance. */
+export function manualInvoiceReminderEmail(input: {
+  senderName: string;
+  clientName: string;
+  invoiceNumber: string;
+  remainingCents: number;
+  currency: string;
+  hostedUrl: string;
+  trialAttribution?: boolean;
+  language?: DocumentLanguage;
+}): EmailContent {
+  const remaining = formatCents(input.remainingCents, input.currency);
+  const spanish = input.language === 'es';
+  const { html, text } = renderEmail({
+    heading: spanish
+      ? `Recordatorio sobre la factura ${input.invoiceNumber}`
+      : `A reminder about invoice ${input.invoiceNumber}`,
+    body: [
+      spanish ? `Hola ${input.clientName}:` : `Hi ${input.clientName},`,
+      spanish
+        ? `Este es un recordatorio cordial de ${input.senderName} sobre la factura ${input.invoiceNumber}. El saldo pendiente es ${remaining}.`
+        : `This is a friendly reminder from ${input.senderName} about invoice ${input.invoiceNumber}. The current remaining balance is ${remaining}.`,
+      spanish
+        ? 'Use el enlace seguro de la factura para revisar el saldo y las opciones de pago. PaidQuick no procesa ni retiene pagos.'
+        : 'Use the secure hosted invoice link below to review the balance and payment options.',
+    ],
+    cta: {
+      label: spanish ? 'Revisar y pagar la factura' : 'Review and pay invoice',
+      url: input.hostedUrl,
+    },
+    footer: input.trialAttribution
+      ? spanish
+        ? 'Enviado con PaidQuick'
+        : 'Sent with PaidQuick'
+      : spanish
+        ? 'PaidQuick envió este recordatorio en nombre de quien emite la factura.'
+        : 'This reminder was sent by PaidQuick on behalf of the invoice sender.',
+  });
+  return {
+    subject: spanish
+      ? `Recordatorio: la factura ${input.invoiceNumber} tiene un saldo pendiente`
+      : `Reminder: invoice ${input.invoiceNumber} has a remaining balance`,
+    html,
+    text,
+  };
+}
+
+export function paymentReportedEmail(input: {
+  senderName: string;
+  clientName: string;
+  invoiceNumber: string;
+  amountCents: number;
+  currency?: string;
+  method: string;
+  dashboardUrl: string;
+}): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'Payment reported for your invoice',
+    body: [
+      `${input.clientName} reported ${formatCents(input.amountCents, input.currency)} paid for invoice ${input.invoiceNumber} using ${input.method}.`,
+      'This is a client report, not provider verification. The money goes directly to the freelancer through the chosen provider; PaidQuick never holds or touches it. Review the payment through your chosen provider before confirming it in PaidQuick.',
+    ],
+    cta: { label: 'Review and confirm payment', url: input.dashboardUrl },
+    footer: `You received this notification for ${input.senderName}.`,
+  });
+  return { subject: `Payment reported for invoice ${input.invoiceNumber}`, html, text };
+}
+
+export function estimateDepositReportedEmail(input: {
+  senderName: string;
+  clientName: string;
+  estimateNumber: string;
+  amountCents: number;
+  currency?: string;
+  method: string;
+  dashboardUrl: string;
+}): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'Estimate deposit reported',
+    body: [
+      `${input.clientName} reported ${formatCents(input.amountCents, input.currency)} paid toward estimate ${input.estimateNumber} using ${input.method}.`,
+      'This is a client report, not provider verification. The money goes directly to the freelancer through the chosen provider; PaidQuick never holds or touches it. Review the payment through your chosen provider before confirming it in PaidQuick.',
+    ],
+    cta: { label: 'Review and confirm deposit', url: input.dashboardUrl },
+    footer: `You received this notification for ${input.senderName}.`,
+  });
+  return {
+    subject: `Deposit reported for estimate ${input.estimateNumber}`,
+    html,
+    text,
+  };
+}
+
+export function paidReceiptEmail(input: {
+  clientName: string;
+  senderName: string;
+  invoiceNumber: string;
+  amountCents: number;
+  hostedUrl: string;
+  portalUrl?: string;
+}): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'Payment received',
+    body: [
+      `Hi ${input.clientName},`,
+      `Your payment of ${formatCents(input.amountCents)} for invoice ${input.invoiceNumber} went directly to ${input.senderName}. PaidQuick never holds or touches the money.`,
+      'Keep this receipt for your records. You can revisit the hosted invoice for the current balance.',
+    ],
+    cta: { label: 'View hosted invoice', url: input.hostedUrl },
+    extraCtas: input.portalUrl
+      ? [{ label: 'Open client invoice portal', url: input.portalUrl }]
+      : undefined,
+    footer: 'This receipt was sent by PaidQuick on behalf of the invoice sender.',
+  });
+  return { subject: `Payment received for invoice ${input.invoiceNumber}`, html, text };
+}
+
+export function youGotPaidEmail(input: {
+  senderName: string;
+  clientName: string;
+  invoiceNumber: string;
+  amountCents: number;
+  dashboardUrl: string;
+}): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'You got paid',
+    body: [
+      `A payment of ${formatCents(input.amountCents)} from ${input.clientName} was recorded for invoice ${input.invoiceNumber}.`,
+      'The money goes directly to the freelancer through the chosen provider. PaidQuick never holds or touches it. PaidQuick keeps the invoice payment status available in your Pro dashboard.',
+    ],
+    cta: { label: 'Open payment activity', url: input.dashboardUrl },
+    footer: `You received this notification for ${input.senderName}.`,
+  });
+  return { subject: `You got paid on invoice ${input.invoiceNumber}`, html, text };
+}

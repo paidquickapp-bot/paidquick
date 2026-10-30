@@ -1,0 +1,12 @@
+// @polsia:user-owned — reusable Pro invoice line items.
+model SavedInvoiceService {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String
+  rateCents   Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, createdAt])
+}
