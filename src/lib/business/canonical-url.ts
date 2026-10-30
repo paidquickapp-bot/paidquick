@@ -1,6 +1,9 @@
 // @polsia:user-owned — canonical public URL builder for PaidQuick links.
 
-export const CANONICAL_ORIGIN = 'https://www.paidquickapp.com' as const;
+// NEXT_PUBLIC_CANONICAL_ORIGIN lets a test deployment build links to itself.
+export const CANONICAL_ORIGIN: string = (
+  process.env.NEXT_PUBLIC_CANONICAL_ORIGIN?.trim() || 'https://www.paidquickapp.com'
+).replace(/\/+$/, '');
 
 export type HostedInvoicePathKind = 'page' | 'pdf';
 

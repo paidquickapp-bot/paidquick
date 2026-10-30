@@ -1,11 +1,10 @@
-// @polsia:framework-owned - DO NOT EDIT. Code installed by polsia/modules/stripe-billing@0.7.0. Drift = commit rejected.
+// PaidQuick-owned Stripe billing client (replaces the Polsia billing proxy).
 //
-// Server-only Polsia billing helpers. No Stripe SDK, no Stripe secrets in the
-// app — checkout, customer portal, verify, and payment events go through the proxy.
-// Full usage guide in AGENT.md.
+// Talks to the Stripe REST API directly with the owner's STRIPE_SECRET_KEY.
+// The exported function names and return shapes are unchanged from the
+// previous proxy client, so every caller keeps working as before.
 
 import 'server-only';
-import { env } from '@/lib/env';
 import {
   type CheckoutSessionResult,
   type CheckoutVerificationResult,
@@ -30,26 +29,21 @@ export class StripeBillingConfigurationError extends Error {
   }
 }
 
-// Runtime payments not enabled for this company. Surface this — NEVER fall back
-// to a raw Stripe SDK integration or a hardcoded Stripe URL.
 export class StripeBillingNotEnabledError extends Error {
-  constructor(
-    message = 'Runtime payments are not enabled for this app yet. Ask the owner to finish Stripe onboarding on the Polsia dashboard Payments page, or contact Polsia support.',
-  ) {
+  constructor(message = 'Online payments are not enabled for this app yet.') {
     super(message);
     this.name = 'StripeBillingNotEnabledError';
   }
 }
 
-// Owner hasn't finished Stripe onboarding. Surface to the owner — not an app bug.
 export class StripeBillingOnboardingError extends Error {
   readonly code: 'stripe_not_configured' | 'stripe_not_onboarded';
 
   constructor(code: 'stripe_not_configured' | 'stripe_not_onboarded') {
     super(
       code === 'stripe_not_configured'
-        ? 'Stripe is not set up for this business yet. The owner must connect Stripe from the Polsia dashboard Payments page.'
-        : 'Stripe onboarding is incomplete for this business. The owner must finish onboarding from the Polsia dashboard Payments page before payments can be accepted.',
+        ? 'Stripe is not set up for this business yet.'
+        : 'Stripe onboarding is incomplete for this business.',
     );
     this.name = 'StripeBillingOnboardingError';
     this.code = code;
@@ -71,262 +65,434 @@ export interface ListPaymentEventsInput {
   limit?: number;
 }
 
-function polsiaApiBaseUrl() {
-  return env.POLSIA_API_BASE_URL.replace(/\/+$/, '');
-}
+const STRIPE_API = 'https://api.stripe.com/v1';
 
-function polsiaApiKey() {
-  const key = env.POLSIA_API_KEY ?? env.POLSIA_API_TOKEN;
+function stripeSecretKey(): string {
+  const key = process.env.STRIPE_SECRET_KEY?.trim();
   if (!key) {
     throw new StripeBillingConfigurationError(
-      'POLSIA_API_KEY is missing. Polsia injects it into deployed apps; local dev must set it manually.',
+      'STRIPE_SECRET_KEY is missing. Add it in the hosting environment settings.',
     );
   }
   return key;
 }
 
-function buildUrl(path: string, searchParams: Record<string, string> = {}) {
-  const base = polsiaApiBaseUrl();
-  const url = new URL(`${base}${path.startsWith('/') ? path : `/${path}`}`);
-  for (const [key, value] of Object.entries(searchParams)) {
-    url.searchParams.set(key, value);
-  }
-  return url;
+type FormValue = string | number | boolean | null | undefined | FormObject | FormValue[];
+interface FormObject {
+  [key: string]: FormValue;
 }
 
-function throwTypedError(status: number, body: unknown): never {
-  const detail =
-    body && typeof body === 'object' && 'error' in body
-      ? String((body as { error: unknown }).error)
-      : '';
-  if (status === 404 && detail === 'not_enabled') {
-    throw new StripeBillingNotEnabledError();
-  }
-  if (status === 409 && (detail === 'stripe_not_configured' || detail === 'stripe_not_onboarded')) {
-    throw new StripeBillingOnboardingError(detail);
-  }
-  throw new Error(`Polsia billing API request failed: ${status} ${detail}`.trim());
+/** Stripe-style bracketed form encoding: a[b][0][c]=1 */
+export function encodeStripeForm(input: FormObject): string {
+  const parts: string[] = [];
+  const walk = (prefix: string, value: FormValue) => {
+    if (value === undefined || value === null) return;
+    if (Array.isArray(value)) {
+      for (const [index, item] of value.entries()) walk(`${prefix}[${index}]`, item);
+      return;
+    }
+    if (typeof value === 'object') {
+      for (const [key, nested] of Object.entries(value)) {
+        walk(prefix ? `${prefix}[${key}]` : key, nested);
+      }
+      return;
+    }
+    parts.push(`${encodeURIComponent(prefix)}=${encodeURIComponent(String(value))}`);
+  };
+  walk('', input);
+  return parts.join('&');
 }
 
-async function polsiaJson(
+async function stripeRequest<T>(
+  method: 'GET' | 'POST',
   path: string,
-  init: { method: 'GET' | 'POST'; searchParams?: Record<string, string>; body?: unknown },
-) {
-  const res = await fetch(buildUrl(path, init.searchParams ?? {}), {
-    method: init.method,
+  params: FormObject = {},
+): Promise<T> {
+  const encoded = encodeStripeForm(params);
+  const url =
+    method === 'GET' && encoded ? `${STRIPE_API}${path}?${encoded}` : `${STRIPE_API}${path}`;
+  const res = await fetch(url, {
+    method,
     headers: {
-      authorization: `Bearer ${polsiaApiKey()}`,
+      authorization: `Bearer ${stripeSecretKey()}`,
       accept: 'application/json',
-      ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
+      ...(method === 'POST' ? { 'content-type': 'application/x-www-form-urlencoded' } : {}),
     },
-    ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+    ...(method === 'POST' ? { body: encoded } : {}),
     cache: 'no-store',
+    signal: AbortSignal.timeout(30_000),
   });
-
-  const body = await res.json().catch(() => null);
-  if (!res.ok) {
-    throwTypedError(res.status, body);
+  const body = (await res.json().catch(() => null)) as
+    | (T & { error?: { message?: string; code?: string } })
+    | null;
+  if (!res.ok || !body) {
+    const detail = body?.error?.message ?? '';
+    throw new Error(`Stripe API request failed: ${res.status} ${detail}`.trim());
   }
   return body;
+}
+
+const toCents = (usd: number) => Math.round(usd * 100);
+const fromCents = (cents: number | null | undefined) =>
+  typeof cents === 'number' ? Math.round(cents) / 100 : null;
+
+interface StripeLineItem {
+  description?: string | null;
+  price?: { product?: string | { name?: string } | null } | null;
+}
+
+interface StripeCheckoutSession {
+  id: string;
+  url: string | null;
+  mode: 'payment' | 'subscription' | 'setup';
+  status: 'open' | 'complete' | 'expired' | null;
+  payment_status: 'paid' | 'unpaid' | 'no_payment_required';
+  amount_total: number | null;
+  created: number;
+  customer_email: string | null;
+  customer_details?: { email?: string | null } | null;
+  metadata?: Record<string, string> | null;
+  payment_intent?: string | { id: string } | null;
+  shipping_details?: {
+    name?: string | null;
+    address?: {
+      line1?: string | null;
+      line2?: string | null;
+      city?: string | null;
+      state?: string | null;
+      postal_code?: string | null;
+      country?: string | null;
+    } | null;
+  } | null;
+  line_items?: { data: StripeLineItem[] };
+}
+
+function sessionProductName(session: StripeCheckoutSession): string | null {
+  if (session.metadata?.pq_product_name) return session.metadata.pq_product_name;
+  const first = session.line_items?.data?.[0];
+  if (!first) return null;
+  if (first.description) return first.description;
+  const product = first.price?.product;
+  return product && typeof product === 'object' ? (product.name ?? null) : null;
+}
+
+function sessionEmail(session: StripeCheckoutSession): string | null {
+  return session.customer_details?.email ?? session.customer_email ?? null;
 }
 
 export async function verifyCheckoutSession(
   input: VerifyCheckoutSessionInput,
 ): Promise<CheckoutVerificationResult> {
-  const body = await polsiaJson('/api/company-payments/verify', {
-    method: 'GET',
-    searchParams: { session_id: input.sessionId },
+  let session: StripeCheckoutSession;
+  try {
+    session = await stripeRequest<StripeCheckoutSession>(
+      'GET',
+      `/checkout/sessions/${encodeURIComponent(input.sessionId)}`,
+      { expand: ['line_items.data.price.product'] },
+    );
+  } catch {
+    return checkoutVerificationResultSchema.parse({
+      verified: false,
+      error: 'Checkout session not found.',
+    });
+  }
+  const paid =
+    session.status === 'complete' &&
+    (session.payment_status === 'paid' || session.payment_status === 'no_payment_required');
+  if (!paid) {
+    return checkoutVerificationResultSchema.parse({
+      verified: false,
+      error: 'Payment has not completed.',
+    });
+  }
+  const gross = fromCents(session.amount_total) ?? 0;
+  const email = sessionEmail(session);
+  return checkoutVerificationResultSchema.parse({
+    verified: true,
+    payment: {
+      amount_usd: gross,
+      gross_amount_usd: gross,
+      customer_email: email,
+      product_name: sessionProductName(session),
+      paid_at: new Date(session.created * 1000).toISOString(),
+    },
   });
-  return checkoutVerificationResultSchema.parse(body);
 }
 
+interface StripeCustomer {
+  id: string;
+  email: string | null;
+}
+
+interface StripeSubscription {
+  id: string;
+  status: string;
+  created: number;
+  current_period_end?: number;
+  items?: {
+    data: Array<{
+      current_period_end?: number;
+      price?: { unit_amount?: number | null; recurring?: { interval?: string } | null } | null;
+    }>;
+  };
+  metadata?: Record<string, string> | null;
+}
+
+async function customersByEmail(email: string): Promise<StripeCustomer[]> {
+  const result = await stripeRequest<{ data: StripeCustomer[] }>('GET', '/customers', {
+    email,
+    limit: 20,
+  });
+  return result.data;
+}
+
+const STATUS_RANK: Record<string, number> = {
+  active: 0,
+  trialing: 1,
+  past_due: 2,
+  unpaid: 3,
+  paused: 4,
+  incomplete: 5,
+  canceled: 6,
+  incomplete_expired: 7,
+};
+
 /**
- * Subscription access verdict + state for one customer email. The platform
- * response is validated and returned AS-IS: `active` is the platform's access
- * verdict (true for `active` and `trialing` only) and `status` is Stripe's
- * subscription status passed through verbatim (`trialing`, `past_due`,
- * `unpaid`, `canceled`, `paused`, ... or `not_found`) — never remapped here.
- * Gate on `active`; render the subscriber's state from `status`. `plan`,
- * `monthly_amount`, `current_period_end` and `customer_email` are only present
- * while `active` is true.
+ * Access verdict + state for one customer email: `active` is true only for
+ * `active` and `trialing` subscriptions; `status` is Stripe's status verbatim,
+ * or `not_found` when the email has no subscription.
  */
 export async function getSubscriptionStatus(
   input: GetSubscriptionStatusInput,
 ): Promise<SubscriptionStatusResult> {
-  const body = await polsiaJson('/api/company-payments/subscription-status', {
-    method: 'GET',
-    searchParams: { email: input.email },
+  const email = input.email.trim();
+  if (!email) {
+    return subscriptionStatusResultSchema.parse({ active: false, error: 'email is required' });
+  }
+  const customers = await customersByEmail(email);
+  const subscriptions: StripeSubscription[] = [];
+  for (const customer of customers) {
+    const list = await stripeRequest<{ data: StripeSubscription[] }>('GET', '/subscriptions', {
+      customer: customer.id,
+      status: 'all',
+      limit: 20,
+    });
+    subscriptions.push(...list.data);
+  }
+  if (subscriptions.length === 0) {
+    return subscriptionStatusResultSchema.parse({ active: false, status: 'not_found' });
+  }
+  subscriptions.sort(
+    (a, b) =>
+      (STATUS_RANK[a.status] ?? 99) - (STATUS_RANK[b.status] ?? 99) || b.created - a.created,
+  );
+  const best = subscriptions[0] as StripeSubscription;
+  const active = best.status === 'active' || best.status === 'trialing';
+  if (!active) {
+    return subscriptionStatusResultSchema.parse({ active: false, status: best.status });
+  }
+  const item = best.items?.data?.[0];
+  const periodEnd = item?.current_period_end ?? best.current_period_end;
+  return subscriptionStatusResultSchema.parse({
+    active: true,
+    status: best.status,
+    plan: best.metadata?.pq_product_name ?? undefined,
+    monthly_amount: fromCents(item?.price?.unit_amount) ?? undefined,
+    current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+    customer_email: email,
   });
-  return subscriptionStatusResultSchema.parse(body);
 }
 
 /**
- * Runtime Stripe Checkout session → hosted checkout URL. Handles both:
- *   - one-time: a dynamic amount (`amountUsd`) or a cart (`lineItems`);
- *   - subscription: pass `recurring: { interval: 'month' | 'year' }` with
- *     `amountUsd` (the per-period price) — a recurring checkout, 20% per invoice.
- * Prices MUST be computed server-side — never trust an amount from the browser.
- * Put `?session_id={CHECKOUT_SESSION_ID}` in successUrl so the success page can
- * call verifyCheckoutSession. For subscription access control later, poll
- * getSubscriptionStatus({ email }).
+ * Stripe Checkout session → hosted checkout URL. One-time (amount or cart) or
+ * subscription (`recurring`). Amounts are computed server-side by callers.
  */
 export async function createCheckoutSession(
   input: CreateCheckoutSessionInput,
 ): Promise<CheckoutSessionResult> {
   const parsed = createCheckoutSessionInputSchema.parse(input);
-  const body = await polsiaJson('/api/v2/app-payments/checkout-session', {
-    method: 'POST',
-    body: {
-      ...(parsed.lineItems
-        ? {
-            line_items: parsed.lineItems.map((item) => ({
-              name: item.name,
-              amount: item.amountUsd,
-              ...(item.quantity !== undefined ? { quantity: item.quantity } : {}),
-            })),
-          }
-        : { amount: parsed.amountUsd }),
-      ...(parsed.name !== undefined ? { name: parsed.name } : {}),
-      ...(parsed.description !== undefined ? { description: parsed.description } : {}),
-      success_url: parsed.successUrl,
-      cancel_url: parsed.cancelUrl,
-      ...(parsed.customerEmail !== undefined ? { customer_email: parsed.customerEmail } : {}),
-      ...(parsed.recurring !== undefined
-        ? { recurring: { interval: parsed.recurring.interval } }
-        : {}),
-      ...(parsed.metadata !== undefined ? { metadata: parsed.metadata } : {}),
-      ...(parsed.collectShippingAddress !== undefined
-        ? { collect_shipping_address: parsed.collectShippingAddress }
-        : {}),
-      ...(parsed.shippingCountries !== undefined
-        ? { shipping_countries: parsed.shippingCountries }
-        : {}),
-      ...(parsed.allowPromotionCodes !== undefined
-        ? { allow_promotion_codes: parsed.allowPromotionCodes }
-        : {}),
-      ...(parsed.clientReferenceId !== undefined
-        ? { client_reference_id: parsed.clientReferenceId }
-        : {}),
-      ...(parsed.locale !== undefined ? { locale: parsed.locale } : {}),
-      ...(parsed.billingAddressCollection !== undefined
-        ? { billing_address_collection: parsed.billingAddressCollection }
-        : {}),
-      ...(parsed.collectPhoneNumber !== undefined
-        ? { collect_phone_number: parsed.collectPhoneNumber }
-        : {}),
-      ...(parsed.submitType !== undefined ? { submit_type: parsed.submitType } : {}),
-      ...(parsed.trialPeriodDays !== undefined
-        ? { trial_period_days: parsed.trialPeriodDays }
-        : {}),
-    },
-  });
-  const session = (body as { checkout_session?: unknown })?.checkout_session;
-  const raw = session as {
-    id: number;
-    stripe_session_id: string;
-    url: string;
-    total_amount_usd: number;
-    company_receives: number;
-    platform_fee: number;
-    billing_interval?: 'month' | 'year';
-    recurring?: boolean;
+  const productName = parsed.name ?? 'PaidQuick';
+  const recurring = parsed.recurring;
+
+  const lineItems = parsed.lineItems
+    ? parsed.lineItems.map((item) => ({
+        quantity: item.quantity ?? 1,
+        price_data: {
+          currency: 'usd',
+          unit_amount: toCents(item.amountUsd),
+          product_data: { name: item.name },
+        },
+      }))
+    : [
+        {
+          quantity: 1,
+          price_data: {
+            currency: 'usd',
+            unit_amount: toCents(parsed.amountUsd ?? 0),
+            product_data: {
+              name: productName,
+              ...(parsed.description ? { description: parsed.description } : {}),
+            },
+            ...(recurring ? { recurring: { interval: recurring.interval } } : {}),
+          },
+        },
+      ];
+
+  const metadata = { ...(parsed.metadata ?? {}), pq_product_name: productName };
+
+  const params: FormObject = {
+    mode: recurring ? 'subscription' : 'payment',
+    line_items: lineItems,
+    success_url: parsed.successUrl,
+    cancel_url: parsed.cancelUrl,
+    metadata,
+    customer_email: parsed.customerEmail,
+    allow_promotion_codes: parsed.allowPromotionCodes,
+    client_reference_id: parsed.clientReferenceId,
+    locale: parsed.locale,
+    billing_address_collection: parsed.billingAddressCollection,
+    ...(parsed.collectPhoneNumber ? { phone_number_collection: { enabled: true } } : {}),
+    ...(parsed.collectShippingAddress
+      ? {
+          shipping_address_collection: {
+            allowed_countries: parsed.shippingCountries ?? ['US', 'CA', 'MX', 'GB', 'AU'],
+          },
+        }
+      : {}),
+    ...(recurring
+      ? {
+          subscription_data: {
+            metadata,
+            ...(parsed.trialPeriodDays ? { trial_period_days: parsed.trialPeriodDays } : {}),
+          },
+        }
+      : {
+          submit_type: parsed.submitType,
+          payment_intent_data: { metadata, description: productName },
+          customer_creation: 'always',
+        }),
   };
+
+  const session = await stripeRequest<StripeCheckoutSession>('POST', '/checkout/sessions', params);
+  if (!session.url) throw new Error('Stripe did not return a checkout URL.');
+  const total = parsed.lineItems
+    ? parsed.lineItems.reduce((sum, item) => sum + item.amountUsd * (item.quantity ?? 1), 0)
+    : (parsed.amountUsd ?? 0);
+
   return checkoutSessionResultSchema.parse({
-    id: raw.id,
-    stripeSessionId: raw.stripe_session_id,
-    url: raw.url,
-    totalAmountUsd: raw.total_amount_usd,
-    companyReceives: raw.company_receives,
-    platformFee: raw.platform_fee,
-    ...(raw.billing_interval !== undefined ? { billingInterval: raw.billing_interval } : {}),
-    ...(raw.recurring !== undefined ? { recurring: raw.recurring } : {}),
+    id: session.created,
+    stripeSessionId: session.id,
+    url: session.url,
+    totalAmountUsd: total,
+    companyReceives: total,
+    platformFee: 0,
+    ...(recurring ? { billingInterval: recurring.interval, recurring: true } : {}),
   });
 }
 
 /**
- * Creates a short-lived Stripe-hosted portal session for an authenticated
- * subscriber. Call this only from an app-owned server route protected by the
- * app's auth module. Derive customerEmail from the authenticated user and
- * returnUrl from the app origin — never accept either value from the browser.
+ * Short-lived Stripe customer portal session for an authenticated subscriber.
+ * Derive customerEmail from the signed-in user, never from the browser.
  */
 export async function createCustomerPortalSession(
   input: CreateCustomerPortalSessionInput,
 ): Promise<CustomerPortalSessionResult> {
   const parsed = createCustomerPortalSessionInputSchema.parse(input);
-  const body = await polsiaJson('/api/v2/app-payments/customer-portal-session', {
-    method: 'POST',
-    body: {
-      customer_email: parsed.customerEmail,
-      return_url: parsed.returnUrl,
-    },
+  const customers = await customersByEmail(parsed.customerEmail);
+  const customer = customers[0];
+  if (!customer) {
+    throw new StripeBillingNotEnabledError('No billing account was found for this email.');
+  }
+  const portal = await stripeRequest<{ url: string }>('POST', '/billing_portal/sessions', {
+    customer: customer.id,
+    return_url: parsed.returnUrl,
   });
-  return customerPortalSessionResultSchema.parse(body);
+  return customerPortalSessionResultSchema.parse({ url: portal.url });
+}
+
+interface StripeEvent {
+  id: string;
+  type: string;
+  created: number;
+  data: { object: StripeCheckoutSession };
 }
 
 /**
- * Cursor feed of the company's payment events — how the app learns a payment
- * landed WITHOUT any inbound Stripe callback. Persist nextCursor, poll from it,
- * process each event idempotently (dedupe on id / stripeCheckoutSessionId).
- * `grossAmountUsd` is what the buyer paid; legacy `amountUsd` remains the
- * seller's recorded proceeds after applicable fees.
+ * Cursor feed of completed checkout payments, built from Stripe's event log
+ * (Stripe keeps 30 days). Event ids are the Unix second the payment completed,
+ * so the cursor only moves forward. Handlers must be idempotent (dedupe on
+ * stripeCheckoutSessionId).
  */
 export async function listPaymentEvents(
   input: ListPaymentEventsInput = {},
 ): Promise<PaymentEventsResult> {
-  const body = await polsiaJson('/api/v2/app-payments/events', {
-    method: 'GET',
-    searchParams: {
-      ...(input.sinceCursor !== undefined ? { since: String(input.sinceCursor) } : {}),
-      ...(input.limit !== undefined ? { limit: String(input.limit) } : {}),
-    },
-  });
-  type RawShipping = {
-    name: string | null;
-    line1: string | null;
-    line2: string | null;
-    city: string | null;
-    state: string | null;
-    postal_code: string | null;
-    country: string | null;
-  } | null;
-  const raw = body as {
-    events: Array<{
-      id: number;
-      type: string;
-      amount_usd: number | null;
-      gross_amount_usd?: number | null;
-      customer_email: string | null;
-      description: string | null;
-      stripe_payment_intent_id: string | null;
-      stripe_checkout_session_id: string | null;
-      shipping?: RawShipping;
-      occurred_at: string;
-    }>;
-    next_cursor: number;
-  };
-  return paymentEventsResultSchema.parse({
-    events: (raw.events ?? []).map((e) => ({
-      id: e.id,
-      type: e.type,
-      amountUsd: e.amount_usd,
-      ...(e.gross_amount_usd !== undefined ? { grossAmountUsd: e.gross_amount_usd } : {}),
-      customerEmail: e.customer_email,
-      description: e.description,
-      stripePaymentIntentId: e.stripe_payment_intent_id,
-      stripeCheckoutSessionId: e.stripe_checkout_session_id,
-      shipping: e.shipping
+  const since = input.sinceCursor ?? 0;
+  const limit = Math.min(Math.max(input.limit ?? 50, 1), 100);
+  const collected: StripeEvent[] = [];
+  let startingAfter: string | undefined;
+  // Stripe lists newest first; page through everything newer than the cursor.
+  for (let page = 0; page < 20; page++) {
+    const result = await stripeRequest<{ data: StripeEvent[]; has_more: boolean }>(
+      'GET',
+      '/events',
+      {
+        types: ['checkout.session.completed', 'checkout.session.async_payment_succeeded'],
+        created: { gt: since },
+        limit: 100,
+        ...(startingAfter ? { starting_after: startingAfter } : {}),
+      },
+    );
+    collected.push(...result.data);
+    const last = result.data.at(-1);
+    if (!result.has_more || !last) break;
+    startingAfter = last.id;
+  }
+
+  const paid = collected
+    .filter((event) => {
+      const s = event.data.object;
+      return s.payment_status === 'paid' && (s.amount_total ?? 0) > 0;
+    })
+    .sort((a, b) => a.created - b.created);
+
+  // Keep same-second events together so the cursor never splits them.
+  const page: StripeEvent[] = [];
+  for (const event of paid) {
+    if (page.length >= limit && event.created !== page.at(-1)?.created) break;
+    page.push(event);
+  }
+
+  const events = page.map((event) => {
+    const s = event.data.object;
+    const gross = fromCents(s.amount_total);
+    const address = s.shipping_details?.address;
+    return {
+      id: event.created,
+      type: 'payment_received',
+      amountUsd: gross,
+      grossAmountUsd: gross,
+      customerEmail: sessionEmail(s),
+      description: sessionProductName(s),
+      stripePaymentIntentId:
+        typeof s.payment_intent === 'string' ? s.payment_intent : (s.payment_intent?.id ?? null),
+      stripeCheckoutSessionId: s.id,
+      shipping: address
         ? {
-            name: e.shipping.name,
-            line1: e.shipping.line1,
-            line2: e.shipping.line2,
-            city: e.shipping.city,
-            state: e.shipping.state,
-            postalCode: e.shipping.postal_code,
-            country: e.shipping.country,
+            name: s.shipping_details?.name ?? null,
+            line1: address.line1 ?? null,
+            line2: address.line2 ?? null,
+            city: address.city ?? null,
+            state: address.state ?? null,
+            postalCode: address.postal_code ?? null,
+            country: address.country ?? null,
           }
         : null,
-      occurredAt: e.occurred_at,
-    })),
-    nextCursor: raw.next_cursor,
+      occurredAt: new Date(event.created * 1000).toISOString(),
+    };
+  });
+
+  return paymentEventsResultSchema.parse({
+    events,
+    nextCursor: events.at(-1)?.id ?? since,
   });
 }

@@ -23,8 +23,8 @@ const ownerEmail = env.POLSIA_OWNER_EMAIL?.trim().toLowerCase();
 // baseURL's own origin is always trusted implicitly. Framework-owned so an
 // app can't accidentally narrow it back to a single host.
 const trustedOrigins = [
-  'https://*.polsia.app',
-  'https://*.polsia.io',
+  'https://paidquickapp.com',
+  'https://www.paidquickapp.com',
   ...(env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
     .map((o) => o.trim())
     .filter(Boolean) ?? []),

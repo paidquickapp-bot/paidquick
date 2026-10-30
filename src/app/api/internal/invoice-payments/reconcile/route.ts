@@ -3,13 +3,12 @@ import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { reconcileInvoicePayments } from '@/lib/business/invoice-payment-reconciliation';
+import { isAuthorizedCronRequest } from '@/lib/internal-cron';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
-  const expected = process.env.POLSIA_API_KEY;
-  const authorization = request.headers.get('authorization');
-  if (!expected || authorization !== `Bearer ${expected}`) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {

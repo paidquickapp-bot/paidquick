@@ -3,12 +3,12 @@ import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { runRecurringInvoices } from '@/lib/business/recurring-invoices';
+import { isAuthorizedCronRequest } from '@/lib/internal-cron';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
-  const expected = process.env.POLSIA_API_KEY;
-  if (!expected || request.headers.get('authorization') !== `Bearer ${expected}`) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {

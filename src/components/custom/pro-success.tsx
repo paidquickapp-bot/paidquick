@@ -180,9 +180,9 @@ export function ProSuccess() {
                 Support:{' '}
                 <a
                   className="font-medium text-primary underline-offset-4 hover:underline"
-                  href="mailto:paidquick@polsia.app"
+                  href="mailto:support@paidquickapp.com"
                 >
-                  paidquick@polsia.app
+                  support@paidquickapp.com
                 </a>
               </p>
             </div>

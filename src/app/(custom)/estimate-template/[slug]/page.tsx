@@ -43,6 +43,7 @@ export default async function EstimateTemplatePage({ params }: PageProps) {
       <BreadcrumbJsonLd
         items={[
           { name: 'Home', path: '/' },
+          { name: 'Estimate templates', path: '/estimate-templates' },
           { name: page.trade, path: `/estimate-template/${page.slug}` },
         ]}
       />

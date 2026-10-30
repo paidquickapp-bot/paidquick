@@ -23,7 +23,10 @@ export const env = createEnv({
     // @polsia:slot env_vars_server start
     // Modules append additional server-side env vars here at install time.
     // @polsia:contrib email start
-    POLSIA_EMAIL_PROXY_URL: z.string().url(),
+    RESEND_API_KEY: z.string().min(1).optional(),
+    EMAIL_FROM: z.string().optional(),
+    EMAIL_REPLY_TO: z.string().optional(),
+    // Inbox that receives contact-form messages and owner alerts.
     POLSIA_COMPANY_EMAIL: z.string().optional(),
     // @polsia:contrib email end
     // @polsia:contrib better-auth start
@@ -33,9 +36,14 @@ export const env = createEnv({
     POLSIA_OWNER_EMAIL: z.string().optional(),
     // @polsia:contrib better-auth end
     // @polsia:contrib stripe-billing start
-    POLSIA_API_BASE_URL: z.string().url().default('https://polsia.com'),
-    POLSIA_API_KEY: z.string().min(1).optional(),
-    POLSIA_API_TOKEN: z.string().min(1).optional(),
+    STRIPE_SECRET_KEY: z.string().min(1).optional(),
+    // Shared secret the scheduled jobs send to /api/internal/* routes.
+    CRON_SECRET: z.string().min(16).optional(),
+    // DigitalOcean Spaces (S3-compatible) storage for expense receipt photos.
+    SPACES_KEY: z.string().min(1).optional(),
+    SPACES_SECRET: z.string().min(1).optional(),
+    SPACES_BUCKET: z.string().min(1).optional(),
+    SPACES_REGION: z.string().min(1).optional(),
     // @polsia:contrib stripe-billing end
     // @polsia:slot env_vars_server end
   },
@@ -58,7 +66,9 @@ export const env = createEnv({
     // @polsia:slot env_runtime start
     // Modules append runtime-env entries here at install time.
     // @polsia:contrib email start
-    POLSIA_EMAIL_PROXY_URL: process.env.POLSIA_EMAIL_PROXY_URL,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
+    EMAIL_REPLY_TO: process.env.EMAIL_REPLY_TO,
     POLSIA_COMPANY_EMAIL: process.env.POLSIA_COMPANY_EMAIL,
     // @polsia:contrib email end
     // @polsia:contrib better-auth start
@@ -68,9 +78,12 @@ export const env = createEnv({
     POLSIA_OWNER_EMAIL: process.env.POLSIA_OWNER_EMAIL,
     // @polsia:contrib better-auth end
     // @polsia:contrib stripe-billing start
-    POLSIA_API_BASE_URL: process.env.POLSIA_API_BASE_URL,
-    POLSIA_API_KEY: process.env.POLSIA_API_KEY,
-    POLSIA_API_TOKEN: process.env.POLSIA_API_TOKEN,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    CRON_SECRET: process.env.CRON_SECRET,
+    SPACES_KEY: process.env.SPACES_KEY,
+    SPACES_SECRET: process.env.SPACES_SECRET,
+    SPACES_BUCKET: process.env.SPACES_BUCKET,
+    SPACES_REGION: process.env.SPACES_REGION,
     // @polsia:contrib stripe-billing end
     // @polsia:slot env_runtime end
   },

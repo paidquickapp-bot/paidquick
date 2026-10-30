@@ -12,7 +12,6 @@
 // founder still hears about it. Never drop the submission on the floor.
 
 import 'server-only';
-import { proxyBaseUrl } from '@/lib/email/send';
 
 /** The submission surfaces the proxy accepts. Anything else is rejected as `invalid_source`. */
 export type SubmissionSource = 'contact_form' | 'waitlist';
@@ -52,35 +51,9 @@ export interface RecordSubmissionResult {
  * an anomaly costs visibility, never the submission itself.
  */
 export async function recordSubmission(
-  input: RecordSubmissionInput,
+  _input: RecordSubmissionInput,
 ): Promise<RecordSubmissionResult> {
-  // POLSIA_API_KEY via process.env (platform-injected; not in typed env — ai/stripe declare it).
-  const res = await fetch(`${proxyBaseUrl()}/submissions`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${process.env.POLSIA_API_KEY ?? ''}`,
-    },
-    body: JSON.stringify({
-      source: input.source,
-      email: input.email,
-      ...(input.name ? { name: input.name } : {}),
-      ...(input.message ? { message: input.message } : {}),
-      ...(input.fields ? { fields: input.fields } : {}),
-      ...(input.idempotencyKey ? { idempotency_key: input.idempotencyKey } : {}),
-    }),
-  });
-
-  // 404 = this deployment predates the endpoint. Same meaning as the flag-off body below —
-  // nothing was recorded, notify by email — so it is a value, not an exception.
-  if (res.status === 404) return { recorded: false };
-
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    throw new Error(`submission intake failed: ${res.status} ${detail}`.trim());
-  }
-
-  // { success, recorded, submission? } — `recorded: false` carries `reason: 'not_enabled'`.
-  const json = (await res.json()) as { recorded?: boolean };
-  return { recorded: json.recorded === true };
+  // No hosted inbox after leaving Polsia: callers fall back to emailing the
+  // company inbox (POLSIA_COMPANY_EMAIL) with the submission.
+  return { recorded: false };
 }

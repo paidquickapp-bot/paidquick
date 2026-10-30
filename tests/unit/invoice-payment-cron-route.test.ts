@@ -14,7 +14,7 @@ import { POST } from '@/app/api/internal/invoice-payments/reconcile/route';
 
 describe('invoice payment reconciliation cron route', () => {
   beforeEach(() => {
-    process.env.POLSIA_API_KEY = 'cron-route-test-key';
+    process.env.CRON_SECRET = 'cron-route-test-key';
     reconciliationMocks.reconcileInvoicePayments.mockReset();
   });
 

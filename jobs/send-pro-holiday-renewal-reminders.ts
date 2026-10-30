@@ -39,10 +39,7 @@ async function enqueueUpcomingRenewals(now: Date): Promise<void> {
         continue;
       }
       const renewalAt = new Date(billing.current_period_end);
-      if (
-        Number.isNaN(renewalAt.getTime()) ||
-        !isWithinProRenewalReminderWindow(renewalAt, now)
-      ) {
+      if (Number.isNaN(renewalAt.getTime()) || !isWithinProRenewalReminderWindow(renewalAt, now)) {
         continue;
       }
       due.push({ userId: user.id, renewalAt });
@@ -113,7 +110,8 @@ async function main(): Promise<void> {
   const now = new Date();
   await enqueueUpcomingRenewals(now);
   const failures = await sendPendingRenewalReminders(now);
-  if (failures > 0) throw new Error(`${failures} PaidQuick Pro renewal reminder(s) could not be sent`);
+  if (failures > 0)
+    throw new Error(`${failures} PaidQuick Pro renewal reminder(s) could not be sent`);
 }
 
 main()

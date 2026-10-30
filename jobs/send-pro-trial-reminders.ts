@@ -171,7 +171,8 @@ async function main(): Promise<void> {
   const now = new Date();
   await enqueueDueReminders(now);
   const failures = await sendPendingReminders(now);
-  if (failures > 0) throw new Error(`${failures} PaidQuick Pro trial reminder(s) could not be sent`);
+  if (failures > 0)
+    throw new Error(`${failures} PaidQuick Pro trial reminder(s) could not be sent`);
 }
 
 main()

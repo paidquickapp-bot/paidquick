@@ -1,0 +1,84 @@
+# DigitalOcean App Platform spec for PaidQuick.
+# Secrets marked type: SECRET are filled in from the DigitalOcean dashboard,
+# never committed here.
+name: paidquick
+region: nyc
+features:
+  - buildpack-stack=ubuntu-22
+services:
+  - name: web
+    github:
+      repo: paidquickapp-bot/paidquick
+      branch: main
+      deploy_on_push: true
+    build_command: npm run build
+    run_command: npx prisma db push --skip-generate && npm start
+    http_port: 8080
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 20
+    envs:
+      - { key: PORT, value: "8080", scope: RUN_TIME }
+      - { key: NODE_ENV, value: production, scope: RUN_AND_BUILD_TIME }
+      - { key: DATABASE_URL, value: "${db.DATABASE_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: NEXT_PUBLIC_APP_URL, value: "${APP_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: NEXT_PUBLIC_CANONICAL_ORIGIN, value: "${APP_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: BETTER_AUTH_URL, value: "${APP_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: BETTER_AUTH_SECRET, type: SECRET, scope: RUN_AND_BUILD_TIME }
+      - { key: CRON_SECRET, type: SECRET, scope: RUN_TIME }
+      - { key: STRIPE_SECRET_KEY, type: SECRET, scope: RUN_TIME }
+      - { key: RESEND_API_KEY, type: SECRET, scope: RUN_TIME }
+      - { key: EMAIL_FROM, value: "PaidQuick <hello@paidquickapp.com>", scope: RUN_TIME }
+      - { key: POLSIA_COMPANY_EMAIL, value: "wwallace66@gmail.com", scope: RUN_TIME }
+      - { key: POLSIA_OWNER_EMAIL, value: "wwallace66@gmail.com", scope: RUN_TIME }
+      - { key: SPACES_KEY, type: SECRET, scope: RUN_TIME }
+      - { key: SPACES_SECRET, type: SECRET, scope: RUN_TIME }
+      - { key: SPACES_BUCKET, value: paidquick-receipts, scope: RUN_TIME }
+      - { key: SPACES_REGION, value: nyc3, scope: RUN_TIME }
+jobs:
+  - name: payments-every-15-min
+    kind: SCHEDULED
+    schedule:
+      cron: "*/15 * * * *"
+      time_zone: America/New_York
+    github:
+      repo: paidquickapp-bot/paidquick
+      branch: main
+      deploy_on_push: true
+    build_command: npm run build
+    run_command: node jobs/run-scheduled.mjs frequent
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - { key: NEXT_PUBLIC_APP_URL, value: "${web.PUBLIC_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: DATABASE_URL, value: "${db.DATABASE_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: CRON_SECRET, type: SECRET, scope: RUN_TIME }
+  - name: reminders-hourly
+    kind: SCHEDULED
+    schedule:
+      cron: "7 * * * *"
+      time_zone: America/New_York
+    github:
+      repo: paidquickapp-bot/paidquick
+      branch: main
+      deploy_on_push: true
+    build_command: npm run build
+    run_command: node jobs/run-scheduled.mjs hourly
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - { key: NEXT_PUBLIC_APP_URL, value: "${web.PUBLIC_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: DATABASE_URL, value: "${db.DATABASE_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: BETTER_AUTH_URL, value: "${web.PUBLIC_URL}", scope: RUN_AND_BUILD_TIME }
+      - { key: BETTER_AUTH_SECRET, type: SECRET, scope: RUN_AND_BUILD_TIME }
+      - { key: CRON_SECRET, type: SECRET, scope: RUN_TIME }
+      - { key: STRIPE_SECRET_KEY, type: SECRET, scope: RUN_TIME }
+      - { key: RESEND_API_KEY, type: SECRET, scope: RUN_TIME }
+      - { key: EMAIL_FROM, value: "PaidQuick <hello@paidquickapp.com>", scope: RUN_TIME }
+      - { key: POLSIA_OWNER_EMAIL, value: "wwallace66@gmail.com", scope: RUN_TIME }
+databases:
+  - name: db
+    engine: PG
+    version: "16"
+    production: true
+    cluster_name: paidquick-db

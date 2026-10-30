@@ -197,9 +197,9 @@ export default function PrivacyPage() {
               depend on your location. Send privacy-rights requests to{' '}
               <a
                 className="font-semibold text-primary underline-offset-4 hover:underline"
-                href="mailto:paidquick@polsia.app"
+                href="mailto:support@paidquickapp.com"
               >
-                paidquick@polsia.app
+                support@paidquickapp.com
               </a>
               . We require identity verification and will respond within 30 days.
             </p>
@@ -230,9 +230,9 @@ export default function PrivacyPage() {
               Questions or privacy requests can be sent to{' '}
               <a
                 className="font-semibold text-primary underline-offset-4 hover:underline"
-                href="mailto:paidquick@polsia.app"
+                href="mailto:support@paidquickapp.com"
               >
-                paidquick@polsia.app
+                support@paidquickapp.com
               </a>
               . PaidQuick’s mailing address is{' '}
               <strong className="text-foreground">

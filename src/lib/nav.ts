@@ -46,6 +46,7 @@ export const navItems: NavItem[] = [
   { label: 'Terms of Service', href: '/terms', group: 'footer', order: 4 },
   { label: 'Invoice guide', href: '/blog/how-to-create-an-invoice', group: 'footer', order: 5 },
   { label: 'Invoice templates', href: '/invoice-templates', group: 'footer', order: 5.5 },
+  { label: 'Estimate templates', href: '/estimate-templates', group: 'footer', order: 5.6 },
   {
     label: 'Lawn care estimate template',
     href: '/estimate-template/lawn-care',
