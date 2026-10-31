@@ -11,16 +11,19 @@ import {
   isValidReferralCode,
   normalizeReferralCode,
   REFERRAL_HOLD_DAYS,
+  REFERRAL_SLIDER_STEPS,
   readReferralCookie,
   referralAvailableAt,
   referralCalculator,
   referralCodePrefix,
+  referralCountFromSlider,
   referralCreditCents,
   referralLandingPath,
   referralLink,
   referralPeriodKey,
   referralRewardCents,
   shouldSetReferralCookie,
+  sliderFromReferralCount,
 } from '@/lib/business/referrals-rules';
 
 describe('referral codes', () => {
@@ -153,11 +156,28 @@ describe('earnings calculator', () => {
     expect(referralCalculator(10)).toMatchObject({ monthlyCents: 2000, yearlyCents: 24000 });
   });
 
-  it('clamps to 1..100 and flags when referrals cover the $5 Pro plan', () => {
+  it('clamps to 1..5000 and flags when referrals cover the $5 Pro plan', () => {
     expect(referralCalculator(0).count).toBe(1);
-    expect(referralCalculator(500).count).toBe(100);
+    expect(referralCalculator(500).count).toBe(500);
+    expect(referralCalculator(9000).count).toBe(5000);
+    expect(referralCalculator(5000)).toMatchObject({
+      monthlyCents: 1_000_000,
+      yearlyCents: 12_000_000,
+    });
     expect(referralCalculator(2).coversOwnPro).toBe(false);
     expect(referralCalculator(3)).toMatchObject({ monthlyCents: 600, coversOwnPro: true });
+  });
+});
+
+describe('calculator slider', () => {
+  it('covers 1 to 5000 and round-trips', () => {
+    expect(referralCountFromSlider(0)).toBe(1);
+    expect(referralCountFromSlider(REFERRAL_SLIDER_STEPS)).toBe(5000);
+    for (const count of [1, 3, 10, 50, 100, 500, 1000, 5000]) {
+      expect(
+        Math.abs(referralCountFromSlider(sliderFromReferralCount(count)) - count),
+      ).toBeLessThanOrEqual(Math.max(1, count * 0.02));
+    }
   });
 });
 

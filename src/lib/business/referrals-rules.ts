@@ -23,7 +23,30 @@ export const REFERRAL_MIN_PAYOUT_CENTS = 2500;
 export const REFERRAL_CREDIT_MULTIPLIER = 1.25;
 
 export const REFERRAL_CALCULATOR_MIN = 1;
-export const REFERRAL_CALCULATOR_MAX = 100;
+export const REFERRAL_CALCULATOR_MAX = 5000;
+export const REFERRAL_CALCULATOR_PRESETS = [10, 50, 100, 500, 1000, 5000] as const;
+
+const SLIDER_STEPS = 1000;
+const SLIDER_CURVE = 2.5;
+
+/** Slider position (0..1000) → count, curved so small numbers stay easy to pick. */
+export function referralCountFromSlider(position: number): number {
+  const ratio = Math.min(1, Math.max(0, position / SLIDER_STEPS));
+  return clampReferralCount(
+    REFERRAL_CALCULATOR_MIN +
+      (REFERRAL_CALCULATOR_MAX - REFERRAL_CALCULATOR_MIN) * ratio ** SLIDER_CURVE,
+  );
+}
+
+/** Inverse of referralCountFromSlider. */
+export function sliderFromReferralCount(count: number): number {
+  const ratio =
+    (clampReferralCount(count) - REFERRAL_CALCULATOR_MIN) /
+    (REFERRAL_CALCULATOR_MAX - REFERRAL_CALCULATOR_MIN);
+  return Math.round(ratio ** (1 / SLIDER_CURVE) * SLIDER_STEPS);
+}
+
+export const REFERRAL_SLIDER_STEPS = SLIDER_STEPS;
 
 export const REFERRAL_DISCLAIMER =
   'Examples only, not a promise of income. You earn only when people you refer pay for Pro, and only while they stay.';

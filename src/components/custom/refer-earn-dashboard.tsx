@@ -26,9 +26,13 @@ import {
   formatReferralUsd,
   REFERRAL_CALCULATOR_MAX,
   REFERRAL_CALCULATOR_MIN,
+  REFERRAL_CALCULATOR_PRESETS,
   REFERRAL_DISCLAIMER,
   REFERRAL_MIN_PAYOUT_CENTS,
+  REFERRAL_SLIDER_STEPS,
   referralCalculator,
+  referralCountFromSlider,
+  sliderFromReferralCount,
 } from '@/lib/business/referrals-rules';
 import { buildSmsUrl, buildWhatsAppUrl } from '@/lib/business/share-links';
 import {
@@ -76,15 +80,15 @@ function ReferralCalculator() {
               <Minus aria-hidden="true" />
             </Button>
             <input
-              id="referral-count"
               type="range"
-              min={REFERRAL_CALCULATOR_MIN}
-              max={REFERRAL_CALCULATOR_MAX}
+              min={0}
+              max={REFERRAL_SLIDER_STEPS}
               step={1}
-              value={result.count}
-              onChange={(event) => setCount(clampReferralCount(Number(event.target.value)))}
+              value={sliderFromReferralCount(result.count)}
+              onChange={(event) => setCount(referralCountFromSlider(Number(event.target.value)))}
               className="h-2 min-w-0 flex-1 cursor-pointer accent-primary"
-              aria-valuetext={`${result.count} contractors`}
+              aria-label="Contractors you refer who stay on Pro"
+              aria-valuetext={`${result.count.toLocaleString('en-US')} contractors`}
             />
             <Button
               type="button"
@@ -97,12 +101,30 @@ function ReferralCalculator() {
             >
               <Plus aria-hidden="true" />
             </Button>
-            <output
-              htmlFor="referral-count"
-              className="w-10 text-right text-lg font-semibold tabular-nums"
-            >
-              {result.count}
-            </output>
+            <input
+              id="referral-count"
+              type="number"
+              inputMode="numeric"
+              min={REFERRAL_CALCULATOR_MIN}
+              max={REFERRAL_CALCULATOR_MAX}
+              value={result.count}
+              onChange={(event) => setCount(clampReferralCount(Number(event.target.value)))}
+              className="h-9 w-20 rounded-md border border-input bg-background px-2 text-right text-base font-semibold tabular-nums"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Quick picks">
+            {REFERRAL_CALCULATOR_PRESETS.map((preset) => (
+              <Button
+                key={preset}
+                type="button"
+                size="sm"
+                variant={result.count === preset ? 'default' : 'outline'}
+                className="h-8 rounded-full px-3 text-xs"
+                onClick={() => setCount(preset)}
+              >
+                {preset.toLocaleString('en-US')}
+              </Button>
+            ))}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
