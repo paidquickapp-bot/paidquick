@@ -167,6 +167,15 @@ export function splitPaymentInstructions(notes: string): {
       }
       current = null;
     }
+    // Quick typed lines such as "Venmo @name", "Cash App: $name" or "Zelle - 904-555-0142".
+    const quick =
+      /^(Venmo|Cash\s?App|Zelle|PayPal(?:\.Me)?|Apple\s?Cash|Square)\b\s*[:\-–]?\s*(\S.*)$/i.exec(
+        line,
+      );
+    if (quick?.[1] && quick[2] && !/^(?:or|and)\b/i.test(quick[2])) {
+      instructions.push({ label: quick[1].replace(/\s+/g, ' ').trim(), value: quick[2].trim() });
+      continue;
+    }
     rest.push(rawLine);
   }
   return {
