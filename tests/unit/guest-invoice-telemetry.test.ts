@@ -287,7 +287,8 @@ describe('guest invoice confirmation and delivery', () => {
         data: expect.objectContaining({ challengeHash: expect.not.stringContaining(expiredToken) }),
       }),
     );
-    expect(mocks.confirmationEmail).toHaveBeenCalledWith(expect.stringContaining('token='));
+    // The second argument is the email language, read from the stored (English) document.
+    expect(mocks.confirmationEmail).toHaveBeenCalledWith(expect.stringContaining('token='), 'en');
     expect(mocks.confirmationEmail.mock.calls[0]?.[0]).not.toContain(expiredToken);
     expect(mocks.sendEmail).toHaveBeenCalledOnce();
   });
@@ -383,6 +384,7 @@ describe('guest invoice confirmation and delivery', () => {
     await expect(mocks.getInvoicePdfUsage()).resolves.toEqual(before);
     expect(mocks.confirmationEmail).toHaveBeenCalledWith(
       expect.stringContaining(`request=${requestToken}`),
+      'en',
     );
     expect(mocks.renderGuestInvoicePdf).not.toHaveBeenCalled();
 

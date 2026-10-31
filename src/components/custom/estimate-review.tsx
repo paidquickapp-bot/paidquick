@@ -18,7 +18,7 @@ import { PdfDownloadButton } from '@/components/custom/pdf-download-button';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { apiFetch } from '@/lib/api-client';
-import { formatCustomerDocumentDate } from '@/lib/business/document-language';
+import { formatCustomerDisplayDate } from '@/lib/business/document-language';
 import { estimatePageCopy } from '@/lib/business/document-view-copy';
 import { parseMoneyToCents } from '@/lib/business/invoice';
 import {
@@ -34,7 +34,7 @@ function money(cents: number): string {
 
 function dateLabel(value: string | null, language: 'en' | 'es'): string {
   if (value && language === 'es') {
-    return formatCustomerDocumentDate(value.slice(0, 10), language);
+    return formatCustomerDisplayDate(value.slice(0, 10), language);
   }
   return value
     ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(value))
@@ -185,6 +185,8 @@ export function EstimateReview({ token }: { token: string }) {
             downloadUrl={`/api/estimate-links/${encodeURIComponent(token)}/pdf`}
             fileName={`paidquick-${estimate.estimateNumber}.pdf`}
             variant="outline"
+            loadingLabel={language === 'es' ? 'Preparando PDF…' : undefined}
+            downloadedLabel={language === 'es' ? 'Descargado.' : undefined}
             onError={() =>
               toast.error(
                 language === 'es'
@@ -222,7 +224,9 @@ export function EstimateReview({ token }: { token: string }) {
               </p>
               <p className="mt-1 flex items-center gap-2">
                 <CalendarDays className="size-4 text-primary" aria-hidden="true" />
-                {estimate.issueDate}
+                {language === 'es'
+                  ? formatCustomerDisplayDate(estimate.issueDate, 'es')
+                  : estimate.issueDate}
               </p>
             </div>
             <div>
@@ -231,7 +235,9 @@ export function EstimateReview({ token }: { token: string }) {
               </p>
               <p className="mt-1 flex items-center gap-2">
                 <CalendarDays className="size-4 text-primary" aria-hidden="true" />
-                {estimate.dueDate}
+                {language === 'es'
+                  ? formatCustomerDisplayDate(estimate.dueDate, 'es')
+                  : estimate.dueDate}
               </p>
             </div>
           </div>

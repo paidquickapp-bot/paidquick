@@ -4,6 +4,7 @@
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import styles from './invoice-download-signup-prompt.module.css';
@@ -22,6 +23,7 @@ export function isSignupPromptDismissed(value: string | null, now = Date.now()):
 /** Shown under the download button after a guest's successful download. Never blocks the page. */
 export function InvoiceDownloadSignupPrompt({ downloaded }: { downloaded: boolean }) {
   const { data: session, isPending } = useSession();
+  const copy = useUiCopy().signupPrompt;
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
@@ -44,20 +46,20 @@ export function InvoiceDownloadSignupPrompt({ downloaded }: { downloaded: boolea
   if (!downloaded || isPending || session?.user || dismissed) return null;
 
   return (
-    <output className={styles.prompt} aria-label="Free account invitation">
+    <output className={styles.prompt} aria-label={copy.aria}>
       <div className={styles.copy}>
-        <p className={styles.title}>Your PDF is downloading.</p>
-        <p>Save this invoice and your client details for next time — create a free account.</p>
+        <p className={styles.title}>{copy.title}</p>
+        <p>{copy.body}</p>
       </div>
       <div className={styles.actions}>
         <Button asChild size="sm">
-          <Link href={INVOICE_SIGNUP_HREF}>Create free account</Link>
+          <Link href={INVOICE_SIGNUP_HREF}>{copy.cta}</Link>
         </Button>
         <button
           type="button"
           className={styles.dismiss}
           onClick={dismiss}
-          aria-label="Dismiss free account invitation"
+          aria-label={copy.dismiss}
         >
           <X aria-hidden="true" className="size-4" />
         </button>

@@ -33,6 +33,7 @@ import {
   PRO_YEARLY_SAVINGS_PERCENT,
 } from '@/lib/business/pro';
 import { siteUrl } from '@/lib/site';
+import { testimonialsContent } from '@/lib/testimonials/content';
 import styles from './paidquick-home.module.css';
 
 const providerMarks = [
@@ -588,6 +589,78 @@ function FaqSection() {
   );
 }
 
+function CustomerStories() {
+  return (
+    <section
+      className={`${styles.section} ${styles.sectionMist}`}
+      aria-labelledby="stories-heading"
+    >
+      <div className={styles.container}>
+        <Reveal className={styles.sectionIntro} as="div">
+          <p className={styles.kicker}>From PaidQuick users</p>
+          <h2 id="stories-heading" className={styles.sectionTitle}>
+            {testimonialsContent.title}
+          </h2>
+        </Reveal>
+        <div className={styles.storiesGrid}>
+          {testimonialsContent.items.map((item, index) => (
+            <Reveal as="figure" className={styles.storyFigure} key={item.id} delay={index * 0.06}>
+              <blockquote>
+                <p>“{item.quote}”</p>
+              </blockquote>
+              <figcaption>
+                <span className={styles.storyAvatar} aria-hidden="true">
+                  {item.authorName.slice(0, 1)}
+                </span>
+                <span>{item.authorName}</span>
+              </figcaption>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CompareTeaser() {
+  const rows = [
+    { name: 'PaidQuick Pro', price: '$5/mo or $39/yr', highlight: true },
+    { name: 'Invoice Simple', price: 'from $6.99/mo (3 invoices/mo)', highlight: false },
+    { name: 'Invoice2go', price: 'from $7.99/mo', highlight: false },
+    { name: 'Joist', price: 'from $10/mo', highlight: false },
+    { name: 'Invoice Fly', price: '$8.99/week or $98.99/yr', highlight: false },
+  ];
+  return (
+    <section className={styles.section} aria-labelledby="compare-heading">
+      <div className={`${styles.container} ${styles.compareTeaser}`}>
+        <Reveal as="div">
+          <p className={styles.kicker}>Compare</p>
+          <h2 id="compare-heading" className={styles.sectionTitle}>
+            Same tools. A fraction of the price.
+          </h2>
+          <p className={styles.sectionLead}>
+            See how PaidQuick stacks up against the top 5 invoicing apps, with sources for every
+            price.
+          </p>
+          <Link className={styles.textLink} href="/compare">
+            See the full comparison <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+        </Reveal>
+        <Reveal as="div" delay={0.06}>
+          <ul className={styles.compareList}>
+            {rows.map((row) => (
+              <li key={row.name} className={row.highlight ? styles.compareHighlight : undefined}>
+                <span>{row.name}</span>
+                <strong>{row.price}</strong>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function AlsoFreeSection() {
   return (
     <section className={styles.sectionTight} aria-label="More free tools">
@@ -812,6 +885,8 @@ export function PaidQuickHome() {
         <TemplateGallery />
         <StepsSection />
         <PhoneSection />
+        <CustomerStories />
+        <CompareTeaser />
         <PricingSection />
         <FaqSection />
         <AlsoFreeSection />

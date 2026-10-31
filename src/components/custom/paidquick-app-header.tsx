@@ -11,6 +11,7 @@ const homepageLinks = [
   { href: '/#templates', label: 'Templates' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/#pricing', label: 'Pricing' },
+  { href: '/compare', label: 'Compare' },
   { href: '/blog', label: 'Guides' },
   { href: '/help', label: 'Help' },
 ] as const;

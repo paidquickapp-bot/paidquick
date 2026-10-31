@@ -147,6 +147,7 @@ export async function getClientPortalByToken(token: string) {
         documentSpec: financials.document,
         payments: { summary: payments.summary, methods: payments.methods },
         receipts: await receiptRows(invoice.id, invoice.invoiceNumber),
+        language: invoice.language === 'es' ? ('es' as const) : ('en' as const),
         createdAt: invoice.createdAt,
       };
     }),
@@ -160,6 +161,8 @@ export async function getClientPortalByToken(token: string) {
   return {
     clientName: portal.clientName,
     portalUrl: canonicalUrl(`/portal/${portal.token}`),
+    // `matching` is newest first, so the portal follows the client's latest invoice language.
+    language: matching[0]?.language === 'es' ? ('es' as const) : ('en' as const),
     invoices: validItems.map(({ createdAt: _createdAt, ...item }) => item),
   };
 }

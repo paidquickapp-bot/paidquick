@@ -5,6 +5,7 @@
 
 import { Mail, RefreshCw, Send } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { useUiCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,6 +23,7 @@ import {
   guestInvoiceChallengeResponseSchema,
   guestInvoiceEmailSchema,
 } from '@/lib/contracts/guest-invoice';
+import { translateUiMessage } from '@/lib/i18n/ui-copy';
 import type { DocumentSpec } from '@/lib/pdf/schema';
 import styles from './guest-invoice-pdf-gate.module.css';
 
@@ -53,11 +55,13 @@ export function GuestInvoicePdfGate({
   onRecipientEmail,
   onValidate,
 }: GuestInvoicePdfGateProps) {
+  const copy = useUiCopy().guestGate;
+  const { language } = useUiLanguage();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [token, setToken] = useState<string | null>(null);
-  const [emailMasked, setEmailMasked] = useState('your email address');
+  const [emailMasked, setEmailMasked] = useState(copy.yourEmail);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [phase, setPhase] = useState<GatePhase>('email');
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +82,7 @@ export function GuestInvoicePdfGate({
     setEmail('');
     setMarketingOptIn(false);
     setToken(null);
-    setEmailMasked('your email address');
+    setEmailMasked(copy.yourEmail);
     setExpiresAt(null);
     setPhase('email');
     setError(null);
@@ -90,7 +94,9 @@ export function GuestInvoicePdfGate({
     if (submittingRef.current) return;
     const parsedEmail = guestInvoiceEmailSchema.safeParse(email);
     if (!parsedEmail.success) {
-      setError(parsedEmail.error.issues[0]?.message ?? 'Enter a valid email address.');
+      setError(
+        translateUiMessage(parsedEmail.error.issues[0]?.message, language) ?? copy.invalidEmail,
+      );
       return;
     }
 
@@ -130,14 +136,14 @@ export function GuestInvoicePdfGate({
       setEmailMasked(response.emailMasked);
       setExpiresAt(response.expiresAt);
       setPhase('awaiting');
-      setNotice('Confirmation link sent. It expires in 24 hours.');
+      setNotice(copy.sent);
       if (initialRequest) {
         trackTikTokEvent('SubmitForm', { content_name: 'free_invoice_email_request' });
         trackMetaEvent('Lead', { content_name: 'free_invoice_email_request' });
       }
     } catch (requestError) {
       setPhase('email');
-      setError(apiError(requestError, 'We could not send the confirmation email. Try again.'));
+      setError(translateUiMessage(apiError(requestError, copy.sendError), language));
     } finally {
       submittingRef.current = false;
     }
@@ -159,12 +165,10 @@ export function GuestInvoicePdfGate({
       setEmailMasked(response.emailMasked);
       setExpiresAt(response.expiresAt);
       setPhase('awaiting');
-      setNotice(
-        'A new confirmation link was sent. It expires in 24 hours, and the previous link no longer works.',
-      );
+      setNotice(copy.resent);
     } catch (resendError) {
       setPhase('awaiting');
-      setError(apiError(resendError, 'We could not resend the confirmation email. Try again.'));
+      setError(translateUiMessage(apiError(resendError, copy.resendError), language));
     } finally {
       submittingRef.current = false;
     }
@@ -176,7 +180,7 @@ export function GuestInvoicePdfGate({
     <>
       <Button type="button" variant="ghost" size="sm" className={styles.trigger} onClick={openGate}>
         <Mail aria-hidden="true" />
-        Email me a copy (optional)
+        {copy.trigger}
       </Button>
       <Dialog
         open={open}
@@ -187,12 +191,8 @@ export function GuestInvoicePdfGate({
       >
         <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              {phase === 'awaiting' ? 'Check your email to finish' : 'Email me a copy'}
-            </DialogTitle>
-            <DialogDescription id="guest-invoice-email-help">
-              Optional. Your PDF download never depends on this. No account needed.
-            </DialogDescription>
+            <DialogTitle>{phase === 'awaiting' ? copy.titleAwaiting : copy.title}</DialogTitle>
+            <DialogDescription id="guest-invoice-email-help">{copy.help}</DialogDescription>
           </DialogHeader>
 
           {phase === 'email' || phase === 'requesting' ? (
@@ -203,7 +203,7 @@ export function GuestInvoicePdfGate({
                 void requestLink();
               }}
             >
-              <label htmlFor="guest-invoice-email">Email address</label>
+              <label htmlFor="guest-invoice-email">{copy.emailLabel}</label>
               <Input
                 id="guest-invoice-email"
                 type="email"
@@ -220,7 +220,7 @@ export function GuestInvoicePdfGate({
                 disabled={busy}
               />
               <fieldset className={styles.marketingFieldset}>
-                <legend>Optional PaidQuick product updates</legend>
+                <legend>{copy.marketingLegend}</legend>
                 <label className={styles.checkboxLabel} htmlFor="guest-invoice-marketing-opt-in">
                   <input
                     id="guest-invoice-marketing-opt-in"
@@ -229,10 +229,7 @@ export function GuestInvoicePdfGate({
                     onChange={(event) => setMarketingOptIn(event.target.checked)}
                     disabled={busy}
                   />
-                  <span>
-                    Yes, send me occasional PaidQuick tips and product/upgrade updates. This is
-                    optional and separate from emailing this copy.
-                  </span>
+                  <span>{copy.marketingLabel}</span>
                 </label>
               </fieldset>
               {error ? (
@@ -246,7 +243,7 @@ export function GuestInvoicePdfGate({
                 ) : (
                   <Send aria-hidden="true" />
                 )}
-                {busy ? 'Sending link…' : 'Send confirmation link'}
+                {busy ? copy.sending : copy.send}
               </Button>
             </form>
           ) : null}
@@ -255,16 +252,13 @@ export function GuestInvoicePdfGate({
             <div className={styles.form}>
               <output className={styles.status}>
                 <Mail aria-hidden="true" />
-                <span>Check {emailMasked} for your confirmation link.</span>
+                <span>{copy.checkInbox(emailMasked)}</span>
               </output>
               <p className={styles.help}>
-                After you confirm, we&apos;ll email the PDF to <strong>{email}</strong>.
+                {copy.afterConfirm} <strong>{email}</strong>.
               </p>
-              <p className={styles.help}>
-                Don’t see it within a minute? Check your Spam or Promotions folder and mark it Not
-                spam.
-              </p>
-              <p className={styles.help}>The link expires after 24 hours and works once.</p>
+              <p className={styles.help}>{copy.spamHint}</p>
+              <p className={styles.help}>{copy.expiresOnce}</p>
               {notice ? (
                 <output className={styles.notice} aria-live="polite">
                   {notice}
@@ -272,12 +266,12 @@ export function GuestInvoicePdfGate({
               ) : null}
               {expiresAt ? (
                 <p className={styles.help}>
-                  Active link expires at{' '}
-                  {new Date(expiresAt).toLocaleString([], {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })}{' '}
-                  local time.
+                  {copy.activeExpires(
+                    new Date(expiresAt).toLocaleString(language === 'es' ? 'es-US' : [], {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }),
+                  )}
                 </p>
               ) : null}
               {error ? (
@@ -291,7 +285,7 @@ export function GuestInvoicePdfGate({
                 onClick={() => void resendLink()}
                 disabled={busy}
               >
-                <RefreshCw aria-hidden="true" /> Resend confirmation link
+                <RefreshCw aria-hidden="true" /> {copy.resend}
               </Button>
               <button
                 type="button"
@@ -305,7 +299,7 @@ export function GuestInvoicePdfGate({
                 }}
                 disabled={busy}
               >
-                Use a different email
+                {copy.differentEmail}
               </button>
             </div>
           ) : null}

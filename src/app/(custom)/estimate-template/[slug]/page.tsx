@@ -10,6 +10,11 @@ import {
   estimateTemplateSlugs,
 } from '@/lib/business/estimate-template-pages';
 import { getPublicProPricingSummary } from '@/lib/business/pro';
+import {
+  spanishEstimateTemplatePages,
+  spanishEstimateTemplateSlugs,
+  templateLanguageAlternates,
+} from '@/lib/business/spanish-template-pages';
 import { seoMetadata } from '@/lib/seo';
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -25,10 +30,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const page = estimateTemplatePages[slug as EstimateTemplateSlug];
   if (!page) return {};
 
+  const canonical = `/estimate-template/${page.slug}`;
+  const spanishSlug = spanishEstimateTemplateSlugs.find(
+    (candidate) => spanishEstimateTemplatePages[candidate]?.enSlug === page.slug,
+  );
   return seoMetadata({
     title: `${page.title} | PaidQuick`,
     description: page.description,
-    path: `/estimate-template/${page.slug}`,
+    path: canonical,
+    ...(spanishSlug
+      ? {
+          languages: templateLanguageAlternates(
+            canonical,
+            `/es/plantilla-cotizacion/${spanishSlug}`,
+          ),
+        }
+      : {}),
   });
 }
 

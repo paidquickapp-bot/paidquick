@@ -1,13 +1,31 @@
 // @polsia:user-owned — transactional email content for guest invoice delivery.
 import { canonicalUrl } from '@/lib/business/canonical-url';
 import { getPublicProPricingSummary } from '@/lib/business/pro';
+import type { DocumentLanguage } from '@/lib/contracts/document-language';
 import { type EmailContent, renderEmail } from '@/lib/email/templates';
 
 function formatCents(cents: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
 
-export function guestInvoiceConfirmationEmail(confirmationUrl: string): EmailContent {
+export function guestInvoiceConfirmationEmail(
+  confirmationUrl: string,
+  language: DocumentLanguage = 'en',
+): EmailContent {
+  if (language === 'es') {
+    const { html, text } = renderEmail({
+      heading: 'Confirma tu correo para recibir el PDF de tu factura',
+      body: [
+        'Toca el botón de abajo para confirmar este correo y recibir el PDF de tu factura.',
+        'Este enlace de confirmación vence en 24 horas y solo se puede usar una vez. Si vence, usa el botón de recuperación en la página de confirmación para recibir un enlace nuevo.',
+      ],
+      cta: { label: 'Confirmar correo y enviar PDF', url: confirmationUrl },
+      footer:
+        'Pediste un PDF desde la herramienta de facturas de PaidQuick. Si no fuiste tú, puedes ignorar este correo.',
+      footerLinks: [{ label: 'PaidQuick', url: canonicalUrl('/es') }],
+    });
+    return { subject: 'Confirma el PDF de tu factura de PaidQuick', html, text };
+  }
   const { html, text } = renderEmail({
     heading: 'Verify your PaidQuick invoice PDF',
     body: [
@@ -25,7 +43,22 @@ export function guestInvoiceConfirmationEmail(confirmationUrl: string): EmailCon
 export function guestInvoiceDeliveryEmail(input: {
   fileName: string;
   pdfUrl: string;
+  language?: DocumentLanguage;
 }): EmailContent {
+  if (input.language === 'es') {
+    const { html, text } = renderEmail({
+      heading: 'El PDF de tu factura está listo',
+      body: [
+        'Generamos el PDF de tu factura con los datos que escribiste en PaidQuick.',
+        'Usa el enlace seguro de abajo para descargarlo. Este enlace está ligado al correo que confirmaste.',
+      ],
+      cta: { label: `Descargar ${input.fileName}`, url: input.pdfUrl },
+      footer:
+        'Este PDF se pidió desde la herramienta de facturas de PaidQuick. No se necesitó cuenta ni contraseña.',
+      footerLinks: [{ label: 'PaidQuick', url: canonicalUrl('/es') }],
+    });
+    return { subject: 'El PDF de tu factura de PaidQuick está listo', html, text };
+  }
   const { html, text } = renderEmail({
     heading: 'Your PaidQuick invoice PDF is ready',
     body: [

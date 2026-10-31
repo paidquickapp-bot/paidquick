@@ -4,6 +4,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { canonicalUrl } from '@/lib/business/canonical-url';
 import { guestInvoiceConfirmationEmail } from '@/lib/business/guest-invoice-email';
+import { guestInvoiceEmailLanguage } from '@/lib/business/guest-invoice-language';
 import {
   createGuestConfirmation,
   hashGuestSecret,
@@ -102,6 +103,7 @@ export async function resendGuestInvoiceConfirmation(input: {
       to: session.email,
       ...guestInvoiceConfirmationEmail(
         guestInvoiceConfirmationUrl(confirmation.token, input.accessToken),
+        guestInvoiceEmailLanguage(session.documentSpec),
       ),
     });
     if (!isEmailDeliveryAccepted(result))

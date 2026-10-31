@@ -22,6 +22,7 @@ export function PaidQuickHomeHeader({
           <Link href="#templates">Templates</Link>
           <Link href="#how-it-works">How it works</Link>
           <Link href="#pricing">Pricing</Link>
+          <Link href="/compare">Compare</Link>
           <Link href="/blog">Guides</Link>
           <Link href="/help">Help</Link>
         </nav>

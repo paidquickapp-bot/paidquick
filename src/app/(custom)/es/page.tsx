@@ -5,13 +5,14 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { DocumentLang } from '@/components/custom/document-lang';
+import { RememberUiLanguage, UiLanguageLink } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { homeLanguageAlternates, seoMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = seoMetadata({
   title: 'Facturas gratis para contratistas, en inglés o en español | PaidQuick',
   description:
-    'Haz una factura gratis sin registrarte y descarga el PDF al instante. Agrega Venmo, Cash App, Zelle o PayPal. Pro: estimados con depósito y recordatorios por $5 al mes o $39 al año.',
+    'Haz una factura gratis sin registrarte y descarga el PDF al instante. Agrega Venmo, Cash App, Zelle o PayPal. Pro: cotizaciones con depósito y recordatorios por $5 al mes o $39 al año.',
   path: '/es',
   image: '/sample-invoice-og.png?v=2',
   locale: 'es_US',
@@ -39,7 +40,7 @@ const benefits = [
 ] as const;
 
 const proFeatures = [
-  'Estimados con depósito',
+  'Cotizaciones con depósito',
   'Recordatorios de pago automáticos',
   'Tu logo y todas las plantillas',
   'Pagos con tarjeta a través de tu propia cuenta de Stripe',
@@ -53,6 +54,7 @@ export default function SpanishLandingPage() {
   return (
     <main lang="es" className="relative isolate overflow-x-clip">
       <DocumentLang lang="es" />
+      <RememberUiLanguage language="es" />
       <div className="mx-auto flex w-full max-w-[70rem] flex-col gap-14 px-4 py-12 sm:gap-20 sm:px-6 sm:py-20">
         <header className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div className="flex flex-col items-start gap-6">
@@ -168,15 +170,38 @@ export default function SpanishLandingPage() {
           </div>
         </section>
 
+        <section
+          aria-labelledby="es-plantillas"
+          className="flex flex-col gap-4 rounded-[20px] border bg-card p-6 shadow-[var(--pq-shadow-sm)] sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        >
+          <div>
+            <h2
+              id="es-plantillas"
+              className="font-serif text-2xl font-[450] leading-[1.15] tracking-[-0.02em] text-balance sm:text-3xl"
+            >
+              Plantillas de factura y cotización para tu oficio
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-6 text-muted-foreground">
+              Ejemplos en español para jardinería, limpieza, pintura, plomería, techos y más, con
+              artículos de muestra que puedes adaptar.
+            </p>
+          </div>
+          <Button asChild size="lg" variant="outline" className={secondaryButton}>
+            <Link href="/es/plantillas">
+              Ver plantillas
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </section>
+
         <p className="text-sm text-muted-foreground">
-          <Link
+          <UiLanguageLink
+            language="en"
             href="/"
-            hrefLang="en"
-            lang="en"
             className="inline-flex min-h-11 items-center font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
           >
             English version
-          </Link>
+          </UiLanguageLink>
         </p>
       </div>
     </main>

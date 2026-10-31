@@ -8,7 +8,9 @@ import { usePathname } from 'next/navigation';
 import { AuthNav } from '@/components/custom/auth-nav';
 import { PaidQuickAppHeader } from '@/components/custom/paidquick-app-header';
 import { ThemeToggle } from '@/components/custom/theme-toggle';
+import { useSavedUiLanguage } from '@/components/custom/ui-language';
 import { useSession } from '@/lib/auth-client';
+import { writeUiLanguageCookie } from '@/lib/i18n/ui-language';
 import { type NavGroup, type NavItem, navItems } from '@/lib/nav';
 
 // Footer links marked requiresAuth stay hidden until the installed auth session exists.
@@ -37,6 +39,53 @@ function hasOwnNavigation(pathname: string) {
   );
 }
 
+const languageLinkClass =
+  'rounded-full px-2 py-1 text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:text-sm';
+
+/** Pages that render their own copy in the saved UI language (pq_lang cookie). */
+function followsUiLanguage(pathname: string) {
+  return pathname === '/invoice' || pathname === '/login' || pathname === '/signup';
+}
+
+function isSpanishPath(pathname: string) {
+  return pathname === '/es' || pathname.startsWith('/es/');
+}
+
+/**
+ * "Español" / "English" header link. It saves the UI language preference (pq_lang) and
+ * either reloads a bilingual page in place or goes to the matching landing page.
+ */
+function LanguageNavLink({ pathname }: { pathname: string }) {
+  const saved = useSavedUiLanguage();
+  const showingSpanish = isSpanishPath(pathname) || (followsUiLanguage(pathname) && saved === 'es');
+  const target = showingSpanish ? 'en' : 'es';
+  const href = followsUiLanguage(pathname)
+    ? pathname
+    : target === 'es'
+      ? '/es'
+      : pathname.startsWith('/es/plantilla')
+        ? '/invoice-templates'
+        : '/';
+  return (
+    <a
+      href={href}
+      hrefLang={target}
+      lang={target}
+      className={languageLinkClass}
+      onClick={(event) => {
+        writeUiLanguageCookie(target);
+        if (followsUiLanguage(pathname)) {
+          // Drop ?lang= so the saved preference decides, and re-render in the new language.
+          event.preventDefault();
+          window.location.assign(pathname);
+        }
+      }}
+    >
+      {target === 'es' ? 'Español' : 'English'}
+    </a>
+  );
+}
+
 export function SiteNav() {
   const pathname = usePathname();
   if (hasOwnNavigation(pathname)) return null;
@@ -46,6 +95,7 @@ export function SiteNav() {
   if (pathname === '/login' || pathname === '/signup') {
     return (
       <PaidQuickAppHeader>
+        <LanguageNavLink pathname={pathname} />
         <AuthNav
           className="flex items-center gap-1.5"
           buttonClassName="min-h-10 rounded-full px-2.5 text-xs font-semibold sm:px-3 sm:text-sm"
@@ -54,17 +104,9 @@ export function SiteNav() {
     );
   }
 
-  const onSpanishPage = pathname === '/es';
   return (
     <PaidQuickAppHeader>
-      <Link
-        href={onSpanishPage ? '/' : '/es'}
-        hrefLang={onSpanishPage ? 'en' : 'es'}
-        lang={onSpanishPage ? 'en' : 'es'}
-        className="rounded-full px-2 py-1 text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:text-sm"
-      >
-        {onSpanishPage ? 'English' : 'Español'}
-      </Link>
+      <LanguageNavLink pathname={pathname} />
       <AuthNav
         className="flex items-center gap-1.5"
         buttonClassName="min-h-10 rounded-full px-2.5 text-xs font-semibold sm:px-3 sm:text-sm"

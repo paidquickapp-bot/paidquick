@@ -13,6 +13,20 @@ export function formatCustomerDocumentDate(value: string, language: DocumentLang
   return `${month}/${day}/${year}`;
 }
 
+/**
+ * Long, human-friendly date for customer-facing web pages: "15 de noviembre de 2026" (es-US)
+ * or "Nov 15, 2026" (en-US). Non-ISO values are returned unchanged.
+ */
+export function formatCustomerDisplayDate(value: string, language: DocumentLanguage): string {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return value;
+  const parsed = new Date(`${value.slice(0, 10)}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return new Intl.DateTimeFormat(language === 'es' ? 'es-US' : 'en-US', {
+    dateStyle: language === 'es' ? 'long' : 'medium',
+    timeZone: 'UTC',
+  }).format(parsed);
+}
+
 function spanishPaymentTerms(value: string): string {
   if (value === 'Due on receipt') return 'Vencimiento al recibir';
   if (value === 'Net 7') return 'Neto a 7 días';
@@ -176,7 +190,9 @@ export function localizeDocumentSpec(
           lineItems: document.lineItems.map((item) =>
             item.description === 'Discount' && item.unitAmountCents < 0
               ? { ...item, description: 'Descuento' }
-              : item,
+              : item.description === 'Line item'
+                ? { ...item, description: 'Artículo' }
+                : item,
           ),
         }
       : {}),
@@ -185,7 +201,18 @@ export function localizeDocumentSpec(
       .filter((value): value is string => Boolean(value))
       .join(' '),
     // The designed templates translate their own labels, dates and terms at render time.
-    ...(layout ? { layout: { ...layout, language } } : {}),
+    ...(layout
+      ? {
+          layout: {
+            ...layout,
+            language,
+            // Placeholder description for an empty line (customer text is left as written).
+            lineItems: layout.lineItems.map((item) =>
+              item.description === 'Line item' ? { ...item, description: 'Artículo' } : item,
+            ),
+          },
+        }
+      : {}),
   };
 }
 

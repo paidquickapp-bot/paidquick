@@ -24,6 +24,10 @@ export interface PdfDownloadButtonProps
   downloadUrl?: string;
   onSuccess?: () => void;
   onError?: (error: Error) => void;
+  /** Visible text while the PDF is generated. */
+  loadingLabel?: string;
+  /** Visible text after a successful download. */
+  downloadedLabel?: string;
 }
 
 export function PdfDownloadButton({
@@ -36,6 +40,8 @@ export function PdfDownloadButton({
   downloadUrl,
   onSuccess,
   onError,
+  loadingLabel = 'Preparing PDF...',
+  downloadedLabel = 'Downloaded.',
   disabled,
   ...props
 }: PdfDownloadButtonProps) {
@@ -107,7 +113,7 @@ export function PdfDownloadButton({
         <Download aria-hidden="true" className="size-4" />
       )}
       <span>
-        {loading ? 'Preparing PDF...' : downloadState === 'downloaded' ? 'Downloaded.' : children}
+        {loading ? loadingLabel : downloadState === 'downloaded' ? downloadedLabel : children}
       </span>
     </Button>
   );

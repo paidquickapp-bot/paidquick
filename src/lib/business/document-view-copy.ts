@@ -274,3 +274,98 @@ export function estimatePageCopy(language: DocumentLanguage) {
     } satisfies Record<EstimateStatus, string>,
   };
 }
+
+export function portalPageCopy(language: DocumentLanguage) {
+  if (language === 'es') {
+    return {
+      loading: 'Cargando tus facturas…',
+      unavailable: 'Portal no disponible',
+      unavailableBody: 'Este enlace privado no está disponible o ya venció.',
+      tryAgain: 'Intentar de nuevo',
+      kicker: 'Portal de facturas de PaidQuick',
+      invoicesFor: (name: string) => `Facturas de ${name}`,
+      intro:
+        'Revisa tu historial de facturas, paga un saldo pendiente y guarda tus recibos en un solo lugar.',
+      emptyTitle: 'Aún no hay facturas enviadas',
+      emptyBody:
+        'Las facturas enviadas a este correo aparecerán aquí cuando quien las emite te mande una.',
+      invoice: 'Factura',
+      issueDate: 'Fecha de emisión',
+      dueDate: 'Vence el',
+      total: 'Total',
+      remaining: 'Saldo pendiente',
+      depositRequested: 'Depósito solicitado',
+      partialRequested: 'Pago parcial solicitado',
+      lateFee: (amount: string) => `Incluye un cargo por atraso de una sola vez de ${amount}.`,
+      paid: (amount: string) => `${amount} pagado`,
+      reported: (amount: string) => `${amount} reportado · Pendiente de verificación`,
+      processing: (amount: string) => `${amount} en proceso`,
+      receipts: (count: number) =>
+        count === 1 ? '1 recibo disponible' : `${count} recibos disponibles`,
+      payOpenBalance: 'Pagar saldo pendiente',
+      openInvoice: 'Abrir factura',
+      downloadInvoice: 'Descargar factura',
+      downloadReceipt: 'Descargar recibo',
+      preparingPdf: 'Preparando PDF…',
+      downloaded: 'Descargado.',
+      usdOnly:
+        'El pago en línea solo está disponible para facturas en USD. Usa uno de los métodos de pago de abajo.',
+      noDestination:
+        'No hay un destino de pago configurado. Comunícate con quien emitió la factura para recibir instrucciones.',
+      otherOptions: 'Otras formas de pago',
+      payCashApp: (amount: string) => `Pagar ${amount} con Cash App`,
+      openDestination: 'Abrir destino de pago',
+      paymentInstructions: 'Instrucciones de pago',
+      paidInFull: 'Pagada en su totalidad',
+      paymentVerified: 'Pago verificado',
+      verificationUnavailable: 'La verificación del pago no está disponible por el momento.',
+      checkoutUsdOnly: 'El pago en línea solo está disponible para facturas en USD.',
+      checkoutUnavailable: 'El pago en línea no está disponible en este momento.',
+      dateUnavailable: 'Fecha no disponible',
+    };
+  }
+  return {
+    loading: 'Loading your invoices…',
+    unavailable: 'Portal unavailable',
+    unavailableBody: 'This private link is unavailable or has expired.',
+    tryAgain: 'Try again',
+    kicker: 'PaidQuick client portal',
+    invoicesFor: (name: string) => `Invoices for ${name}`,
+    intro:
+      'Review your invoice history, pay an open balance, and keep payment receipts in one place.',
+    emptyTitle: 'No sent invoices yet',
+    emptyBody:
+      'Sent invoices for this email address will appear here when the sender delivers one.',
+    invoice: 'Invoice',
+    issueDate: 'Issue date',
+    dueDate: 'Due date',
+    total: 'Total',
+    remaining: 'Remaining',
+    depositRequested: 'Deposit requested',
+    partialRequested: 'Partial payment requested',
+    lateFee: (amount: string) => `Includes a one-time late fee of ${amount}.`,
+    paid: (amount: string) => `${amount} paid`,
+    reported: (amount: string) => `${amount} reported · Awaiting Verification`,
+    processing: (amount: string) => `${amount} processing`,
+    receipts: (count: number) => `${count} receipt${count === 1 ? '' : 's'} available`,
+    payOpenBalance: 'Pay open balance',
+    openInvoice: 'Open invoice',
+    downloadInvoice: 'Download invoice',
+    downloadReceipt: 'Download receipt',
+    preparingPdf: 'Preparing PDF...',
+    downloaded: 'Downloaded.',
+    usdOnly:
+      'Online checkout is available only for USD invoices. Use one of the saved payment methods below.',
+    noDestination: 'No payment destination is configured. Contact the sender for instructions.',
+    otherOptions: 'Other payment options',
+    payCashApp: (amount: string) => `Pay ${amount} with Cash App`,
+    openDestination: 'Open destination',
+    paymentInstructions: 'Payment instructions',
+    paidInFull: 'Paid in full',
+    paymentVerified: 'Payment verified',
+    verificationUnavailable: 'Payment verification is temporarily unavailable.',
+    checkoutUsdOnly: 'Online checkout is currently available only for USD invoices.',
+    checkoutUnavailable: 'Online checkout is unavailable right now.',
+    dateUnavailable: 'Date unavailable',
+  };
+}

@@ -30,6 +30,7 @@ import {
   normalizeInterval,
   type RecurringInterval,
 } from '@/lib/business/recurring-invoice-rules';
+import type { DocumentLanguage } from '@/lib/contracts/document-language';
 import { invoiceDraftSchema } from '@/lib/contracts/hosted-invoice';
 import {
   type RecurringInvoiceCreateRequest,
@@ -68,13 +69,20 @@ function intervalFromRow(row: {
   });
 }
 
-function parsedDraft(value: unknown): { draft: InvoiceDraft; template: InvoiceTemplate } | null {
+function parsedDraft(value: unknown): {
+  draft: InvoiceDraft;
+  template: InvoiceTemplate;
+  language?: DocumentLanguage;
+} | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const record = value as { draft?: unknown; template?: unknown };
+  const record = value as { draft?: unknown; template?: unknown; language?: unknown };
   const draft = invoiceDraftSchema.safeParse(record.draft);
   if (!draft.success) return null;
   if (!isInvoiceTemplate(record.template)) return null;
-  return { draft: draft.data, template: record.template };
+  // Older snapshots have no language; delivery then falls back to the saved client's language.
+  const language =
+    record.language === 'es' || record.language === 'en' ? record.language : undefined;
+  return { draft: draft.data, template: record.template, ...(language ? { language } : {}) };
 }
 
 async function itemForSchedule(
@@ -197,7 +205,11 @@ export async function createRecurringInvoice(user: { id: string; name: string },
             userId: user.id,
             clientName: data.draft.clientName.trim(),
             clientEmail: data.clientEmail,
-            draft: { draft: data.draft, template: data.template },
+            draft: {
+              draft: data.draft,
+              template: data.template,
+              ...(data.language ? { language: data.language } : {}),
+            },
             template: data.template,
             intervalKind: interval.kind,
             intervalValue: interval.value,
@@ -461,6 +473,7 @@ export async function runRecurringInvoices(now = new Date()) {
                 draft,
                 template: parsed.template,
                 useAutomaticNumber: false,
+                ...(parsed.language ? { language: parsed.language } : {}),
               });
               hostedId = created.invoice.id;
               await prisma.recurringInvoiceDelivery.update({

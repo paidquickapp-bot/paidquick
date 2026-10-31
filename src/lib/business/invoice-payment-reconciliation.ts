@@ -70,6 +70,7 @@ async function notifyPayment(paymentId: string): Promise<void> {
           amountCents: payment.amountCents,
           hostedUrl: canonicalUrl(hostedInvoicePath(invoice.token)),
           portalUrl: portal.portalUrl,
+          language: invoice.language === 'es' ? 'es' : 'en',
         }),
       });
       await prisma.invoicePayment.update({

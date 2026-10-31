@@ -10,6 +10,7 @@ import { InvoiceEstimatesPanel } from '@/components/custom/invoice-estimates-pan
 import { InvoiceReminderSettings } from '@/components/custom/invoice-reminder-settings';
 import { ManualPaymentDialog } from '@/components/custom/manual-payment-dialog';
 import { PaymentReportConfirmation } from '@/components/custom/payment-report-confirmation';
+import { ShareLinkActions } from '@/components/custom/share-link-actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api-client';
@@ -18,6 +19,7 @@ import {
   invoiceLifecycleStatusLabel,
   isValidDateOnly,
 } from '@/lib/business/invoice-status';
+import { buildShareMessage } from '@/lib/business/share-links';
 import {
   type HostedInvoiceListItem,
   hostedInvoiceListResponseSchema,
@@ -296,12 +298,28 @@ function InvoiceActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {invoice.sentAt ? (
-        <Button asChild type="button" variant="outline" size="sm">
-          <a href={invoice.hostedUrl} target="_blank" rel="noreferrer">
-            Open link
-            <ExternalLink aria-hidden="true" />
-          </a>
-        </Button>
+        <>
+          <Button asChild type="button" variant="outline" size="sm">
+            <a href={invoice.hostedUrl} target="_blank" rel="noreferrer">
+              Open link
+              <ExternalLink aria-hidden="true" />
+            </a>
+          </Button>
+          <ShareLinkActions
+            url={invoice.hostedUrl}
+            message={buildShareMessage({
+              kind: 'invoice',
+              language: invoice.language,
+              clientName: invoice.clientName,
+              documentNumber: invoice.invoiceNumber,
+              total: money(
+                invoice.remainingCents > 0 ? invoice.remainingCents : invoice.totalCents,
+                invoice.currency,
+              ),
+              link: invoice.hostedUrl,
+            })}
+          />
+        </>
       ) : (
         <HostedInvoiceSendAction
           invoiceId={invoice.id}

@@ -6,13 +6,20 @@ import styles from '@/components/custom/auth-pages.module.css';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { SignUpForm } from '@/components/custom/sign-up-form';
 import { SignupPlanGate } from '@/components/custom/signup-plan-gate';
+import { UiLanguageProvider } from '@/components/custom/ui-language';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import {
   getPublicProPricingSummary,
   isProPlanKey,
+  PRO_MONTHLY_PRICE_USD,
   PRO_TRIAL_LIMITS_DISCLOSURE,
+  PRO_YEARLY_PRICE_USD,
+  PRO_YEARLY_SAVINGS_PERCENT,
   type ProPlanKey,
 } from '@/lib/business/pro';
+import { type UiCopy, uiCopy } from '@/lib/i18n/ui-copy';
+import type { UiLanguage } from '@/lib/i18n/ui-language';
+import { getUiLanguage } from '@/lib/i18n/ui-language-server';
 import { seoMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = seoMetadata({
@@ -27,42 +34,48 @@ export const dynamic = 'force-dynamic';
 interface SignupPageProps {
   searchParams?: Promise<{
     plan?: string | string[] | undefined;
+    lang?: string | string[] | undefined;
   }>;
 }
 
 function SignupCardContents({
   plan,
   pricingSummary,
+  language,
+  copy,
 }: {
   plan: ProPlanKey | null;
   pricingSummary: string;
+  language: UiLanguage;
+  copy: UiCopy['auth'];
 }) {
   return (
     <>
       <CardHeader className={styles.cardHeader}>
-        <p className={styles.cardEyebrow}>Create your account</p>
-        <h1 className={styles.cardTitle}>
-          Start your 7-day free Pro trial. No card needed. Choose a plan after the trial, or keep
-          using the free invoice tools.
-        </h1>
+        <p className={styles.cardEyebrow}>{copy.signupCardEyebrow}</p>
+        <h1 className={styles.cardTitle}>{copy.signupTitle}</h1>
         <CardDescription className={styles.cardDescription}>
           {plan
-            ? PRO_TRIAL_LIMITS_DISCLOSURE
-            : 'Create your free account to make invoices, estimates, and budgets.'}
+            ? language === 'en'
+              ? PRO_TRIAL_LIMITS_DISCLOSURE
+              : copy.trialLimits
+            : copy.signupFreeDescription}
         </CardDescription>
         {plan ? (
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            {pricingSummary} PaidQuick never processes or holds payments; clients pay through your
-            own Venmo, Cash App, PayPal, or Zelle account.
+            {pricingSummary} {copy.paymentsNote}
           </p>
         ) : null}
-        <HowToLink guide="trial-setup" />
+        <HowToLink
+          guide="trial-setup"
+          label={language === 'es' ? uiCopy('es').editor.howTo : undefined}
+        />
       </CardHeader>
       <CardContent className={styles.cardContent}>
         <SignUpForm isTrialSignup={plan !== null} />
         <p className={styles.accountSwitch}>
-          Already have an account?{' '}
-          <Link href={plan ? `/login?plan=${plan}` : '/login'}>Sign in</Link>
+          {copy.haveAccount}{' '}
+          <Link href={plan ? `/login?plan=${plan}` : '/login'}>{copy.signIn}</Link>
         </p>
       </CardContent>
     </>
@@ -72,51 +85,64 @@ function SignupCardContents({
 export default async function SignupPage({ searchParams }: SignupPageProps) {
   const params = await searchParams;
   const plan = typeof params?.plan === 'string' && isProPlanKey(params.plan) ? params.plan : null;
-  const pricingSummary = getPublicProPricingSummary();
+  const language = await getUiLanguage(params?.lang);
+  const copy = uiCopy(language).auth;
+  const pricingSummary =
+    language === 'en'
+      ? getPublicProPricingSummary()
+      : copy.pricingSummary(
+          PRO_MONTHLY_PRICE_USD,
+          PRO_YEARLY_PRICE_USD,
+          PRO_YEARLY_SAVINGS_PERCENT,
+        );
 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <section className={styles.story} aria-labelledby="signup-story-title">
-          <p className={styles.eyebrow}>A steadier way to get paid</p>
-          <h2 id="signup-story-title" className={styles.storyTitle}>
-            From a clear yes to a clear invoice.
-          </h2>
-          <p className={styles.storyCopy}>
-            Keep estimates, client approvals, invoice details, and payment activity connected to the
-            work you do.
-          </p>
-          <ol className={styles.steps}>
-            <li>
-              <span className={styles.stepNumber}>01</span>
-              <span className={styles.stepText}>
-                <strong>Save your business details</strong>
-                Reuse your client and invoice information.
-              </span>
-            </li>
-            <li>
-              <span className={styles.stepNumber}>02</span>
-              <span className={styles.stepText}>
-                <strong>Make the next step easy to see</strong>
-                Share estimates and invoices with clear terms.
-              </span>
-            </li>
-            <li>
-              <span className={styles.stepNumber}>03</span>
-              <span className={styles.stepText}>
-                <strong>Keep the month in view</strong>
-                Track payment activity, expenses, and your budget.
-              </span>
-            </li>
-          </ol>
-        </section>
+    <UiLanguageProvider initialLanguage={language}>
+      <div className={styles.page} lang={language}>
+        <main className={styles.main}>
+          <section className={styles.story} aria-labelledby="signup-story-title">
+            <p className={styles.eyebrow}>{copy.signupEyebrow}</p>
+            <h2 id="signup-story-title" className={styles.storyTitle}>
+              {copy.signupStoryTitle}
+            </h2>
+            <p className={styles.storyCopy}>{copy.signupStoryCopy}</p>
+            <ol className={styles.steps}>
+              <li>
+                <span className={styles.stepNumber}>01</span>
+                <span className={styles.stepText}>
+                  <strong>{copy.signupStep1Title}</strong>
+                  {copy.signupStep1Body}
+                </span>
+              </li>
+              <li>
+                <span className={styles.stepNumber}>02</span>
+                <span className={styles.stepText}>
+                  <strong>{copy.signupStep2Title}</strong>
+                  {copy.signupStep2Body}
+                </span>
+              </li>
+              <li>
+                <span className={styles.stepNumber}>03</span>
+                <span className={styles.stepText}>
+                  <strong>{copy.signupStep3Title}</strong>
+                  {copy.signupStep3Body}
+                </span>
+              </li>
+            </ol>
+          </section>
 
-        <Card className={styles.card}>
-          <SignupPlanGate plan={plan}>
-            <SignupCardContents plan={plan} pricingSummary={pricingSummary} />
-          </SignupPlanGate>
-        </Card>
-      </main>
-    </div>
+          <Card className={styles.card}>
+            <SignupPlanGate plan={plan}>
+              <SignupCardContents
+                plan={plan}
+                pricingSummary={pricingSummary}
+                language={language}
+                copy={copy}
+              />
+            </SignupPlanGate>
+          </Card>
+        </main>
+      </div>
+    </UiLanguageProvider>
   );
 }

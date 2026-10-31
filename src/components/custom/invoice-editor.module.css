@@ -1291,3 +1291,11 @@
 .campaignCompact .modeSwitch {
   display: none;
 }
+
+/* Site (UI) language switch — sits above the document toolbar so it is not
+   confused with the customer document language toggle. */
+.uiLanguageSwitch {
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 1rem;
+  padding-bottom: 0.875rem;
+}

@@ -1,183 +1,255 @@
-/* @polsia:user-owned — styles for the PaidQuick help hub. */
+/* PaidQuick help hub — step-by-step guides. */
 
 .page {
   min-height: 70vh;
-  padding: clamp(2.75rem, 7vw, 5.5rem) 0 4rem;
+  padding: clamp(2.75rem, 7vw, 5.5rem) 0 5rem;
   background: var(--background);
   color: var(--foreground);
 }
 
 .container {
-  width: min(calc(100% - 2rem), 72rem);
+  width: min(calc(100% - 2rem), 60rem);
   margin-inline: auto;
 }
 
 .intro {
-  max-width: 48rem;
-  margin-bottom: clamp(2.75rem, 6vw, 4.5rem);
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 5vw, 3rem);
 }
 
 .kicker {
   margin: 0;
-  color: var(--accent-foreground);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
 }
 
 .intro h1 {
-  max-width: 13ch;
   margin: 0.75rem 0 1rem;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 760;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
+  font-family: var(--pq-serif, Georgia, serif);
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
 }
 
 .lead {
-  max-width: 39rem;
+  max-width: 38rem;
   margin: 0;
   color: var(--muted-foreground);
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
-  line-height: 1.7;
+  font-size: clamp(1.0625rem, 1.5vw, 1.125rem);
+  line-height: 1.65;
 }
 
-.guidesSection {
-  scroll-margin-top: 2rem;
-}
-
-.sectionHeading {
-  margin-bottom: 1.25rem;
-}
-
-.sectionHeading h2,
-.blogCallout h2 {
-  margin: 0.4rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4vw, 2.35rem);
-  font-weight: 720;
-  letter-spacing: -0.055em;
-  line-height: 1.1;
-}
-
-.guideGrid {
+.toc {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  scroll-margin-top: 6rem;
 }
 
-.guideCard {
-  min-width: 0;
-  overflow: hidden;
-  scroll-margin-top: 1rem;
+.tocCard {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.1rem 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 12px 30px rgb(var(--shadow-brand-color) / 0.06);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.guideCopy {
-  padding: 1.25rem 1.25rem 1rem;
+.tocCard:hover,
+.tocCard:focus-visible {
+  border-color: var(--foreground);
+  box-shadow: 0 12px 28px rgb(11 27 51 / 0.08);
 }
 
-.guideNumber {
-  margin: 0;
-  color: var(--accent-foreground);
-  font-size: 0.69rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
+.tocMeta {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.tocTitle {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.badgeFree,
+.badgePro {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.guideCopy h3 {
-  margin: 0.45rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
+.badgeFree {
+  background: #e8f5ee;
+  color: #146c43;
 }
 
-.guideDescription {
-  margin: 0.5rem 0 0;
-  color: var(--muted-foreground);
-  font-size: 0.94rem;
-  line-height: 1.55;
+.badgePro {
+  background: #fbf3dc;
+  color: #8a6300;
 }
 
-.video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-top: 1px solid var(--border);
-  background: #201a17;
-  object-fit: contain;
-}
-
-.blogCallout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-top: clamp(2.75rem, 6vw, 4.5rem);
-  padding: 1.5rem 1.75rem;
+.guide {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: 20px;
   background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(11 27 51 / 0.04),
+    0 12px 32px rgb(11 27 51 / 0.05);
+  scroll-margin-top: 6rem;
 }
 
-.blogLink {
-  display: inline-flex;
-  min-height: 2.75rem;
+.guideHeader h2 {
+  margin: 0.5rem 0 0.5rem;
+  font-family: var(--pq-serif, Georgia, serif);
+  font-size: clamp(1.75rem, 4vw, 2.375rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+
+.guideSummary {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.steps {
+  display: grid;
+  gap: 0;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.step:not(:last-child)::before {
+  position: absolute;
+  top: 2.5rem;
+  bottom: 0.25rem;
+  left: calc(1.25rem - 1px);
+  width: 2px;
+  background: var(--border);
+  content: "";
+}
+
+.stepNumber {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+}
+
+.stepBody h3 {
+  margin: 0.45rem 0 0.35rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.stepBody p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.stepBody .tip {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+}
+
+.guideFooter {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  padding: 0.65rem 1rem;
-  border-radius: 0.65rem;
-  border: 1px solid var(--accent-foreground);
-  background: transparent;
-  color: var(--accent-foreground);
-  font-size: 0.9rem;
-  font-weight: 750;
-  text-align: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.primaryLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 650;
   text-decoration: none;
-  transition: background-color 150ms ease;
 }
 
-.blogLink:hover {
-  background: color-mix(in srgb, var(--accent-foreground) 8%, var(--card));
+.backLink {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
 }
 
-.blogLink:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
+.faq {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
 }
 
-@media (max-width: 700px) {
-  .guideGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .blogCallout {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+.faqItem {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
 }
 
-@media (max-width: 380px) {
-  .container {
-    width: min(calc(100% - 1.25rem), 72rem);
-  }
-
-  .guideCopy {
-    padding: 1rem 1rem 0.85rem;
-  }
+.faqItem summary {
+  cursor: pointer;
+  font-weight: 650;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .blogLink {
-    transition: none;
-  }
+.faqItem p {
+  margin: 0.6rem 0 0;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+.contactLine {
+  margin: 1.5rem 0 0;
+  color: var(--muted-foreground);
+}
+
+.contactLine a {
+  color: var(--foreground);
+  font-weight: 650;
 }

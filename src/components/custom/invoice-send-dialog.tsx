@@ -5,6 +5,8 @@ import { CheckCircle2, Copy, ExternalLink, LoaderCircle, Mail, Send } from 'luci
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { EmailVerification } from '@/components/custom/email-verification';
+import { ShareLinkActions } from '@/components/custom/share-link-actions';
+import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,7 +21,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/auth-client';
-import type { InvoiceDraft, InvoiceEditorOptions, InvoiceTemplate } from '@/lib/business/invoice';
+import {
+  calculateInvoiceTotals,
+  formatInvoiceMoney,
+  type InvoiceDraft,
+  type InvoiceEditorOptions,
+  type InvoiceTemplate,
+} from '@/lib/business/invoice';
+import { buildShareMessage } from '@/lib/business/share-links';
 import { trackTikTokEvent } from '@/lib/business/tiktok-pixel';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
 import {
@@ -83,6 +92,7 @@ export function InvoiceSendDialog({
   onInvoiceNumberAssigned,
 }: InvoiceSendDialogProps) {
   const { data: session } = useSession();
+  const shareCopy = useUiCopy().share;
   const [open, setOpen] = useState(false);
   const [clientEmail, setClientEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -258,6 +268,25 @@ export function InvoiceSendDialog({
                 <ExternalLink aria-hidden="true" />
               </a>
             </Button>
+            <div className="grid gap-2 rounded-lg border p-3">
+              <p className="text-sm font-medium">{shareCopy.alsoSend}</p>
+              <ShareLinkActions
+                url={sentInvoice.hostedUrl}
+                phone={draft.clientContact}
+                message={buildShareMessage({
+                  kind: 'invoice',
+                  language,
+                  clientName: draft.clientName,
+                  documentNumber: draft.invoiceNumber,
+                  businessName: draft.businessName,
+                  total: formatInvoiceMoney(
+                    calculateInvoiceTotals(draft, options).totalCents,
+                    options.currency,
+                  ),
+                  link: sentInvoice.hostedUrl,
+                })}
+              />
+            </div>
             {sentInvoice.portalUrl ? (
               <div className="grid gap-2 rounded-lg border bg-muted/40 p-3">
                 <p className="text-sm font-medium">Client invoice portal</p>

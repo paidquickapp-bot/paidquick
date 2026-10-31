@@ -698,7 +698,24 @@ export function paidReceiptEmail(input: {
   amountCents: number;
   hostedUrl: string;
   portalUrl?: string;
+  language?: DocumentLanguage;
 }): EmailContent {
+  if (input.language === 'es') {
+    const { html, text } = renderEmail({
+      heading: 'Pago recibido',
+      body: [
+        `Hola ${input.clientName}:`,
+        `Su pago de ${formatCents(input.amountCents)} de la factura ${input.invoiceNumber} fue directamente a ${input.senderName}. PaidQuick no procesa ni retiene pagos.`,
+        'Guarde este recibo para sus registros. Puede volver a abrir la factura para ver el saldo actual.',
+      ],
+      cta: { label: 'Ver factura', url: input.hostedUrl },
+      extraCtas: input.portalUrl
+        ? [{ label: 'Abrir portal de facturas', url: input.portalUrl }]
+        : undefined,
+      footer: 'PaidQuick envió este recibo en nombre de quien emite la factura.',
+    });
+    return { subject: `Pago recibido de la factura ${input.invoiceNumber}`, html, text };
+  }
   const { html, text } = renderEmail({
     heading: 'Payment received',
     body: [

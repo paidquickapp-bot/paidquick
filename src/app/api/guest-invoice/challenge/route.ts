@@ -9,6 +9,7 @@ import {
   resendGuestInvoiceConfirmation,
 } from '@/lib/business/guest-invoice-confirmation';
 import { guestInvoiceConfirmationEmail } from '@/lib/business/guest-invoice-email';
+import { guestInvoiceEmailLanguage } from '@/lib/business/guest-invoice-language';
 import {
   GuestInvoicePdfContentError,
   validateGuestInvoicePdfContent,
@@ -254,6 +255,7 @@ export async function POST(request: Request) {
       to: session.email,
       ...guestInvoiceConfirmationEmail(
         guestInvoiceConfirmationUrl(confirmation.token, accessToken),
+        guestInvoiceEmailLanguage(documentSpec),
       ),
     });
     if (!isEmailDeliveryAccepted(result))

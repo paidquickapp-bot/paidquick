@@ -10,6 +10,11 @@ import {
   invoiceTemplateSlugs,
 } from '@/lib/business/invoice-template-pages';
 import { getPublicProPricingSummary } from '@/lib/business/pro';
+import {
+  spanishInvoiceTemplatePages,
+  spanishInvoiceTemplateSlugs,
+  templateLanguageAlternates,
+} from '@/lib/business/spanish-template-pages';
 import { seoMetadata } from '@/lib/seo';
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -26,7 +31,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!page) return {};
 
   const canonical = `/invoice-template/${page.slug}`;
-  return seoMetadata({ title: page.title, description: page.description, path: canonical });
+  const spanishSlug = spanishInvoiceTemplateSlugs.find(
+    (candidate) => spanishInvoiceTemplatePages[candidate].enSlug === page.slug,
+  );
+  return seoMetadata({
+    title: page.title,
+    description: page.description,
+    path: canonical,
+    ...(spanishSlug
+      ? {
+          languages: templateLanguageAlternates(canonical, `/es/plantilla-factura/${spanishSlug}`),
+        }
+      : {}),
+  });
 }
 
 export default async function InvoiceTemplatePage({ params }: PageProps) {

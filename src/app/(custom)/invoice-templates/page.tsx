@@ -14,6 +14,11 @@ export const metadata: Metadata = seoMetadata({
   title: pageTitle,
   description: pageDescription,
   path: '/invoice-templates',
+  languages: {
+    'en-US': '/invoice-templates',
+    'es-US': '/es/plantillas',
+    'x-default': '/invoice-templates',
+  },
 });
 
 export default function InvoiceTemplatesPage() {

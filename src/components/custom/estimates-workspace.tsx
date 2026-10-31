@@ -18,6 +18,7 @@ import { EmailVerification } from '@/components/custom/email-verification';
 import { EstimateDepositConfirmation } from '@/components/custom/estimate-deposit-confirmation';
 import { HostedInvoiceSendAction } from '@/components/custom/hosted-invoice-send-action';
 import { SavedClientPicker } from '@/components/custom/saved-client-picker';
+import { ShareLinkActions } from '@/components/custom/share-link-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,6 +43,7 @@ import {
   parseMoneyToCents,
   validateInvoice,
 } from '@/lib/business/invoice';
+import { buildShareMessage } from '@/lib/business/share-links';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
 import {
   type EstimateDetail,
@@ -651,6 +653,19 @@ function EstimateRow({
                 Review link
               </Link>
             </Button>
+          ) : null}
+          {item.status === 'sent' ? (
+            <ShareLinkActions
+              url={item.reviewUrl}
+              message={buildShareMessage({
+                kind: 'estimate',
+                language: item.language,
+                clientName: item.clientName,
+                documentNumber: item.estimateNumber,
+                total: money(item.totalCents),
+                link: item.reviewUrl,
+              })}
+            />
           ) : null}
           {item.status === 'accepted' ? (
             <>

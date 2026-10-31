@@ -3,6 +3,7 @@ import 'server-only';
 
 import { canonicalUrl } from '@/lib/business/canonical-url';
 import { guestInvoiceDeliveryEmail } from '@/lib/business/guest-invoice-email';
+import { guestInvoiceEmailLanguage } from '@/lib/business/guest-invoice-language';
 import { sendGuestInvoiceOwnerAlert } from '@/lib/business/guest-invoice-owner-alert';
 import { hashGuestSecret } from '@/lib/business/guest-invoice-verification';
 import {
@@ -100,7 +101,11 @@ export async function deliverGuestInvoicePdf(
         await renderGuestInvoicePdf(attributedDocument);
         const result = await sendLoggedEmail({
           to: session.email,
-          ...guestInvoiceDeliveryEmail({ fileName: session.fileName, pdfUrl: downloadUrl }),
+          ...guestInvoiceDeliveryEmail({
+            fileName: session.fileName,
+            pdfUrl: downloadUrl,
+            language: guestInvoiceEmailLanguage(session.documentSpec),
+          }),
         });
         if (!isEmailDeliveryAccepted(result))
           throw new Error('The delivery email was not accepted.');
@@ -124,7 +129,11 @@ export async function deliverGuestInvoicePdf(
 
     const result = await sendLoggedEmail({
       to: session.email,
-      ...guestInvoiceDeliveryEmail({ fileName: session.fileName, pdfUrl: downloadUrl }),
+      ...guestInvoiceDeliveryEmail({
+        fileName: session.fileName,
+        pdfUrl: downloadUrl,
+        language: guestInvoiceEmailLanguage(session.documentSpec),
+      }),
     });
     if (!isEmailDeliveryAccepted(result)) throw new Error('The delivery email was not accepted.');
     if (reservationId) await completeInvoicePdfUsage(reservationId);

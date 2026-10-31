@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import styles from '@/components/custom/auth-pages.module.css';
+import { useUiCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +26,11 @@ import {
 // requires a name field, so we collect one. On success the session cookie is
 // set by the catch-all route handler and the page reloads.
 export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean }) {
+  const copy = useUiCopy().auth;
+  const { language } = useUiLanguage();
+  // Server messages are English; the Spanish UI shows its own wording for known cases.
+  const serverMessage = (message: string | null | undefined, fallback: string) =>
+    language === 'es' ? fallback : (message ?? fallback);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -53,17 +59,13 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
           schema: trialEligibilityResponseSchema,
         });
         if (eligibility.status === 'disposable_email') {
-          setError(
-            eligibility.message ?? 'Use a permanent email address to start a PaidQuick trial.',
-          );
+          setError(serverMessage(eligibility.message, copy.disposableEmail));
           setRepeatTrialMessage(null);
           setPending(false);
           return;
         }
         if (eligibility.status === 'repeat_trial') {
-          const message =
-            eligibility.message ??
-            "Looks like you've already had a PaidQuick trial. Pick a plan, or contact us if this is a mistake.";
+          const message = serverMessage(eligibility.message, copy.repeatTrial);
           setRepeatTrialMessage(message);
           if (!repeatTrialWasAcknowledged) {
             setPending(false);
@@ -73,7 +75,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
           setRepeatTrialMessage(null);
         }
       } catch {
-        setError('Trial eligibility could not be checked. Please try again.');
+        setError(copy.eligibilityError);
         setPending(false);
         return;
       }
@@ -95,7 +97,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
     });
     if (signUpError) {
       setPending(false);
-      setError(signUpError.message ?? 'Could not create your account. Try again.');
+      setError(serverMessage(signUpError.message, copy.signUpError));
       return;
     }
     trackSignupEvent();
@@ -129,7 +131,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
 
   return (
     <form onSubmit={handleSubmit} className={`flex flex-col gap-3 ${styles.form}`} noValidate>
-      <Label htmlFor="sign-up-name">Name</Label>
+      <Label htmlFor="sign-up-name">{copy.name}</Label>
       <Input
         id="sign-up-name"
         name="name"
@@ -141,7 +143,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
         required
         aria-invalid={error ? true : undefined}
       />
-      <Label htmlFor="sign-up-email">Email address</Label>
+      <Label htmlFor="sign-up-email">{copy.email}</Label>
       <Input
         id="sign-up-email"
         name="email"
@@ -159,7 +161,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
       />
       {isTrialSignup ? (
         <>
-          <Label htmlFor="sign-up-business-name">Business name (optional)</Label>
+          <Label htmlFor="sign-up-business-name">{copy.businessName}</Label>
           <Input
             id="sign-up-business-name"
             name="businessName"
@@ -173,7 +175,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
             }}
             maxLength={120}
           />
-          <Label htmlFor="sign-up-phone">Phone (optional)</Label>
+          <Label htmlFor="sign-up-phone">{copy.phone}</Label>
           <Input
             id="sign-up-phone"
             name="phone"
@@ -187,9 +189,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
             }}
             maxLength={40}
           />
-          <Label htmlFor="sign-up-payment-handle">
-            Payment handle (Venmo, Cash App, PayPal, or Zelle; optional)
-          </Label>
+          <Label htmlFor="sign-up-payment-handle">{copy.paymentHandle}</Label>
           <Input
             id="sign-up-payment-handle"
             name="paymentHandle"
@@ -204,7 +204,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
           />
         </>
       ) : null}
-      <Label htmlFor="sign-up-password">Password</Label>
+      <Label htmlFor="sign-up-password">{copy.password}</Label>
       <Input
         id="sign-up-password"
         name="password"
@@ -229,7 +229,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
           disabled={pending}
           className="mt-0.5 size-4 accent-[var(--primary)]"
         />
-        <span>Send me occasional PaidQuick tips and product updates. (Optional)</span>
+        <span>{copy.marketing}</span>
       </label>
       {error ? (
         <p className="text-sm text-destructive" role="alert">
@@ -239,17 +239,15 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
       {repeatTrialMessage ? (
         <div className="space-y-2" role="alert">
           <p className="text-sm text-destructive">{repeatTrialMessage}</p>
-          <p className="text-sm text-muted-foreground">
-            You can still create an account without starting a trial.
-          </p>
+          <p className="text-sm text-muted-foreground">{copy.noTrialStill}</p>
         </div>
       ) : null}
       <Button type="submit" disabled={pending} className={`w-full ${styles.submit}`}>
         {pending
-          ? 'Creating account…'
+          ? copy.creating
           : repeatTrialMessage
-            ? 'Create account without a trial'
-            : 'Create account'}
+            ? copy.createWithoutTrial
+            : copy.createAccount}
       </Button>
     </form>
   );

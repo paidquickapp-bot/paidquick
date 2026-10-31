@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { DocumentLanguageSelect } from '@/components/custom/document-language-select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -36,6 +37,7 @@ import {
 } from '@/lib/business/invoice';
 import { INVOICE_TEMPLATES } from '@/lib/business/invoice-templates';
 import { dueDateOffset } from '@/lib/business/recurring-invoice-rules';
+import type { DocumentLanguage } from '@/lib/contracts/document-language';
 import {
   type PaymentInstructions,
   paymentSettingsResponseSchema,
@@ -119,6 +121,7 @@ export function RecurringInvoiceWorkspace() {
   const [draft, setDraft] = useState<InvoiceDraft>(() => initialDraft());
   const [clientEmail, setClientEmail] = useState('');
   const [template, setTemplate] = useState<InvoiceTemplate>('classic');
+  const [language, setLanguage] = useState<DocumentLanguage>('en');
   const [firstIssueDate, setFirstIssueDate] = useState(dateToday);
   const [intervalKind, setIntervalKind] = useState<IntervalKind>('monthly');
   const [customValue, setCustomValue] = useState('1');
@@ -211,6 +214,7 @@ export function RecurringInvoiceWorkspace() {
       clientEmail,
       firstIssueDate,
       interval,
+      language,
     });
     if (!parsed.success) {
       setFormErrors(
@@ -429,6 +433,11 @@ export function RecurringInvoiceWorkspace() {
                 </select>
               </label>
             </div>
+            <DocumentLanguageSelect
+              id="retainer-document-language"
+              value={language}
+              onChange={setLanguage}
+            />
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="grid gap-2 text-sm font-medium" htmlFor="retainer-issue-date">
                 Invoice issue date

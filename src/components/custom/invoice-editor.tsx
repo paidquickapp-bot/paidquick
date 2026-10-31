@@ -15,9 +15,14 @@ import { InvoicePaperPreview } from '@/components/custom/invoice-paper-preview';
 import { InvoiceSendDialog } from '@/components/custom/invoice-send-dialog';
 import { PdfDownloadButton } from '@/components/custom/pdf-download-button';
 import { SavedClientPicker } from '@/components/custom/saved-client-picker';
+import { SharePdfButton } from '@/components/custom/share-pdf-button';
+import { UiLanguageSwitch, useUiLanguage } from '@/components/custom/ui-language';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/auth-client';
-import { localizeDocumentSpec } from '@/lib/business/document-language';
+import {
+  localizeDocumentSpec,
+  localizedInvoicePaymentTerms,
+} from '@/lib/business/document-language';
 import { runEstimateDraftSave } from '@/lib/business/estimate-draft-flow';
 import { isInAppBrowser } from '@/lib/business/in-app-browser';
 import {
@@ -87,6 +92,9 @@ import {
   invoiceUsageResponseSchema,
 } from '@/lib/contracts/invoice-usage';
 import type { SavedClientItem } from '@/lib/contracts/saved-client';
+import { translateUiMessage, uiCopy } from '@/lib/i18n/ui-copy';
+import type { UiLanguage } from '@/lib/i18n/ui-language';
+import { readInvoiceLayout } from '@/lib/pdf/invoice-layout';
 import styles from './invoice-editor.module.css';
 
 function dateValue(offsetDays = 0): string {
@@ -147,11 +155,16 @@ const paymentInstructionMethods: {
 ];
 
 function FieldError({ message, id }: { message?: string; id: string }) {
+  const { language } = useUiLanguage();
   return message ? (
     <p id={id} className={styles.error} role="alert">
-      {message}
+      {translateUiMessage(message, language)}
     </p>
   ) : null;
+}
+
+function termsLabel(label: string, language: UiLanguage): string {
+  return language === 'es' ? localizedInvoicePaymentTerms(label, 'es') : label;
 }
 
 function reindexLineErrors(
@@ -183,9 +196,16 @@ interface InvoiceEditorProps {
 
 export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const { data: session, isPending: sessionPending } = useSession();
+  const { language: uiLanguage } = useUiLanguage();
+  const ui = uiCopy(uiLanguage);
+  const t = ui.editor;
+  const swatchName = (name: string) => (ui.colors as Record<string, string>)[name] ?? name;
+  const copyRef = useRef(t);
+  copyRef.current = t;
   const [draft, setDraft] = useState<InvoiceDraft>(() => initialDraft());
   const [template, setTemplate] = useState<InvoiceTemplate>('classic');
-  const [documentLanguage, setDocumentLanguage] = useState<DocumentLanguage>('en');
+  // A Spanish UI starts with a Spanish customer document; the two can be changed separately.
+  const [documentLanguage, setDocumentLanguage] = useState<DocumentLanguage>(uiLanguage);
   const [savedClientId, setSavedClientId] = useState('');
   const [errors, setErrors] = useState<InvoiceValidationErrors>({});
   const [generationError, setGenerationError] = useState<string | null>(null);
@@ -261,6 +281,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     [draft, effectiveOptions, effectiveTemplate, effectiveBranding, paymentTermsDays],
   );
   const totals = calculateInvoiceTotals(draft, invoiceOptions);
+  // Same localized layout the PDF gets, so the preview matches the download.
+  const previewLayout = readInvoiceLayout(
+    localizeDocumentSpec(result.documentSpec, documentLanguage, editorMode),
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -360,9 +384,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       setPaymentRequestAmount('');
       setEstimateLoadState(estimateIdFromUrl ? 'loading' : 'ready');
       setEstimateMessage(
-        estimateIdFromUrl
-          ? 'Loading your saved estimate draft…'
-          : 'Estimate drafts stay private until you choose what to do next.',
+        estimateIdFromUrl ? copyRef.current.estimateLoading : copyRef.current.estimatePrivate,
       );
     }
     const defaultsPromise = apiFetch('/api/invoice-defaults', {
@@ -431,17 +453,14 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             );
             setDuplicateMessage(
               source.source === 'reconstructed'
-                ? 'This older invoice was reconstructed into an editable draft.'
-                : 'Invoice duplicated into an editable draft.',
+                ? copyRef.current.reconstructed
+                : copyRef.current.duplicated,
             );
             setErrors({});
           }),
         )
         .catch(() => {
-          if (mounted)
-            setDuplicateMessage(
-              'The saved invoice could not be loaded; the free editor is still ready to use.',
-            );
+          if (mounted) setDuplicateMessage(copyRef.current.duplicateFailed);
         });
     }
     if (estimateIdFromUrl) {
@@ -467,8 +486,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           setEstimateLoadState('ready');
           setEstimateMessage(
             response.item.status === 'draft'
-              ? `Estimate ${response.item.estimateNumber} reopened. Save edits to update this draft.`
-              : `Estimate ${response.item.estimateNumber} is ${response.item.status} and cannot be edited here.`,
+              ? copyRef.current.estimateReopened(response.item.estimateNumber)
+              : copyRef.current.estimateLocked(response.item.estimateNumber, response.item.status),
           );
         })
         .catch((error) => {
@@ -478,7 +497,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           setEstimateMessage(
             cause && typeof cause === 'object' && 'error' in cause
               ? String(cause.error)
-              : 'This estimate could not be loaded. Check your sign-in and Pro access.',
+              : copyRef.current.estimateLoadFailed,
           );
         });
     }
@@ -592,11 +611,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
     updateDraft('notes', instructions);
     if (method === 'cash-app') {
-      toast.success(
-        paymentSettings?.cashApp?.trim()
-          ? 'Cash App instructions added to notes.'
-          : 'Cash App placeholder added. Replace $your-cashtag before sending.',
-      );
+      toast.success(paymentSettings?.cashApp?.trim() ? t.cashAppAdded : t.cashAppPlaceholder);
     }
   };
 
@@ -665,23 +680,23 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     event.currentTarget.value = '';
     if (!file) return;
     if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
-      setErrors((current) => ({ ...current, logo: 'Choose a PNG or JPEG logo.' }));
+      setErrors((current) => ({ ...current, logo: t.logoType }));
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      setErrors((current) => ({ ...current, logo: 'Choose a logo smaller than 512 KiB.' }));
+      setErrors((current) => ({ ...current, logo: t.logoSize }));
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== 'string' || !isValidLogoDataUrl(reader.result)) {
-        setErrors((current) => ({ ...current, logo: 'That logo could not be read.' }));
+        setErrors((current) => ({ ...current, logo: t.logoRead }));
         return;
       }
       updateInvoiceOption('logoDataUrl', reader.result);
     };
     reader.onerror = () => {
-      setErrors((current) => ({ ...current, logo: 'That logo could not be read.' }));
+      setErrors((current) => ({ ...current, logo: t.logoRead }));
     };
     reader.readAsDataURL(file);
   };
@@ -746,7 +761,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       rateCents,
     });
     if (!parsed.success) {
-      setServiceError(parsed.error.issues[0]?.message ?? 'Add a service name and valid rate.');
+      setServiceError(parsed.error.issues[0]?.message ?? t.serviceInvalid);
       return;
     }
     try {
@@ -759,10 +774,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       setSavingServiceLineId(null);
       setServiceName('');
       setServiceError(null);
-      toast.success('Service saved for future invoices');
+      toast.success(t.serviceSaved);
     } catch {
-      setServiceError('We could not save this service. Check your Pro access and try again.');
-      toast.error('Could not save service');
+      setServiceError(t.serviceSaveFailed);
+      toast.error(t.serviceSaveFailedToast);
     }
   };
 
@@ -780,7 +795,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     initialDraftRef.current = freshDraft;
     setDraft(resetDraft);
     setTemplate('classic');
-    setDocumentLanguage('en');
+    setDocumentLanguage(uiLanguage);
     setSavedClientId('');
     setInvoiceOptions({ ...DEFAULT_INVOICE_EDITOR_OPTIONS });
     setPaymentTermsDays(defaultPaymentTermsDays);
@@ -811,11 +826,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     pendingEstimateCreateRef.current = null;
     setEstimateStatus(null);
     setEstimateLoadState(nextMode === 'estimate' ? 'ready' : 'idle');
-    setEstimateMessage(
-      nextMode === 'estimate'
-        ? 'Estimate drafts stay private until you choose what to do next.'
-        : null,
-    );
+    setEstimateMessage(nextMode === 'estimate' ? t.estimatePrivate : null);
     if (nextMode === 'estimate') {
       setInvoiceOptions({ ...DEFAULT_INVOICE_EDITOR_OPTIONS });
       setPaymentRequestKind('none');
@@ -838,7 +849,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           }));
         })
         .catch(() => {
-          toast.error('Unable to load the next document number. Try again shortly.');
+          toast.error(t.nextNumberFailed);
         });
     }
     setEditorUrl(nextMode);
@@ -866,10 +877,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     if (paymentRequestKind !== 'none') {
       const amountCents = parseMoneyToCents(paymentRequestAmount);
       if (amountCents === null || amountCents < 100) {
-        setPaymentRequestError(`Enter at least 1.00 ${invoiceOptions.currency}.`);
+        setPaymentRequestError(t.requestMin(invoiceOptions.currency));
         requestValid = false;
       } else if (amountCents > totals.totalCents) {
-        setPaymentRequestError('The requested amount cannot be greater than the invoice total.');
+        setPaymentRequestError(t.requestTooHigh);
         requestValid = false;
       } else {
         setPaymentRequestError(null);
@@ -883,7 +894,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const validateBeforeEstimateSave = () => {
     const nextErrors = validateInvoice(draft);
     if (!/^\S+@\S+\.\S+$/.test(draft.clientContact.trim())) {
-      nextErrors.clientContact = 'Enter a client email to save an estimate draft.';
+      nextErrors.clientContact = t.estimateEmailRequired;
     }
     setErrors(nextErrors);
     revealMoreOptionsErrors(nextErrors);
@@ -893,7 +904,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
   const saveEstimateDraft = async () => {
     if (estimateStatus && estimateStatus !== 'draft') {
-      toast.error('Only draft estimates can be edited here.');
+      toast.error(t.onlyDraftsEditable);
       return;
     }
     if (!validateBeforeEstimateSave()) return;
@@ -923,17 +934,15 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               schema: estimateMutationResponseSchema,
             },
           ),
-        'Unable to save this estimate draft. Check your sign-in and Pro access.',
+        t.estimateSaveFailed,
         (response) => {
           pendingEstimateCreateRef.current = null;
           setEstimateId(response.item.id);
           setEstimateStatus(response.item.status);
           setEstimateLoadState('ready');
-          setEstimateMessage(
-            `Estimate ${response.item.estimateNumber} saved as a private draft. No invoice was created.`,
-          );
+          setEstimateMessage(t.estimateSaved(response.item.estimateNumber));
           setEditorUrl('estimate', response.item.id);
-          toast.success('Estimate draft saved');
+          toast.success(t.estimateSavedToast);
         },
         (message, error) => {
           const cause = error instanceof Error ? error.cause : undefined;
@@ -964,16 +973,17 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   return (
     <div className={`${styles.page} ${compactStart ? styles.campaignCompact : ''}`}>
       <section className={styles.formPanel} aria-labelledby="invoice-details-heading">
+        <UiLanguageSwitch className={styles.uiLanguageSwitch} onChange={setDocumentLanguage} />
         <div className={styles.toolbar}>
           <fieldset className={styles.modeSwitch}>
-            <legend className="sr-only">Document type</legend>
+            <legend className="sr-only">{t.documentType}</legend>
             <button
               type="button"
               className={editorMode === 'invoice' ? styles.modeButtonActive : styles.modeButton}
               aria-pressed={editorMode === 'invoice'}
               onClick={() => chooseEditorMode('invoice')}
             >
-              Invoice
+              {t.modeInvoice}
             </button>
             <button
               type="button"
@@ -981,26 +991,22 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               aria-pressed={editorMode === 'estimate'}
               onClick={() => chooseEditorMode('estimate')}
             >
-              Estimate draft
+              {t.modeEstimate}
             </button>
           </fieldset>
           <DocumentLanguageToggle
             value={documentLanguage}
             onChange={setDocumentLanguage}
-            label={editorMode === 'estimate' ? 'Estimate language' : 'Invoice language'}
+            label={editorMode === 'estimate' ? t.estimateLanguage : t.invoiceLanguage}
           />
         </div>
         <div className={styles.panelHeader}>
           <div>
             <h2 id="invoice-details-heading">
-              {editorMode === 'estimate' ? 'Estimate draft details' : 'Invoice details'}
+              {editorMode === 'estimate' ? t.estimateDetails : t.invoiceDetails}
             </h2>
-            <p>
-              {editorMode === 'estimate'
-                ? 'Save a private estimate draft to your Pro workspace.'
-                : 'Saved in this browser while you edit. No account needed.'}
-            </p>
-            {editorMode === 'invoice' ? <HowToLink guide="free-invoice" /> : null}
+            <p>{editorMode === 'estimate' ? t.estimateSubtitle : t.invoiceSubtitle}</p>
+            {editorMode === 'invoice' ? <HowToLink guide="free-invoice" label={t.howTo} /> : null}
           </div>
           <output className={styles.statusArea} aria-live="polite">
             <span
@@ -1017,14 +1023,14 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                 : duplicateMessage
                   ? duplicateMessage
                   : !hasHydrated
-                    ? 'Checking for a saved draft…'
+                    ? t.checkingDraft
                     : wasRestored
-                      ? 'Unfinished invoice restored from this browser.'
-                      : 'No signup needed to start'}
+                      ? t.draftRestored
+                      : t.noSignup}
             </span>
             {wasRestored && editorMode === 'invoice' ? (
               <button type="button" className={styles.clearDraft} onClick={clearDraft}>
-                Clear draft
+                {t.clearDraft}
               </button>
             ) : null}
           </output>
@@ -1032,15 +1038,14 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
         {editorMode === 'estimate' && estimateLoadState === 'error' ? (
           <p className={styles.generationError} role="alert">
-            We left the editor available so you can start a new estimate, but the saved draft was
-            not loaded.
+            {t.estimateLoadErrorNote}
           </p>
         ) : null}
 
         <div className={`${styles.section} ${compactStart ? styles.startSection : ''}`}>
-          <h3>Your business</h3>
+          <h3>{t.yourBusiness}</h3>
           <div className={styles.field}>
-            <label htmlFor="businessName">Your business name</label>
+            <label htmlFor="businessName">{t.businessName}</label>
             <input
               id="businessName"
               value={draft.businessName}
@@ -1048,46 +1053,44 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               aria-invalid={Boolean(errors.businessName)}
               aria-describedby="businessName-error"
               autoComplete="organization"
-              placeholder="North Star Studio"
+              placeholder={t.businessNamePlaceholder}
             />
             <FieldError id="businessName-error" message={errors.businessName} />
           </div>
         </div>
 
         <div className={styles.section}>
-          <h3>Bill to</h3>
+          <h3>{t.billTo}</h3>
           <div className={styles.field}>
-            <label htmlFor="clientName">Client name</label>
+            <label htmlFor="clientName">{t.clientName}</label>
             <input
               id="clientName"
               value={draft.clientName}
               onChange={(event) => updateDraft('clientName', event.target.value)}
               aria-invalid={Boolean(errors.clientName)}
               aria-describedby="clientName-error"
-              placeholder="Acme Co."
+              placeholder={t.clientNamePlaceholder}
             />
             <FieldError id="clientName-error" message={errors.clientName} />
           </div>
         </div>
 
         <div className={styles.section}>
-          <h3>Line items</h3>
+          <h3>{t.lineItems}</h3>
           {activePro && savedServiceLoadState === 'unavailable' ? (
-            <output className={styles.serviceStatus}>
-              Saved services are unavailable right now. Your invoice draft is still ready to use.
-            </output>
+            <output className={styles.serviceStatus}>{t.servicesUnavailable}</output>
           ) : null}
           <div className={styles.lineHeader} aria-hidden="true">
-            <span>Description</span>
-            <span>Qty</span>
-            <span>Price</span>
+            <span>{t.description}</span>
+            <span>{t.quantity}</span>
+            <span>{t.price}</span>
             <span />
           </div>
           {draft.lineItems.map((item, index) => (
             <div className={styles.lineRow} key={item.id}>
               <div className={styles.field}>
                 <label className={styles.lineFieldLabel} htmlFor={`${item.id}-description`}>
-                  Item {index + 1} description
+                  {t.itemDescription(index + 1)}
                 </label>
                 <input
                   id={`${item.id}-description`}
@@ -1095,7 +1098,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   onChange={(event) => updateLine(item.id, 'description', event.target.value)}
                   aria-invalid={Boolean(errors[`lineItems.${index}.description`])}
                   aria-describedby={`${item.id}-description-error`}
-                  placeholder="Website design"
+                  placeholder={t.descriptionPlaceholder}
                 />
                 <FieldError
                   id={`${item.id}-description-error`}
@@ -1105,11 +1108,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   <div className={styles.serviceTools}>
                     {savedServices.length > 0 ? (
                       <select
-                        aria-label={`Apply a saved service to item ${index + 1}`}
+                        aria-label={t.applySavedServiceTo(index + 1)}
                         defaultValue=""
                         onChange={(event) => applySavedService(item.id, event.target.value)}
                       >
-                        <option value="">Apply saved service…</option>
+                        <option value="">{t.applySavedService}</option>
                         {savedServices.map((service) => (
                           <option value={service.id} key={service.id}>
                             {service.name} ·{' '}
@@ -1118,27 +1121,25 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                         ))}
                       </select>
                     ) : (
-                      <p className={styles.serviceEmptyState}>
-                        No saved services yet. Save this line as your first reusable service.
-                      </p>
+                      <p className={styles.serviceEmptyState}>{t.noSavedServices}</p>
                     )}
                     {savingServiceLineId === item.id ? (
                       <div className={styles.saveServiceForm}>
                         <label className="sr-only" htmlFor={`${item.id}-service-name`}>
-                          Saved service name
+                          {t.savedServiceName}
                         </label>
                         <input
                           id={`${item.id}-service-name`}
                           value={serviceName}
                           onChange={(event) => setServiceName(event.target.value)}
-                          placeholder="Service name"
+                          placeholder={t.serviceNamePlaceholder}
                         />
                         <button type="button" onClick={() => void saveLineAsService(item)}>
                           <Save aria-hidden="true" />
-                          Save
+                          {t.save}
                         </button>
                         <button type="button" onClick={() => setSavingServiceLineId(null)}>
-                          Cancel
+                          {t.cancel}
                         </button>
                       </div>
                     ) : (
@@ -1147,7 +1148,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                         className={styles.saveServiceButton}
                         onClick={() => startSaveService(item)}
                       >
-                        <Save aria-hidden="true" /> Save as service
+                        <Save aria-hidden="true" /> {t.saveAsService}
                       </button>
                     )}
                     {savingServiceLineId === item.id && serviceError ? (
@@ -1160,7 +1161,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               </div>
               <div className={styles.field}>
                 <label className={styles.lineFieldLabel} htmlFor={`${item.id}-quantity`}>
-                  Item {index + 1} quantity
+                  {t.itemQuantity(index + 1)}
                 </label>
                 <input
                   id={`${item.id}-quantity`}
@@ -1177,7 +1178,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               </div>
               <div className={styles.field}>
                 <label className={styles.lineFieldLabel} htmlFor={`${item.id}-rate`}>
-                  Item {index + 1} price in {invoiceOptions.currency}
+                  {t.itemPrice(index + 1, invoiceOptions.currency)}
                 </label>
                 <input
                   id={`${item.id}-rate`}
@@ -1197,26 +1198,26 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                 className={styles.remove}
                 type="button"
                 onClick={() => removeLine(item.id)}
-                aria-label={`Remove item ${index + 1}`}
+                aria-label={t.removeItemAria(index + 1)}
               >
                 <Trash2 aria-hidden="true" className="size-4" />
-                <span className={styles.removeLabel}>Remove item</span>
+                <span className={styles.removeLabel}>{t.removeItem}</span>
               </button>
             </div>
           ))}
           <FieldError id="line-items-error" message={errors.lineItems} />
           <button type="button" className={styles.addLine} onClick={addLine}>
             <Plus aria-hidden="true" className="mr-1 inline size-4" />
-            Add line item
+            {t.addLine}
           </button>
         </div>
 
         <div className={styles.section}>
-          <h3>Payment info</h3>
+          <h3>{t.paymentInfo}</h3>
           <div className={styles.field}>
             <div className={styles.quickFill}>
               <span className={styles.quickFillLabel} id="payment-quick-fill-label">
-                How should your client pay you?
+                {t.howClientPays}
               </span>
               <div className={styles.quickFillOptions}>
                 {paymentInstructionMethods.map((method) => (
@@ -1233,19 +1234,19 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               </div>
             </div>
             <label htmlFor="notes">
-              Payment details and notes{' '}
-              <span className="font-normal text-muted-foreground">(optional)</span>
+              {t.notesLabel}{' '}
+              <span className="font-normal text-muted-foreground">{ui.common.optional}</span>
             </label>
             <textarea
               id="notes"
               value={draft.notes}
               onChange={(event) => updateDraft('notes', event.target.value)}
               aria-describedby="payment-instructions-help"
-              placeholder="Venmo @your-name · Thank you for your business."
+              placeholder={t.notesPlaceholder}
               rows={3}
             />
             <p id="payment-instructions-help" className={styles.fieldHelp}>
-              Replace the placeholder with your details. Clients pay you directly.
+              {t.notesHelp}
             </p>
           </div>
         </div>
@@ -1258,8 +1259,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             aria-controls="invoice-more-options"
             onClick={() => toggleMoreOptions(!moreOptionsOpen)}
           >
-            <span>More options</span>
-            <small>Client email &amp; address, invoice number, dates, tax, template</small>
+            <span>{t.moreOptions}</span>
+            <small>{t.moreOptionsHint}</small>
             <ChevronDown
               aria-hidden="true"
               className={`${styles.moreOptionsChevron} ${moreOptionsOpen ? styles.moreOptionsChevronOpen : ''}`}
@@ -1267,10 +1268,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           </button>
           <div id="invoice-more-options" hidden={!moreOptionsOpen}>
             <div className={styles.section}>
-              <h3>Your contact details</h3>
+              <h3>{t.contactDetails}</h3>
               <div className={styles.grid}>
                 <div className={styles.field}>
-                  <label htmlFor="businessContact">Email or phone</label>
+                  <label htmlFor="businessContact">{t.emailOrPhone}</label>
                   <input
                     id="businessContact"
                     value={draft.businessContact}
@@ -1279,12 +1280,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   />
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="businessAddress">Address</label>
+                  <label htmlFor="businessAddress">{t.address}</label>
                   <textarea
                     id="businessAddress"
                     value={draft.businessAddress}
                     onChange={(event) => updateDraft('businessAddress', event.target.value)}
-                    placeholder="City, state, ZIP"
+                    placeholder={t.addressPlaceholder}
                     rows={2}
                   />
                 </div>
@@ -1292,7 +1293,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             </div>
 
             <div className={styles.section}>
-              <h3>Client details</h3>
+              <h3>{t.clientDetails}</h3>
               <div className={styles.grid}>
                 {activePro ? (
                   <div className={`${styles.field} ${styles.fieldWide}`}>
@@ -1306,7 +1307,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   </div>
                 ) : null}
                 <div className={styles.field}>
-                  <label htmlFor="clientContact">Client email or phone</label>
+                  <label htmlFor="clientContact">{t.clientContact}</label>
                   <input
                     id="clientContact"
                     value={draft.clientContact}
@@ -1317,36 +1318,36 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   />
                   <FieldError id="clientContact-error" message={errors.clientContact} />
                   {editorMode === 'estimate' ? (
-                    <p className={styles.fieldHelp}>
-                      A valid client email is required for a saved draft.
-                    </p>
+                    <p className={styles.fieldHelp}>{t.estimateEmailHelp}</p>
                   ) : null}
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="clientAddress">Client address</label>
+                  <label htmlFor="clientAddress">{t.clientAddress}</label>
                   <textarea
                     id="clientAddress"
                     value={draft.clientAddress}
                     onChange={(event) => updateDraft('clientAddress', event.target.value)}
-                    placeholder="City, state, ZIP"
+                    placeholder={t.addressPlaceholder}
                     rows={2}
                   />
                 </div>
               </div>
               {!activePro && proStatusKnown && editorMode === 'invoice' ? (
                 <p className={styles.proHint}>
-                  <Lock aria-hidden="true" /> Saved clients and services are part of{' '}
-                  <Link href="/pro">PaidQuick Pro</Link>.
+                  <Lock aria-hidden="true" />
+                  <span>
+                    {t.savedClientsPro} <Link href="/pro">PaidQuick Pro</Link>.
+                  </span>
                 </p>
               ) : null}
             </div>
 
             <div className={styles.section}>
-              <h3>{editorMode === 'estimate' ? 'Estimate setup' : 'Invoice setup'}</h3>
+              <h3>{editorMode === 'estimate' ? t.estimateSetup : t.invoiceSetup}</h3>
               <div className={styles.grid}>
                 <div className={styles.field}>
                   <label htmlFor="invoiceNumber">
-                    {editorMode === 'estimate' ? 'Estimate number' : 'Invoice number'}
+                    {editorMode === 'estimate' ? t.estimateNumber : t.invoiceNumber}
                   </label>
                   <input
                     id="invoiceNumber"
@@ -1358,7 +1359,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   <FieldError id="invoiceNumber-error" message={errors.invoiceNumber} />
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="taxRate">Tax rate (%)</label>
+                  <label htmlFor="taxRate">{t.taxRate}</label>
                   <input
                     id="taxRate"
                     inputMode="decimal"
@@ -1371,7 +1372,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   <FieldError id="taxRate-error" message={errors.taxRate} />
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="currency">Currency</label>
+                  <label htmlFor="currency">{t.currency}</label>
                   <select
                     id="currency"
                     value={invoiceOptions.currency}
@@ -1392,14 +1393,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                     ))}
                   </select>
                   <p id="currency-help" className={styles.fieldHelp}>
-                    {editorMode === 'estimate'
-                      ? 'Estimate drafts use USD so saved totals match the shared estimate contract.'
-                      : 'Changes the display currency; no exchange-rate conversion is applied.'}
+                    {editorMode === 'estimate' ? t.currencyHelpEstimate : t.currencyHelp}
                   </p>
                   <FieldError id="currency-error" message={errors.currency} />
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="discount">Discount ({invoiceOptions.currency})</label>
+                  <label htmlFor="discount">{t.discount(invoiceOptions.currency)}</label>
                   <input
                     id="discount"
                     inputMode="decimal"
@@ -1411,14 +1410,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                     placeholder="0.00"
                   />
                   <p id="discount-help" className={styles.fieldHelp}>
-                    {editorMode === 'estimate'
-                      ? 'Discounts are available when you switch back to invoice mode.'
-                      : 'Optional fixed amount deducted before tax.'}
+                    {editorMode === 'estimate' ? t.discountHelpEstimate : t.discountHelp}
                   </p>
                   <FieldError id="discount-error" message={errors.discount} />
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="issueDate">Issue date</label>
+                  <label htmlFor="issueDate">{t.issueDate}</label>
                   <input
                     id="issueDate"
                     type="date"
@@ -1430,7 +1427,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   <FieldError id="issueDate-error" message={errors.issueDate} />
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="payment-terms">Payment terms</label>
+                  <label htmlFor="payment-terms">{t.paymentTerms}</label>
                   <select
                     id="payment-terms"
                     value={paymentTermsDays}
@@ -1439,22 +1436,23 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   >
                     {INVOICE_TERM_OPTIONS.map((option) => (
                       <option value={option.days} key={option.days}>
-                        {option.label}
+                        {termsLabel(option.label, uiLanguage)}
                       </option>
                     ))}
                     {!INVOICE_TERM_OPTIONS.some((option) => option.days === paymentTermsDays) ? (
                       <option value={paymentTermsDays}>
-                        {invoicePaymentTermsLabel(paymentTermsDays)}
+                        {termsLabel(invoicePaymentTermsLabel(paymentTermsDays), uiLanguage)}
                       </option>
                     ) : null}
                   </select>
                   <p id="payment-terms-help" className={styles.fieldHelp}>
-                    {invoicePaymentTermsLabel(paymentTermsDays)} recalculates the due date from the
-                    issue date.
+                    {t.termsHelp(
+                      termsLabel(invoicePaymentTermsLabel(paymentTermsDays), uiLanguage),
+                    )}
                   </p>
                 </div>
                 <div className={styles.field}>
-                  <label htmlFor="dueDate">Due date</label>
+                  <label htmlFor="dueDate">{t.dueDate}</label>
                   <input
                     id="dueDate"
                     type="date"
@@ -1469,8 +1467,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             </div>
 
             <div className={styles.section}>
-              <h3>Template</h3>
-              <div className={styles.templateGrid} role="radiogroup" aria-label="Invoice template">
+              <h3>{t.template}</h3>
+              <div className={styles.templateGrid} role="radiogroup" aria-label={t.templateGroup}>
                 {INVOICE_TEMPLATES.map((option) => {
                   const locked = !activePro && option.proOnly;
                   return (
@@ -1487,14 +1485,16 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                         onChange={() => setTemplate(option.id)}
                       />
                       <strong>
-                        {option.name}
+                        {ui.templates[option.id].name}
                         {locked ? (
                           <span className={styles.proBadge}>
-                            <Lock aria-hidden="true" /> Pro
+                            <Lock aria-hidden="true" /> {t.proBadge}
                           </span>
                         ) : null}
                       </strong>
-                      <small>{locked ? 'Available with PaidQuick Pro' : option.description}</small>
+                      <small>
+                        {locked ? t.availableWithPro : ui.templates[option.id].description}
+                      </small>
                     </label>
                   );
                 })}
@@ -1502,12 +1502,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               {activePro && editorMode === 'invoice' ? (
                 <fieldset className={styles.swatchFieldset}>
                   <legend className={styles.fieldHelp}>
-                    Accent color{' '}
+                    {t.accentColor}{' '}
                     {invoiceOptions.accentColor
                       ? ''
                       : invoiceBranding?.invoiceAccentColor
-                        ? '(your brand color)'
-                        : '(template default)'}
+                        ? t.brandColor
+                        : t.templateDefault}
                   </legend>
                   <div className={styles.swatchRow}>
                     <button
@@ -1516,7 +1516,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                       aria-pressed={!invoiceOptions.accentColor}
                       onClick={() => updateInvoiceOption('accentColor', null)}
                     >
-                      Default
+                      {t.defaultSwatch}
                     </button>
                     {INVOICE_ACCENT_SWATCHES.map((swatch) => (
                       <button
@@ -1525,8 +1525,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                         className={styles.swatch}
                         style={{ background: swatch.value }}
                         aria-pressed={invoiceOptions.accentColor === swatch.value}
-                        aria-label={`${swatch.name} accent`}
-                        title={swatch.name}
+                        aria-label={t.swatchAria(swatchName(swatch.name))}
+                        title={swatchName(swatch.name)}
                         onClick={() => updateInvoiceOption('accentColor', swatch.value)}
                       />
                     ))}
@@ -1537,11 +1537,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
             {editorMode === 'invoice' ? (
               <div className={styles.section}>
-                <h3>Logo</h3>
+                <h3>{t.logo}</h3>
                 {activePro ? (
                   <div className={styles.logoControl}>
                     <div className={styles.field}>
-                      <label htmlFor="invoice-logo">Add a logo (optional)</label>
+                      <label htmlFor="invoice-logo">{t.addLogo}</label>
                       <input
                         id="invoice-logo"
                         type="file"
@@ -1551,8 +1551,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                         aria-describedby="invoice-logo-help invoice-logo-error"
                       />
                       <p id="invoice-logo-help" className={styles.fieldHelp}>
-                        PNG or JPEG, up to 512 KiB. It stays in this browser and is added to the
-                        PDF.
+                        {t.logoHelp}
                       </p>
                       <FieldError id="invoice-logo-error" message={errors.logo} />
                     </div>
@@ -1560,7 +1559,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                       <div className={styles.logoSelected}>
                         <Image
                           src={invoiceOptions.logoDataUrl}
-                          alt="Selected invoice logo"
+                          alt={t.selectedLogoAlt}
                           width={96}
                           height={48}
                           className={styles.logoThumb}
@@ -1571,16 +1570,18 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                           className={styles.removeLogo}
                           onClick={() => updateInvoiceOption('logoDataUrl', null)}
                         >
-                          Remove logo
+                          {t.removeLogo}
                         </button>
                       </div>
                     ) : null}
                   </div>
                 ) : (
                   <p className={styles.proHint}>
-                    <Lock aria-hidden="true" /> Add your logo with{' '}
-                    <Link href="/pro">PaidQuick Pro</Link>. Free invoices include a small “Made with
-                    PaidQuick” footer.
+                    <Lock aria-hidden="true" />
+                    <span className="flex-1">
+                      {t.logoProPrefix} <Link href="/pro">PaidQuick Pro</Link>
+                      {t.logoProSuffix}
+                    </span>
                   </p>
                 )}
               </div>
@@ -1588,11 +1589,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
             {editorMode === 'invoice' ? (
               <div className={styles.section}>
-                <h3>Payment request</h3>
+                <h3>{t.paymentRequest}</h3>
                 {activePro ? (
                   <div className={styles.grid}>
                     <div className={styles.field}>
-                      <label htmlFor="payment-request-kind">Initial payment request</label>
+                      <label htmlFor="payment-request-kind">{t.initialRequest}</label>
                       <select
                         id="payment-request-kind"
                         value={paymentRequestKind}
@@ -1602,15 +1603,15 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                           setPaymentRequestError(null);
                         }}
                       >
-                        <option value="none">No specific request</option>
-                        <option value="deposit">Deposit</option>
-                        <option value="partial">Partial payment</option>
+                        <option value="none">{t.requestNone}</option>
+                        <option value="deposit">{t.requestDeposit}</option>
+                        <option value="partial">{t.requestPartial}</option>
                       </select>
                     </div>
                     {paymentRequestKind !== 'none' ? (
                       <div className={styles.field}>
                         <label htmlFor="payment-request-amount">
-                          Amount ({invoiceOptions.currency})
+                          {t.amount(invoiceOptions.currency)}
                         </label>
                         <input
                           id="payment-request-amount"
@@ -1625,8 +1626,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                           aria-describedby="payment-request-help payment-request-error"
                         />
                         <p id="payment-request-help" className={styles.fieldHelp}>
-                          Request at least 1.00 and no more than the invoice total. Payments can be
-                          recorded in multiple installments.
+                          {t.requestHelp}
                         </p>
                         <FieldError
                           id="payment-request-error"
@@ -1637,14 +1637,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   </div>
                 ) : !proStatusKnown ? (
                   <p className={styles.sectionHint} aria-live="polite">
-                    {invoiceUsageState === 'loading'
-                      ? 'Checking PaidQuick Pro access…'
-                      : 'PaidQuick Pro access is unavailable right now.'}
+                    {invoiceUsageState === 'loading' ? t.checkingPro : t.proUnavailable}
                   </p>
                 ) : (
                   <p className={styles.sectionHint}>
-                    Deposits and partial payment requests are available with PaidQuick Pro.{' '}
-                    <Link href="/pro">See Pro</Link>
+                    {t.depositsPro} <Link href="/pro">{t.seePro}</Link>
                   </p>
                 )}
               </div>
@@ -1662,11 +1659,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                 disabled={estimateSaveBusy || estimateLoadState === 'loading'}
               >
                 <Save aria-hidden="true" />
-                {estimateSaveBusy ? 'Saving estimate…' : 'Save estimate draft'}
+                {estimateSaveBusy ? t.savingEstimate : t.saveEstimate}
               </button>
             ) : sessionPending ? (
               <button type="button" className={styles.estimateSaveButton} disabled>
-                Checking PDF access…
+                {t.checkingPdf}
               </button>
             ) : (
               <>
@@ -1683,20 +1680,37 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   endpoint={hasSignedInUser ? '/api/invoice-pdf' : '/api/guest-invoice/download'}
                   fileName={result.fileName}
                   trackInvoiceDownload
+                  loadingLabel={t.preparingPdf}
+                  downloadedLabel={t.downloaded}
                   beforeDownload={validateBeforeDownload}
                   onSuccess={() => {
                     setDownloadedOnce(true);
                     markPwaInstallEligible();
                   }}
                   onError={(error) =>
-                    setGenerationError(
-                      error.message ||
-                        'We could not generate that PDF. Check your details and try again.',
-                    )
+                    setGenerationError(translateUiMessage(error.message, uiLanguage) || t.pdfError)
                   }
                 >
-                  Download PDF
+                  {t.downloadPdf}
                 </PdfDownloadButton>
+                {editorMode === 'invoice' ? (
+                  <SharePdfButton
+                    documentSpec={localizeDocumentSpec(
+                      result.documentSpec,
+                      documentLanguage,
+                      editorMode,
+                    )}
+                    endpoint={hasSignedInUser ? '/api/invoice-pdf' : '/api/guest-invoice/download'}
+                    fileName={result.fileName}
+                    shareTitle={
+                      draft.invoiceNumber.trim()
+                        ? `${documentLanguage === 'es' ? 'Factura' : 'Invoice'} ${draft.invoiceNumber.trim()}`
+                        : undefined
+                    }
+                    beforeShare={validateBeforeDownload}
+                    onError={(message) => setGenerationError(message)}
+                  />
+                ) : null}
                 {activePro ? (
                   <InvoiceSendDialog
                     draft={draft}
@@ -1717,11 +1731,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             )}
           </div>
           {editorMode === 'invoice' && !sessionPending ? (
-            <p className={styles.planNote}>
-              {activePro
-                ? 'Pro: unlimited invoices with your logo and templates.'
-                : 'Free and unlimited. No signup needed to download.'}
-            </p>
+            <p className={styles.planNote}>{activePro ? t.planPro : t.planFree}</p>
           ) : null}
           {editorMode === 'invoice' && !sessionPending && !hasSignedInUser ? (
             <GuestInvoicePdfGate
@@ -1731,9 +1741,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             />
           ) : null}
           {editorMode === 'invoice' && downloadedOnce && inAppBrowser ? (
-            <p className={styles.planNote}>
-              Download didn&apos;t start? Tap ⋯ and choose “Open in browser”, then download again.
-            </p>
+            <p className={styles.planNote}>{t.inAppHint}</p>
           ) : null}
           {editorMode === 'invoice' ? (
             <InvoiceDownloadSignupPrompt downloaded={downloadedOnce} />
@@ -1748,33 +1756,39 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
       <aside className={styles.previewPanel} aria-labelledby="preview-heading">
         <span className={styles.previewLabel}>
-          {editorMode === 'estimate' ? 'Estimate preview' : 'Live preview'}
+          {editorMode === 'estimate' ? t.estimatePreview : t.livePreview}
         </span>
-        {result.documentSpec.layout ? (
+        {previewLayout ? (
           <InvoicePaperPreview
             layout={{
-              ...result.documentSpec.layout,
+              ...previewLayout,
               business: {
-                ...result.documentSpec.layout.business,
-                name: draft.businessName.trim() || 'Your business',
+                ...previewLayout.business,
+                name:
+                  draft.businessName.trim() ||
+                  (documentLanguage === 'es' ? 'Su negocio' : 'Your business'),
               },
               client: {
-                ...result.documentSpec.layout.client,
-                name: draft.clientName.trim() || 'Your client',
+                ...previewLayout.client,
+                name:
+                  draft.clientName.trim() ||
+                  (documentLanguage === 'es' ? 'Su cliente' : 'Your client'),
               },
             }}
             kind={editorMode}
             language={documentLanguage}
             footer={
               editorMode === 'estimate'
-                ? 'Private estimate draft — not an invoice.'
+                ? documentLanguage === 'es'
+                  ? 'Borrador privado de cotización — no es una factura.'
+                  : 'Private estimate draft — not an invoice.'
                 : (localizeDocumentSpec(result.documentSpec, documentLanguage, editorMode).footer ??
                   '')
             }
           />
         ) : null}
         <h2 id="preview-heading" className="sr-only">
-          {editorMode === 'estimate' ? 'Estimate preview' : 'Invoice preview'}
+          {editorMode === 'estimate' ? t.estimatePreview : t.invoicePreview}
         </h2>
       </aside>
     </div>

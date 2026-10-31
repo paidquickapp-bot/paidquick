@@ -22,6 +22,12 @@ import { PdfDownloadButton } from '@/components/custom/pdf-download-button';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { apiFetch } from '@/lib/api-client';
+import {
+  formatCustomerDisplayDate,
+  localizedInvoicePaymentTerms,
+  localizedPaymentInstructionText,
+  localizedPaymentMethodLabel,
+} from '@/lib/business/document-language';
 import { invoicePageCopy } from '@/lib/business/document-view-copy';
 import { parseMoneyToCents } from '@/lib/business/invoice';
 import {
@@ -55,7 +61,9 @@ function actionLabel(
       ? `Pagar ${paymentLabelMoney(amountCents, currency)} con Cash App`
       : `Pay ${paymentLabelMoney(amountCents, currency)} with Cash App`;
   }
-  return language === 'es' ? `Pagar con ${method.label}` : `Pay with ${method.label}`;
+  return language === 'es'
+    ? `Pagar con ${localizedPaymentMethodLabel(method.label, language)}`
+    : `Pay with ${method.label}`;
 }
 
 export function HostedInvoice({ token }: { token: string }) {
@@ -201,6 +209,8 @@ export function HostedInvoice({ token }: { token: string }) {
           fileName={invoice.fileName}
           size="lg"
           className={styles.download}
+          loadingLabel={invoice.language === 'es' ? 'Preparando PDF…' : undefined}
+          downloadedLabel={invoice.language === 'es' ? 'Descargado.' : undefined}
           onError={() =>
             setError(
               invoice.language === 'es'
@@ -254,19 +264,27 @@ export function HostedInvoice({ token }: { token: string }) {
             <dt>{copy.issueDate}</dt>
             <dd>
               <CalendarDays aria-hidden="true" />
-              {invoice.issueDate}
+              {invoice.language === 'es'
+                ? formatCustomerDisplayDate(invoice.issueDate, 'es')
+                : invoice.issueDate}
             </dd>
           </div>
           <div>
             <dt>{copy.dueDate}</dt>
             <dd>
               <CalendarDays aria-hidden="true" />
-              {invoice.dueDate}
+              {invoice.language === 'es'
+                ? formatCustomerDisplayDate(invoice.dueDate, 'es')
+                : invoice.dueDate}
             </dd>
           </div>
           <div>
             <dt>{copy.paymentTerms}</dt>
-            <dd>{invoice.paymentTermsLabel ?? copy.customTerms}</dd>
+            <dd>
+              {invoice.paymentTermsLabel
+                ? localizedInvoicePaymentTerms(invoice.paymentTermsLabel, invoice.language)
+                : copy.customTerms}
+            </dd>
           </div>
         </dl>
         <div className={styles.lines}>
@@ -363,10 +381,12 @@ export function HostedInvoice({ token }: { token: string }) {
                           label={method.label}
                           className={styles.methodLogo}
                         />
-                        <h4>{method.label}</h4>
+                        <h4>{localizedPaymentMethodLabel(method.label, invoice.language)}</h4>
                       </div>
                       <p>{method.value}</p>
-                      <p className={styles.prefill}>{method.prefillNote}</p>
+                      <p className={styles.prefill}>
+                        {localizedPaymentInstructionText(method.prefillNote, invoice.language)}
+                      </p>
                     </div>
                     {method.actionUrl ? (
                       <Button
@@ -437,7 +457,7 @@ export function HostedInvoice({ token }: { token: string }) {
                   >
                     {invoice.payments.methods.map((method) => (
                       <option value={method.key} key={method.key}>
-                        {method.label}
+                        {localizedPaymentMethodLabel(method.label, invoice.language)}
                       </option>
                     ))}
                   </select>

@@ -10,24 +10,100 @@
 import type { MetadataRoute } from 'next';
 import { estimateTemplateSlugs } from '@/lib/business/estimate-template-pages';
 import { invoiceTemplateSlugs } from '@/lib/business/invoice-template-pages';
+import {
+  spanishEstimateTemplatePages,
+  spanishEstimateTemplateSlugs,
+  spanishInvoiceTemplatePages,
+  spanishInvoiceTemplateSlugs,
+} from '@/lib/business/spanish-template-pages';
+import { siteUrl } from '@/lib/site';
 
 /** App-absolute `path` (e.g. /items/aatrox) + optional Next sitemap fields. */
 export type SeoRoute = { path: string } & Omit<MetadataRoute.Sitemap[number], 'url'>;
+
+/** Sitemap hreflang alternates (absolute URLs) for an English page and its Spanish twin. */
+function languageAlternates(enPath: string, esPath: string): SeoRoute['alternates'] {
+  return { languages: { 'en-US': `${siteUrl}${enPath}`, 'es-US': `${siteUrl}${esPath}` } };
+}
+
+const spanishInvoiceSlugByEnglish = new Map(
+  spanishInvoiceTemplateSlugs.map((slug) => [spanishInvoiceTemplatePages[slug].enSlug, slug]),
+);
+const spanishEstimateSlugByEnglish = new Map(
+  spanishEstimateTemplateSlugs.flatMap((slug) => {
+    const page = spanishEstimateTemplatePages[slug];
+    return page ? [[page.enSlug, slug] as const] : [];
+  }),
+);
 
 export async function seoRoutes(): Promise<SeoRoute[]> {
   return [
     { path: '/compare', priority: 0.8 },
     { path: '/compare/invoice-fly', priority: 0.7 },
-    { path: '/es', priority: 0.8 },
-    { path: '/invoice-templates', priority: 0.75 },
+    { path: '/es', priority: 0.8, alternates: languageAlternates('/', '/es') },
+    {
+      path: '/invoice-templates',
+      priority: 0.75,
+      alternates: languageAlternates('/invoice-templates', '/es/plantillas'),
+    },
     { path: '/estimate-templates', priority: 0.7 },
-    ...invoiceTemplateSlugs.map((slug) => ({
-      path: `/invoice-template/${slug}`,
+    ...invoiceTemplateSlugs.map((slug) => {
+      const spanishSlug = spanishInvoiceSlugByEnglish.get(slug);
+      return {
+        path: `/invoice-template/${slug}`,
+        priority: 0.7,
+        ...(spanishSlug
+          ? {
+              alternates: languageAlternates(
+                `/invoice-template/${slug}`,
+                `/es/plantilla-factura/${spanishSlug}`,
+              ),
+            }
+          : {}),
+      };
+    }),
+    ...estimateTemplateSlugs.map((slug) => {
+      const spanishSlug = spanishEstimateSlugByEnglish.get(slug);
+      return {
+        path: `/estimate-template/${slug}`,
+        priority: 0.65,
+        ...(spanishSlug
+          ? {
+              alternates: languageAlternates(
+                `/estimate-template/${slug}`,
+                `/es/plantilla-cotizacion/${spanishSlug}`,
+              ),
+            }
+          : {}),
+      };
+    }),
+    {
+      path: '/es/plantillas',
       priority: 0.7,
-    })),
-    ...estimateTemplateSlugs.map((slug) => ({
-      path: `/estimate-template/${slug}`,
+      alternates: languageAlternates('/invoice-templates', '/es/plantillas'),
+    },
+    ...spanishInvoiceTemplateSlugs.map((slug) => ({
+      path: `/es/plantilla-factura/${slug}`,
       priority: 0.65,
+      alternates: languageAlternates(
+        `/invoice-template/${spanishInvoiceTemplatePages[slug].enSlug}`,
+        `/es/plantilla-factura/${slug}`,
+      ),
     })),
+    ...spanishEstimateTemplateSlugs.flatMap((slug) => {
+      const page = spanishEstimateTemplatePages[slug];
+      return page
+        ? [
+            {
+              path: `/es/plantilla-cotizacion/${slug}`,
+              priority: 0.6,
+              alternates: languageAlternates(
+                `/estimate-template/${page.enSlug}`,
+                `/es/plantilla-cotizacion/${slug}`,
+              ),
+            },
+          ]
+        : [];
+    }),
   ];
 }

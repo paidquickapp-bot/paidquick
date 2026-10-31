@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useRetryableSession } from '@/components/custom/dashboard/use-retryable-session';
+import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import type { ProPlanKey } from '@/lib/business/pro';
 import { startProCheckout } from '@/lib/business/pro-checkout';
@@ -15,6 +16,7 @@ interface SignupPlanGateProps {
 }
 
 export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
+  const copy = useUiCopy().auth;
   const { data: session, isPending, isRetryableError, retrySession } = useRetryableSession();
   const [attempt, setAttempt] = useState(0);
   const [checkoutError, setCheckoutError] = useState(false);
@@ -39,7 +41,7 @@ export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
   if (isPending && !session?.user) {
     return (
       <output className="px-6 py-12 text-center text-sm text-muted-foreground">
-        Checking your account…
+        {copy.checkingAccount}
       </output>
     );
   }
@@ -47,9 +49,9 @@ export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
   if (isRetryableError && !session?.user) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-10 text-center" aria-live="polite">
-        <p className="text-sm text-muted-foreground">We couldn’t check your account yet.</p>
+        <p className="text-sm text-muted-foreground">{copy.accountCheckFailed}</p>
         <Button type="button" variant="outline" onClick={retrySession}>
-          Retry account check
+          {copy.retryAccountCheck}
         </Button>
       </div>
     );
@@ -63,9 +65,7 @@ export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
         className="flex flex-col items-center gap-3 px-6 py-10 text-center"
         aria-live="assertive"
       >
-        <p className="text-sm text-muted-foreground">
-          We couldn’t start checkout. No Pro access was granted.
-        </p>
+        <p className="text-sm text-muted-foreground">{copy.checkoutFailed}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button
             type="button"
@@ -74,10 +74,10 @@ export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
               setAttempt((value) => value + 1);
             }}
           >
-            Try checkout again
+            {copy.retryCheckout}
           </Button>
           <Button asChild variant="outline">
-            <Link href={`/pro?plan=${plan}`}>Review this plan</Link>
+            <Link href={`/pro?plan=${plan}`}>{copy.reviewPlan}</Link>
           </Button>
         </div>
       </div>
@@ -86,7 +86,7 @@ export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
 
   return (
     <output className="px-6 py-12 text-center text-sm text-muted-foreground">
-      Taking you to secure {plan} checkout…
+      {copy.redirectingCheckout(plan)}
     </output>
   );
 }

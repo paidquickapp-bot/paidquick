@@ -1,5 +1,6 @@
 // @polsia:user-owned — recurring retainer invoice REST contract.
 import { z } from 'zod';
+import { documentLanguageSchema } from '@/lib/contracts/document-language';
 import { invoiceDraftSchema, invoiceTemplateSchema } from '@/lib/contracts/hosted-invoice';
 
 export const recurringIntervalSchema = z
@@ -38,6 +39,8 @@ export const recurringInvoiceCreateRequestSchema = z.object({
   clientEmail: z.string().trim().email('Enter a valid client email.'),
   firstIssueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a first issue date.'),
   interval: recurringIntervalSchema,
+  /** Customer document language for every generated invoice; stored in the draft snapshot. */
+  language: documentLanguageSchema.optional(),
 });
 
 export const recurringInvoiceActionSchema = z.object({
