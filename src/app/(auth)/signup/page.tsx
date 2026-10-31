@@ -9,15 +9,15 @@ import { SignupPlanGate } from '@/components/custom/signup-plan-gate';
 import { UiLanguageProvider } from '@/components/custom/ui-language';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import {
-  getPublicProPricingSummary,
   isProPlanKey,
   PRO_MONTHLY_PRICE_USD,
-  PRO_TRIAL_LIMITS_DISCLOSURE,
+  PRO_TRIAL_PERIOD_DAYS,
   PRO_YEARLY_PRICE_USD,
   PRO_YEARLY_SAVINGS_PERCENT,
   type ProPlanKey,
 } from '@/lib/business/pro';
 import { hasValidReferralCookie } from '@/lib/business/referrals';
+import { REFERRED_TRIAL_DAYS } from '@/lib/business/referrals-rules';
 import { type UiCopy, uiCopy } from '@/lib/i18n/ui-copy';
 import type { UiLanguage } from '@/lib/i18n/ui-language';
 import { getUiLanguage } from '@/lib/i18n/ui-language-server';
@@ -36,7 +36,13 @@ interface SignupPageProps {
   searchParams?: Promise<{
     plan?: string | string[] | undefined;
     lang?: string | string[] | undefined;
+    next?: string | string[] | undefined;
   }>;
+}
+
+/** Only same-site dashboard paths are passed along (matches the sign-up form's check). */
+function safeDashboardNext(value: string | string[] | undefined): string | null {
+  return typeof value === 'string' && /^\/dashboard(?:\/[a-z-]+)?$/.test(value) ? value : null;
 }
 
 function SignupCardContents({
@@ -45,24 +51,38 @@ function SignupCardContents({
   language,
   copy,
   invited,
+  trialDays,
+  next,
 }: {
   plan: ProPlanKey | null;
   pricingSummary: string;
   language: UiLanguage;
   copy: UiCopy['auth'];
   invited: boolean;
+  trialDays: number;
+  next: string | null;
 }) {
+  const referSignup = !plan && next === '/dashboard/refer';
+  const title = plan
+    ? copy.signupTrialTitle(trialDays)
+    : referSignup
+      ? copy.signupReferTitle
+      : copy.signupFreeTitle;
+  const loginParams = new URLSearchParams();
+  if (plan) loginParams.set('plan', plan);
+  if (next) loginParams.set('next', next);
+  const loginHref = loginParams.size ? `/login?${loginParams.toString()}` : '/login';
   return (
     <>
       <CardHeader className={styles.cardHeader}>
         <p className={styles.cardEyebrow}>{copy.signupCardEyebrow}</p>
-        <h1 className={styles.cardTitle}>{copy.signupTitle}</h1>
+        <h1 className={styles.cardTitle}>{title}</h1>
         <CardDescription className={styles.cardDescription}>
           {plan
-            ? language === 'en'
-              ? PRO_TRIAL_LIMITS_DISCLOSURE
-              : copy.trialLimits
-            : copy.signupFreeDescription}
+            ? copy.trialLimits(trialDays)
+            : referSignup
+              ? copy.signupReferDescription
+              : copy.signupFreeDescription}
         </CardDescription>
         {plan ? (
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -83,7 +103,7 @@ function SignupCardContents({
         <SignUpForm isTrialSignup={plan !== null} />
         <p className={styles.accountSwitch}>
           {copy.haveAccount}{' '}
-          <Link href={plan ? `/login?plan=${plan}` : '/login'}>{copy.signIn}</Link>
+          <Link href={loginHref}>{copy.signIn}</Link>
         </p>
       </CardContent>
     </>
@@ -97,14 +117,14 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
   const copy = uiCopy(language).auth;
   // Visitors who arrived through a Refer & Earn link see the longer friend trial.
   const invited = await hasValidReferralCookie();
-  const pricingSummary =
-    language === 'en'
-      ? getPublicProPricingSummary()
-      : copy.pricingSummary(
-          PRO_MONTHLY_PRICE_USD,
-          PRO_YEARLY_PRICE_USD,
-          PRO_YEARLY_SAVINGS_PERCENT,
-        );
+  const trialDays = invited ? REFERRED_TRIAL_DAYS : PRO_TRIAL_PERIOD_DAYS;
+  const next = safeDashboardNext(params?.next);
+  const pricingSummary = copy.pricingSummary(
+    PRO_MONTHLY_PRICE_USD,
+    PRO_YEARLY_PRICE_USD,
+    PRO_YEARLY_SAVINGS_PERCENT,
+    trialDays,
+  );
 
   return (
     <UiLanguageProvider initialLanguage={language}>
@@ -149,6 +169,8 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
                 language={language}
                 copy={copy}
                 invited={invited}
+                trialDays={trialDays}
+                next={next}
               />
             </SignupPlanGate>
           </Card>

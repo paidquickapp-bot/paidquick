@@ -45,7 +45,7 @@ export function SignInForm() {
     const requestedPlan = params.get('plan');
     const plan = isProPlanKey(requestedPlan) ? requestedPlan : null;
     const requestedDestination = getSafeRedirectPath(
-      params.get('callbackURL') ?? params.get('returnTo'),
+      params.get('callbackURL') ?? params.get('returnTo') ?? params.get('next'),
     );
     const destination = requestedDestination ?? (plan ? `/pro?plan=${plan}` : '/dashboard');
     const { error: signInError } = await signIn.email({ email, password });

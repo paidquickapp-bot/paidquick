@@ -270,13 +270,17 @@ const en = {
     signupStep3Title: 'Keep the month in view',
     signupStep3Body: 'Track payment activity, expenses, and your budget.',
     signupCardEyebrow: 'Create your account',
-    signupTitle:
-      'Start your 7-day free Pro trial. No card needed. Choose a plan after the trial, or keep using the free invoice tools.',
+    signupTrialTitle: (days: number) =>
+      `Start your ${days}-day free Pro trial. No card needed. Choose a plan after the trial, or keep using the free invoice tools.`,
+    signupFreeTitle: 'Create your free PaidQuick account',
+    signupReferTitle: 'Create a free account to get your referral link',
+    signupReferDescription:
+      'Earn $2 every month for each contractor who joins Pro through your link, plus $10 for every yearly plan. Already have an account? Sign in below and you’ll go straight to Refer & Earn.',
     signupFreeDescription: 'Create your free account to make invoices, estimates, and budgets.',
-    trialLimits:
-      'Start with a 7-day free trial, no card needed. Includes 10 estimate or invoice sends and 20 reminders during your trial.',
-    pricingSummary: (monthly: number, yearly: number, savings: number) =>
-      `After your 7-day free trial, choose $${monthly}/month, or $${yearly}/year paid once (save ${savings}%, no auto-renew).`,
+    trialLimits: (days: number) =>
+      `Start with a ${days}-day free trial, no card needed. Includes 10 estimate or invoice sends and 20 reminders during your trial.`,
+    pricingSummary: (monthly: number, yearly: number, savings: number, days = 7) =>
+      `After your ${days}-day free trial, choose $${monthly}/month, or $${yearly}/year paid once (save ${savings}%, no auto-renew).`,
     paymentsNote:
       'PaidQuick never processes or holds payments; clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
     haveAccount: 'Already have an account?',
@@ -583,14 +587,18 @@ const es: UiCopy = {
     signupStep3Title: 'Ten el mes a la vista',
     signupStep3Body: 'Sigue tus pagos, gastos y presupuesto.',
     signupCardEyebrow: 'Crea tu cuenta',
-    signupTitle:
-      'Prueba Pro gratis 7 días. Sin tarjeta. Después elige un plan o sigue usando las herramientas gratis de facturas.',
+    signupTrialTitle: (days: number) =>
+      `Prueba Pro gratis ${days} días. Sin tarjeta. Después elige un plan o sigue usando las herramientas gratis de facturas.`,
+    signupFreeTitle: 'Crea tu cuenta gratis de PaidQuick',
+    signupReferTitle: 'Crea una cuenta gratis para obtener tu enlace de referidos',
+    signupReferDescription:
+      'Gana $2 cada mes por cada contratista que se una a Pro con tu enlace, más $10 por cada plan anual. ¿Ya tienes cuenta? Inicia sesión abajo e irás directo a Refiere y gana.',
     signupFreeDescription:
       'Crea tu cuenta gratis para hacer facturas, cotizaciones y presupuestos.',
-    trialLimits:
-      'Empieza con 7 días de prueba gratis, sin tarjeta. Incluye 10 envíos de cotizaciones o facturas y 20 recordatorios durante la prueba.',
-    pricingSummary: (monthly: number, yearly: number, savings: number) =>
-      `Después de los 7 días de prueba gratis, elige $${monthly} al mes o $${yearly} al año en un solo pago (ahorras ${savings}%, no se renueva solo).`,
+    trialLimits: (days: number) =>
+      `Empieza con ${days} días de prueba gratis, sin tarjeta. Incluye 10 envíos de cotizaciones o facturas y 20 recordatorios durante la prueba.`,
+    pricingSummary: (monthly: number, yearly: number, savings: number, days = 7) =>
+      `Después de los ${days} días de prueba gratis, elige $${monthly} al mes o $${yearly} al año en un solo pago (ahorras ${savings}%, no se renueva solo).`,
     paymentsNote:
       'PaidQuick nunca procesa ni retiene pagos; tus clientes te pagan por tu propia cuenta de Venmo, Cash App, PayPal o Zelle.',
     haveAccount: '¿Ya tienes cuenta?',

@@ -23,6 +23,7 @@ interface LoginPageProps {
     plan?: string | string[] | undefined;
     reset?: string | string[] | undefined;
     lang?: string | string[] | undefined;
+    next?: string | string[] | undefined;
   }>;
 }
 
@@ -32,6 +33,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const plan = typeof params?.plan === 'string' && isProPlanKey(params.plan) ? params.plan : null;
   const language = await getUiLanguage(params?.lang);
   const copy = uiCopy(language).auth;
+  const next =
+    typeof params?.next === 'string' && /^\/dashboard(?:\/[a-z-]+)?$/.test(params.next)
+      ? params.next
+      : null;
+  const signupParams = new URLSearchParams();
+  if (plan) signupParams.set('plan', plan);
+  if (next) signupParams.set('next', next);
+  const signupHref = signupParams.size ? `/signup?${signupParams.toString()}` : '/signup';
 
   return (
     <UiLanguageProvider initialLanguage={language}>
@@ -85,7 +94,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <SignInForm />
               <p className={styles.accountSwitch}>
                 {copy.noAccount}{' '}
-                <Link href={plan ? `/signup?plan=${plan}` : '/signup'}>{copy.createOne}</Link>
+                <Link href={signupHref}>{copy.createOne}</Link>
               </p>
             </CardContent>
           </Card>
