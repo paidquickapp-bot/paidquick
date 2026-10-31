@@ -196,6 +196,7 @@ export function ProWorkspace() {
   }
 
   const isQaPro = access.status === 'qa_pro';
+  const isOwner = access.plan === 'owner';
   const isLocalTrial = access.plan === 'trial' && access.status === 'trialing';
 
   return (
@@ -204,7 +205,11 @@ export function ProWorkspace() {
         <div className="min-w-0 space-y-3">
           <Badge className="gap-1.5">
             <Sparkles aria-hidden="true" />
-            {isQaPro ? 'QA Pro access is active' : 'Pro access is active'}
+            {isOwner
+              ? 'Owner access is active'
+              : isQaPro
+                ? 'QA Pro access is active'
+                : 'Pro access is active'}
           </Badge>
           <div className="space-y-2">
             <h1 className="break-words text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
@@ -218,18 +223,22 @@ export function ProWorkspace() {
         </div>
         <div className="w-full max-w-full shrink-0 rounded-xl border border-primary/20 bg-card/80 px-4 py-3 text-sm sm:w-72">
           <p className="font-medium text-foreground">
-            {isQaPro
-              ? 'QA Pro access'
-              : access.status === 'trialing'
-                ? 'Free trial'
-                : access.status === 'one_time'
-                  ? 'Pro year (prepaid)'
-                  : 'Pro subscription'}
+            {isOwner
+              ? 'Owner access'
+              : isQaPro
+                ? 'QA Pro access'
+                : access.status === 'trialing'
+                  ? 'Free trial'
+                  : access.status === 'one_time'
+                    ? 'Pro year (prepaid)'
+                    : 'Pro subscription'}
           </p>
           <p className="mt-1 text-muted-foreground">
-            {isQaPro
-              ? 'Test access is active for this QA business. No Stripe purchase is attached.'
-              : getProStatusDisclosure(access.status, access.currentPeriodEnd)}
+            {isOwner
+              ? 'You own this PaidQuick site, so every Pro feature is on. No Stripe purchase is attached.'
+              : isQaPro
+                ? 'Test access is active for this QA business. No Stripe purchase is attached.'
+                : getProStatusDisclosure(access.status, access.currentPeriodEnd)}
           </p>
           {isLocalTrial && access.proAccessEndsAt ? (
             <p className="mt-1 text-xs leading-5 text-muted-foreground">

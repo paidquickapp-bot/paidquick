@@ -14,7 +14,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/require-auth', () => ({ requireAuth: mocks.requireAuth }));
-vi.mock('@/lib/business/pro-access', () => ({ isQaProBusiness: mocks.isQaProBusiness }));
+vi.mock('@/lib/business/pro-access', () => ({
+  isQaProBusiness: mocks.isQaProBusiness,
+  isOwnerAccount: (user: { role?: string | null }) => user.role === 'admin',
+}));
 vi.mock('@/lib/business/pro-trial', () => ({
   getProTrial: mocks.getProTrial,
   hasPreviousProTrial: mocks.hasPreviousProTrial,
@@ -47,7 +50,9 @@ describe('Holiday annual Pro dashboard status', () => {
     mocks.findHolidayPurchase.mockReset().mockResolvedValue(null);
     mocks.findTrialScreening.mockReset().mockResolvedValue(null);
     mocks.getProTrial.mockReset().mockResolvedValue(null);
-    mocks.getSubscriptionStatus.mockReset().mockResolvedValue({ active: false, status: 'not_found' });
+    mocks.getSubscriptionStatus
+      .mockReset()
+      .mockResolvedValue({ active: false, status: 'not_found' });
     mocks.hasPreviousProTrial.mockReset().mockResolvedValue(false);
     mocks.isQaProBusiness.mockReset().mockResolvedValue(false);
     mocks.recordProLifecycleEvent.mockReset().mockResolvedValue(undefined);

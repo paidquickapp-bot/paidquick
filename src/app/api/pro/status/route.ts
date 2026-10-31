@@ -4,7 +4,7 @@ import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { isHolidayAnnualAccessActive } from '@/lib/business/pro';
-import { isQaProBusiness } from '@/lib/business/pro-access';
+import { isOwnerAccount, isQaProBusiness } from '@/lib/business/pro-access';
 import { getProTrial, hasPreviousProTrial } from '@/lib/business/pro-trial';
 import { REPEAT_TRIAL_MESSAGE } from '@/lib/business/pro-trial-eligibility';
 import {
@@ -87,6 +87,11 @@ export async function GET(request: Request) {
     return response as Response;
   }
 
+  if (isOwnerAccount(user as { role?: string | null })) {
+    return NextResponse.json(
+      proStatusResponseSchema.parse({ active: true, status: 'qa_pro', plan: 'owner' }),
+    );
+  }
   if (await isQaProBusiness(user.id)) {
     return NextResponse.json(
       proStatusResponseSchema.parse({ active: true, status: 'qa_pro', plan: 'qa_pro' }),

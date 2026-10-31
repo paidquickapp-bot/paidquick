@@ -14,7 +14,15 @@ export async function isQaProBusiness(userId: string): Promise<boolean> {
   return qaAccount?.kind === 'pro_business';
 }
 
-export async function hasProEntitlement(user: Pick<SessionUser, 'id' | 'email'>): Promise<boolean> {
+/** Site owners/admins get full Pro access without a Stripe purchase, so they can run the business. */
+export function isOwnerAccount(user: { role?: string | null }): boolean {
+  return user.role === 'admin';
+}
+
+export async function hasProEntitlement(
+  user: Pick<SessionUser, 'id' | 'email'> & { role?: string | null },
+): Promise<boolean> {
+  if (isOwnerAccount(user)) return true;
   if (await isQaProBusiness(user.id)) return true;
 
   const trial = await getProTrial(user.id);
