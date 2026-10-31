@@ -102,8 +102,7 @@ function SignupCardContents({
       <CardContent className={styles.cardContent}>
         <SignUpForm isTrialSignup={plan !== null} />
         <p className={styles.accountSwitch}>
-          {copy.haveAccount}{' '}
-          <Link href={loginHref}>{copy.signIn}</Link>
+          {copy.haveAccount} <Link href={loginHref}>{copy.signIn}</Link>
         </p>
       </CardContent>
     </>

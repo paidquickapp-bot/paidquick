@@ -93,8 +93,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               ) : null}
               <SignInForm />
               <p className={styles.accountSwitch}>
-                {copy.noAccount}{' '}
-                <Link href={signupHref}>{copy.createOne}</Link>
+                {copy.noAccount} <Link href={signupHref}>{copy.createOne}</Link>
               </p>
             </CardContent>
           </Card>

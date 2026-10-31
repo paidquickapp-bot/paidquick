@@ -135,6 +135,6 @@ export const navItems: NavItem[] = [
     footerGroup: 'Guides',
     order: 6.8,
   },
-  { label: 'Guides', href: '/blog', group: 'footer', footerGroup: 'Guides', order: 7 },
+  { label: 'Blog', href: '/blog', group: 'footer', footerGroup: 'Guides', order: 7 },
   { label: 'Help', href: '/help', group: 'footer', footerGroup: 'Company', order: 8 },
 ];

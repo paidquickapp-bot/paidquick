@@ -747,7 +747,7 @@ const footerColumns = [
   {
     title: 'Resources',
     links: [
-      { href: '/blog', label: 'Guides' },
+      { href: '/blog', label: 'Blog' },
       { href: '/help', label: 'Help' },
       { href: '/contact', label: 'Contact' },
     ],

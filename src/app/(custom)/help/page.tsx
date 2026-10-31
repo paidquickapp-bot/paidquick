@@ -118,7 +118,7 @@ const guides: Guide[] = [
         body: 'Before the 7 days end, choose $5/month or $39 for a full year (paid once, no auto-renew). If you don’t choose, you keep the free invoice maker.',
       },
     ],
-    cta: { label: 'Try Pro free for 7 days', href: '/signup' },
+    cta: { label: 'Try Pro free for 7 days', href: '/signup?plan=monthly' },
   },
   {
     id: 'send-invoice',

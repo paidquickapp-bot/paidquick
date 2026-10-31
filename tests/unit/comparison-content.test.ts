@@ -37,7 +37,7 @@ describe('comparison content', () => {
     expect(price?.values['invoice-fly']).toContain('$39/mo');
     expect(yearly?.values.paidquick).toContain('$39/year');
     expect(yearly?.values['invoice-fly']).toBe('$98.99/year');
-    expect(content.cta.href).toBe('/signup');
+    expect(content.cta.href).toBe('/signup?plan=monthly');
     expect(content.disclaimer).toContain('Oct 30, 2026');
     expect(JSON.stringify(content)).not.toMatch(/\$9\/month|\$90\/year|Holiday/);
   });

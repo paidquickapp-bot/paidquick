@@ -37,6 +37,15 @@ export const topAppsSources: ComparisonSource[] = [
     label: 'Square Invoices review (Wise, 2023)',
     href: 'https://wise.com/us/blog/square-invoices-review',
   },
+  { label: 'Square Invoices features (squareup.com)', href: 'https://squareup.com/invoices' },
+  {
+    label: 'Invoice Fly product page and automatic reminders',
+    href: 'https://invoicefly.com/product/invoice-app/',
+  },
+  {
+    label: 'Invoice Fly estimate features, including deposit requests',
+    href: 'https://invoicefly.com/product/',
+  },
   ...paidQuickSources,
 ];
 
@@ -68,7 +77,7 @@ const proCta = {
   description:
     'No card needed. After the trial, Pro is $5/month, or $39/year paid once with no auto-renew. Free invoices stay free.',
   label: 'Try Pro free for 7 days',
-  href: '/signup',
+  href: '/signup?plan=monthly',
 } as const;
 
 /** PaidQuick versus the five most-searched invoicing apps, used on /compare. */
@@ -160,6 +169,74 @@ export function getTopAppsComparisonContent(): ComparisonContent {
       {
         label: 'Getting paid',
         rows: [
+          {
+            label: 'Venmo, Cash App, PayPal and Zelle on the invoice',
+            description: 'How clients see the ways they can pay you.',
+            values: {
+              paidquick:
+                'Free: printed on the PDF. Pro: tap-to-pay buttons, so clients pay in one tap.',
+              'invoice-fly': 'PayPal for online payments. Venmo, Cash App and Zelle not listed.',
+              'invoice-simple': NOT_LISTED,
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: NOT_LISTED,
+            },
+          },
+          {
+            label: 'Card payments',
+            values: {
+              paidquick: 'Pro, through your own Stripe account. Stripe’s standard fees apply.',
+              'invoice-fly': 'Yes, through Stripe or PayPal. Their fees apply.',
+              'invoice-simple': 'Yes, online payments on Essentials ($6.99/mo).',
+              invoice2go: NOT_LISTED,
+              joist: 'Yes, on Basics. Processing fees are extra.',
+              square: 'Yes, about 3.3% + 30¢ per online payment.',
+            },
+          },
+          {
+            label: 'Online invoice link to text or email',
+            values: {
+              paidquick: 'Pro. Send it by text, WhatsApp or email.',
+              'invoice-fly': NOT_LISTED,
+              'invoice-simple': NOT_LISTED,
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: NOT_LISTED,
+            },
+          },
+          {
+            label: 'Automatic payment reminders',
+            values: {
+              paidquick: 'Pro',
+              'invoice-fly': 'Yes',
+              'invoice-simple': NOT_LISTED,
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: 'Yes',
+            },
+          },
+          {
+            label: 'Deposits on estimates',
+            values: {
+              paidquick: 'Pro',
+              'invoice-fly': 'Yes, with Stripe or PayPal turned on',
+              'invoice-simple': 'Premium plan only ($21.99/mo)',
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: 'Yes',
+            },
+          },
+          {
+            label: 'See what’s paid, partly paid and overdue',
+            values: {
+              paidquick: 'Pro',
+              'invoice-fly': NOT_LISTED,
+              'invoice-simple': 'Read receipts on Essentials',
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: NOT_LISTED,
+            },
+          },
           {
             label: 'Spanish invoices?',
             values: {

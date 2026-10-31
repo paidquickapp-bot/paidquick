@@ -18,23 +18,46 @@ const plans = [
   {
     name: 'Free',
     price: '$0',
+    lead: 'Everything you need to send one clean invoice.',
     points: [
       'Unlimited invoices, no signup',
       'Instant PDF download',
-      'Venmo, Cash App, PayPal and Zelle payment info',
-      'Basic template with a small “Made with PaidQuick” footer',
+      'English or Spanish invoices',
+      'Your Venmo, Cash App, PayPal and Zelle printed on the PDF',
+      'Free budget planner',
+      'Classic template with a small “Made with PaidQuick” footer',
     ],
   },
   {
     name: 'Pro',
     price: '$5/month or $39/year',
+    lead: 'Everything in Free, plus:',
     points: [
-      'Your logo and every template',
-      'Estimates with deposits',
-      'Card payments through your own Stripe',
-      'Automatic reminders and recurring invoices',
-      'Saved clients, payment tracking and a client portal',
+      'Tap-to-pay buttons: clients pay you by Venmo, Cash App, PayPal or Zelle in one tap',
+      'An online invoice link you send by text, WhatsApp or email',
+      'Card payments through your own Stripe account',
+      'Estimates clients approve online, with deposits',
+      'Automatic payment reminders and recurring invoices',
+      'See what’s paid, partly paid and overdue at a glance',
+      'Your logo, all 5 templates and 8 brand colors, no PaidQuick footer',
+      'Saved clients, retainers, expenses, income and tax tracking',
+      'CSV export for your accountant',
     ],
+  },
+] as const;
+
+const upgradeReasons = [
+  {
+    title: 'Get paid faster',
+    body: 'A PDF tells clients how to pay. Pro puts Pay Now buttons on the invoice, so they pay from their phone in one tap.',
+  },
+  {
+    title: 'Stop chasing',
+    body: 'Pro sends the reminders for you and shows who still owes what, so you never have to send the awkward text.',
+  },
+  {
+    title: 'Look like a real business',
+    body: 'Your logo, your colors, and estimates with deposits make you look bigger than a one-truck operation.',
   },
 ] as const;
 
@@ -68,7 +91,7 @@ export default function ComparePage() {
               variant="outline"
               className="h-12 w-full rounded-full border-foreground px-6 text-base font-semibold sm:w-auto"
             >
-              <Link href="/signup">Try Pro free for 7 days</Link>
+              <Link href="/signup?plan=monthly">Try Pro free for 7 days</Link>
             </Button>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -76,23 +99,74 @@ export default function ComparePage() {
           </p>
         </header>
 
-        <section aria-label="PaidQuick plans" className="grid gap-4 sm:grid-cols-2">
-          {plans.map((plan) => (
-            <article
-              key={plan.name}
-              className={`rounded-[20px] border bg-card p-6 shadow-[var(--pq-shadow)] sm:p-7 ${plan.name === 'Pro' ? 'border-foreground' : ''}`}
+        <section aria-labelledby="free-vs-pro" className="flex flex-col gap-6">
+          <div className="max-w-3xl">
+            <h2
+              id="free-vs-pro"
+              className="font-serif text-3xl font-[450] leading-[1.1] tracking-[-0.02em] text-balance sm:text-4xl"
             >
-              <h2 className="text-lg font-semibold tracking-tight">
-                PaidQuick {plan.name} <span className="font-normal text-muted-foreground">· </span>
-                <span className="font-semibold text-primary">{plan.price}</span>
-              </h2>
-              <ul className="mt-4 list-disc space-y-2 border-t pt-4 pl-5 text-[0.9375rem] leading-6 text-muted-foreground marker:text-primary">
-                {plan.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
+              Free gets the invoice out. Pro gets you paid.
+            </h2>
+            <p className="mt-3 text-[1.0625rem] leading-7 text-muted-foreground">
+              Pro keeps everything in Free and adds the tools that bring the money in. At $5/month
+              it’s about 17¢ a day, or about $3.25 a month on the $39 yearly plan.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {plans.map((plan) => (
+              <article
+                key={plan.name}
+                className={`rounded-[20px] border bg-card p-6 shadow-[var(--pq-shadow)] sm:p-7 ${plan.name === 'Pro' ? 'border-2 border-primary' : ''}`}
+              >
+                <h3 className="text-lg font-semibold tracking-tight">
+                  PaidQuick {plan.name}{' '}
+                  <span className="font-normal text-muted-foreground">· </span>
+                  <span className="font-semibold text-primary">{plan.price}</span>
+                </h3>
+                <p
+                  className={`mt-3 text-[0.9375rem] ${plan.name === 'Pro' ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}
+                >
+                  {plan.lead}
+                </p>
+                <ul className="mt-3 space-y-2 border-t pt-4 text-[0.9375rem] leading-6 text-muted-foreground">
+                  {plan.points.map((point) => (
+                    <li key={point} className="flex gap-2">
+                      <span aria-hidden="true" className="font-bold text-primary">
+                        ✓
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                {plan.name === 'Pro' ? (
+                  <Button
+                    asChild
+                    size="lg"
+                    className="mt-6 h-12 w-full rounded-full px-6 text-base font-semibold"
+                  >
+                    <Link href="/signup?plan=monthly">Try Pro free for 7 days</Link>
+                  </Button>
+                ) : (
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="mt-6 h-12 w-full rounded-full border-foreground px-6 text-base font-semibold"
+                  >
+                    <Link href="/invoice">Make a free invoice</Link>
+                  </Button>
+                )}
+              </article>
+            ))}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {upgradeReasons.map((reason) => (
+              <div key={reason.title} className="rounded-[20px] border bg-muted p-5">
+                <p className="font-semibold text-foreground">{reason.title}</p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">{reason.body}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <ComparisonTable content={content} mobileLayout="by-product" />

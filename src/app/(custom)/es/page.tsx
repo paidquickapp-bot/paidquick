@@ -76,7 +76,7 @@ export default function SpanishLandingPage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className={secondaryButton}>
-                <Link href="/signup">Prueba Pro gratis 7 días</Link>
+                <Link href="/signup?plan=monthly&lang=es">Prueba Pro gratis 7 días</Link>
               </Button>
             </div>
             <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
@@ -162,7 +162,7 @@ export default function SpanishLandingPage() {
           </ul>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button asChild size="lg" className={primaryButton}>
-              <Link href="/signup">Prueba Pro gratis 7 días</Link>
+              <Link href="/signup?plan=monthly&lang=es">Prueba Pro gratis 7 días</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className={secondaryButton}>
               <Link href="/invoice?lang=es">Hacer una factura gratis</Link>

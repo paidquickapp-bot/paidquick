@@ -31,7 +31,7 @@ const contractorInvoiceArticleDescription =
 const contractorInvoiceArticlePath = '/blog/contractor-invoice-essentials';
 
 export const metadata: Metadata = seoMetadata({
-  title: 'PaidQuick Guides',
+  title: 'PaidQuick Blog',
   description:
     'Practical budgeting and invoicing guides for freelancers and small service providers.',
   path: '/blog',
@@ -43,7 +43,7 @@ export default function BlogPage() {
       <BreadcrumbJsonLd
         items={[
           { name: 'Home', path: '/' },
-          { name: 'Guides', path: '/blog' },
+          { name: 'Blog', path: '/blog' },
         ]}
       />
       <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
@@ -52,7 +52,7 @@ export default function BlogPage() {
             PaidQuick blog
           </p>
           <h1 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">
-            Practical guidance for making freelancer admin feel clearer and easier
+            Practical Guidance For Making Freelancer Admin Feel Clearer And Easier
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
             Straightforward help for freelancers and small service providers who want to keep the

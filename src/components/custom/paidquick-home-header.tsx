@@ -3,8 +3,19 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { AuthNav } from '@/components/custom/auth-nav';
+import { SiteMobileMenu } from '@/components/custom/site-mobile-menu';
 import { Button } from '@/components/ui/button';
 import styles from './paidquick-home.module.css';
+
+const homeLinks = [
+  { href: '#templates', label: 'Templates' },
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#pricing', label: 'Pricing' },
+  { href: '/compare', label: 'Compare' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/help', label: 'Help' },
+  { href: '/refer', label: 'Refer & Earn', highlight: true },
+] as const;
 
 export function PaidQuickHomeHeader({
   staticAccountLinks = false,
@@ -19,12 +30,15 @@ export function PaidQuickHomeHeader({
           <span>PaidQuick</span>
         </Link>
         <nav className={styles.navLinks} aria-label="PaidQuick homepage">
-          <Link href="#templates">Templates</Link>
-          <Link href="#how-it-works">How it works</Link>
-          <Link href="#pricing">Pricing</Link>
-          <Link href="/compare">Compare</Link>
-          <Link href="/blog">Guides</Link>
-          <Link href="/help">Help</Link>
+          {homeLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={'highlight' in item ? styles.navHighlight : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
         <div className={styles.navActions}>
           <Link href="/es" hrefLang="es" lang="es" className={styles.langLink}>
@@ -46,6 +60,7 @@ export function PaidQuickHomeHeader({
               optimisticSignedOut
             />
           )}
+          <SiteMobileMenu links={homeLinks} />
         </div>
       </div>
     </header>

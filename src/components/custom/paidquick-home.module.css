@@ -119,6 +119,11 @@
   color: var(--ink);
 }
 
+.navLinks a.navHighlight {
+  color: var(--pq-orange, var(--primary));
+  font-weight: 700;
+}
+
 .navActions {
   display: flex;
   flex: 0 0 auto;
@@ -1350,11 +1355,13 @@
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1040px) {
+@media (max-width: 1180px) {
   .navLinks {
     display: none;
   }
+}
 
+@media (max-width: 1040px) {
   .galleryRow {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
