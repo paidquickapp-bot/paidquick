@@ -1,20 +1,211 @@
-// @polsia:user-owned — sourced PaidQuick and Invoice Fly comparison content.
+// @polsia:user-owned — sourced comparison content for /compare and /compare/invoice-fly.
+//
+// Competitor figures come only from the cited pages below. When a fact is not
+// stated in a cited source, say "Not listed" rather than guessing.
 
-import { HOLIDAY_ANNUAL_COPY } from '@/lib/business/pro';
 import type { ComparisonContent } from '@/modules/comparison-page/types';
 
-export function getComparisonContent(holidayDealAvailable: boolean): ComparisonContent {
+export const PRICES_CHECKED = 'Oct 30, 2026';
+
+export const NOT_LISTED = 'Not listed';
+
+export interface ComparisonSource {
+  label: string;
+  href: string;
+}
+
+const paidQuickSources: ComparisonSource[] = [
+  { label: 'PaidQuick Pro plans and features', href: '/pro' },
+  { label: 'PaidQuick free invoice generator', href: '/invoice' },
+];
+
+export const topAppsSources: ComparisonSource[] = [
+  { label: 'Invoice Fly pricing (invoicefly.com)', href: 'https://invoicefly.com/pricing' },
+  {
+    label: 'Invoice Simple pricing (invoicesimple.com)',
+    href: 'https://www.invoicesimple.com/pricing',
+  },
+  {
+    label: 'Invoice2go pricing (PricingSaaS, captured Jun 2026)',
+    href: 'https://pricingsaas.com/companies/invoice2go',
+  },
+  {
+    label: 'Joist pricing (OneCrew review, Jul 2026)',
+    href: 'https://www.getonecrew.com/post/joist-pricing',
+  },
+  {
+    label: 'Square Invoices review (Wise, 2023)',
+    href: 'https://wise.com/us/blog/square-invoices-review',
+  },
+  ...paidQuickSources,
+];
+
+export const invoiceFlySources: ComparisonSource[] = [
+  { label: 'Invoice Fly pricing (invoicefly.com)', href: 'https://invoicefly.com/pricing' },
+  {
+    label: 'Invoice Fly product page and automatic reminders',
+    href: 'https://invoicefly.com/product/invoice-app/',
+  },
+  {
+    label: 'Invoice Fly estimate and business features, including deposit requests',
+    href: 'https://invoicefly.com/product/',
+  },
+  {
+    label: 'Invoice Fly on the Apple App Store',
+    href: 'https://apps.apple.com/us/app/invoice-maker-invoice-fly/id1606911248',
+  },
+  {
+    label: 'Invoice Fly on Google Play',
+    href: 'https://play.google.com/store/apps/details?id=io.labhouse.invoicesapp',
+  },
+  ...paidQuickSources,
+];
+
+const pricesDisclaimer = `Prices checked ${PRICES_CHECKED} from each company's public pricing page or a cited review; they may change. Monthly figures for yearly or weekly billing are our own math from the published price. "${NOT_LISTED}" means the cited source does not say.`;
+
+const proCta = {
+  title: 'Try PaidQuick Pro free for 7 days',
+  description:
+    'No card needed. After the trial, Pro is $5/month, or $39/year paid once with no auto-renew. Free invoices stay free.',
+  label: 'Try Pro free for 7 days',
+  href: '/signup',
+} as const;
+
+/** PaidQuick versus the five most-searched invoicing apps, used on /compare. */
+export function getTopAppsComparisonContent(): ComparisonContent {
+  return {
+    eyebrow: 'PaidQuick vs. the top 5 invoicing apps',
+    title: 'Pro for $5/month. Most invoicing apps charge $7–$39.',
+    intro:
+      'Free invoices are unlimited, with an instant PDF and no signup. Pro is $5/month, or $39/year paid once, with a 7-day free trial and no card needed. PaidQuick never holds your money.',
+    tableCaption:
+      'PaidQuick compared with Invoice Fly, Invoice Simple, Invoice2go, Joist and Square Invoices',
+    columns: [
+      {
+        id: 'paidquick',
+        name: 'PaidQuick',
+        description: 'Free invoices, plus Pro for $5/month.',
+        badge: 'Our pick',
+        featured: true,
+      },
+      { id: 'invoice-fly', name: 'Invoice Fly' },
+      { id: 'invoice-simple', name: 'Invoice Simple' },
+      { id: 'invoice2go', name: 'Invoice2go' },
+      { id: 'joist', name: 'Joist' },
+      { id: 'square', name: 'Square Invoices' },
+    ],
+    groups: [
+      {
+        label: 'Price',
+        rows: [
+          {
+            label: 'Starting price per month',
+            description: 'Cheapest paid plan, normalized to a month.',
+            values: {
+              paidquick: '$5/mo (Pro). About $3.25/mo on the $39 yearly plan.',
+              'invoice-fly': 'About $39/mo on weekly billing ($8.99/week). About $8.25/mo yearly.',
+              'invoice-simple': '$6.99/mo (Essentials, 3 invoices/month)',
+              invoice2go: '$7.99/mo (Starter). $6.67/mo billed yearly.',
+              joist: '$10/mo (Basics)',
+              square: '$0 on the free plan. Plus is about $20/mo; check Square’s site.',
+            },
+          },
+          {
+            label: 'Cheapest yearly cost',
+            values: {
+              paidquick: '$39/year, paid once. No auto-renew.',
+              'invoice-fly': '$98.99/year',
+              'invoice-simple':
+                '$69.99/year (Essentials, 3 invoices/month). $219.99/year for unlimited.',
+              invoice2go: 'About $80/year (Starter at $6.67/mo billed yearly)',
+              joist: '$100/year (Basics)',
+              square: '$0 on the free plan, plus card fees on online payments',
+            },
+          },
+          {
+            label: 'Free plan?',
+            values: {
+              paidquick: 'Yes. Unlimited free invoices, no signup.',
+              'invoice-fly': false,
+              'invoice-simple': NOT_LISTED,
+              invoice2go: NOT_LISTED,
+              joist: false,
+              square: 'Yes. Unlimited invoices.',
+            },
+          },
+          {
+            label: 'Invoice limit on cheapest plan',
+            values: {
+              paidquick: 'Unlimited, even on the free plan',
+              'invoice-fly': 'Unlimited on paid plans',
+              'invoice-simple': '3 invoices/month on Essentials',
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: 'Unlimited on the free plan',
+            },
+          },
+          {
+            label: 'Card required for trial?',
+            values: {
+              paidquick: 'No. 7-day Pro trial, no card needed.',
+              'invoice-fly': 'Yes',
+              'invoice-simple': NOT_LISTED,
+              invoice2go: NOT_LISTED,
+              joist: `${NOT_LISTED} (14-day trial)`,
+              square: NOT_LISTED,
+            },
+          },
+        ],
+      },
+      {
+        label: 'Getting paid',
+        rows: [
+          {
+            label: 'Spanish invoices?',
+            values: {
+              paidquick: 'Yes. Make the invoice in English or Spanish for your customer.',
+              'invoice-fly': NOT_LISTED,
+              'invoice-simple': NOT_LISTED,
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: NOT_LISTED,
+            },
+          },
+          {
+            label: 'Does the app hold your money?',
+            values: {
+              paidquick:
+                'No. Clients pay you directly by Venmo, Cash App, PayPal, Zelle, or (on Pro) your own Stripe account.',
+              'invoice-fly': NOT_LISTED,
+              'invoice-simple': NOT_LISTED,
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: 'Online invoice payments run through Square, about 3.3% + 30¢ each.',
+            },
+          },
+        ],
+      },
+    ],
+    lastReviewed: PRICES_CHECKED,
+    disclaimer: pricesDisclaimer,
+    cta: proCta,
+  };
+}
+
+/** PaidQuick versus Invoice Fly, used on /compare/invoice-fly. */
+export function getInvoiceFlyComparisonContent(): ComparisonContent {
   return {
     eyebrow: 'PaidQuick vs. Invoice Fly',
-    title: 'Compare invoice pricing and workflow features',
+    title: 'PaidQuick Pro is $5/month. Invoice Fly is $8.99/week.',
     intro:
-      'A sourced look at published prices, invoice access, automatic reminders, Spanish documents, estimate deposits, payment handling, and expenses.',
+      'A sourced look at published prices, free plans, trials, reminders, Spanish documents, estimate deposits, and where your payments go.',
     tableCaption: 'PaidQuick and Invoice Fly pricing and product features',
     columns: [
       {
         id: 'paidquick',
         name: 'PaidQuick',
-        description: 'Invoices, estimates, and client payment options.',
+        description: 'Free invoices, plus Pro for $5/month.',
+        badge: 'Our pick',
         featured: true,
       },
       {
@@ -28,20 +219,25 @@ export function getComparisonContent(holidayDealAvailable: boolean): ComparisonC
         label: 'Pricing and getting started',
         rows: [
           {
-            label: 'Published subscription prices',
+            label: 'Published prices',
             values: {
-              paidquick: holidayDealAvailable
-                ? `Holiday Deal options are separate: a $5/month subscription while active, or the one-time annual purchase: ${HOLIDAY_ANNUAL_COPY} Regular subscription prices are $9/month or $90/year.`
-                : 'Regular $9/month or $90/year.',
-              'invoice-fly': '$8.99/week or $98.99/year (their website).',
+              paidquick:
+                'Free plan: unlimited invoices. Pro: $5/month, or $39/year paid once with no auto-renew.',
+              'invoice-fly': '$8.99/week (about $39/month) or $98.99/year (about $8.25/month).',
             },
           },
           {
-            label: 'Start an invoice without signing up',
+            label: 'Free plan',
             values: {
-              paidquick:
-                'Create and preview a free invoice without an account. Email verification is needed to email the PDF.',
-              'invoice-fly': 'The app listings show a free download with in-app purchases.',
+              paidquick: 'Yes. Unlimited free invoices with an instant PDF download and no signup.',
+              'invoice-fly': 'No free plan. Paid plans include unlimited invoices.',
+            },
+          },
+          {
+            label: 'Card required for trial',
+            values: {
+              paidquick: 'No. 7-day Pro trial, no card needed.',
+              'invoice-fly': 'Yes, the trial requires a card.',
             },
           },
         ],
@@ -52,8 +248,7 @@ export function getComparisonContent(holidayDealAvailable: boolean): ComparisonC
           {
             label: 'Automatic payment reminders',
             values: {
-              paidquick:
-                'Pro can send automatic invoice reminders before, on, and after due dates.',
+              paidquick: 'Pro sends automatic invoice reminders.',
               'invoice-fly': 'Invoice Fly advertises automatic invoice reminders.',
             },
           },
@@ -61,14 +256,14 @@ export function getComparisonContent(holidayDealAvailable: boolean): ComparisonC
             label: 'Spanish invoices and estimates',
             values: {
               paidquick:
-                'Standard document labels and copy can be rendered in Spanish; custom descriptions stay as entered.',
-              'invoice-fly': 'Not confirmed in the cited public product materials.',
+                'Yes. Make the document in English or Spanish for your customer; your own descriptions stay as entered.',
+              'invoice-fly': NOT_LISTED,
             },
           },
           {
             label: 'Deposits on estimates',
             values: {
-              paidquick: 'Pro supports client-approved estimates with optional deposits.',
+              paidquick: 'Pro supports client-approved estimates with deposits.',
               'invoice-fly':
                 'Invoice Fly supports estimate deposit requests when Stripe or PayPal is enabled.',
             },
@@ -77,38 +272,23 @@ export function getComparisonContent(holidayDealAvailable: boolean): ComparisonC
             label: 'Where invoice payments go',
             values: {
               paidquick:
-                'Clients pay you directly through the payment options you add, like Venmo, Cash App, PayPal or Zelle. PaidQuick never processes or holds the money and takes no cut.',
+                'Clients pay you directly by Venmo, Cash App, PayPal, Zelle, or (on Pro) your own Stripe account. PaidQuick never holds the money.',
               'invoice-fly':
                 'Invoice Fly’s website describes online payment collection from invoices.',
             },
           },
           {
-            label: 'Expense and receipt tools',
-            values: {
-              paidquick: 'Pro includes expense tracking and receipt photos.',
-              'invoice-fly': 'Expense tracking and receipt scanning.',
-            },
-          },
-          {
             label: 'Mobile apps',
             values: {
-              paidquick: 'PaidQuick is available as a web app.',
+              paidquick: 'PaidQuick is a web app that works in your phone’s browser.',
               'invoice-fly': 'Invoice Fly has iOS and Android apps.',
             },
           },
         ],
       },
     ],
-    lastReviewed: 'Oct 28, 2026',
-    disclaimer:
-      'Prices and feature notes checked Oct 28, 2026. Public prices and features can change; review the linked product pages and app listings for current terms. PaidQuick Holiday Deal terms are subject to the stated cutoff.',
-    cta: {
-      title: 'Try PaidQuick Pro free for 7 days',
-      description: holidayDealAvailable
-        ? 'After the trial, choose a separate $5/month Holiday subscription or the $39 one-time annual purchase.'
-        : 'Then $9/month or $90/year after the free trial',
-      label: 'Start my 7-day free trial, no card needed',
-      href: '/signup?plan=monthly',
-    },
+    lastReviewed: PRICES_CHECKED,
+    disclaimer: pricesDisclaimer,
+    cta: proCta,
   };
 }

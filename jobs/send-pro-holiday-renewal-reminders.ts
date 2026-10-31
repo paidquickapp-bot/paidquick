@@ -1,4 +1,5 @@
-// @polsia:user-owned — daily, idempotent Holiday annual renewal reminders.
+// @polsia:user-owned — daily, idempotent reminders for legacy recurring annual subscribers
+// (the earlier "Holiday Deal annual" Stripe plan, matched by its original name).
 
 import { randomUUID } from 'node:crypto';
 import { isWithinProRenewalReminderWindow, PRO_HOLIDAY_ANNUAL_PLAN_NAME } from '@/lib/business/pro';

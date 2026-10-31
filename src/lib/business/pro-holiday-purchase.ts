@@ -1,8 +1,15 @@
-// @polsia:user-owned — idempotent fulfillment for the Holiday one-time offer.
+// @polsia:user-owned — idempotent fulfillment for the one-time prepaid Pro year.
+// Table and model names keep their original "Holiday" naming because production data exists.
 
 import 'server-only';
 
-import { getHolidayAnnualAccessWindow } from '@/lib/business/pro';
+import {
+  canBuyAnotherProYear,
+  getHolidayAnnualAccessWindow,
+  getProYearlyRenewalAccessWindow,
+  PRO_YEARLY_PREPAID_CHECKOUT_NAME,
+  PRO_YEARLY_PRICE_USD,
+} from '@/lib/business/pro';
 import { prisma } from '@/lib/db';
 
 export async function grantHolidayAnnualPurchase(input: {
@@ -40,7 +47,37 @@ export async function grantHolidayAnnualPurchase(input: {
       });
       return prisma.proHolidayAnnualPurchase.findUniqueOrThrow({ where: { id: byUser.id } });
     }
-    return byUser;
+    // A different, newer checkout is another prepaid year. The table keeps one row per user,
+    // so the existing row's window is extended instead of inserting a second row. Older
+    // sessions (for example a revisited success link) and payments made outside the renewal
+    // window never extend access.
+    if (
+      input.paidAt.getTime() <= byUser.paidAt.getTime() ||
+      !canBuyAnotherProYear(byUser.accessEndsAt, input.paidAt)
+    ) {
+      return byUser;
+    }
+    const access = getProYearlyRenewalAccessWindow(byUser, input.paidAt);
+    const renewed = await prisma.proHolidayAnnualPurchase.updateMany({
+      // Matching the previous session makes concurrent fulfilment of one payment extend once.
+      where: { id: byUser.id, checkoutSessionId: byUser.checkoutSessionId },
+      data: {
+        checkoutSessionId: input.checkoutSessionId,
+        paymentEventId: input.paymentEventId ?? null,
+        offerLabel: PRO_YEARLY_PREPAID_CHECKOUT_NAME,
+        paymentType: 'one_time',
+        amountCents: PRO_YEARLY_PRICE_USD * 100,
+        paidAt: input.paidAt,
+        accessStartsAt: access.accessStartsAt,
+        accessEndsAt: access.accessEndsAt,
+      },
+    });
+    if (renewed.count === 1) {
+      // Reminders are unique per purchase row and kind; clear them so the new end date
+      // gets its own 30-day and 7-day reminders.
+      await prisma.proHolidayAnnualAccessReminder.deleteMany({ where: { purchaseId: byUser.id } });
+    }
+    return prisma.proHolidayAnnualPurchase.findUniqueOrThrow({ where: { id: byUser.id } });
   }
 
   const trial = await prisma.proTrial.findUnique({
@@ -55,6 +92,8 @@ export async function grantHolidayAnnualPurchase(input: {
         userId: input.userId,
         checkoutSessionId: input.checkoutSessionId,
         ...(input.paymentEventId !== undefined ? { paymentEventId: input.paymentEventId } : {}),
+        offerLabel: PRO_YEARLY_PREPAID_CHECKOUT_NAME,
+        amountCents: PRO_YEARLY_PRICE_USD * 100,
         paidAt: input.paidAt,
         accessStartsAt: access.accessStartsAt,
         accessEndsAt: access.accessEndsAt,

@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { InvoiceEditor } from '@/components/custom/invoice-editor';
 import { seoMetadata } from '@/lib/seo';
 
-const invoiceTitle = 'Free invoice generator: no signup to start.';
+const invoiceTitle = 'Free invoice generator: unlimited, no signup.';
 const invoiceDescription =
-  'Create and preview an invoice without an account. Verify one email address only when you are ready to receive the PDF.';
+  'Make unlimited free invoices without an account. Fill in the essentials and download the PDF instantly. No signup or email needed.';
 export const metadata: Metadata = seoMetadata({
   title: invoiceTitle,
   description: invoiceDescription,
@@ -19,12 +19,8 @@ export default function InvoicePage() {
     <main className="invoice-page">
       <section className="invoice-intro" aria-labelledby="invoice-title">
         <p className="invoice-kicker">PaidQuick / free tool</p>
-        <h1 id="invoice-title">Free invoice generator: no signup to start.</h1>
-        <p>
-          Fill in the essentials, choose a look, and get a polished PDF for your next client. No
-          account is needed to create or preview an invoice. We ask for one verified email only when
-          you request PDF delivery.
-        </p>
+        <h1 id="invoice-title">Free invoice maker. No signup.</h1>
+        <p>Unlimited free invoices. Fill in the basics and download your PDF instantly.</p>
       </section>
       <InvoiceEditor />
       <section

@@ -24,7 +24,7 @@ const navItems = [
   { href: '/admin/report-exclusions', label: 'Report exclusions', icon: ListFilter },
   { href: '/admin/invoice-usage', label: 'Invoice PDF usage', icon: FileChartColumn },
   { href: '/admin/pro-trials', label: 'Pro trial report', icon: BarChart3 },
-  { href: '/admin/pro-holiday-purchases', label: 'Holiday purchases', icon: ReceiptText },
+  { href: '/admin/pro-holiday-purchases', label: 'Prepaid years', icon: ReceiptText },
   { href: '/admin/pro-campaign', label: 'Pro upgrade campaign', icon: MailCheck },
   { href: '/admin/qa-accounts', label: 'QA accounts', icon: FlaskConical },
   { href: '/admin/qa-emails', label: 'QA emails', icon: MailOpen },

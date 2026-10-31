@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isInstallPromptEligible,
   isPromptDismissed,
   isStandaloneMode,
   PWA_DISMISSAL_COOLDOWN_MS,
@@ -20,6 +21,16 @@ describe('PWA install state', () => {
     expect(isPromptDismissed(dismissedAt, 1_000_000 + PWA_DISMISSAL_COOLDOWN_MS - 1)).toBe(true);
     expect(isPromptDismissed(dismissedAt, 1_000_000 + PWA_DISMISSAL_COOLDOWN_MS)).toBe(false);
     expect(isPromptDismissed('not-a-date', 1_000_000)).toBe(false);
+  });
+
+  it('waits 14 days after a dismissal', () => {
+    expect(PWA_DISMISSAL_COOLDOWN_MS).toBe(14 * 24 * 60 * 60 * 1000);
+  });
+
+  it('never offers installation on a first visit before a download or sign-in', () => {
+    expect(isInstallPromptEligible({ signedIn: false, hasDownloadedInvoice: false })).toBe(false);
+    expect(isInstallPromptEligible({ signedIn: false, hasDownloadedInvoice: true })).toBe(true);
+    expect(isInstallPromptEligible({ signedIn: true, hasDownloadedInvoice: false })).toBe(true);
   });
 
   it('suppresses install UI over dashboard and auth flows', () => {

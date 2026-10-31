@@ -2,50 +2,21 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ComparisonSources } from '@/components/custom/comparison-sources';
 import { ComparisonTable } from '@/components/custom/comparison-table';
 import { Button } from '@/components/ui/button';
-import { isHolidayDealAvailable } from '@/lib/business/pro';
-import { getComparisonContent } from '@/lib/comparison/content';
+import { getInvoiceFlyComparisonContent, invoiceFlySources } from '@/lib/comparison/content';
+import { seoMetadata } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
-
-export const metadata: Metadata = {
-  title: 'PaidQuick vs. Invoice Fly: Pricing and Features',
+export const metadata: Metadata = seoMetadata({
+  title: 'PaidQuick vs. Invoice Fly: $5/month vs. $8.99/week',
   description:
-    'Compare PaidQuick and Invoice Fly pricing, invoice access, automatic reminders, Spanish documents, estimate deposits, payment handling, and expenses.',
-  alternates: { canonical: '/compare/invoice-fly' },
-  openGraph: {
-    title: 'PaidQuick vs. Invoice Fly',
-    description:
-      'Sourced comparison of pricing, reminders, Spanish documents, estimate deposits, and invoice workflows for PaidQuick and Invoice Fly.',
-    url: '/compare/invoice-fly',
-    type: 'website',
-  },
-};
-
-const sources = [
-  {
-    label: 'Invoice Fly product page, published prices, and automatic reminders',
-    href: 'https://invoicefly.com/product/invoice-app/',
-  },
-  {
-    label: 'Invoice Fly estimate and business features, including deposit requests',
-    href: 'https://invoicefly.com/product/',
-  },
-  {
-    label: 'Invoice Fly on the Apple App Store',
-    href: 'https://apps.apple.com/us/app/invoice-maker-invoice-fly/id1606911248',
-  },
-  {
-    label: 'Invoice Fly on Google Play',
-    href: 'https://play.google.com/store/apps/details?id=io.labhouse.invoicesapp',
-  },
-  { label: 'PaidQuick Pro plans and features', href: '/pro' },
-  { label: 'PaidQuick free invoice start', href: '/start' },
-] as const;
+    'Compare PaidQuick and Invoice Fly: PaidQuick Pro is $5/month or $39/year with free unlimited invoices and a no-card trial; Invoice Fly is $8.99/week or $98.99/year. Prices checked Oct 30, 2026.',
+  path: '/compare/invoice-fly',
+});
 
 export default function InvoiceFlyComparisonPage() {
-  const content = getComparisonContent(isHolidayDealAvailable());
+  const content = getInvoiceFlyComparisonContent();
 
   return (
     <main className="relative isolate overflow-x-clip">
@@ -67,35 +38,17 @@ export default function InvoiceFlyComparisonPage() {
 
         <ComparisonTable content={content} />
 
-        <aside className="space-y-4 rounded-2xl border border-border bg-muted/30 p-5 text-sm sm:p-6">
-          <p className="font-medium leading-6 text-foreground">{content.disclaimer}</p>
-          <div className="w-full">
-            <h2 className="font-semibold text-foreground">Sources</h2>
-            <ul className="mt-2 w-full divide-y divide-border rounded-lg border border-border/70 leading-6">
-              {sources.map((source) => (
-                <li key={source.href} className="w-full">
-                  {source.href.startsWith('/') ? (
-                    <Link
-                      className="block w-full break-words px-3 py-2.5 text-primary underline-offset-4 hover:bg-muted/60 hover:underline"
-                      href={source.href}
-                    >
-                      {source.label}
-                    </Link>
-                  ) : (
-                    <a
-                      className="block w-full break-words px-3 py-2.5 text-primary underline-offset-4 hover:bg-muted/60 hover:underline"
-                      href={source.href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {source.label}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
+        <ComparisonSources disclaimer={content.disclaimer} sources={invoiceFlySources} />
+
+        <p className="text-sm text-muted-foreground">
+          See more apps:{' '}
+          <Link
+            href="/compare"
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            PaidQuick vs. the top 5 invoicing apps
+          </Link>
+        </p>
 
         <section className="flex flex-col gap-5 rounded-2xl border border-primary/20 bg-primary/[0.045] p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8">
           <div className="max-w-2xl">
@@ -105,15 +58,11 @@ export default function InvoiceFlyComparisonPage() {
             </p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:shrink-0">
-            <Button
-              asChild
-              size="lg"
-              className="h-auto min-h-11 w-full whitespace-normal py-3 text-center sm:w-auto"
-            >
-              <Link href={content.cta.href}>{content.cta.label}</Link>
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link href="/invoice">Make a free invoice</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-              <Link href="/start">Make a free invoice</Link>
+              <Link href={content.cta.href}>{content.cta.label}</Link>
             </Button>
           </div>
         </section>

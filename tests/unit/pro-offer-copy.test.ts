@@ -1,62 +1,68 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   getHomeProPricingCopy,
   getPublicProPricingSummary,
-  HOLIDAY_ANNUAL_COPY,
-  HOLIDAY_DEAL_COPY,
-  HOLIDAY_DEAL_CUTOFF_UTC,
+  PRO_PLANS,
+  PRO_TRIAL_TERMS,
+  PRO_YEARLY_COPY,
+  PRO_YEARLY_SAVINGS_PERCENT,
 } from '@/lib/business/pro';
-import { getComparisonContent } from '@/lib/comparison/content';
-import { proTrialEndedEmail, proTrialTwoDaysLeftEmail } from '@/lib/email/templates';
+import {
+  proHolidayAnnualAccessReminderEmail,
+  proHolidayAnnualRenewalEmail,
+  proTrialEndedEmail,
+  proTrialTwoDaysLeftEmail,
+} from '@/lib/email/templates';
 
-const firstYearFollowedByMonthly = /\$39 one-time.{0,120}then\s+\$5\/month/i;
+const retiredCopy = [
+  /holiday/i,
+  /locked in for life/i,
+  /locked for life/i,
+  /Dec 31/i,
+  /\$9\/month/,
+  /\$90/,
+  /regular (subscription )?price/i,
+];
 
-describe('Holiday annual offer copy', () => {
-  afterEach(() => vi.useRealTimers());
-
-  it('shows the exact annual terms beneath the Holiday price and separates the monthly option', () => {
-    const pricing = getHomeProPricingCopy(new Date(HOLIDAY_DEAL_CUTOFF_UTC - 1));
-
-    expect(pricing.offerLine).toBe(HOLIDAY_ANNUAL_COPY);
-    expect(pricing.trialLine).toContain('separate choices');
-    expect(pricing.trialLine).not.toMatch(firstYearFollowedByMonthly);
+describe('Permanent Pro pricing copy', () => {
+  it('prices monthly at $5 and the prepaid year at $39 with a 35% saving', () => {
+    expect(PRO_PLANS.monthly).toMatchObject({ amountUsd: 5, priceLabel: '$5/month' });
+    expect(PRO_PLANS.annual).toMatchObject({
+      amountUsd: 39,
+      priceLabel: '$39/year',
+      billing: 'one_time',
+      savingsLabel: 'Save 35% vs monthly',
+    });
+    expect(PRO_YEARLY_SAVINGS_PERCENT).toBe(35);
+    expect(PRO_YEARLY_COPY).toContain('$39/year — save 35% vs monthly');
+    expect(PRO_YEARLY_COPY).toContain('No auto-renew');
   });
 
-  it('keeps public pricing pages and trial emails clear that the two Holiday offers are separate', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(HOLIDAY_DEAL_CUTOFF_UTC - 1));
-    const comparison = getComparisonContent(true);
-    const customerEmails = [
-      proTrialTwoDaysLeftEmail({ endsAt: new Date('2026-12-31T05:00:00.000Z') }).text,
-      proTrialEndedEmail().text,
-    ];
-
-    expect(getPublicProPricingSummary()).toContain(HOLIDAY_ANNUAL_COPY);
-    expect(comparison.groups[0]?.rows[0]?.values.paidquick).toContain(HOLIDAY_ANNUAL_COPY);
-    expect(comparison.cta?.description).toContain('separate');
-    expect(HOLIDAY_DEAL_COPY).toContain('two separate Holiday options');
-    for (const text of [...customerEmails, HOLIDAY_DEAL_COPY, getPublicProPricingSummary()]) {
-      expect(text).not.toMatch(firstYearFollowedByMonthly);
-    }
+  it('shows $5/month on the home card with the yearly option and the free trial', () => {
+    const pricing = getHomeProPricingCopy();
+    expect(`${pricing.amount}${pricing.period}`).toBe('$5/month');
+    expect(pricing.offerLine).toContain('$39/year');
+    expect(pricing.offerLine).toContain('save 35%');
+    expect(pricing.trialLine).toContain('7-day free trial, no card needed');
   });
 
-  it('removes Holiday choices from public summaries and trial emails at and after the cutoff', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(HOLIDAY_DEAL_CUTOFF_UTC));
-
-    const regularSummary = 'After your 7-day free trial, choose $9/month or $90/year.';
-    const regularComparison = getComparisonContent(false);
-    const customerEmails = [
-      proTrialTwoDaysLeftEmail({ endsAt: new Date('2027-01-03T05:00:00.000Z') }).text,
-      proTrialEndedEmail().text,
+  it('keeps public summaries and customer emails free of the retired Holiday Deal pricing', () => {
+    const texts = [
+      getPublicProPricingSummary(),
+      PRO_TRIAL_TERMS,
+      proTrialTwoDaysLeftEmail({ endsAt: new Date('2026-11-02T05:00:00.000Z') }).text ?? '',
+      proTrialEndedEmail().text ?? '',
+      proHolidayAnnualRenewalEmail({ renewalAt: new Date('2027-10-26T12:00:00.000Z') }).text ?? '',
+      proHolidayAnnualAccessReminderEmail({
+        accessEndsAt: new Date('2027-10-26T12:00:00.000Z'),
+        daysBeforeEnd: 30,
+      }).text ?? '',
     ];
 
-    expect(getPublicProPricingSummary()).toBe(regularSummary);
-    expect(regularComparison.groups[0]?.rows[0]?.values.paidquick).toBe('Regular $9/month or $90/year.');
-    for (const text of customerEmails) {
-      expect(text).not.toContain('$5/month');
-      expect(text).not.toContain('$39');
-      expect(text).toContain('$9/month or $90/year');
+    for (const text of texts) {
+      expect(text).toContain('$5/month');
+      expect(text).toContain('$39');
+      for (const pattern of retiredCopy) expect(text).not.toMatch(pattern);
     }
   });
 });

@@ -30,7 +30,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api-client';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
-import { formatProDate, getProStatusDisclosure, HOLIDAY_DEAL_COPY } from '@/lib/business/pro';
+import {
+  canBuyAnotherProYear,
+  formatProDate,
+  getProStatusDisclosure,
+  PRO_PRICING_LINE,
+  PRO_YEARLY_PRICE_USD,
+} from '@/lib/business/pro';
 import { readTikTokConsent } from '@/lib/business/tiktok-pixel';
 import { type ProAccess, proStatusResponseSchema } from '@/lib/contracts/pro';
 import { proSubscribeEventResponseSchema } from '@/lib/contracts/pro-subscribe-event';
@@ -41,7 +47,7 @@ import {
 } from '@/lib/contracts/pro-trial';
 import styles from './pro-workspace.module.css';
 
-export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvailable?: boolean }) {
+export function ProWorkspace() {
   const [access, setAccess] = useState<ProAccess | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -144,7 +150,7 @@ export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvai
             </CardTitle>
             <CardDescription className="max-w-xl leading-6">
               {trialEnded
-                ? 'Pro access is paused. Your account data is retained, and Free features continue working.'
+                ? 'Pro access is paused. Your account data is saved, and Free features keep working.'
                 : 'Set your invoice defaults now for future PaidQuick Pro invoices. The rest of this workspace is reserved for active Pro members.'}
             </CardDescription>
             {access?.status === 'holiday_ended' ? (
@@ -152,13 +158,7 @@ export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvai
                 {getProStatusDisclosure(access.status, access.currentPeriodEnd)}
               </p>
             ) : null}
-            {holidayDealAvailable &&
-            !access?.proAccessEndsAt &&
-            access?.plan !== 'holiday_annual' ? (
-              <div className="max-w-2xl rounded-xl border border-primary/25 bg-primary/5 p-4">
-                <p className="text-sm leading-6 text-foreground">{HOLIDAY_DEAL_COPY}</p>
-              </div>
-            ) : null}
+            <p className="max-w-xl text-sm text-muted-foreground">Pro: {PRO_PRICING_LINE}</p>
           </CardHeader>
           <CardContent className="flex flex-col items-start gap-3">
             {trialDashboard?.trialExists && !trialDashboard.active && !trialDashboard.paid ? (
@@ -173,11 +173,7 @@ export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvai
                   size="default"
                   className="h-auto min-h-9 max-w-full whitespace-normal"
                 >
-                  <Link href="/upgrade">
-                    {holidayDealAvailable
-                      ? 'Choose your plan · Holiday Deal $5/month'
-                      : 'Choose your plan · $9/month'}
-                  </Link>
+                  <Link href="/upgrade">Choose your plan · from $5/month</Link>
                 </Button>
               ) : (
                 <ProTrialButton
@@ -185,9 +181,7 @@ export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvai
                   size="default"
                   className="h-auto min-h-9 max-w-full whitespace-normal"
                 >
-                  {trialEnded
-                    ? 'Choose a plan · $9/month'
-                    : 'Start 7-day free trial · no card needed'}
+                  Start 7-day free trial · no card needed
                   <ArrowRight aria-hidden="true" />
                 </ProTrialButton>
               )}
@@ -229,7 +223,7 @@ export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvai
               : access.status === 'trialing'
                 ? 'Free trial'
                 : access.status === 'one_time'
-                  ? 'Holiday annual (one-time)'
+                  ? 'Pro year (prepaid)'
                   : 'Pro subscription'}
           </p>
           <p className="mt-1 text-muted-foreground">
@@ -239,14 +233,19 @@ export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvai
           </p>
           {isLocalTrial && access.proAccessEndsAt ? (
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Holiday annual access runs through {formatProDate(access.proAccessEndsAt)} after your
+              Your prepaid Pro year runs through {formatProDate(access.proAccessEndsAt)} after your
               trial ends.
             </p>
           ) : null}
           {access.status === 'one_time' ? (
-            <Button asChild size="sm" variant="outline" className="mt-3 w-full">
-              <Link href="/pro?plan=annual&continuation=holiday">Continue with $90/year</Link>
-            </Button>
+            access.currentPeriodEnd &&
+            !canBuyAnotherProYear(new Date(access.currentPeriodEnd)) ? null : (
+              <Button asChild size="sm" variant="outline" className="mt-3 w-full">
+                <Link href="/pro?plan=annual&continuation=renew">
+                  Buy another year — ${PRO_YEARLY_PRICE_USD}
+                </Link>
+              </Button>
+            )
           ) : isQaPro || isLocalTrial ? null : (
             <>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -288,16 +287,12 @@ export function ProWorkspace({ holidayDealAvailable = false }: { holidayDealAvai
               variant="outline"
               className="h-auto max-w-full whitespace-normal text-left"
             >
-              <Link href="/upgrade">
-                {holidayDealAvailable
-                  ? 'Choose your plan · Holiday Deal $5/month'
-                  : 'Choose your plan · $9/month'}
-              </Link>
+              <Link href="/upgrade">Choose your plan · from $5/month</Link>
             </Button>
           </div>
-          {isLocalTrial && holidayDealAvailable && !access.proAccessEndsAt ? (
+          {isLocalTrial && !access.proAccessEndsAt ? (
             <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
-              <p className="text-sm leading-6 text-foreground">{HOLIDAY_DEAL_COPY}</p>
+              <p className="text-sm leading-6 text-foreground">Pro: {PRO_PRICING_LINE}</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Choose a plan after your trial ends.{' '}
                 <Link

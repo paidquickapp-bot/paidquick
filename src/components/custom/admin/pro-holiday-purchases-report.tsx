@@ -1,4 +1,4 @@
-// @polsia:user-owned — admin view of one-time Holiday annual purchases.
+// @polsia:user-owned — admin view of one-time prepaid Pro year purchases.
 
 'use client';
 
@@ -30,7 +30,7 @@ export function ProHolidayPurchasesReport() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Holiday annual purchases</CardTitle>
+        <CardTitle>Prepaid year purchases</CardTitle>
         <CardDescription>
           One-time $39 payments are recorded separately from recurring subscriptions.
         </CardDescription>
@@ -38,17 +38,17 @@ export function ProHolidayPurchasesReport() {
       <CardContent className="overflow-x-auto">
         {error ? (
           <p className="text-sm text-destructive" role="alert">
-            Could not load Holiday annual purchases.
+            Could not load prepaid year purchases.
           </p>
         ) : items === null ? (
           <p className="text-sm text-muted-foreground" aria-live="polite">
             Loading purchases…
           </p>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No Holiday annual purchases recorded.</p>
+          <p className="text-sm text-muted-foreground">No prepaid year purchases recorded.</p>
         ) : (
           <table className="w-full min-w-[52rem] text-left text-sm">
-            <caption className="sr-only">Holiday annual one-time purchase records</caption>
+            <caption className="sr-only">Prepaid year one-time purchase records</caption>
             <thead>
               <tr className="border-b text-muted-foreground">
                 <th scope="col" className="px-3 py-2 font-medium">

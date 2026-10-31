@@ -25,7 +25,7 @@ DigitalOcean dashboard only.
 
 - `frequent` (every 15 min): reconcile Stripe checkout payments.
 - `hourly`: invoice reminders, recurring invoices, guest-invoice follow-ups,
-  Pro trial and Holiday Deal reminder emails.
+  Pro trial and prepaid-year reminder emails.
 
 The `.mjs` tasks call protected `/api/internal/*` routes with `CRON_SECRET`.
 

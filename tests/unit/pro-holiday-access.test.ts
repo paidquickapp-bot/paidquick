@@ -38,9 +38,9 @@ describe('Holiday annual one-time entitlement', () => {
   it('ends access at the stored Pro end date and reports that date in the dashboard disclosure', () => {
     const access = getHolidayAnnualAccessWindow(new Date('2026-10-27T08:15:00.000Z'));
 
-    expect(isHolidayAnnualAccessActive(access.accessStartsAt, access.accessEndsAt, access.accessEndsAt)).toBe(
-      false,
-    );
+    expect(
+      isHolidayAnnualAccessActive(access.accessStartsAt, access.accessEndsAt, access.accessEndsAt),
+    ).toBe(false);
     expect(
       isHolidayAnnualAccessActive(
         access.accessStartsAt,
@@ -49,7 +49,7 @@ describe('Holiday annual one-time entitlement', () => {
       ),
     ).toBe(true);
     expect(getProStatusDisclosure('one_time', access.accessEndsAt.toISOString())).toBe(
-      'Your Holiday annual Pro access ends Oct 27, 2027. No auto-renewal.',
+      'Your prepaid Pro year ends Oct 27, 2027. It does not renew automatically.',
     );
   });
 
@@ -75,23 +75,28 @@ describe('Holiday annual reminder email delivery', () => {
     mocks.sendAcceptedEmail.mockReset().mockResolvedValue(undefined);
   });
 
-  it.each([30, 7] as const)('delivers the %i-day email with the end date and regular checkout', async (days) => {
-    const accessEndsAt = new Date('2027-10-27T08:15:00.000Z');
+  it.each([30, 7] as const)(
+    'delivers the %i-day email with the end date and regular checkout',
+    async (days) => {
+      const accessEndsAt = new Date('2027-10-27T08:15:00.000Z');
 
-    await sendHolidayAnnualAccessReminder({
-      to: 'buyer@example.test',
-      accessEndsAt,
-      daysBeforeEnd: days,
-    });
+      await sendHolidayAnnualAccessReminder({
+        to: 'buyer@example.test',
+        accessEndsAt,
+        daysBeforeEnd: days,
+      });
 
-    expect(mocks.sendAcceptedEmail).toHaveBeenCalledOnce();
-    const email = mocks.sendAcceptedEmail.mock.calls[0]?.[0];
-    expect(email).toMatchObject({
-      to: 'buyer@example.test',
-      subject: `Your PaidQuick Pro access ends in ${days} days`,
-    });
-    expect(email.text).toContain('Oct 27, 2027');
-    expect(email.text).toContain('This reminder does not charge you.');
-    expect(email.text).toContain('https://www.paidquickapp.com/pro?plan=annual&continuation=holiday');
-  });
+      expect(mocks.sendAcceptedEmail).toHaveBeenCalledOnce();
+      const email = mocks.sendAcceptedEmail.mock.calls[0]?.[0];
+      expect(email).toMatchObject({
+        to: 'buyer@example.test',
+        subject: `Your PaidQuick Pro access ends in ${days} days`,
+      });
+      expect(email.text).toContain('Oct 27, 2027');
+      expect(email.text).toContain('This reminder does not charge you.');
+      expect(email.text).toContain(
+        'https://www.paidquickapp.com/pro?plan=annual&continuation=renew',
+      );
+    },
+  );
 });

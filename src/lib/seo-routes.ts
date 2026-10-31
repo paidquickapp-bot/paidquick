@@ -16,6 +16,9 @@ export type SeoRoute = { path: string } & Omit<MetadataRoute.Sitemap[number], 'u
 
 export async function seoRoutes(): Promise<SeoRoute[]> {
   return [
+    { path: '/compare', priority: 0.8 },
+    { path: '/compare/invoice-fly', priority: 0.7 },
+    { path: '/es', priority: 0.8 },
     { path: '/invoice-templates', priority: 0.75 },
     { path: '/estimate-templates', priority: 0.7 },
     ...invoiceTemplateSlugs.map((slug) => ({

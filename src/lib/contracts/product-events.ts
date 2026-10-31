@@ -145,6 +145,7 @@ export const productFunnelStageSchema = z.enum([
   'visit',
   'invoice_started',
   'preview',
+  'pdf_downloaded',
   'email_entered',
   'email_verified',
   'pdf_delivered',

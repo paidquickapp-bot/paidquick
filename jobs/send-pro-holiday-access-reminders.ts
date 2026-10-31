@@ -1,4 +1,5 @@
-// @polsia:user-owned — daily one-time Holiday annual access reminders.
+// @polsia:user-owned — daily reminders before a one-time prepaid Pro year ends.
+// (Table names keep the original "Holiday" naming because production data exists.)
 
 import { randomUUID } from 'node:crypto';
 import { isWithinHolidayAnnualReminderWindow } from '@/lib/business/pro';
@@ -123,7 +124,7 @@ async function main(): Promise<void> {
   await enqueueDueReminders(now);
   const failures = await sendPendingReminders(now);
   if (failures > 0) {
-    throw new Error(`${failures} Holiday annual access reminder(s) could not be sent`);
+    throw new Error(`${failures} prepaid Pro year reminder(s) could not be sent`);
   }
 }
 

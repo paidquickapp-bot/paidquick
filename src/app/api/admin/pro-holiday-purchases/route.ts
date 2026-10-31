@@ -1,4 +1,4 @@
-// @polsia:user-owned — admin-only report for Holiday annual one-time purchases.
+// @polsia:user-owned — admin-only report for one-time prepaid Pro year purchases.
 
 import 'server-only';
 

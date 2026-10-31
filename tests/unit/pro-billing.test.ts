@@ -40,9 +40,8 @@ import { POST as portal } from '@/app/api/pro/portal/route';
 import {
   formatProDate,
   getProStatusDisclosure,
-  getProTrialEndDate,
   getProTrialDisclosure,
-  HOLIDAY_DEAL_CUTOFF_UTC,
+  getProTrialEndDate,
 } from '@/lib/business/pro';
 
 const user = { id: 'user-1', email: 'ada@example.test' };
@@ -70,26 +69,27 @@ describe('PaidQuick Pro billing', () => {
     expect(getProTrialEndDate(start).toISOString()).toBe('2026-01-08T12:00:00.000Z');
     expect(formatProDate(getProTrialEndDate(start))).toBe('Jan 8, 2026');
     expect(getProTrialDisclosure(start)).toBe(
-      'Your 7-day free trial ends Jan 8, 2026. Choose $9/month if you want to continue with Pro.',
+      'Your 7-day free trial ends Jan 8, 2026. Choose $5/month if you want to continue with Pro.',
     );
     expect(getProTrialDisclosure(start, 'year')).toBe(
-      'Your 7-day free trial ends Jan 8, 2026. Choose $90/year if you want to continue with Pro.',
+      'Your 7-day free trial ends Jan 8, 2026. Choose $39/year if you want to continue with Pro.',
     );
     expect(getProStatusDisclosure('trialing', '2026-01-06T12:00:00.000Z')).toBe(
       'Trial ends Jan 6, 2026.',
     );
+    // Older subscriptions may still renew at their original price, so none is stated.
     expect(getProStatusDisclosure('active', '2026-02-08T12:00:00.000Z', 'month')).toBe(
-      'Next renewal Feb 8, 2026 at $9/month.',
+      'Next renewal Feb 8, 2026.',
     );
   });
 
-  it('routes the regular monthly choice to its server-priced recurring checkout', async () => {
+  it('routes the monthly choice to the $5/month recurring checkout', async () => {
     const response = await checkout(request('/api/pro/checkout'));
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ url: 'https://checkout.example/session' });
     expect(mocks.createCheckoutSession).toHaveBeenCalledWith({
-      amountUsd: 9,
+      amountUsd: 5,
       name: 'PaidQuick Pro — monthly',
       recurring: { interval: 'month' },
       customerEmail: user.email,
@@ -103,47 +103,28 @@ describe('PaidQuick Pro billing', () => {
     expect(checkoutInput).not.toHaveProperty('cancelAt');
   });
 
-  it('routes the regular annual choice to its server-priced recurring checkout', async () => {
-    const response = await checkout(
-      new Request('https://paidquickapp.com/api/pro/checkout', {
-        method: 'POST',
-        body: JSON.stringify({ plan: 'annual', holidayDeal: false }),
-        headers: new Headers([['content-type', 'application/json']]),
-      }),
-    );
+  it.each([true, false])(
+    'ignores the legacy holidayDeal flag (%s) for the monthly plan',
+    async (holidayDeal) => {
+      const response = await checkout(
+        new Request('https://paidquickapp.com/api/pro/checkout', {
+          method: 'POST',
+          body: JSON.stringify({ plan: 'monthly', holidayDeal }),
+          headers: new Headers([['content-type', 'application/json']]),
+        }),
+      );
 
-    expect(response.status).toBe(200);
-    expect(mocks.createCheckoutSession).toHaveBeenCalledWith({
-      amountUsd: 90,
-      name: 'PaidQuick Pro — annual',
-      recurring: { interval: 'year' },
-      customerEmail: user.email,
-      metadata: { pro_plan: 'annual' },
-      successUrl: 'https://www.paidquickapp.com/pro/success?session_id={CHECKOUT_SESSION_ID}',
-      cancelUrl: 'https://www.paidquickapp.com/pro?checkout=cancelled',
-    });
-  });
-
-  it('routes the Holiday monthly choice to a $5/month subscription', async () => {
-    const response = await checkout(
-      new Request('https://paidquickapp.com/api/pro/checkout', {
-        method: 'POST',
-        body: JSON.stringify({ plan: 'monthly', holidayDeal: true }),
-        headers: new Headers([['content-type', 'application/json']]),
-      }),
-    );
-
-    expect(response.status).toBe(200);
-    expect(mocks.createCheckoutSession).toHaveBeenCalledWith({
-      amountUsd: 5,
-      name: 'PaidQuick Pro — Holiday Deal monthly',
-      recurring: { interval: 'month' },
-      customerEmail: user.email,
-      metadata: { pro_plan: 'monthly', pro_offer: 'holiday_2026' },
-      successUrl: 'https://www.paidquickapp.com/pro/success?session_id={CHECKOUT_SESSION_ID}',
-      cancelUrl: 'https://www.paidquickapp.com/pro?checkout=cancelled',
-    });
-  });
+      expect(response.status).toBe(200);
+      expect(mocks.createCheckoutSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          amountUsd: 5,
+          name: 'PaidQuick Pro — monthly',
+          recurring: { interval: 'month' },
+          metadata: { pro_plan: 'monthly' },
+        }),
+      );
+    },
+  );
 
   it('keeps the original app-trial end when creating a scheduled subscription', async () => {
     const now = new Date('2026-10-26T12:00:00.000Z');
@@ -156,7 +137,7 @@ describe('PaidQuick Pro billing', () => {
       const response = await checkout(
         new Request('https://paidquickapp.com/api/pro/checkout', {
           method: 'POST',
-          body: JSON.stringify({ plan: 'monthly', holidayDeal: true }),
+          body: JSON.stringify({ plan: 'monthly' }),
           headers: new Headers([['content-type', 'application/json']]),
         }),
       );
@@ -164,13 +145,12 @@ describe('PaidQuick Pro billing', () => {
       expect(response.status).toBe(200);
       expect(mocks.createCheckoutSession).toHaveBeenCalledWith({
         amountUsd: 5,
-        name: 'PaidQuick Pro — Holiday Deal monthly',
+        name: 'PaidQuick Pro — monthly',
         recurring: { interval: 'month' },
         trialPeriodDays: 3,
         customerEmail: user.email,
         metadata: {
           pro_plan: 'monthly',
-          pro_offer: 'holiday_2026',
           app_trial_ends_at: endsAt.toISOString(),
         },
         successUrl: 'https://www.paidquickapp.com/pro/success?session_id={CHECKOUT_SESSION_ID}',
@@ -181,7 +161,7 @@ describe('PaidQuick Pro billing', () => {
     }
   });
 
-  it('continues a Holiday purchase through the regular $90/year subscription checkout', async () => {
+  it('switches a prepaid year to $5/month billed from the date the year ends', async () => {
     const now = new Date('2026-10-27T08:00:00.000Z');
     const accessEndsAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
     vi.useFakeTimers();
@@ -191,20 +171,20 @@ describe('PaidQuick Pro billing', () => {
       const response = await checkout(
         new Request('https://paidquickapp.com/api/pro/checkout', {
           method: 'POST',
-          body: JSON.stringify({ plan: 'annual', continueHolidayAnnual: true }),
+          body: JSON.stringify({ plan: 'monthly', continueHolidayAnnual: true }),
           headers: new Headers([['content-type', 'application/json']]),
         }),
       );
 
       expect(response.status).toBe(200);
       expect(mocks.createCheckoutSession).toHaveBeenCalledWith({
-        amountUsd: 90,
-        name: 'PaidQuick Pro — annual',
-        recurring: { interval: 'year' },
+        amountUsd: 5,
+        name: 'PaidQuick Pro — monthly',
+        recurring: { interval: 'month' },
         trialPeriodDays: 30,
         customerEmail: user.email,
         metadata: {
-          pro_plan: 'annual',
+          pro_plan: 'monthly',
           pro_continuation: 'holiday_annual_one_time',
           pro_continuation_starts_at: accessEndsAt.toISOString(),
         },
@@ -216,75 +196,34 @@ describe('PaidQuick Pro billing', () => {
     }
   });
 
-  it('rejects Holiday checkout at the exact ET cutoff', async () => {
+  it('has no pricing cutoff: the $39 year is available after Dec 31, 2026', async () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(HOLIDAY_DEAL_CUTOFF_UTC));
+    vi.setSystemTime(new Date('2027-03-01T12:00:00.000Z'));
     try {
-      const response = await checkout(
-        new Request('https://paidquickapp.com/api/pro/checkout', {
-          method: 'POST',
-          body: JSON.stringify({ plan: 'annual', holidayDeal: true }),
-          headers: new Headers([['content-type', 'application/json']]),
-        }),
-      );
-
-      expect(response.status).toBe(410);
-      expect(mocks.createCheckoutSession).not.toHaveBeenCalled();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('allows the Holiday annual checkout one millisecond before the ET cutoff', async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(HOLIDAY_DEAL_CUTOFF_UTC - 1));
-    try {
-      const response = await checkout(
-        new Request('https://paidquickapp.com/api/pro/checkout', {
-          method: 'POST',
-          body: JSON.stringify({ plan: 'annual', holidayDeal: true }),
-          headers: new Headers([['content-type', 'application/json']]),
-        }),
-      );
-
-      expect(response.status).toBe(200);
-      expect(mocks.createCheckoutSession).toHaveBeenCalledWith(
-        expect.objectContaining({ amountUsd: 39, allowPromotionCodes: false }),
-      );
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it.each([
-    { boundary: 'at cutoff', timestamp: HOLIDAY_DEAL_CUTOFF_UTC },
-    { boundary: 'after cutoff', timestamp: HOLIDAY_DEAL_CUTOFF_UTC + 1 },
-  ])('rejects both Holiday checkout options $boundary', async ({ timestamp }) => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(timestamp));
-    try {
-      for (const plan of ['monthly', 'annual'] as const) {
+      for (const holidayDeal of [true, false]) {
         const response = await checkout(
           new Request('https://paidquickapp.com/api/pro/checkout', {
             method: 'POST',
-            body: JSON.stringify({ plan, holidayDeal: true }),
+            body: JSON.stringify({ plan: 'annual', holidayDeal }),
             headers: new Headers([['content-type', 'application/json']]),
           }),
         );
-
-        expect(response.status).toBe(410);
+        expect(response.status).toBe(200);
       }
-      expect(mocks.createCheckoutSession).not.toHaveBeenCalled();
+      expect(mocks.createCheckoutSession).toHaveBeenCalledTimes(2);
+      for (const call of mocks.createCheckoutSession.mock.calls) {
+        expect(call[0]).toMatchObject({ amountUsd: 39, allowPromotionCodes: false });
+      }
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('creates the Holiday annual $39 one-time checkout without recurring, trial, or promo inputs', async () => {
+  it('creates the $39 one-time prepaid year checkout without recurring, trial, or promo inputs', async () => {
     const response = await checkout(
       new Request('https://paidquickapp.com/api/pro/checkout', {
         method: 'POST',
-        body: JSON.stringify({ plan: 'annual', holidayDeal: true }),
+        body: JSON.stringify({ plan: 'annual' }),
         headers: new Headers([['content-type', 'application/json']]),
       }),
     );
@@ -293,12 +232,12 @@ describe('PaidQuick Pro billing', () => {
     expect(await response.json()).toEqual({ url: 'https://checkout.example/session' });
     expect(mocks.createCheckoutSession).toHaveBeenCalledWith({
       amountUsd: 39,
-      name: 'Holiday annual (one-time)',
+      name: 'PaidQuick Pro — 1 year prepaid',
       allowPromotionCodes: false,
       customerEmail: user.email,
       metadata: {
         pro_plan: 'annual',
-        pro_offer: 'holiday_2026',
+        pro_offer: 'yearly_prepaid',
         pro_offer_type: 'one_time',
       },
       successUrl: 'https://www.paidquickapp.com/pro/success?session_id={CHECKOUT_SESSION_ID}',
@@ -311,7 +250,7 @@ describe('PaidQuick Pro billing', () => {
     expect(checkoutInput).not.toHaveProperty('coupon');
   });
 
-  it('keeps the trial end date in Holiday annual metadata without scheduling the one-time charge', async () => {
+  it('keeps the trial end date in prepaid year metadata without scheduling the one-time charge', async () => {
     const endsAt = new Date('2026-11-02T12:00:00.000Z');
     mocks.getProTrial.mockResolvedValue({ endsAt });
 
@@ -330,7 +269,7 @@ describe('PaidQuick Pro billing', () => {
         allowPromotionCodes: false,
         metadata: {
           pro_plan: 'annual',
-          pro_offer: 'holiday_2026',
+          pro_offer: 'yearly_prepaid',
           pro_offer_type: 'one_time',
           app_trial_ends_at: endsAt.toISOString(),
         },
@@ -339,6 +278,67 @@ describe('PaidQuick Pro billing', () => {
     const checkoutInput = mocks.createCheckoutSession.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(checkoutInput).not.toHaveProperty('recurring');
     expect(checkoutInput).not.toHaveProperty('trialPeriodDays');
+  });
+
+  it('refuses another prepaid year while more than 30 days remain on the current one', async () => {
+    const now = new Date('2026-10-27T08:00:00.000Z');
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    mocks.findHolidayPurchase.mockResolvedValue({
+      accessEndsAt: new Date(now.getTime() + 31 * 24 * 60 * 60 * 1000),
+    });
+    try {
+      const response = await checkout(
+        new Request('https://paidquickapp.com/api/pro/checkout', {
+          method: 'POST',
+          body: JSON.stringify({ plan: 'annual', continueHolidayAnnual: true }),
+          headers: new Headers([['content-type', 'application/json']]),
+        }),
+      );
+
+      expect(response.status).toBe(409);
+      expect(mocks.createCheckoutSession).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    { label: 'within 30 days of expiry', offsetDays: 30 },
+    { label: 'after expiry', offsetDays: -10 },
+  ])('sells the next prepaid year $label', async ({ offsetDays }) => {
+    const now = new Date('2026-10-27T08:00:00.000Z');
+    const accessEndsAt = new Date(now.getTime() + offsetDays * 24 * 60 * 60 * 1000);
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    mocks.findHolidayPurchase.mockResolvedValue({ accessEndsAt });
+    try {
+      const response = await checkout(
+        new Request('https://paidquickapp.com/api/pro/checkout', {
+          method: 'POST',
+          body: JSON.stringify({ plan: 'annual', continueHolidayAnnual: true }),
+          headers: new Headers([['content-type', 'application/json']]),
+        }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(mocks.createCheckoutSession).toHaveBeenCalledWith({
+        amountUsd: 39,
+        name: 'PaidQuick Pro — 1 year prepaid',
+        allowPromotionCodes: false,
+        customerEmail: user.email,
+        metadata: {
+          pro_plan: 'annual',
+          pro_offer: 'yearly_prepaid',
+          pro_offer_type: 'one_time',
+          pro_renewal_of_access_ending_at: accessEndsAt.toISOString(),
+        },
+        successUrl: 'https://www.paidquickapp.com/pro/success?session_id={CHECKOUT_SESSION_ID}',
+        cancelUrl: 'https://www.paidquickapp.com/pro?checkout=cancelled',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('creates the hosted portal from the authenticated email and trusted return URL', async () => {

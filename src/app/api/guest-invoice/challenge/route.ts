@@ -20,13 +20,11 @@ import {
   normalizeGuestEmail,
 } from '@/lib/business/guest-invoice-verification';
 import { applyInvoiceAttribution } from '@/lib/business/invoice-attribution';
-import { getInvoicePdfUsage, invoiceUsageIdentityForEmail } from '@/lib/business/invoice-pdf-usage';
 import { recordInvoiceEmailSubmittedEvent } from '@/lib/business/product-events';
 import {
   guestInvoiceChallengeRequestSchema,
   guestInvoiceChallengeResponseSchema,
 } from '@/lib/contracts/guest-invoice';
-import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import { prisma } from '@/lib/db';
 import { isEmailDeliveryAccepted, sendLoggedEmail } from '@/lib/email/delivery';
 
@@ -214,17 +212,6 @@ export async function POST(request: Request) {
     }
   }
 
-  const usage = await getInvoicePdfUsage({ identityKey: invoiceUsageIdentityForEmail(email) });
-  if (usage.remaining === 0) {
-    return NextResponse.json(
-      {
-        error: FREE_INVOICE_LIMIT_MESSAGE,
-        code: 'free_invoice_limit_reached',
-        usage,
-      },
-      { status: 429 },
-    );
-  }
   const confirmation = createGuestConfirmation();
   const guestIdentity = await prisma.guestInvoiceIdentity.upsert({
     where: { email },

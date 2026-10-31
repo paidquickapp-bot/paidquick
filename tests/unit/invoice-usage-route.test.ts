@@ -30,25 +30,27 @@ describe('invoice PDF usage lookup', () => {
     mocks.usageByIdentity.clear();
     mocks.getSessionUser.mockResolvedValue(null);
     mocks.hasProEntitlement.mockResolvedValue(false);
-    mocks.getInvoicePdfUsage.mockImplementation(async ({ identityKey }: { identityKey: string }) => {
-      const used = mocks.usageByIdentity.get(identityKey) ?? 0;
-      return {
-        limit: 3,
-        used,
-        reserved: 0,
-        remaining: Math.max(0, 3 - used),
-        periodKey: '2026-10',
-      };
-    });
+    mocks.getInvoicePdfUsage.mockImplementation(
+      async ({ identityKey }: { identityKey: string }) => {
+        const used = mocks.usageByIdentity.get(identityKey) ?? 0;
+        return {
+          limit: 3,
+          used,
+          reserved: 0,
+          remaining: Math.max(0, 3 - used),
+          periodKey: '2026-10',
+        };
+      },
+    );
   });
 
-  it('does not claim a recipient-specific allowance until the recipient is known', async () => {
+  it('reports unlimited free invoice PDFs for guests', async () => {
     const response = await GET();
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       activePro: false,
-      limit: 3,
+      limit: null,
       used: 0,
       remaining: null,
       periodKey: null,
@@ -69,8 +71,9 @@ describe('invoice PDF usage lookup', () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       activePro: false,
+      limit: null,
       used: 1,
-      remaining: 2,
+      remaining: null,
       periodKey: '2026-10',
     });
     expect(mocks.getInvoicePdfUsage).toHaveBeenCalledWith({
@@ -78,7 +81,7 @@ describe('invoice PDF usage lookup', () => {
     });
   });
 
-  it('returns zero remaining when the recipient has reached the monthly limit', async () => {
+  it('never reports a free limit, even after many PDFs this month', async () => {
     mocks.usageByIdentity.set('email:person@example.test', 3);
 
     const response = await POST(
@@ -90,7 +93,7 @@ describe('invoice PDF usage lookup', () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({ used: 3, remaining: 0 });
+    await expect(response.json()).resolves.toMatchObject({ limit: null, used: 3, remaining: null });
   });
 
   it('returns unlimited invoice usage for a signed-in Pro entitlement', async () => {
@@ -133,7 +136,7 @@ describe('invoice PDF usage lookup', () => {
     expect(mocks.getInvoicePdfUsage).not.toHaveBeenCalled();
   });
 
-  it('keeps the signed-in Free allowance on the user identity', async () => {
+  it('reports signed-in Free usage on the user identity without a limit', async () => {
     mocks.getSessionUser.mockResolvedValue({ id: 'free-user-1', email: 'free@example.test' });
     mocks.getInvoicePdfUsage.mockResolvedValue({
       limit: 3,
@@ -148,9 +151,9 @@ describe('invoice PDF usage lookup', () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       activePro: false,
-      limit: 3,
+      limit: null,
       used: 3,
-      remaining: 0,
+      remaining: null,
     });
     expect(mocks.getInvoicePdfUsage).toHaveBeenCalledWith({
       identityKey: 'user:free-user-1',

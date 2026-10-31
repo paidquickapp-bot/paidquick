@@ -18,10 +18,9 @@ vi.mock('@/lib/db', () => ({
               state.generationCount = 1;
               return { id: 'period-1' };
             },
-            updateMany: async () => {
-              if (state.generationCount >= 3) return { count: 0 };
+            update: async () => {
               state.generationCount += 1;
-              return { count: 1 };
+              return { id: 'period-1' };
             },
           },
         }),
@@ -39,10 +38,9 @@ import {
   consumeInvoicePdfUsage,
   invoiceUsageIdentityForUser,
   invoiceUsageMonthKey,
-  InvoicePdfUsageLimitError,
 } from '@/lib/business/invoice-pdf-usage';
 
-describe('invoice PDF usage allowance', () => {
+describe('invoice PDF usage ledger', () => {
   beforeEach(() => {
     state.generationCount = 0;
     state.queue = Promise.resolve();
@@ -53,20 +51,14 @@ describe('invoice PDF usage allowance', () => {
     expect(invoiceUsageMonthKey(new Date('2026-11-01T00:00:00.000Z'))).toBe('2026-11');
   });
 
-  it('allows only three competing reservations and rejects the fourth', async () => {
+  it('never limits free PDFs and records every download', async () => {
     const attempts = await Promise.allSettled(
       Array.from({ length: 8 }, () =>
         consumeInvoicePdfUsage({ identityKey: invoiceUsageIdentityForUser('user-1') }),
       ),
     );
 
-    expect(attempts.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(3);
-    expect(
-      attempts.filter(
-        (attempt) =>
-          attempt.status === 'rejected' && attempt.reason instanceof InvoicePdfUsageLimitError,
-      ),
-    ).toHaveLength(5);
-    expect(state.generationCount).toBe(3);
+    expect(attempts.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(8);
+    expect(state.generationCount).toBe(8);
   });
 });

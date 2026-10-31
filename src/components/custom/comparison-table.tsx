@@ -43,7 +43,57 @@ function columnClassName(column: ComparisonContent['columns'][number]): string |
   return column.featured ? 'bg-primary/[0.045]' : undefined;
 }
 
-export function ComparisonTable({ content }: { content: ComparisonContent }) {
+type MobileLayout = 'by-feature' | 'by-product';
+
+function ProductCards({ content }: { content: ComparisonContent }) {
+  return (
+    <div className="space-y-4 border-t p-4 lg:hidden">
+      {content.columns.map((column) => (
+        <article
+          key={column.id}
+          aria-labelledby={`comparison-card-${column.id}`}
+          className={cn(
+            'rounded-xl border bg-background p-4',
+            column.featured && 'border-primary/40 bg-primary/[0.045]',
+          )}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 id={`comparison-card-${column.id}`} className="text-lg font-semibold">
+              {column.name}
+            </h3>
+            {column.featured ? <Badge variant="outline">{column.badge ?? 'Featured'}</Badge> : null}
+          </div>
+          {column.description ? (
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">{column.description}</p>
+          ) : null}
+          <dl className="mt-3 divide-y divide-border/70">
+            {content.groups.flatMap((group) =>
+              group.rows.map((row) => (
+                <div
+                  key={`${group.label}-${row.label}`}
+                  className="grid grid-cols-1 gap-1 py-2.5 min-[420px]:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] min-[420px]:gap-3"
+                >
+                  <dt className="text-xs font-semibold text-muted-foreground">{row.label}</dt>
+                  <dd className="text-sm leading-6">{displayValue(row.values[column.id])}</dd>
+                </div>
+              )),
+            )}
+          </dl>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export function ComparisonTable({
+  content,
+  mobileLayout = 'by-feature',
+}: {
+  content: ComparisonContent;
+  /** Phones: one card per feature (good for 2 products) or one card per product. */
+  mobileLayout?: MobileLayout;
+}) {
+  const manyColumns = content.columns.length > 3;
   return (
     <section className="flex flex-col gap-6" aria-labelledby="comparison-heading">
       <div className="rounded-2xl border bg-card shadow-sm">
@@ -56,11 +106,10 @@ export function ComparisonTable({ content }: { content: ComparisonContent }) {
               Compare what matters
             </h2>
           </div>
-          <p className="hidden text-sm text-muted-foreground lg:block">
-            Swipe the table on smaller screens
-          </p>
           <p className="text-sm text-muted-foreground lg:hidden">
-            Compare each feature by product below
+            {mobileLayout === 'by-product'
+              ? 'One card per app below'
+              : 'Compare each feature by product below'}
           </p>
         </div>
 
@@ -68,24 +117,29 @@ export function ComparisonTable({ content }: { content: ComparisonContent }) {
           className="hidden overflow-x-auto lg:block"
           aria-label="Scrollable product comparison table"
         >
-          <Table className="min-w-[820px]">
+          <Table className={manyColumns ? 'min-w-[1040px] table-fixed' : 'min-w-[820px]'}>
             <TableCaption className="sr-only">{content.tableCaption}</TableCaption>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="h-14 w-[31%] px-5 sm:px-6">Capability</TableHead>
+                <TableHead className={cn('h-14 px-5 sm:px-6', manyColumns ? 'w-44' : 'w-[31%]')}>
+                  {manyColumns ? 'Compare' : 'Capability'}
+                </TableHead>
                 {content.columns.map((column) => (
                   <TableHead
                     key={column.id}
                     scope="col"
                     className={cn(
-                      'h-auto min-w-44 px-4 py-3 text-sm text-foreground',
+                      'h-auto px-4 py-3 text-sm text-foreground',
+                      manyColumns ? 'whitespace-normal' : 'min-w-44',
                       columnClassName(column),
                     )}
                   >
                     <div className="flex flex-col items-start gap-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span>{column.name}</span>
-                        {column.featured ? <Badge variant="outline">Featured</Badge> : null}
+                        {column.featured ? (
+                          <Badge variant="outline">{column.badge ?? 'Featured'}</Badge>
+                        ) : null}
                       </div>
                       {column.description ? (
                         <span className="text-xs font-normal leading-5 text-muted-foreground">
@@ -124,7 +178,11 @@ export function ComparisonTable({ content }: { content: ComparisonContent }) {
                     {content.columns.map((column) => (
                       <TableCell
                         key={column.id}
-                        className={cn('px-4 py-5 align-middle', columnClassName(column))}
+                        className={cn(
+                          'px-4 py-5 align-middle',
+                          manyColumns && 'whitespace-normal align-top text-sm leading-6',
+                          columnClassName(column),
+                        )}
                       >
                         {displayValue(row.values[column.id])}
                       </TableCell>
@@ -136,49 +194,53 @@ export function ComparisonTable({ content }: { content: ComparisonContent }) {
           </Table>
         </section>
 
-        <div className="space-y-6 border-t p-4 lg:hidden">
-          <p className="rounded-lg bg-primary/[0.045] p-3 text-sm leading-6 text-foreground">
-            <strong>PaidQuick</strong> is the featured option in this comparison.
-          </p>
-          {content.groups.map((group) => (
-            <section key={group.label}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
-                {group.label}
-              </h3>
-              <div className="mt-3 space-y-3">
-                {group.rows.map((row) => (
-                  <article
-                    key={`${group.label}-${row.label}`}
-                    className="rounded-xl border bg-background p-4"
-                  >
-                    <h4 className="font-semibold text-foreground">{row.label}</h4>
-                    {row.description ? (
-                      <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                        {row.description}
-                      </p>
-                    ) : null}
-                    <dl className="mt-3 space-y-3">
-                      {content.columns.map((column) => (
-                        <div
-                          key={column.id}
-                          className={cn(
-                            'rounded-lg border border-border/70 p-3',
-                            column.featured && 'bg-primary/[0.045]',
-                          )}
-                        >
-                          <dt className="text-xs font-semibold text-foreground">{column.name}</dt>
-                          <dd className="mt-1.5 text-sm leading-6">
-                            {displayValue(row.values[column.id])}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </article>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        {mobileLayout === 'by-product' ? (
+          <ProductCards content={content} />
+        ) : (
+          <div className="space-y-6 border-t p-4 lg:hidden">
+            <p className="rounded-lg bg-primary/[0.045] p-3 text-sm leading-6 text-foreground">
+              <strong>PaidQuick</strong> is the featured option in this comparison.
+            </p>
+            {content.groups.map((group) => (
+              <section key={group.label}>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
+                  {group.label}
+                </h3>
+                <div className="mt-3 space-y-3">
+                  {group.rows.map((row) => (
+                    <article
+                      key={`${group.label}-${row.label}`}
+                      className="rounded-xl border bg-background p-4"
+                    >
+                      <h4 className="font-semibold text-foreground">{row.label}</h4>
+                      {row.description ? (
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                          {row.description}
+                        </p>
+                      ) : null}
+                      <dl className="mt-3 space-y-3">
+                        {content.columns.map((column) => (
+                          <div
+                            key={column.id}
+                            className={cn(
+                              'rounded-lg border border-border/70 p-3',
+                              column.featured && 'bg-primary/[0.045]',
+                            )}
+                          >
+                            <dt className="text-xs font-semibold text-foreground">{column.name}</dt>
+                            <dd className="mt-1.5 text-sm leading-6">
+                              {displayValue(row.values[column.id])}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

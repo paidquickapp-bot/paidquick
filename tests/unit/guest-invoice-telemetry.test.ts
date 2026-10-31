@@ -74,7 +74,10 @@ vi.mock('@/lib/business/guest-invoice-owner-alert', () => ({
 }));
 
 import { POST as submitEmail } from '@/app/api/guest-invoice/challenge/route';
-import { GET as previewConfirmation, POST as confirmEmail } from '@/app/api/guest-invoice/confirm/route';
+import {
+  POST as confirmEmail,
+  GET as previewConfirmation,
+} from '@/app/api/guest-invoice/confirm/route';
 import { POST as recoverEmail } from '@/app/api/guest-invoice/recover/route';
 import { deliverGuestInvoicePdf } from '@/lib/business/guest-invoice-pdf-delivery';
 import { hashGuestSecret } from '@/lib/business/guest-invoice-verification';
@@ -162,7 +165,11 @@ describe('guest invoice confirmation and delivery', () => {
       reserved: 0,
       periodKey: '2026-10',
     }));
-    mocks.reserveInvoicePdfUsage.mockResolvedValue({ status: 'reserved', reservationId: 'reservation-1', periodKey: '2026-10' });
+    mocks.reserveInvoicePdfUsage.mockResolvedValue({
+      status: 'reserved',
+      reservationId: 'reservation-1',
+      periodKey: '2026-10',
+    });
     mocks.completeInvoicePdfUsage.mockImplementation(async () => {
       usageState.used += 1;
       usageState.remaining -= 1;
@@ -221,12 +228,10 @@ describe('guest invoice confirmation and delivery', () => {
     const existingSession = {
       ...baseSession,
       accessTokenHash: hashGuestSecret(initialRequestToken),
-      documentSpec: { ...documentSpec, footer: 'Made with PaidQuick' },
+      documentSpec: { ...documentSpec, footer: 'Made with PaidQuick · paidquickapp.com' },
       challengeDeliveryStatus: 'sent',
     };
-    mocks.findUnique
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce(existingSession);
+    mocks.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce(existingSession);
     const body = {
       email: baseSession.email,
       documentSpec,
@@ -293,7 +298,10 @@ describe('guest invoice confirmation and delivery', () => {
       challengeHash: hashGuestSecret('expired-confirmation-token-123456789012345678'),
       challengeExpiresAt: new Date('2026-10-18T11:00:00.000Z'),
     };
-    const resentSession = { ...expiredSession, challengeExpiresAt: new Date('2030-10-18T13:10:00.000Z') };
+    const resentSession = {
+      ...expiredSession,
+      challengeExpiresAt: new Date('2030-10-18T13:10:00.000Z'),
+    };
     const verifiedSession = {
       ...resentSession,
       challengeUsedAt: new Date('2026-10-18T12:01:00.000Z'),
@@ -315,7 +323,8 @@ describe('guest invoice confirmation and delivery', () => {
     const resendPayload = await resend.json();
     const confirmationUrl = mocks.confirmationEmail.mock.calls[0]?.[0] as string;
     const freshConfirmationToken = new URL(confirmationUrl).searchParams.get('token');
-    if (!freshConfirmationToken) throw new Error('Resend email did not include a confirmation token');
+    if (!freshConfirmationToken)
+      throw new Error('Resend email did not include a confirmation token');
 
     expect(resendPayload.status).toBe('awaiting_verification');
     expect(freshConfirmationToken).not.toBe('expired-confirmation-token-123456789012345678');
@@ -348,9 +357,13 @@ describe('guest invoice confirmation and delivery', () => {
     );
 
     expect(freshLink.status).toBe(303);
-    expect(freshLink.headers.get('location')).toContain('https://www.paidquickapp.com/invoice/confirmation');
+    expect(freshLink.headers.get('location')).toContain(
+      'https://www.paidquickapp.com/invoice/confirmation',
+    );
     expect(mocks.renderGuestInvoicePdf).toHaveBeenCalledOnce();
-    expect(mocks.renderGuestInvoicePdf.mock.calls[0]?.[0].footer).toBe('Made with PaidQuick');
+    expect(mocks.renderGuestInvoicePdf.mock.calls[0]?.[0].footer).toBe(
+      'Made with PaidQuick · paidquickapp.com',
+    );
     expect(mocks.sendEmail).toHaveBeenCalledTimes(2);
   });
 
@@ -368,7 +381,9 @@ describe('guest invoice confirmation and delivery', () => {
     expect(recovered.status).toBe(200);
     await expect(recovered.text()).resolves.toContain('A new confirmation link is on its way');
     await expect(mocks.getInvoicePdfUsage()).resolves.toEqual(before);
-    expect(mocks.confirmationEmail).toHaveBeenCalledWith(expect.stringContaining(`request=${requestToken}`));
+    expect(mocks.confirmationEmail).toHaveBeenCalledWith(
+      expect.stringContaining(`request=${requestToken}`),
+    );
     expect(mocks.renderGuestInvoicePdf).not.toHaveBeenCalled();
 
     mocks.sendEmail.mockRejectedValueOnce(new Error('provider rejected'));
@@ -404,7 +419,10 @@ describe('guest invoice confirmation and delivery', () => {
     });
     expect(mocks.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ id: expiredSession.id, challengeHash: expect.any(String) }),
+        where: expect.objectContaining({
+          id: expiredSession.id,
+          challengeHash: expect.any(String),
+        }),
         data: expect.objectContaining({
           challengeHash: expiredSession.challengeHash,
           challengeExpiresAt: expiredSession.challengeExpiresAt,
@@ -443,7 +461,9 @@ describe('guest invoice confirmation and delivery', () => {
     );
     expect(scannerPreview.status).toBe(200);
     const scannerPreviewBody = await scannerPreview.text();
-    expect(scannerPreviewBody).toContain('action="https://www.paidquickapp.com/api/guest-invoice/confirm"');
+    expect(scannerPreviewBody).toContain(
+      'action="https://www.paidquickapp.com/api/guest-invoice/confirm"',
+    );
     expect(scannerPreviewBody).toContain(`name="token" value="${confirmationToken}"`);
     expect(scannerPreviewBody).toContain(`name="request" value="${requestToken}"`);
     expect(mocks.updateMany).not.toHaveBeenCalled();
@@ -557,7 +577,9 @@ describe('guest invoice confirmation and delivery', () => {
   it('returns a clear recoverable page when confirmation storage fails', async () => {
     mocks.findFirst.mockRejectedValueOnce(new Error('synthetic database failure'));
 
-    const response = await previewConfirmation(confirmationRequest(confirmationToken, requestToken));
+    const response = await previewConfirmation(
+      confirmationRequest(confirmationToken, requestToken),
+    );
     const body = await response.text();
 
     expect(response.status).toBe(503);

@@ -396,12 +396,9 @@
   margin-top: 0.9rem;
 }
 .actions {
-  align-items: center;
   border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  justify-content: space-between;
+  display: grid;
+  gap: 0.75rem;
   margin-top: 1.5rem;
   padding-top: 1.5rem;
 }
@@ -409,7 +406,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  justify-content: flex-end;
 }
 .actionButtons > * {
   flex: 1 1 auto;
@@ -459,6 +455,103 @@
 }
 .successCta:hover {
   color: var(--foreground);
+}
+.downloadButton {
+  min-height: 3rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.planNote {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin: 0;
+}
+.moreOptions {
+  border-top: 1px solid var(--border);
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+}
+.moreOptionsToggle {
+  align-items: center;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  color: var(--foreground);
+  column-gap: 0.75rem;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 3rem;
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  width: 100%;
+}
+.moreOptionsToggle span {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.moreOptionsToggle small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  grid-column: 1;
+  line-height: 1.35;
+}
+.moreOptionsToggle:hover {
+  border-color: var(--primary);
+}
+.moreOptionsToggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moreOptionsChevron {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  height: 1.1rem;
+  transition: transform 150ms ease;
+  width: 1.1rem;
+}
+.moreOptionsChevronOpen {
+  transform: rotate(180deg);
+}
+.proHint {
+  align-items: center;
+  color: var(--muted-foreground);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  gap: 0.3rem;
+  line-height: 1.45;
+  margin-top: 0.8rem;
+}
+.proHint svg,
+.proBadge svg {
+  height: 0.8rem;
+  width: 0.8rem;
+}
+.proHint a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.proBadge {
+  align-items: center;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-radius: 999px;
+  color: var(--primary);
+  display: inline-flex;
+  font-size: 0.68rem;
+  font-weight: 800;
+  gap: 0.2rem;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  vertical-align: middle;
+}
+.templateOptionLocked {
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 .generationError {
   background: color-mix(in srgb, var(--destructive) 10%, transparent);
@@ -792,7 +885,28 @@
   .previewPanel {
     scroll-behavior: auto;
   }
-  .quickFillButton {
+  .quickFillButton,
+  .moreOptionsChevron {
     transition: none;
   }
+}
+
+.toolbar {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+}
+.toolbar .modeSwitch {
+  margin-bottom: 0;
+}
+.campaignCompact .toolbar {
+  justify-content: flex-start;
+}
+.campaignCompact .modeSwitch {
+  display: none;
 }

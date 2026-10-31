@@ -7,7 +7,8 @@ import {
 
 describe('Pro upgrade campaign email', () => {
   it('labels the message as an upgrade communication and includes unsubscribe in HTML and text', () => {
-    const unsubscribeUrl = 'https://www.paidquickapp.com/api/guest-invoice/unsubscribe?token=one.two';
+    const unsubscribeUrl =
+      'https://www.paidquickapp.com/api/guest-invoice/unsubscribe?token=one.two';
     const email = proUpgradeCampaignEmail({ unsubscribeUrl });
 
     expect(email.subject).toContain('product update');
@@ -15,12 +16,9 @@ describe('Pro upgrade campaign email', () => {
     expect(email.html).toContain(unsubscribeUrl);
     expect(email.text).toContain('product/upgrade');
     expect(email.text).toContain(`Unsubscribe from product emails: ${unsubscribeUrl}`);
-    expect(email.text).toContain('two separate options');
-    expect(email.text).toContain('$5/month Holiday subscription');
-    expect(email.text).toContain('$39 one-time for your first year');
-    expect(email.text).toContain('$90/year only if you choose');
-    expect(email.text).toContain('Regular subscription prices are $9/month or $90/year.');
-    expect(email.text).not.toMatch(/\$39 one-time.{0,120}then\s+\$5\/month/i);
+    expect(email.text).toContain('$5/month');
+    expect(email.text).toContain('$39/year paid once (save 35%, no auto-renew)');
+    expect(email.text).not.toMatch(/holiday|\$9\/month|\$90\/year/i);
   });
 
   it('uses the seven-day monthly offer in the consented invoice follow-up', () => {
@@ -34,8 +32,7 @@ describe('Pro upgrade campaign email', () => {
     });
 
     expect(email.subject).toBe('Try PaidQuick Pro: 7 days free, no card needed');
-    expect(email.text).toContain('two separate options');
-    expect(email.text).toContain('$5/month Holiday subscription');
-    expect(email.text).toContain('Regular subscription prices are $9/month or $90/year.');
+    expect(email.text).toContain('$5/month, or $39/year paid once');
+    expect(email.text).not.toMatch(/holiday|\$9\/month|\$90\/year/i);
   });
 });

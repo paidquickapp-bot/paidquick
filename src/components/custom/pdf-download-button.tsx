@@ -80,7 +80,8 @@ export function PdfDownloadButton({
         }
       }
       link.remove();
-      URL.revokeObjectURL(url);
+      // Some in-app browsers open the PDF after this handler returns; keep the URL alive briefly.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       setDownloadState('idle');
       onError?.(error instanceof Error ? error : new Error('PDF generation failed.'));

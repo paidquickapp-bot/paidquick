@@ -11,11 +11,10 @@ import { startProCheckout } from '@/lib/business/pro-checkout';
 
 interface SignupPlanGateProps {
   plan: ProPlanKey | null;
-  holidayDeal?: boolean;
   children: ReactNode;
 }
 
-export function SignupPlanGate({ plan, holidayDeal = false, children }: SignupPlanGateProps) {
+export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
   const { data: session, isPending, isRetryableError, retrySession } = useRetryableSession();
   const [attempt, setAttempt] = useState(0);
   const [checkoutError, setCheckoutError] = useState(false);
@@ -28,12 +27,12 @@ export function SignupPlanGate({ plan, holidayDeal = false, children }: SignupPl
     if (attempted.current === attemptKey) return;
     attempted.current = attemptKey;
 
-    void startProCheckout(plan, holidayDeal)
+    void startProCheckout(plan)
       .then((result) => {
         window.location.assign(result.kind === 'active' ? '/dashboard' : result.url);
       })
       .catch(() => setCheckoutError(true));
-  }, [attempt, holidayDeal, isPending, plan, session?.user]);
+  }, [attempt, isPending, plan, session?.user]);
 
   if (!plan) return children;
 

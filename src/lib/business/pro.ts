@@ -5,74 +5,94 @@ import { CANONICAL_ORIGIN } from '@/lib/business/canonical-url';
 export const PRO_PRODUCT_NAME = 'PaidQuick Pro';
 export const PRO_TRIAL_PERIOD_DAYS = 7;
 export const PRO_DAY_MS = 24 * 60 * 60 * 1000;
-export const PRO_HOLIDAY_ANNUAL_PLAN_NAME = `${PRO_PRODUCT_NAME} — Holiday Deal annual`;
-export const PRO_HOLIDAY_ANNUAL_ONE_TIME_LABEL = 'Holiday annual (one-time)';
-export const PRO_HOLIDAY_ANNUAL_AMOUNT_USD = 39;
-export const HOLIDAY_ANNUAL_BUTTON_LABEL = 'Choose Holiday Deal - $39 for 1 year';
-export const HOLIDAY_ANNUAL_COPY =
-  '$39 one-time for your first year. Renew at $90/year only if you choose. No auto-renewal.';
-export const HOLIDAY_TRIAL_PRICE_LINE =
-  'Start with a 7-day free trial, no card needed. The Holiday monthly subscription and the $39 one-time annual purchase are separate choices.';
-export const HOLIDAY_REGULAR_PRICE_COMPARISON = 'Regular $9/month or $90/year.';
-export const PRO_TRIAL_TERMS =
-  'Start with a 7-day free trial, no card needed. After your trial, choose $9/month or $90/year to continue.';
-export const PRO_TRIAL_LIMITS_DISCLOSURE =
-  'Start with a 7-day free trial, no card needed. Includes 10 estimate or invoice sends and 20 reminders during your trial.';
-export const HOLIDAY_DEAL_COPY = `Holiday Deal through Dec 31, 2026 at 11:59 PM ET: Start with the existing 7-day free trial, no card needed. After the trial, choose one of two separate Holiday options: Pro monthly at $5/month, locked in for life while that subscription remains active, or the one-time annual purchase: ${HOLIDAY_ANNUAL_COPY} Regular subscription prices are $9/month or $90/year.`;
-export const HOLIDAY_DEAL_CUTOFF_UTC = Date.parse('2027-01-01T05:00:00.000Z');
 
-export function isHolidayDealAvailable(now: Date = new Date()): boolean {
-  return now.getTime() < HOLIDAY_DEAL_CUTOFF_UTC;
+/** Permanent Pro prices. Monthly is a Stripe subscription; yearly is one prepaid charge. */
+export const PRO_MONTHLY_PRICE_USD = 5;
+export const PRO_YEARLY_PRICE_USD = 39;
+/** Percent saved by paying for a year up front versus 12 monthly payments ($60 vs $39). */
+export const PRO_YEARLY_SAVINGS_PERCENT = Math.round(
+  (1 - PRO_YEARLY_PRICE_USD / (PRO_MONTHLY_PRICE_USD * 12)) * 100,
+);
+/** A prepaid year can be bought again once access is this close to ending (or has ended). */
+export const PRO_YEARLY_RENEWAL_WINDOW_DAYS = 30;
+
+/** Stripe product name for the subscription; first-payment tracking matches this text. */
+export const PRO_MONTHLY_CHECKOUT_NAME = `${PRO_PRODUCT_NAME} — monthly`;
+/** Stripe product name for the one-time prepaid year; reconciliation matches this text. */
+export const PRO_YEARLY_PREPAID_CHECKOUT_NAME = `${PRO_PRODUCT_NAME} — 1 year prepaid`;
+/**
+ * Historical Stripe product names that must still reconcile. Do not change these values:
+ * they match payment events and database defaults recorded before the permanent pricing.
+ */
+export const LEGACY_PRO_YEARLY_PREPAID_CHECKOUT_NAME = 'Holiday annual (one-time)';
+export const LEGACY_PRO_HOLIDAY_MONTHLY_CHECKOUT_NAME = `${PRO_PRODUCT_NAME} — Holiday Deal monthly`;
+/** Legacy recurring annual subscription name; only used to find existing subscribers. */
+export const PRO_HOLIDAY_ANNUAL_PLAN_NAME = `${PRO_PRODUCT_NAME} — Holiday Deal annual`;
+export const PRO_YEARLY_PREPAID_CHECKOUT_NAMES = [
+  PRO_YEARLY_PREPAID_CHECKOUT_NAME,
+  LEGACY_PRO_YEARLY_PREPAID_CHECKOUT_NAME,
+] as const;
+
+export function isProYearlyPrepaidCheckoutName(value: string | null | undefined): boolean {
+  const trimmed = value?.trim();
+  return PRO_YEARLY_PREPAID_CHECKOUT_NAMES.some((name) => name === trimmed);
 }
 
-export function getHomeProPricingCopy(now: Date = new Date()) {
-  if (isHolidayDealAvailable(now)) {
-    return {
-      holidayDealAvailable: true,
-      label: 'HOLIDAY DEAL',
-      amount: '$5',
-      period: '/month',
-      lifetimeCopy: 'locked in for life',
-      offerLine: HOLIDAY_ANNUAL_COPY,
-      trialLine: HOLIDAY_TRIAL_PRICE_LINE,
-      smallPrint: HOLIDAY_REGULAR_PRICE_COMPARISON,
-    } as const;
-  }
+export const PRO_YEARLY_SAVINGS_LABEL = `Save ${PRO_YEARLY_SAVINGS_PERCENT}% vs monthly`;
+export const PRO_YEARLY_COPY = `$${PRO_YEARLY_PRICE_USD}/year — save ${PRO_YEARLY_SAVINGS_PERCENT}% vs monthly. Paid once for 12 months. No auto-renew.`;
+export const PRO_TRIAL_CTA_LABEL = 'Start 7-day free trial, no card needed';
+export const PRO_PRICING_LINE = `$${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%).`;
+export const PRO_TRIAL_TERMS = `Start with a 7-day free trial, no card needed. Then choose $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once with no auto-renew.`;
+export const PRO_TRIAL_LIMITS_DISCLOSURE =
+  'Start with a 7-day free trial, no card needed. Includes 10 estimate or invoice sends and 20 reminders during your trial.';
 
+/**
+ * @deprecated The time-limited Holiday Deal was replaced by permanent pricing. Kept only so
+ * callers outside the pricing surfaces keep compiling; always returns true.
+ */
+export function isHolidayDealAvailable(_now: Date = new Date()): boolean {
+  return true;
+}
+
+/** @deprecated Use PRO_YEARLY_COPY. */
+export const HOLIDAY_ANNUAL_COPY = PRO_YEARLY_COPY;
+
+export function getHomeProPricingCopy() {
   return {
-    holidayDealAvailable: false,
     label: '7-DAY FREE TRIAL',
-    amount: '$9',
+    amount: `$${PRO_MONTHLY_PRICE_USD}`,
     period: '/month',
-    lifetimeCopy: null,
-    offerLine: null,
-    trialLine: PRO_TRIAL_TERMS,
-    smallPrint: null,
+    offerLine: `Or $${PRO_YEARLY_PRICE_USD}/year paid once — save ${PRO_YEARLY_SAVINGS_PERCENT}% vs monthly. No auto-renew.`,
+    trialLine: 'Start with a 7-day free trial, no card needed.',
   } as const;
 }
 
-export function getPublicProPricingSummary(now: Date = new Date()): string {
-  return isHolidayDealAvailable(now)
-    ? `Holiday Deal through Dec 31, 2026 at 11:59 PM ET: Start with a 7-day free trial, no card needed. After the trial, choose one of two separate options: the $5/month Holiday subscription, or the one-time annual purchase: ${HOLIDAY_ANNUAL_COPY} Regular subscription prices are $9/month or $90/year.`
-    : 'After your 7-day free trial, choose $9/month or $90/year.';
+export function getPublicProPricingSummary(): string {
+  return `After your 7-day free trial, choose $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%, no auto-renew).`;
 }
 
 export const PRO_PLANS = {
   monthly: {
-    amountUsd: 9,
+    amountUsd: PRO_MONTHLY_PRICE_USD,
     interval: 'month',
+    billing: 'subscription',
     name: 'PaidQuick Pro monthly',
-    priceLabel: '$9/month',
-    trialLabel: 'Choose $9/month after trial',
+    checkoutName: PRO_MONTHLY_CHECKOUT_NAME,
+    priceLabel: `$${PRO_MONTHLY_PRICE_USD}/month`,
+    trialLabel: `Choose $${PRO_MONTHLY_PRICE_USD}/month after trial`,
     savingsLabel: null,
+    description: 'Billed monthly. Cancel anytime.',
   },
   annual: {
-    amountUsd: 90,
+    amountUsd: PRO_YEARLY_PRICE_USD,
     interval: 'year',
-    name: 'PaidQuick Pro annual',
-    priceLabel: '$90/year',
-    trialLabel: 'Choose $90/year after trial',
-    savingsLabel: 'Two months free compared with monthly billing',
+    billing: 'one_time',
+    name: 'PaidQuick Pro 1 year prepaid',
+    checkoutName: PRO_YEARLY_PREPAID_CHECKOUT_NAME,
+    priceLabel: `$${PRO_YEARLY_PRICE_USD}/year`,
+    trialLabel: `Choose $${PRO_YEARLY_PRICE_USD}/year after trial`,
+    savingsLabel: PRO_YEARLY_SAVINGS_LABEL,
+    description: 'Paid once for 12 months. No auto-renew — buy another year when you want.',
   },
 } as const;
 
@@ -104,6 +124,24 @@ export function getProTrialPeriodDays(endsAt: Date, now: Date = new Date()): num
   return Math.ceil(remainingMs / PRO_DAY_MS);
 }
 
+function addOneYearUtc(start: Date): Date {
+  const nextYear = start.getUTCFullYear() + 1;
+  const month = start.getUTCMonth();
+  const day = Math.min(start.getUTCDate(), new Date(Date.UTC(nextYear, month + 1, 0)).getUTCDate());
+  return new Date(
+    Date.UTC(
+      nextYear,
+      month,
+      day,
+      start.getUTCHours(),
+      start.getUTCMinutes(),
+      start.getUTCSeconds(),
+      start.getUTCMilliseconds(),
+    ),
+  );
+}
+
+/** First prepaid year: starts after an active free trial, otherwise at payment. */
 export function getHolidayAnnualAccessWindow(
   paidAt: Date,
   trial?: { startedAt: Date; endsAt: Date } | null,
@@ -114,24 +152,28 @@ export function getHolidayAnnualAccessWindow(
     trial.startedAt.getTime() <= paidAt.getTime() &&
     trial.endsAt.getTime() > paidAt.getTime();
   const accessStartsAt = trialWasActiveAtPurchase ? new Date(trial.endsAt) : new Date(paidAt);
-  const nextYear = accessStartsAt.getUTCFullYear() + 1;
-  const month = accessStartsAt.getUTCMonth();
-  const day = Math.min(
-    accessStartsAt.getUTCDate(),
-    new Date(Date.UTC(nextYear, month + 1, 0)).getUTCDate(),
-  );
-  const accessEndsAt = new Date(
-    Date.UTC(
-      nextYear,
-      month,
-      day,
-      accessStartsAt.getUTCHours(),
-      accessStartsAt.getUTCMinutes(),
-      accessStartsAt.getUTCSeconds(),
-      accessStartsAt.getUTCMilliseconds(),
-    ),
-  );
-  return { accessStartsAt, accessEndsAt };
+  return { accessStartsAt, accessEndsAt: addOneYearUtc(accessStartsAt) };
+}
+
+/**
+ * Another prepaid year adds 12 months from the later of the payment time and the current
+ * end date, so buying early never loses days. An unbroken window keeps its start date.
+ */
+export function getProYearlyRenewalAccessWindow(
+  current: { accessStartsAt: Date; accessEndsAt: Date },
+  paidAt: Date,
+): { accessStartsAt: Date; accessEndsAt: Date } {
+  const stillActive = current.accessEndsAt.getTime() > paidAt.getTime();
+  const extendFrom = stillActive ? current.accessEndsAt : paidAt;
+  return {
+    accessStartsAt: stillActive ? new Date(current.accessStartsAt) : new Date(paidAt),
+    accessEndsAt: addOneYearUtc(extendFrom),
+  };
+}
+
+/** True when a prepaid year has ended or ends within the renewal window. */
+export function canBuyAnotherProYear(accessEndsAt: Date, now: Date = new Date()): boolean {
+  return accessEndsAt.getTime() - now.getTime() <= PRO_YEARLY_RENEWAL_WINDOW_DAYS * PRO_DAY_MS;
 }
 
 export function isHolidayAnnualAccessActive(
@@ -179,7 +221,7 @@ export function getProTrialDisclosure(
 export function getProStatusDisclosure(
   status: string | undefined,
   currentPeriodEnd: string | null | undefined,
-  billingInterval?: ProBillingInterval,
+  _billingInterval?: ProBillingInterval,
 ): string {
   const periodEnd = formatProDate(currentPeriodEnd);
   if (status === 'trialing') {
@@ -187,19 +229,18 @@ export function getProStatusDisclosure(
   }
   if (status === 'active') {
     if (!periodEnd) return 'Your Pro subscription is active.';
-    if (!billingInterval) return `Next renewal ${periodEnd}.`;
-    const plan = billingInterval === 'year' ? PRO_PLANS.annual : PRO_PLANS.monthly;
-    return `Next renewal ${periodEnd} at ${plan.priceLabel}.`;
+    // Older subscriptions may renew at their original price, so no price is stated here.
+    return `Next renewal ${periodEnd}.`;
   }
   if (status === 'one_time') {
     return periodEnd
-      ? `Your Holiday annual Pro access ends ${periodEnd}. No auto-renewal.`
-      : 'Your Holiday annual Pro access does not renew automatically.';
+      ? `Your prepaid Pro year ends ${periodEnd}. It does not renew automatically.`
+      : 'Your prepaid Pro year does not renew automatically.';
   }
   if (status === 'holiday_ended') {
     return periodEnd
-      ? `Your Holiday annual Pro access ended ${periodEnd}. Your account data is retained.`
-      : 'Your Holiday annual Pro access ended. Your account data is retained.';
+      ? `Your prepaid Pro year ended ${periodEnd}. Your account data is saved.`
+      : 'Your prepaid Pro year ended. Your account data is saved.';
   }
   return 'Your Pro subscription is active.';
 }

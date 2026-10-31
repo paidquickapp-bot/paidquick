@@ -180,14 +180,14 @@ export const landingConfig: LandingConfig = {
       title: 'Stop Chasing Payments. Start Getting Paid.',
       description:
         'Create professional estimates, collect deposits, send invoices, and track what customers owe, all in one place.',
-      primaryAction: { label: 'Start my 7-day free trial', href: '/signup?plan=monthly' },
-      secondaryAction: { label: 'Create a Free Invoice', href: '/invoice' },
+      primaryAction: { label: 'Make a free invoice — no signup', href: '/invoice' },
+      secondaryAction: { label: 'Start my 7-day free trial', href: '/signup?plan=monthly' },
       walkthroughAction: { label: 'Watch how it works (60 sec)', href: '#demo' },
-      note: 'Free invoices are delivered by email after verification. No Pro subscription required.',
+      note: 'Unlimited free invoices with an instant PDF download. No signup needed.',
       trustItems: [
         'No signup needed to start',
-        'Free PDF by email',
-        '7 days free, no card needed, then $9/month if you choose to continue',
+        'Instant free PDF download',
+        '7 days free, no card needed, then $5/month or $39/year if you choose to continue',
         'Your provider, your funds',
       ],
       media: {
@@ -224,7 +224,7 @@ export const landingConfig: LandingConfig = {
         {
           title: 'Apps taking a cut?',
           description:
-            'Pro is 7 days free, no card needed, then $9/month if you choose to continue; PaidQuick never processes or holds payments',
+            'Pro is 7 days free, no card needed, then $5/month or $39/year if you choose to continue; PaidQuick never processes or holds payments',
           icon: 'shield',
         },
         {
@@ -267,12 +267,12 @@ export const landingConfig: LandingConfig = {
       composition: { width: 'wide', spacing: 'compact' },
       heading: 'Invoice simply. Give clients a clear way to pay.',
       description:
-        'No signup needed to start. A free account includes the invoice generator, PDF delivery by email, three invoice templates, and the budget planner.',
+        'No signup needed. Make unlimited free invoices, download the PDF instantly, and use the budget planner.',
       items: [
         {
           title: 'Professional PDF invoices',
           description:
-            'Add your business and client details, line items, tax, and due dates. Choose from three clean templates and request a professional PDF by email after verification.',
+            'Add your business and client details, line items, tax, and due dates, then download a professional PDF instantly. No signup or email needed.',
           icon: 'layers',
         },
         {
@@ -406,14 +406,14 @@ export const landingConfig: LandingConfig = {
       plans: [
         {
           name: 'Free',
-          description: 'Create an invoice and receive its PDF by email after email verification.',
+          description: 'Unlimited invoices with an instant PDF download. No signup.',
           price: '$0',
           period: 'forever',
           features: [
             'No-signup invoice generator',
-            'Three clean invoice templates',
+            'Classic invoice template',
             'Monthly budget planner',
-            'Invoice creation with PDF delivery after email verification; add Cash App or Venmo details to the emailed PDF',
+            'Instant PDF download; add your Venmo, Cash App, PayPal or Zelle details',
           ],
           action: { label: 'Make a free invoice', href: '/invoice' },
         },
@@ -421,7 +421,7 @@ export const landingConfig: LandingConfig = {
           name: 'Pro',
           description:
             'The upgrade path for estimates, deposit workflows, invoice management, and payment tracking.',
-          price: '$9/month',
+          price: '$5/month',
           period: PRO_TRIAL_TERMS,
           features: [
             'Estimates with client approval and optional deposit workflows',
@@ -431,6 +431,23 @@ export const landingConfig: LandingConfig = {
           ],
           action: { label: 'Start 7-day free trial', href: '/pro?plan=monthly' },
           featured: true,
+          billing: {
+            defaultInterval: 'monthly',
+            monthly: {
+              price: '$5',
+              period: '/month · cancel anytime',
+              action: {
+                label: 'Start 7-day free trial, no card needed',
+                href: '/pro?plan=monthly',
+              },
+            },
+            annual: {
+              price: '$39',
+              period: '/year · paid once, no auto-renew',
+              action: { label: 'Start 7-day free trial, no card needed', href: '/pro?plan=annual' },
+            },
+            savings: 'Save 35% vs monthly ($60 vs $39).',
+          },
         },
       ],
     },
@@ -443,24 +460,24 @@ export const landingConfig: LandingConfig = {
       heading: 'Good questions before you start.',
       items: [
         {
-          question: 'How does free email verification work?',
+          question: 'Do I need an account or email to make a free invoice?',
           answer:
-            'The Free invoice maker does not require an account. Enter your email when you request PDF delivery, then click the single-use confirmation link PaidQuick emails you. After you confirm, PaidQuick emails the invoice PDF to that address.',
+            'No. The free invoice maker needs no account and no email. Make as many invoices as you like and download each PDF instantly. If you want a copy in your inbox, you can optionally email one to yourself.',
         },
         {
-          question: 'Is the Free invoice PDF downloaded directly?',
+          question: 'Is the free invoice PDF downloaded directly?',
           answer:
-            'No. Free PDFs are emailed after you verify your email address; they are not directly downloaded from the invoice maker. The delivery email contains the secure PDF link.',
+            'Yes. Tap Download PDF and the file downloads right away. Free invoices are unlimited and include a small “Made with PaidQuick” footer.',
         },
         {
           question: 'What is included in Free, and when should I upgrade to Pro?',
           answer:
-            'Free includes invoice creation and PDF delivery after email verification. Pro is the upgrade path for estimates, optional deposit workflows, invoice management, and payment tracking, including hosted invoice links, Pay Now destinations, reminders, and I’ve paid reports.',
+            'Free includes unlimited invoices with an instant PDF download. Pro is the upgrade path for estimates, optional deposit workflows, invoice management, and payment tracking, including hosted invoice links, Pay Now destinations, reminders, and I’ve paid reports.',
         },
         {
           question: 'How long is the Pro trial, and what happens after it?',
           answer:
-            'PaidQuick Pro is 7 days free, no card needed, then $9/month if you choose to continue. After 7 days, Pro pauses until you choose $9/month or $90/year. Your account data stays saved and Free features continue. PaidQuick never processes or holds payments; clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
+            'PaidQuick Pro is 7 days free, no card needed. After 7 days, Pro pauses until you choose $5/month, or $39/year paid once (save 35%, no auto-renew). Your account data stays saved and Free features continue. PaidQuick never processes or holds payments; clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
         },
         {
           question: 'How do I cancel Pro?',
@@ -492,7 +509,7 @@ export const landingConfig: LandingConfig = {
       composition: { width: 'wide', spacing: 'compact', tone: 'inverse' },
       heading: 'Move from a client yes to an invoice without retyping the work.',
       description:
-        'Start PaidQuick Pro with 7 days free, no card needed, then choose $9/month or $90/year if you want to continue. Pro features pause at day 7 until you choose a plan.',
+        'Start PaidQuick Pro with 7 days free, no card needed, then choose $5/month or $39/year (paid once) if you want to continue. Pro features pause at day 7 until you choose a plan.',
       action: { label: 'Start PaidQuick Pro', href: '/pro' },
       secondaryAction: { label: 'Still have questions? Contact us', href: '/contact' },
     },

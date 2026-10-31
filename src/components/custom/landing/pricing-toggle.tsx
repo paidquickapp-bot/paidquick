@@ -31,7 +31,7 @@ export function PricingToggle({ plan }: { plan: PricingPlan }) {
           aria-pressed={interval === 'annual'}
           onClick={() => setInterval('annual')}
         >
-          Annual
+          Yearly
         </button>
       </fieldset>
       <div className={styles.price} aria-live="polite">

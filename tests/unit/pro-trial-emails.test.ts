@@ -41,9 +41,15 @@ describe('PaidQuick trial emails', () => {
       bodyTemplate: 'Please review the balance.',
     };
 
-    expect(invoiceEmail({ ...invoice, trialAttribution: true }).text).toContain('Sent with PaidQuick');
-    expect(estimateEmail({ ...estimate, trialAttribution: true }).text).toContain('Sent with PaidQuick');
-    expect(invoiceReminderEmail({ ...reminder, trialAttribution: true }).text).toContain('Sent with PaidQuick');
+    expect(invoiceEmail({ ...invoice, trialAttribution: true }).text).toContain(
+      'Sent with PaidQuick',
+    );
+    expect(estimateEmail({ ...estimate, trialAttribution: true }).text).toContain(
+      'Sent with PaidQuick',
+    );
+    expect(invoiceReminderEmail({ ...reminder, trialAttribution: true }).text).toContain(
+      'Sent with PaidQuick',
+    );
     expect(invoiceEmail(invoice).text).not.toContain('Sent with PaidQuick');
     expect(estimateEmail(estimate).text).not.toContain('Sent with PaidQuick');
     expect(invoiceReminderEmail(reminder).text).not.toContain('Sent with PaidQuick');
@@ -53,8 +59,7 @@ describe('PaidQuick trial emails', () => {
     expect(proTrialDayOneEmail({ name: 'QA user' }).text).toContain('/help#trial-setup');
     expect(proTrialDayThreeEmail().text).toContain('A PaidQuick Pro tip for day three');
     expect(proTrialEndedEmail().text).toContain(
-      'Pro monthly at $5/month, locked in for life while that subscription remains active',
+      'Pick up Pro anytime for $5/month, or $39/year paid once — save 35% vs monthly, no auto-renew.',
     );
-    expect(proTrialEndedEmail().text).toContain('$39 one-time for your first year');
   });
 });

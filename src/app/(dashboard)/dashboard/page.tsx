@@ -2,7 +2,6 @@
 
 import type { Metadata } from 'next';
 import { ProWorkspace } from '@/components/custom/pro-workspace';
-import { isHolidayDealAvailable } from '@/lib/business/pro';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function DashboardPage() {
-  return <ProWorkspace holidayDealAvailable={isHolidayDealAvailable()} />;
+  return <ProWorkspace />;
 }

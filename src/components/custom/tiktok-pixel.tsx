@@ -36,6 +36,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
   const pathname = usePathname();
   const [consent, setConsent] = useState<TikTokConsent>('unknown');
   const [hydrated, setHydrated] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const pageTracked = useRef<string | null>(null);
 
   const eligible = isTikTokEligiblePath(pathname);
@@ -109,37 +110,63 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
   return consent === 'unknown' ? (
     <aside
       aria-label="Privacy choices"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-xl sm:inset-x-auto sm:right-6 sm:w-[min(34rem,calc(100vw-3rem))] sm:p-4"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 text-card-foreground shadow-[0_-6px_18px_rgb(0_0_0/0.06)] backdrop-blur supports-[backdrop-filter]:bg-card/85"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <p className="text-xs leading-5 sm:text-sm sm:leading-6">
-        Optional TikTok and Meta measurement helps PaidQuick understand advertising and product
-        performance. It stays off unless you choose to allow it.{' '}
-        <Link className="font-medium underline underline-offset-4" href="/privacy">
-          Privacy Policy
-        </Link>
-      </p>
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:flex sm:justify-end">
+      <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-1.5 text-xs sm:gap-3 sm:text-sm">
+        <p
+          className="min-w-0 flex-1 truncate"
+          title="Optional TikTok and Meta measurement stays off unless you allow it."
+        >
+          Allow optional TikTok/Meta ad measurement?
+        </p>
         <button
           type="button"
-          className="min-h-10 rounded-full border border-border px-3 py-2 text-[11px] font-medium leading-4 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0 sm:whitespace-nowrap sm:px-3 sm:text-sm"
-          onClick={() => chooseConsent('refused')}
+          className="shrink-0 rounded-sm px-1 py-1.5 font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-expanded={showOptions}
+          aria-controls="privacy-choice-options"
+          onClick={() => setShowOptions((current) => !current)}
         >
-          Decline optional tracking
+          Options
         </button>
         <button
           type="button"
-          className="min-h-10 rounded-full bg-primary px-3 py-2 text-[11px] font-semibold leading-4 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0 sm:whitespace-nowrap sm:px-3 sm:text-sm"
+          className="shrink-0 rounded-full bg-primary px-3.5 py-1.5 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="OK, allow optional TikTok and Meta measurement"
           onClick={() => chooseConsent('accepted')}
         >
-          Allow TikTok and Meta measurement
+          OK
         </button>
       </div>
+      {showOptions ? (
+        <div
+          id="privacy-choice-options"
+          className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-2 text-xs"
+        >
+          <span className="text-muted-foreground">
+            Optional TikTok and Meta measurement stays off unless you allow it.
+          </span>
+          <button
+            type="button"
+            className="rounded-full border border-border px-3 py-1 font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => chooseConsent('refused')}
+          >
+            Decline optional tracking
+          </button>
+          <Link className="font-medium underline underline-offset-4" href="/privacy">
+            Privacy Policy
+          </Link>
+        </div>
+      ) : null}
     </aside>
   ) : (
     <button
       type="button"
       className="fixed bottom-4 right-4 z-40 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-card-foreground shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      onClick={() => setConsent('unknown')}
+      onClick={() => {
+        setShowOptions(true);
+        setConsent('unknown');
+      }}
     >
       Privacy choices
     </button>

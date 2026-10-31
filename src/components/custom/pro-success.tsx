@@ -140,7 +140,7 @@ export function ProSuccess() {
           <CardDescription>
             {confirmed
               ? result?.proAccessEndsAt
-                ? 'Your Holiday annual purchase is confirmed. Opening your Pro workspace…'
+                ? 'Your prepaid Pro year is confirmed. Opening your Pro workspace…'
                 : 'Your account is active. Opening your Pro workspace…'
               : inactive
                 ? 'The checkout was found, but Pro access is not currently active. No access was granted.'
@@ -158,11 +158,14 @@ export function ProSuccess() {
                 <>
                   {result.status === 'trialing' ? (
                     <p>
-                      Holiday annual access begins after your trial and ends{' '}
+                      Your prepaid year begins after your trial and ends{' '}
                       {formatProDate(result.proAccessEndsAt)}.
                     </p>
                   ) : null}
-                  <p>This one-time purchase does not renew automatically.</p>
+                  <p>
+                    This one-time purchase does not renew automatically. You can buy another year in
+                    the 30 days before it ends.
+                  </p>
                 </>
               ) : (
                 <p>

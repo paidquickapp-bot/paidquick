@@ -6,11 +6,12 @@ import { ensureClientPortal } from '@/lib/business/client-portal';
 import { projectLateFee } from '@/lib/business/invoice-late-fees';
 import { calculateRemainingBalance } from '@/lib/business/invoice-payments';
 import {
-  PRO_HOLIDAY_ANNUAL_AMOUNT_USD,
-  PRO_HOLIDAY_ANNUAL_ONE_TIME_LABEL,
+  isProYearlyPrepaidCheckoutName,
+  LEGACY_PRO_HOLIDAY_MONTHLY_CHECKOUT_NAME,
   PRO_HOLIDAY_ANNUAL_PLAN_NAME,
-  PRO_MONTHLY_AMOUNT_USD,
-  PRO_PRODUCT_NAME,
+  PRO_MONTHLY_CHECKOUT_NAME,
+  PRO_MONTHLY_PRICE_USD,
+  PRO_YEARLY_PRICE_USD,
 } from '@/lib/business/pro';
 import { grantHolidayAnnualPurchase } from '@/lib/business/pro-holiday-purchase';
 import { recordInvoicePaidEvent } from '@/lib/business/product-events';
@@ -175,13 +176,15 @@ async function recordFirstProPayment(event: PaymentEvent, trackingStartedAt: Dat
     event.grossAmountUsd === null || event.grossAmountUsd === undefined
       ? null
       : moneyToCents(event.grossAmountUsd);
-  const expectedDescription = `${PRO_PRODUCT_NAME} — monthly`.toLocaleLowerCase();
-  if (
-    event.type !== 'payment_received' ||
-    amountCents !== moneyToCents(PRO_MONTHLY_AMOUNT_USD) ||
-    event.description?.trim().toLocaleLowerCase() !== expectedDescription ||
-    !event.customerEmail
-  ) {
+  const description = event.description?.trim().toLocaleLowerCase();
+  // Current $5 monthly plus the earlier $9 regular and $5 Holiday monthly subscriptions,
+  // which keep renewing at their original prices.
+  const isMonthlyPayment =
+    (description === PRO_MONTHLY_CHECKOUT_NAME.toLocaleLowerCase() &&
+      (amountCents === moneyToCents(PRO_MONTHLY_PRICE_USD) || amountCents === 900)) ||
+    (description === LEGACY_PRO_HOLIDAY_MONTHLY_CHECKOUT_NAME.toLocaleLowerCase() &&
+      amountCents === moneyToCents(PRO_MONTHLY_PRICE_USD));
+  if (event.type !== 'payment_received' || !isMonthlyPayment || !event.customerEmail) {
     return;
   }
 
@@ -212,6 +215,7 @@ async function recordFirstProPayment(event: PaymentEvent, trackingStartedAt: Dat
   });
 }
 
+/** Legacy recurring "Holiday Deal annual" subscriptions; matched by their original name. */
 async function recordHolidayAnnualSubscription(event: PaymentEvent): Promise<void> {
   if (
     event.type !== 'payment_received' ||
@@ -249,10 +253,10 @@ async function recordHolidayAnnualSubscription(event: PaymentEvent): Promise<voi
 async function recordHolidayAnnualPurchase(event: PaymentEvent): Promise<void> {
   if (
     event.type !== 'payment_received' ||
-    event.description?.trim() !== PRO_HOLIDAY_ANNUAL_ONE_TIME_LABEL ||
+    !isProYearlyPrepaidCheckoutName(event.description) ||
     event.grossAmountUsd === null ||
     event.grossAmountUsd === undefined ||
-    moneyToCents(event.grossAmountUsd) !== moneyToCents(PRO_HOLIDAY_ANNUAL_AMOUNT_USD) ||
+    moneyToCents(event.grossAmountUsd) !== moneyToCents(PRO_YEARLY_PRICE_USD) ||
     !event.customerEmail ||
     !event.stripeCheckoutSessionId
   ) {

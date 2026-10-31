@@ -22,6 +22,7 @@ const requestedEventNames = [
   'page_view',
   'invoice_started',
   'preview',
+  'pdf_downloaded',
   'email_entered',
   'email_verified',
   'pdf_delivered',
@@ -240,15 +241,17 @@ export function ProductFunnelDashboard() {
                       ? 'distinct linked visitors or accounts with a first edit'
                       : step.stage === 'preview'
                         ? 'distinct linked visitors or accounts with a preview'
-                        : step.stage === 'email_entered'
-                          ? 'distinct linked visitors or accounts that entered an email'
-                          : step.stage === 'email_verified'
-                            ? 'distinct linked visitors, accounts, or requests verified'
-                            : step.stage === 'pdf_delivered'
-                              ? 'distinct linked visitors, accounts, or requests delivered'
-                              : step.stage === 'signup'
-                                ? 'distinct linked visitors or accounts created'
-                                : 'distinct linked visitors or accounts with active Pro'
+                        : step.stage === 'pdf_downloaded'
+                          ? 'distinct linked visitors or accounts that downloaded a PDF'
+                          : step.stage === 'email_entered'
+                            ? 'distinct linked visitors or accounts that entered an email'
+                            : step.stage === 'email_verified'
+                              ? 'distinct linked visitors, accounts, or requests verified'
+                              : step.stage === 'pdf_delivered'
+                                ? 'distinct linked visitors, accounts, or requests delivered'
+                                : step.stage === 'signup'
+                                  ? 'distinct linked visitors or accounts created'
+                                  : 'distinct linked visitors or accounts with active Pro'
                 }
               />
             ))}

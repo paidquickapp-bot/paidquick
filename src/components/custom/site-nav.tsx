@@ -54,8 +54,17 @@ export function SiteNav() {
     );
   }
 
+  const onSpanishPage = pathname === '/es';
   return (
     <PaidQuickAppHeader>
+      <Link
+        href={onSpanishPage ? '/' : '/es'}
+        hrefLang={onSpanishPage ? 'en' : 'es'}
+        lang={onSpanishPage ? 'en' : 'es'}
+        className="rounded-full px-2 py-1 text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:text-sm"
+      >
+        {onSpanishPage ? 'English' : 'Español'}
+      </Link>
       <AuthNav
         className="flex items-center gap-1.5"
         buttonClassName="min-h-10 rounded-full px-2.5 text-xs font-semibold sm:px-3 sm:text-sm"

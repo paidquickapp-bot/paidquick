@@ -12,7 +12,6 @@ const qaUserAccount = vi.hoisted(() => ({ findUnique: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: { productEvent, qaUserAccount } }));
 
-import { buildProductEventDedupeKey, buildProductEventReport } from '@/lib/business/product-events-report';
 import {
   recordInvoiceCreatedEvent,
   recordInvoiceEmailSubmittedEvent,
@@ -21,6 +20,10 @@ import {
   recordProductEvent,
   recordProLifecycleEvent,
 } from '@/lib/business/product-events';
+import {
+  buildProductEventDedupeKey,
+  buildProductEventReport,
+} from '@/lib/business/product-events-report';
 import {
   PRODUCT_EVENT_BROWSER_NAMES,
   productEventAcceptedSchema,
@@ -94,7 +97,7 @@ describe('PaidQuick product events', () => {
     expect(productEvent.createMany).not.toHaveBeenCalled();
   });
 
-  it('records conversion only after finding the same user\'s trial start', async () => {
+  it("records conversion only after finding the same user's trial start", async () => {
     productEvent.findFirst.mockResolvedValue({ id: 'trial-event-1' });
 
     await recordProLifecycleEvent('user-1', { active: true, status: 'active' });
@@ -194,9 +197,9 @@ describe('PaidQuick product events', () => {
       }),
       skipDuplicates: true,
     });
-    expect(productEvent.createMany.mock.calls[0]?.[0].data.occurredAt.getTime()).toBeGreaterThanOrEqual(
-      before.getTime(),
-    );
+    expect(
+      productEvent.createMany.mock.calls[0]?.[0].data.occurredAt.getTime(),
+    ).toBeGreaterThanOrEqual(before.getTime());
     expect(productEvent.createMany.mock.calls[1]?.[0]).toEqual(
       expect.objectContaining({
         data: expect.objectContaining({
@@ -302,9 +305,7 @@ describe('PaidQuick product events', () => {
   });
 
   it('keeps repeated signup side effects on one account-scoped event key', async () => {
-    productEvent.createMany
-      .mockResolvedValueOnce({ count: 1 })
-      .mockResolvedValueOnce({ count: 0 });
+    productEvent.createMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
 
     const { recordProductEvent } = await import('@/lib/business/product-events');
     await recordProductEvent({ event: 'signup' }, 'user-1');
@@ -458,7 +459,11 @@ describe('PaidQuick product events', () => {
       ),
     ).toBe('visitor_seen:visitor_123:2026-10-06');
     expect(
-      buildProductEventDedupeKey({ event: 'trial_started', visitorId: 'visitor_123' }, 'user-1', now),
+      buildProductEventDedupeKey(
+        { event: 'trial_started', visitorId: 'visitor_123' },
+        'user-1',
+        now,
+      ),
     ).toBe('trial_started:user-1');
     expect(
       buildProductEventDedupeKey(
@@ -660,15 +665,16 @@ describe('PaidQuick product events', () => {
       'visit',
       'invoice_started',
       'preview',
+      'pdf_downloaded',
       'email_entered',
       'email_verified',
       'pdf_delivered',
       'signup',
       'pro',
     ]);
-    expect(report.funnel.map((step) => step.count)).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+    expect(report.funnel.map((step) => step.count)).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1]);
     expect(report.daily[1]?.counts.trial_converted).toBe(0);
-    expect(productEventReportSchema.parse(report).funnel).toHaveLength(8);
+    expect(productEventReportSchema.parse(report).funnel).toHaveLength(9);
   });
 
   it('keeps omitted funnel stages at zero and never infers paid conversions', () => {
@@ -694,6 +700,7 @@ describe('PaidQuick product events', () => {
       { stage: 'visit', label: 'Distinct visitors', count: 0 },
       { stage: 'invoice_started', label: 'Invoice started', count: 0 },
       { stage: 'preview', label: 'Preview', count: 0 },
+      { stage: 'pdf_downloaded', label: 'PDF downloaded', count: 0 },
       { stage: 'email_entered', label: 'Email entered', count: 0 },
       { stage: 'email_verified', label: 'Email verified', count: 0 },
       { stage: 'pdf_delivered', label: 'PDF delivered', count: 0 },

@@ -16,7 +16,7 @@ const guides = [
   {
     id: 'free-invoice',
     title: 'Make a free invoice',
-    description: 'Start an invoice, review the details, and request a PDF when it is ready.',
+    description: 'Fill in the basics and download your invoice PDF instantly. No signup needed.',
     href: '/invoice',
     action: 'Open the invoice maker',
   },

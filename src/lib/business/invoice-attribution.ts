@@ -2,12 +2,14 @@
 
 import type { DocumentSpec } from '@/lib/pdf/schema';
 
-export const PAIDQUICK_ATTRIBUTION = 'Made with PaidQuick';
+/** Required, non-removable footer on every free (guest and Free account) invoice PDF. */
+export const PAIDQUICK_ATTRIBUTION = 'Made with PaidQuick · paidquickapp.com';
 export const TRIAL_PAIDQUICK_ATTRIBUTION = 'Sent with PaidQuick';
 export const DEFAULT_PRO_HIDE_PAIDQUICK_FOOTER = true;
 
 function withoutPaidQuickAttribution(footer: string): string {
   return footer
+    .replace(/\s*[·|-]?\s*paidquickapp\.com/gi, '')
     .replace(/\s*Made with PaidQuick\.?/gi, '')
     .replace(/\s*Generated with PaidQuick\.?/gi, '')
     .replace(/\s*Sent with PaidQuick\.?/gi, '')

@@ -11,7 +11,24 @@ type SeoMetadataOptions = {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** Open Graph locale, e.g. 'es_US'. */
+  locale?: string;
+  /** Open Graph alternate locales, e.g. ['en_US']. */
+  alternateLocale?: string[];
+  /** hreflang alternates: language tag -> app path, e.g. { 'es-US': '/es' }. */
+  languages?: Record<string, string>;
 };
+
+/** hreflang pairs shared by the English home page and the Spanish landing page. */
+export const homeLanguageAlternates: Record<string, string> = {
+  'en-US': '/',
+  'es-US': '/es',
+  'x-default': '/',
+};
+
+function absoluteUrl(path: string): string {
+  return `${siteUrl}${path === '/' ? '' : path}`;
+}
 
 export function seoMetadata({
   title,
@@ -20,14 +37,28 @@ export function seoMetadata({
   image = '/opengraph-image',
   type = 'website',
   noindex = false,
+  locale,
+  alternateLocale,
+  languages,
 }: SeoMetadataOptions): Metadata {
-  const pageUrl = `${siteUrl}${path === '/' ? '' : path}`;
+  const pageUrl = absoluteUrl(path);
   const metadata: Metadata = {
     title: { absolute: title },
     description,
-    alternates: { canonical: pageUrl },
+    alternates: {
+      canonical: pageUrl,
+      ...(languages
+        ? {
+            languages: Object.fromEntries(
+              Object.entries(languages).map(([lang, href]) => [lang, absoluteUrl(href)]),
+            ),
+          }
+        : {}),
+    },
     openGraph: {
       type,
+      ...(locale ? { locale } : {}),
+      ...(alternateLocale ? { alternateLocale } : {}),
       url: pageUrl,
       title,
       description,

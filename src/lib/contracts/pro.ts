@@ -4,17 +4,17 @@ import { z } from 'zod';
 
 export const proPlanKeySchema = z.enum(['monthly', 'annual']);
 
+// `plan` alone sets the price: monthly is the $5/month subscription, annual the $39
+// one-time prepaid year. `holidayDeal` is accepted (and ignored) so older clients keep
+// working. `continueHolidayAnnual` marks a checkout from someone who already has a
+// prepaid year (buying the next year, or switching to monthly when it ends).
 export const proCheckoutRequestSchema = z
   .object({
     plan: proPlanKeySchema.default('monthly'),
     holidayDeal: z.boolean().default(false),
     continueHolidayAnnual: z.boolean().default(false),
   })
-  .strict()
-  .refine(
-    (value) => !value.continueHolidayAnnual || (value.plan === 'annual' && !value.holidayDeal),
-    'Holiday annual continuation must use the regular annual plan.',
-  );
+  .strict();
 
 export const proCheckoutResponseSchema = z.object({
   url: z.string().url(),

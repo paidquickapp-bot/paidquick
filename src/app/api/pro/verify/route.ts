@@ -5,8 +5,8 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import {
   isHolidayAnnualAccessActive,
-  PRO_HOLIDAY_ANNUAL_AMOUNT_USD,
-  PRO_HOLIDAY_ANNUAL_ONE_TIME_LABEL,
+  isProYearlyPrepaidCheckoutName,
+  PRO_YEARLY_PRICE_USD,
 } from '@/lib/business/pro';
 import { grantHolidayAnnualPurchase } from '@/lib/business/pro-holiday-purchase';
 import { getProTrial } from '@/lib/business/pro-trial';
@@ -61,15 +61,15 @@ export async function GET(request: Request) {
       );
     }
 
-    if (verification.payment?.product_name === PRO_HOLIDAY_ANNUAL_ONE_TIME_LABEL) {
+    if (verification.payment && isProYearlyPrepaidCheckoutName(verification.payment.product_name)) {
       const grossAmountUsd = verification.payment.gross_amount_usd;
       if (
         grossAmountUsd === null ||
         grossAmountUsd === undefined ||
-        Math.round(grossAmountUsd * 100) !== PRO_HOLIDAY_ANNUAL_AMOUNT_USD * 100
+        Math.round(grossAmountUsd * 100) !== PRO_YEARLY_PRICE_USD * 100
       ) {
         return NextResponse.json(
-          { error: 'The Holiday annual payment amount could not be confirmed.' },
+          { error: 'The prepaid Pro year payment amount could not be confirmed.' },
           { status: 409 },
         );
       }

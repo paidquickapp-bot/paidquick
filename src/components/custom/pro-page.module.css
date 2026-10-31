@@ -34,13 +34,6 @@
   line-height: 1.65;
 }
 
-.upgradeIntro .offerDeadline {
-  margin-top: 0.9rem;
-  color: var(--foreground);
-  font-size: 0.88rem;
-  font-weight: 650;
-}
-
 .planGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -59,11 +52,6 @@
   border-radius: calc(var(--radius) * 1.5);
   background: var(--card);
   box-shadow: 0 0.8rem 2rem rgb(var(--shadow-brand-color) / 0.05);
-}
-
-.holidayChoice {
-  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
-  background: color-mix(in srgb, var(--primary) 4%, var(--card));
 }
 
 .choiceEyebrow {
@@ -792,62 +780,6 @@
   text-align: center;
 }
 
-.holidayDealPanel {
-  display: grid;
-  gap: 1rem;
-  margin-bottom: 1.1rem;
-  padding: 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
-}
-
-.holidayDealTitle {
-  margin: 0.35rem 0 0.5rem;
-  color: var(--foreground);
-  font-size: 1.4rem;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-}
-
-.holidayDealCopy {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 0.9rem;
-  line-height: 1.65;
-}
-
-.holidayDealOptions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.holidayDealOption {
-  display: grid;
-  align-content: start;
-  gap: 0.55rem;
-  padding: 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 0.8rem;
-  background: var(--background);
-}
-
-.holidayDealDetail {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
-
-.holidayDealCta {
-  width: 100%;
-  min-height: 2.75rem;
-  height: auto;
-  white-space: normal;
-  text-align: center;
-}
-
 .signInPrompt a {
   color: var(--primary);
   font-weight: 700;
@@ -1000,10 +932,6 @@
     grid-template-columns: 1fr;
   }
 
-  .holidayDealOptions {
-    grid-template-columns: 1fr;
-  }
-
   .actionRow {
     flex-direction: column;
   }
@@ -1026,9 +954,5 @@
 
   .upgradeIntro > p:not(.eyebrow) {
     margin-inline: 0;
-  }
-
-  .upgradeIntro .offerDeadline {
-    margin-top: 0.75rem;
   }
 }

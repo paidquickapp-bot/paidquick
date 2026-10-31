@@ -15,8 +15,7 @@ import { siteDescription, siteName } from '@/lib/brand';
 import { createSampleBudgetPlan, formatBudgetCents, sumBudgetEntries } from '@/lib/business/budget';
 import {
   getHomeProPricingCopy,
-  HOLIDAY_ANNUAL_COPY,
-  isHolidayDealAvailable,
+  getPublicProPricingSummary,
   PRO_TRIAL_LIMITS_DISCLOSURE,
   PRO_TRIAL_TERMS,
 } from '@/lib/business/pro';
@@ -50,9 +49,9 @@ const adminFeatures = [
 
 const freeFeatures = [
   'Create and preview an invoice without an account.',
-  '3 free invoice PDFs per month',
-  'Three polished invoice templates',
-  'PDF emailed after email verification',
+  'Unlimited invoices with instant PDF download',
+  'Classic invoice template',
+  'Add your Venmo, Cash App, PayPal or Zelle',
   'Budget planner',
 ] as const;
 
@@ -64,20 +63,16 @@ const proFeatures = [
   'Recurring invoices and payment tracking',
 ] as const;
 
-function getTrialFaqAnswer(holidayDealAvailable: boolean): string {
-  const planCopy = holidayDealAvailable
-    ? `After 7 days, choose one of two separate Holiday options: the $5/month subscription, locked in for life while that subscription remains active, or the one-time annual purchase: ${HOLIDAY_ANNUAL_COPY} Regular subscription prices are $9/month or $90/year.`
-    : 'After 7 days, choose $9/month or $90/year.';
-
-  return `${PRO_TRIAL_LIMITS_DISCLOSURE} ${planCopy} Your account data stays saved and Free features continue. PaidQuick never processes or holds payments; clients pay through your own Venmo, Cash App, PayPal, or Zelle account.`;
+function getTrialFaqAnswer(): string {
+  return `${PRO_TRIAL_LIMITS_DISCLOSURE} ${getPublicProPricingSummary()} Your account data stays saved and Free features continue. PaidQuick never processes or holds payments; clients pay through your own Venmo, Cash App, PayPal, or Zelle account.`;
 }
 
-function getHomeFaqItems(holidayDealAvailable: boolean) {
+function getHomeFaqItems() {
   return [
     {
       question: 'Can I make an invoice without an account?',
       answer:
-        "Create your invoice without an account. Verify your email, and we'll email you the PDF. Free includes 3 invoice PDFs per month.",
+        'Yes. Make unlimited free invoices with no signup and download the PDF instantly. No account or email needed.',
     },
     {
       question: 'What does Pro include?',
@@ -86,7 +81,7 @@ function getHomeFaqItems(holidayDealAvailable: boolean) {
     },
     {
       question: 'How does the 7-day free trial work?',
-      answer: getTrialFaqAnswer(holidayDealAvailable),
+      answer: getTrialFaqAnswer(),
     },
     {
       question: 'How do clients pay me?',
@@ -392,22 +387,11 @@ function FeatureList({ items }: { items: readonly string[] }) {
   );
 }
 
-function HomeHolidayBanner({ visible }: { visible: boolean }) {
-  if (!visible) return null;
-
-  return (
-    <Link className={styles.holidayBanner} href="/start">
-      <span>Holiday Deal</span>
-      <span>$5/month locked for life · See the offer</span>
-    </Link>
-  );
-}
-
-function HomeHero({ holidayDealAvailable }: { holidayDealAvailable: boolean }) {
+function HomeHero() {
   return (
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={styles.section}>
-        <div className={`${styles.heroGrid} ${holidayDealAvailable ? styles.holidayHeroGrid : ''}`}>
+        <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>PaidQuick for independent work</p>
             <h1 id="home-title">
@@ -418,28 +402,13 @@ function HomeHero({ holidayDealAvailable }: { holidayDealAvailable: boolean }) {
             <p className={styles.heroLead}>
               Send estimates, collect deposits, and see what clients still owe.
             </p>
-            {holidayDealAvailable ? (
-              <section className={styles.holidayOffer} aria-labelledby="holiday-offer-title">
-                <p className={styles.holidayOfferLabel}>Limited-time Pro pricing</p>
-                <h2 id="holiday-offer-title">Holiday Deal: $5/month, locked in for life</h2>
-                <p className={styles.holidayOfferAnnual}>{HOLIDAY_ANNUAL_COPY}</p>
-                <p className={styles.holidayOfferDetails}>
-                  Regular $9/month or $90/year. 7-day free trial, no card needed. Ends Dec 31.
-                </p>
-                <Link href="/start">See Holiday Deal options</Link>
-              </section>
-            ) : null}
             <div className={styles.heroActions}>
-              <Cta href="/signup?plan=monthly">Start my 7-day free trial, no card needed</Cta>
-              <Cta href="/invoice" variant="outline">
-                Make a free invoice
+              <Cta href="/invoice">Make a free invoice — no signup</Cta>
+              <Cta href="/signup?plan=monthly" variant="outline">
+                Start my 7-day free trial, no card needed
               </Cta>
             </div>
-            <p className={styles.trialNote}>
-              {holidayDealAvailable
-                ? 'Start with a 7-day free trial, no card needed. After your trial, choose a Holiday Deal option.'
-                : PRO_TRIAL_TERMS}
-            </p>
+            <p className={styles.trialNote}>{PRO_TRIAL_TERMS}</p>
             <div className={styles.providerStrip}>
               <span>Use the payment apps you already have</span>
               <ul aria-label="Supported payment providers">
@@ -462,14 +431,11 @@ function HomeHero({ holidayDealAvailable }: { holidayDealAvailable: boolean }) {
 }
 
 export function PaidQuickFirstPaint() {
-  const holidayDealAvailable = isHolidayDealAvailable();
-
   return (
     <div className={styles.page}>
-      <HomeHolidayBanner visible={holidayDealAvailable} />
       <PaidQuickHomeHeader staticAccountLinks />
       <main>
-        <HomeHero holidayDealAvailable={holidayDealAvailable} />
+        <HomeHero />
       </main>
     </div>
   );
@@ -477,9 +443,8 @@ export function PaidQuickFirstPaint() {
 
 export function PaidQuickHome() {
   const homePricing = getHomeProPricingCopy();
-  const holidayDealAvailable = homePricing.holidayDealAvailable;
-  const homeFaqItems = getHomeFaqItems(holidayDealAvailable);
-  const trialFaqAnswer = getTrialFaqAnswer(holidayDealAvailable);
+  const homeFaqItems = getHomeFaqItems();
+  const trialFaqAnswer = getTrialFaqAnswer();
   return (
     <div className={styles.page}>
       <JsonLd
@@ -513,7 +478,7 @@ export function PaidQuickHome() {
               name: 'Can I make an invoice without an account?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: "Create your invoice without an account. Verify your email, and we'll email you the PDF. Free includes 3 invoice PDFs per month.",
+                text: 'Yes. Make unlimited free invoices with no signup and download the PDF instantly. No account or email needed.',
               },
             },
             {
@@ -559,10 +524,9 @@ export function PaidQuickHome() {
           ],
         }}
       />
-      <HomeHolidayBanner visible={holidayDealAvailable} />
       <PaidQuickHomeHeader />
       <main>
-        <HomeHero holidayDealAvailable={holidayDealAvailable} />
+        <HomeHero />
 
         <section id="why-paidquick" className={styles.adminSection} aria-labelledby="admin-heading">
           <div className={styles.section}>
@@ -671,12 +635,7 @@ export function PaidQuickHome() {
                   {homePricing.amount}
                   <span className={styles.pricePeriod}>{homePricing.period}</span>
                 </p>
-                {homePricing.lifetimeCopy ? (
-                  <p className={styles.priceQualifier}>{homePricing.lifetimeCopy}</p>
-                ) : null}
-                {homePricing.offerLine ? (
-                  <p className={styles.trialPrice}>{homePricing.offerLine}</p>
-                ) : null}
+                <p className={styles.trialPrice}>{homePricing.offerLine}</p>
                 <p className={styles.trialPrice}>{homePricing.trialLine}</p>
                 <FeatureList items={proFeatures} />
                 <div className={styles.priceActions}>
@@ -684,9 +643,6 @@ export function PaidQuickHome() {
                     Start my 7-day free trial, no card needed
                   </Cta>
                 </div>
-                {homePricing.smallPrint ? (
-                  <p className={styles.finePrint}>{homePricing.smallPrint}</p>
-                ) : null}
                 <HowToLink guide="trial-setup" />
               </article>
             </div>
@@ -738,11 +694,7 @@ export function PaidQuickHome() {
             <Cta href="/signup?plan=monthly" showArrow={false}>
               Start my 7-day free trial, no card needed
             </Cta>
-            <p>
-              {holidayDealAvailable
-                ? `Start with a 7-day free trial, no card needed. After the trial, choose one of two separate Holiday options: the $5/month subscription, locked in for life while active, or the one-time annual purchase: ${HOLIDAY_ANNUAL_COPY} Regular subscription prices are $9/month or $90/year.`
-                : PRO_TRIAL_TERMS}
-            </p>
+            <p>{PRO_TRIAL_TERMS}</p>
             <p>
               No card is needed. After 7 days, Pro pauses until you choose a plan. PaidQuick never
               processes or holds payments; clients pay through your Venmo, Cash App, PayPal, or
@@ -767,7 +719,10 @@ export function PaidQuickHome() {
             <Link href="/estimate-template/painting">Painting estimates</Link>
             <Link href="/estimate-template/cleaning">Cleaning estimates</Link>
             <Link href="/blog">Guides</Link>
-            <Link href="/compare/invoice-fly">Compare</Link>
+            <Link href="/compare">Compare</Link>
+            <Link href="/es" hrefLang="es" lang="es">
+              Español
+            </Link>
             <Link href="/help">Help</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/privacy">Privacy</Link>

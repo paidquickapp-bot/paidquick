@@ -68,9 +68,9 @@ describe('PaidQuick landing configuration', () => {
     if (pricing?.type === 'pricing') {
       expect(pricing.plans.map((plan) => plan.name)).toEqual(['Free', 'Pro']);
       expect(pricing.plans[1]?.billing).toMatchObject({
-        monthly: { price: '$9/month' },
-        annual: { price: '$90/year' },
-        savings: '2 months free',
+        monthly: { price: '$5' },
+        annual: { price: '$39' },
+        savings: 'Save 35% vs monthly ($60 vs $39).',
       });
     }
   });

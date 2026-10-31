@@ -79,6 +79,27 @@ describe('Holiday annual one-time checkout verification', () => {
     expect(mocks.getSubscriptionStatus).not.toHaveBeenCalled();
   });
 
+  it('fulfills the renamed "1 year prepaid" product the same way', async () => {
+    mocks.verifyCheckoutSession.mockResolvedValue({
+      verified: true,
+      payment: {
+        customer_email: user.email,
+        product_name: 'PaidQuick Pro — 1 year prepaid',
+        gross_amount_usd: 39,
+        paid_at: paidAt.toISOString(),
+      },
+    });
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(paidAt.getTime() + 1));
+    const response = await GET(request());
+    vi.useRealTimers();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ active: true, status: 'one_time' });
+    expect(mocks.grantPurchase).toHaveBeenCalledOnce();
+    expect(mocks.getSubscriptionStatus).not.toHaveBeenCalled();
+  });
+
   it('preserves a still-active trial after purchase and keeps the paid-year end date', async () => {
     const trial = {
       startedAt: new Date('2026-10-20T08:15:00.000Z'),

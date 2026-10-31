@@ -9,7 +9,6 @@ import { SignupPlanGate } from '@/components/custom/signup-plan-gate';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import {
   getPublicProPricingSummary,
-  isHolidayDealAvailable,
   isProPlanKey,
   PRO_TRIAL_LIMITS_DISCLOSURE,
   type ProPlanKey,
@@ -27,7 +26,6 @@ export const dynamic = 'force-dynamic';
 
 interface SignupPageProps {
   searchParams?: Promise<{
-    offer?: string | string[] | undefined;
     plan?: string | string[] | undefined;
   }>;
 }
@@ -35,11 +33,9 @@ interface SignupPageProps {
 function SignupCardContents({
   plan,
   pricingSummary,
-  holidayAnnualOffer,
 }: {
   plan: ProPlanKey | null;
   pricingSummary: string;
-  holidayAnnualOffer: boolean;
 }) {
   return (
     <>
@@ -66,17 +62,7 @@ function SignupCardContents({
         <SignUpForm isTrialSignup={plan !== null} />
         <p className={styles.accountSwitch}>
           Already have an account?{' '}
-          <Link
-            href={
-              holidayAnnualOffer
-                ? `/login?plan=annual&offer=holiday-2026&callbackURL=${encodeURIComponent('/signup?plan=annual&offer=holiday-2026')}`
-                : plan
-                  ? `/login?plan=${plan}`
-                  : '/login'
-            }
-          >
-            Sign in
-          </Link>
+          <Link href={plan ? `/login?plan=${plan}` : '/login'}>Sign in</Link>
         </p>
       </CardContent>
     </>
@@ -86,8 +72,6 @@ function SignupCardContents({
 export default async function SignupPage({ searchParams }: SignupPageProps) {
   const params = await searchParams;
   const plan = typeof params?.plan === 'string' && isProPlanKey(params.plan) ? params.plan : null;
-  const holidayAnnualOffer =
-    plan === 'annual' && params?.offer === 'holiday-2026' && isHolidayDealAvailable();
   const pricingSummary = getPublicProPricingSummary();
 
   return (
@@ -128,12 +112,8 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
         </section>
 
         <Card className={styles.card}>
-          <SignupPlanGate plan={plan} holidayDeal={holidayAnnualOffer}>
-            <SignupCardContents
-              plan={plan}
-              pricingSummary={pricingSummary}
-              holidayAnnualOffer={holidayAnnualOffer}
-            />
+          <SignupPlanGate plan={plan}>
+            <SignupCardContents plan={plan} pricingSummary={pricingSummary} />
           </SignupPlanGate>
         </Card>
       </main>

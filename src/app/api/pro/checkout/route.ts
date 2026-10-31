@@ -4,15 +4,14 @@ import 'server-only';
 
 import { NextResponse } from 'next/server';
 import {
+  canBuyAnotherProYear,
+  formatProDate,
   getProTrialPeriodDays,
-  isHolidayDealAvailable,
   PRO_CANONICAL_ORIGIN,
-  PRO_HOLIDAY_ANNUAL_AMOUNT_USD,
-  PRO_HOLIDAY_ANNUAL_ONE_TIME_LABEL,
   PRO_PATH,
   PRO_PLANS,
-  PRO_PRODUCT_NAME,
   PRO_SUCCESS_PATH,
+  PRO_YEARLY_RENEWAL_WINDOW_DAYS,
 } from '@/lib/business/pro';
 import { getProTrial } from '@/lib/business/pro-trial';
 import { proCheckoutRequestSchema, proCheckoutResponseSchema } from '@/lib/contracts/pro';
@@ -59,56 +58,54 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid checkout plan.' }, { status: 400 });
   }
 
-  const holidayDeal = parsedRequest.data.holidayDeal;
-  const holidayAnnualOneTime = holidayDeal && parsedRequest.data.plan === 'annual';
-  if (holidayDeal && !isHolidayDealAvailable()) {
+  // Plan alone decides the price: 'monthly' is always the $5/month subscription and
+  // 'annual' is always the $39 one-time prepaid year. The legacy holidayDeal flag is
+  // accepted for older clients but no longer changes anything.
+  const prepaidYear = parsedRequest.data.plan === 'annual';
+  const existingPurchase = await prisma.proHolidayAnnualPurchase.findUnique({
+    where: { userId: user.id },
+    select: { accessEndsAt: true },
+  });
+
+  let continuationTrialDays: number | null = null;
+  let prepaidYearEndsAt: Date | null = null;
+  if (parsedRequest.data.continueHolidayAnnual && !existingPurchase) {
     return NextResponse.json(
-      { error: 'The Holiday Deal ended on Dec 31, 2026 at 11:59 PM ET.' },
-      { status: 410 },
+      { error: 'A prepaid Pro year is required to use this renewal checkout.' },
+      { status: 409 },
     );
   }
-  let continuationTrialDays: number | null = null;
-  let holidayRenewalEndsAt: Date | null = null;
-  if (parsedRequest.data.continueHolidayAnnual) {
-    const purchase = await prisma.proHolidayAnnualPurchase.findUnique({
-      where: { userId: user.id },
-      select: { accessEndsAt: true },
-    });
-    if (!purchase) {
-      return NextResponse.json(
-        { error: 'A Holiday annual purchase is required to use this renewal checkout.' },
-        { status: 409 },
-      );
-    }
-    holidayRenewalEndsAt = purchase.accessEndsAt;
-    continuationTrialDays = getProTrialPeriodDays(purchase.accessEndsAt);
+  if (prepaidYear && existingPurchase && !canBuyAnotherProYear(existingPurchase.accessEndsAt)) {
+    const endsOn = formatProDate(existingPurchase.accessEndsAt) ?? 'its end date';
+    return NextResponse.json(
+      {
+        error: `Your prepaid Pro year runs until ${endsOn}. You can buy your next year within ${PRO_YEARLY_RENEWAL_WINDOW_DAYS} days of that date.`,
+      },
+      { status: 409 },
+    );
   }
-  if (holidayAnnualOneTime) {
-    const existingPurchase = await prisma.proHolidayAnnualPurchase.findUnique({
-      where: { userId: user.id },
-      select: { id: true },
-    });
-    if (existingPurchase) {
-      return NextResponse.json(
-        { error: 'This account already has a Holiday annual purchase.' },
-        { status: 409 },
-      );
-    }
+  if (!prepaidYear && existingPurchase && existingPurchase.accessEndsAt.getTime() > Date.now()) {
+    // Switching to monthly while a prepaid year is still running: billing starts when it ends.
+    prepaidYearEndsAt = existingPurchase.accessEndsAt;
+    continuationTrialDays = getProTrialPeriodDays(existingPurchase.accessEndsAt);
   }
 
-  if (holidayAnnualOneTime) {
+  if (prepaidYear) {
     // This fixed-price checkout is deliberately one-time: no recurring plan,
     // trial schedule, coupon, or buyer-entered promotion code is sent.
     try {
       const checkout = await createCheckoutSession({
-        amountUsd: PRO_HOLIDAY_ANNUAL_AMOUNT_USD,
-        name: PRO_HOLIDAY_ANNUAL_ONE_TIME_LABEL,
+        amountUsd: PRO_PLANS.annual.amountUsd,
+        name: PRO_PLANS.annual.checkoutName,
         allowPromotionCodes: false,
         customerEmail: user.email,
         metadata: {
           pro_plan: 'annual',
-          pro_offer: 'holiday_2026',
+          pro_offer: 'yearly_prepaid',
           pro_offer_type: 'one_time',
+          ...(existingPurchase
+            ? { pro_renewal_of_access_ending_at: existingPurchase.accessEndsAt.toISOString() }
+            : {}),
           ...(trial ? { app_trial_ends_at: trial.endsAt.toISOString() } : {}),
         },
         successUrl: `${PRO_CANONICAL_ORIGIN}${PRO_SUCCESS_PATH}?session_id={CHECKOUT_SESSION_ID}`,
@@ -139,13 +136,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const plan = PRO_PLANS[parsedRequest.data.plan];
-    const checkoutName = holidayDeal
-      ? `${PRO_PRODUCT_NAME} — Holiday Deal monthly`
-      : `${PRO_PRODUCT_NAME} — ${plan.name.replace(`${PRO_PRODUCT_NAME} `, '')}`;
+    const plan = PRO_PLANS.monthly;
     const checkout = await createCheckoutSession({
-      amountUsd: holidayDeal ? 5 : plan.amountUsd,
-      name: checkoutName,
+      amountUsd: plan.amountUsd,
+      name: plan.checkoutName,
       recurring: { interval: plan.interval },
       ...(continuationTrialDays !== null
         ? { trialPeriodDays: continuationTrialDays }
@@ -154,13 +148,12 @@ export async function POST(request: Request) {
           : {}),
       customerEmail: user.email,
       metadata: {
-        pro_plan: parsedRequest.data.plan,
-        ...(holidayDeal ? { pro_offer: 'holiday_2026' } : {}),
-        ...(parsedRequest.data.continueHolidayAnnual
-          ? { pro_continuation: 'holiday_annual_one_time' }
-          : {}),
-        ...(holidayRenewalEndsAt
-          ? { pro_continuation_starts_at: holidayRenewalEndsAt.toISOString() }
+        pro_plan: 'monthly',
+        ...(prepaidYearEndsAt
+          ? {
+              pro_continuation: 'holiday_annual_one_time',
+              pro_continuation_starts_at: prepaidYearEndsAt.toISOString(),
+            }
           : trialPeriodDays !== null && trial
             ? { app_trial_ends_at: trial.endsAt.toISOString() }
             : {}),

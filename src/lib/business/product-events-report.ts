@@ -124,6 +124,7 @@ function buildFunnel(events: readonly EventForReport[]): ProductFunnelStep[] {
     { stage: 'visit', label: 'Distinct visitors', eventName: 'page_view' },
     { stage: 'invoice_started', label: 'Invoice started', eventName: 'invoice_started' },
     { stage: 'preview', label: 'Preview', eventName: 'preview' },
+    { stage: 'pdf_downloaded', label: 'PDF downloaded', eventName: 'pdf_downloaded' },
     { stage: 'email_entered', label: 'Email entered', eventName: 'email_entered' },
     { stage: 'email_verified', label: 'Email verified', eventName: 'email_verified' },
     { stage: 'pdf_delivered', label: 'PDF delivered', eventName: 'pdf_delivered' },

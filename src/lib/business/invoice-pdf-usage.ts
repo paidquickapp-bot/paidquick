@@ -1,4 +1,7 @@
-// @polsia:user-owned — atomic monthly allowance and successful-download ledger.
+// @polsia:user-owned — successful-download ledger for invoice PDFs.
+//
+// Free invoice PDFs are unlimited. The monthly period rows are kept as a usage
+// ledger for admin reporting; nothing here blocks a download any more.
 
 import 'server-only';
 
@@ -7,9 +10,11 @@ import { Prisma } from '@prisma/client';
 import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import { prisma } from '@/lib/db';
 
+/** Historical free allowance, kept only for admin reporting of older periods. */
 export const FREE_INVOICE_PDF_LIMIT = 3;
 const RESERVATION_TTL_MS = 24 * 60 * 60 * 1000;
 
+/** @deprecated Free invoice PDFs are unlimited; this error is no longer thrown. */
 export class InvoicePdfUsageLimitError extends Error {
   constructor() {
     super(FREE_INVOICE_LIMIT_MESSAGE);
@@ -106,11 +111,10 @@ export async function consumeInvoicePdfUsage(
         });
         return 1;
       }
-      const updated = await transaction.invoicePdfUsagePeriod.updateMany({
-        where: { id: existing.id, generationCount: { lt: FREE_INVOICE_PDF_LIMIT } },
+      await transaction.invoicePdfUsagePeriod.update({
+        where: { id: existing.id },
         data: { generationCount: { increment: 1 } },
       });
-      if (updated.count !== 1) throw new InvoicePdfUsageLimitError();
       return existing.generationCount + 1;
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -125,7 +129,7 @@ function isRetryableTransactionError(error: unknown): boolean {
   );
 }
 
-/** Hold one free-PDF slot before rendering or delivery. */
+/** Record a pending PDF delivery before rendering it. Free PDFs are unlimited. */
 export async function reserveInvoicePdfUsage(
   input: ReservationInput,
   now = new Date(),
@@ -176,10 +180,6 @@ export async function reserveInvoicePdfUsage(
             where: { identityKey_periodKey: { identityKey: input.identityKey, periodKey } },
             select: { id: true, generationCount: true, reservedCount: true },
           });
-
-          if (period && period.generationCount + period.reservedCount >= FREE_INVOICE_PDF_LIMIT) {
-            throw new InvoicePdfUsageLimitError();
-          }
 
           if (!period) {
             await transaction.invoicePdfUsagePeriod.create({

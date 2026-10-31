@@ -21,7 +21,7 @@ export const MAX_LOGO_BYTES = 512 * 1024;
 export const INVOICE_DRAFT_STORAGE_KEY = 'paidquick.invoice-draft.v1';
 export const INVOICE_DRAFT_STORAGE_VERSION = 1 as const;
 
-export type PaymentInstructionMethod = 'venmo' | 'cash-app' | 'zelle';
+export type PaymentInstructionMethod = 'venmo' | 'cash-app' | 'zelle' | 'paypal';
 
 export const PAYMENT_INSTRUCTION_TEMPLATES: Readonly<Record<PaymentInstructionMethod, string>> = {
   venmo:
@@ -30,6 +30,8 @@ export const PAYMENT_INSTRUCTION_TEMPLATES: Readonly<Record<PaymentInstructionMe
     'Payment method: Cash App\nSend payment directly to: $your-cashtag\nInclude invoice [number] in the payment note.',
   zelle:
     'Payment method: Zelle\nSend payment directly to: your-email@example.com or phone number\nInclude invoice [number] in the payment note.',
+  paypal:
+    'Payment method: PayPal\nSend payment directly to: paypal.me/your-name or your PayPal email\nInclude invoice [number] in the payment note.',
 };
 
 export function effectiveInvoiceBusinessName(

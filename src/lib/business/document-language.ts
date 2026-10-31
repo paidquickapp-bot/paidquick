@@ -53,6 +53,11 @@ function spanishSubtitle(
 
 function spanishFooter(value: string | undefined, kind: CustomerDocumentKind): string | undefined {
   if (!value) return value;
+  // Free invoices end with the fixed PaidQuick attribution; translate the text before it.
+  const attributed = /^(.+?)\s+(Made with PaidQuick(?: · paidquickapp\.com)?)$/.exec(value);
+  if (attributed?.[1] && attributed[2]) {
+    return `${spanishFooter(attributed[1], kind)} ${attributed[2]}`;
+  }
   if (value === 'No account required.') return 'No se requiere una cuenta.';
   if (value === 'Thank you for your business.') return 'Gracias por su preferencia.';
   if (value === 'Thank you for your business. Payment is due by the date shown above.') {

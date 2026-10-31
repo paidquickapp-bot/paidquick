@@ -10,9 +10,7 @@ import {
   maskGuestEmail,
   normalizeGuestEmail,
 } from '@/lib/business/guest-invoice-verification';
-import { getInvoicePdfUsage, invoiceUsageIdentityForEmail } from '@/lib/business/invoice-pdf-usage';
 import { recordInvoiceEmailSubmittedEvent } from '@/lib/business/product-events';
-import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import { prisma } from '@/lib/db';
 import { isEmailDeliveryAccepted, sendLoggedEmail } from '@/lib/email/delivery';
 
@@ -63,16 +61,6 @@ export async function resendGuestInvoiceConfirmation(input: {
     update: {},
     select: { id: true },
   });
-  const usage = await getInvoicePdfUsage({
-    identityKey: invoiceUsageIdentityForEmail(existing.email),
-  });
-  if (usage.remaining === 0) {
-    return {
-      ok: false,
-      status: 429,
-      error: FREE_INVOICE_LIMIT_MESSAGE,
-    };
-  }
 
   const confirmation = createGuestConfirmation();
   const previousChallenge = {

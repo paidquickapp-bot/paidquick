@@ -78,18 +78,11 @@
   max-width: 43rem;
 }
 
-.holidayComparison,
 .regularPricing {
   margin: 0 0 1rem;
   max-width: 48rem;
   font-size: 0.88rem;
   line-height: 1.5;
-}
-
-.holidayComparison {
-  border-left: 3px solid var(--primary);
-  padding: 0.45rem 0 0.45rem 0.75rem;
-  color: var(--muted-foreground);
 }
 
 .regularPricing {
@@ -192,7 +185,6 @@
     margin-block: 0.45rem 0.6rem;
   }
 
-  .holidayComparison,
   .regularPricing {
     font-size: 0.78rem;
     margin-bottom: 0.65rem;

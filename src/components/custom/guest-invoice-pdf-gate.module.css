@@ -99,3 +99,14 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+.trigger {
+  justify-self: start;
+  color: var(--muted-foreground);
+  font-weight: 600;
+  padding-inline: 0.25rem;
+}
+
+.trigger:hover {
+  color: var(--foreground);
+}

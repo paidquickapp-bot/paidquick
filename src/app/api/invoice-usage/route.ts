@@ -1,4 +1,5 @@
-// @polsia:user-owned — current free invoice PDF allowance for the invoice editor.
+// @polsia:user-owned — invoice PDF plan status for the invoice editor.
+// Free invoice PDFs are unlimited, so non-Pro responses report `limit: null`.
 import 'server-only';
 
 import { NextResponse } from 'next/server';
@@ -17,13 +18,23 @@ import { getSessionUser } from '@/lib/require-auth';
 
 export const dynamic = 'force-dynamic';
 
+function freeUsage(usage: { used: number; periodKey: string }) {
+  return invoiceUsageResponseSchema.parse({
+    activePro: false,
+    limit: null,
+    used: usage.used,
+    remaining: null,
+    periodKey: usage.periodKey,
+  });
+}
+
 export async function GET() {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json(
       invoiceUsageResponseSchema.parse({
         activePro: false,
-        limit: 3,
+        limit: null,
         used: 0,
         remaining: null,
         periodKey: null,
@@ -47,7 +58,7 @@ export async function GET() {
       identityKey: invoiceUsageIdentityForUser(user.id),
       userId: user.id,
     });
-    return NextResponse.json(invoiceUsageResponseSchema.parse({ activePro: false, ...usage }));
+    return NextResponse.json(freeUsage(usage));
   } catch {
     return NextResponse.json({ error: 'Unable to load invoice usage right now.' }, { status: 503 });
   }
@@ -84,13 +95,13 @@ export async function POST(request: Request) {
         identityKey: invoiceUsageIdentityForUser(user.id),
         userId: user.id,
       });
-      return NextResponse.json(invoiceUsageResponseSchema.parse({ activePro: false, ...usage }));
+      return NextResponse.json(freeUsage(usage));
     }
 
     const usage = await getInvoicePdfUsage({
       identityKey: invoiceUsageIdentityForEmail(normalizeInvoiceUsageEmail(parsed.data.email)),
     });
-    return NextResponse.json(invoiceUsageResponseSchema.parse({ activePro: false, ...usage }));
+    return NextResponse.json(freeUsage(usage));
   } catch {
     return NextResponse.json({ error: 'Unable to load invoice usage right now.' }, { status: 503 });
   }

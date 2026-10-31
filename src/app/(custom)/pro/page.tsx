@@ -2,7 +2,7 @@
 
 import type { Metadata } from 'next';
 import { ProCheckout } from '@/components/custom/pro-checkout';
-import { isHolidayDealAvailable, isProPlanKey, type ProPlanKey } from '@/lib/business/pro';
+import { isProPlanKey, type ProPlanKey } from '@/lib/business/pro';
 import { seoMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = seoMetadata({
   title: 'PaidQuick Pro',
   description:
-    'Use PaidQuick Pro for estimates, optional deposits, and hosted invoices with your own Venmo, Cash App, PayPal, or Zelle payment links.',
+    'PaidQuick Pro is $5/month, or $39/year paid once (save 35%). Estimates, deposits, and hosted invoices with your own Venmo, Cash App, PayPal, or Zelle links. 7-day free trial, no card needed.',
   path: '/pro',
 });
 
@@ -32,8 +32,10 @@ export default async function ProPage({ searchParams }: ProPageProps) {
       <ProCheckout
         initialPlan={plan}
         cancelled={params?.checkout === 'cancelled'}
-        holidayDealAvailable={isHolidayDealAvailable()}
-        continueHolidayAnnual={params?.continuation === 'holiday'}
+        // `holiday` is kept so links in reminder emails sent before the rename still work.
+        continueHolidayAnnual={
+          params?.continuation === 'renew' || params?.continuation === 'holiday'
+        }
       />
     </main>
   );

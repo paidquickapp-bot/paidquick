@@ -15,9 +15,10 @@ import {
 } from '@/lib/business/document-language';
 import {
   formatProDate,
-  HOLIDAY_DEAL_COPY,
-  isHolidayDealAvailable,
   PRO_CANONICAL_ORIGIN,
+  PRO_MONTHLY_PRICE_USD,
+  PRO_YEARLY_PRICE_USD,
+  PRO_YEARLY_SAVINGS_PERCENT,
 } from '@/lib/business/pro';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
 
@@ -177,9 +178,7 @@ export function proTrialTwoDaysLeftEmail(input: { endsAt: Date }): EmailContent 
     heading: 'Two days left in your PaidQuick Pro trial',
     body: [
       `Your 7-day free trial ends ${endDate}. Pro features stay active for two more days. No card was needed to start.`,
-      isHolidayDealAvailable()
-        ? HOLIDAY_DEAL_COPY
-        : 'After 7 days, Pro pauses unless you choose $9/month or $90/year. Your account data stays saved and Free features continue.',
+      `After 7 days, Pro pauses unless you choose a plan: $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%, no auto-renew). Your account data stays saved and Free features keep working.`,
       'PaidQuick never processes or holds payments from your clients. Invoice payment options connect to your own Venmo, Cash App, PayPal, or Zelle account.',
     ],
     cta: { label: 'Review Pro plans', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
@@ -222,9 +221,7 @@ export function proTrialEndedEmail(): EmailContent {
     heading: 'Your PaidQuick Pro trial has ended',
     body: [
       'Your 7-day free trial has ended. No card was needed to start, and Pro features are paused until you choose a plan.',
-      isHolidayDealAvailable()
-        ? HOLIDAY_DEAL_COPY
-        : 'Your account data is retained, and Free features continue working. Choose $9/month or $90/year whenever you want to resume Pro. The $90/year plan gives you two months free compared with monthly billing.',
+      `Your account data is saved, and Free features keep working. Pick up Pro anytime for $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once — save ${PRO_YEARLY_SAVINGS_PERCENT}% vs monthly, no auto-renew.`,
       'PaidQuick never processes or holds payments from your clients. Invoice payment options connect to your own Venmo, Cash App, PayPal, or Zelle account.',
     ],
     cta: { label: 'Choose a Pro plan', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
@@ -235,15 +232,15 @@ export function proTrialEndedEmail(): EmailContent {
 export function proHolidayAnnualRenewalEmail(input: { renewalAt: Date }): EmailContent {
   const renewalDate = formatProDate(input.renewalAt) ?? 'in 7 days';
   const { html, text } = renderEmail({
-    heading: 'Your PaidQuick Pro one-time year ends in 7 days',
+    heading: 'Your PaidQuick Pro year ends in 7 days',
     body: [
-      `Your Holiday Deal one-time Pro year ends on ${renewalDate}. It does not renew automatically.`,
-      'If you choose to continue after that date, the regular Pro subscription is $90/year.',
-      'Review or choose a plan in the PaidQuick billing portal.',
+      `Your PaidQuick Pro year ends on ${renewalDate}. It does not renew automatically.`,
+      `To keep Pro, buy another year for $${PRO_YEARLY_PRICE_USD} (paid once, no auto-renew) or switch to $${PRO_MONTHLY_PRICE_USD}/month.`,
+      'Your account data stays saved either way.',
     ],
-    cta: { label: 'Manage your subscription', url: `${PRO_CANONICAL_ORIGIN}/pro` },
+    cta: { label: 'See Pro plans', url: `${PRO_CANONICAL_ORIGIN}/pro` },
   });
-  return { subject: 'PaidQuick Pro one-time year ends in 7 days', html, text };
+  return { subject: 'PaidQuick Pro year ends in 7 days', html, text };
 }
 
 export function proHolidayAnnualAccessReminderEmail(input: {
@@ -255,14 +252,20 @@ export function proHolidayAnnualAccessReminderEmail(input: {
   const { html, text } = renderEmail({
     heading: `Your PaidQuick Pro access ends in ${daysLabel}`,
     body: [
-      `Your Holiday annual Pro access ends on ${endDate}.`,
-      'Choose the regular $90/year plan if you want Pro to continue after that date.',
-      'This reminder does not charge you. The Holiday annual purchase does not renew automatically.',
+      `Your prepaid PaidQuick Pro year ends on ${endDate}.`,
+      `To keep Pro, buy another year for $${PRO_YEARLY_PRICE_USD} (paid once, no auto-renew) or switch to $${PRO_MONTHLY_PRICE_USD}/month. A new year starts when your current one ends, so you won't lose any days.`,
+      'This reminder does not charge you. Your prepaid year does not renew automatically.',
     ],
     cta: {
-      label: 'Continue with $90/year',
-      url: `${PRO_CANONICAL_ORIGIN}/pro?plan=annual&continuation=holiday`,
+      label: `Renew for another year — $${PRO_YEARLY_PRICE_USD}`,
+      url: `${PRO_CANONICAL_ORIGIN}/pro?plan=annual&continuation=renew`,
     },
+    extraCtas: [
+      {
+        label: `Switch to $${PRO_MONTHLY_PRICE_USD}/month`,
+        url: `${PRO_CANONICAL_ORIGIN}/pro?plan=monthly&continuation=renew`,
+      },
+    ],
   });
   return {
     subject: `Your PaidQuick Pro access ends in ${daysLabel}`,

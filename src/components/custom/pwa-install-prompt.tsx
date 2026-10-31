@@ -4,11 +4,14 @@
 
 import { Download, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useSession } from '@/lib/auth-client';
 import {
+  isInstallPromptEligible,
   isPromptDismissed,
   isStandaloneMode,
   PWA_DISMISSAL_COOLDOWN_MS,
   PWA_DISMISSAL_STORAGE_KEY,
+  readPwaInstallEligible,
   shouldSuppressInstallPrompt,
   supportsIosAddToHomeScreen,
 } from '@/lib/business/pwa';
@@ -39,11 +42,19 @@ function saveDismissedAt() {
 }
 
 export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
+  const { data: session } = useSession();
   const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null);
+  // Read on mount and on navigation only, so a download never stacks this prompt
+  // on top of the post-download signup prompt on the same page.
+  const [hasDownloadedInvoice, setHasDownloadedInvoice] = useState(false);
   const [isStandalone, setIsStandalone] = useState(true);
   const [isDismissed, setIsDismissed] = useState(true);
   const [iosGuide, setIosGuide] = useState(false);
   const [canInstall, setCanInstall] = useState(false);
+
+  useEffect(() => {
+    if (pathname !== null) setHasDownloadedInvoice(readPwaInstallEligible());
+  }, [pathname]);
 
   useEffect(() => {
     const standalone = isStandaloneMode(
@@ -103,6 +114,7 @@ export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
   };
 
   if (
+    !isInstallPromptEligible({ signedIn: Boolean(session?.user), hasDownloadedInvoice }) ||
     isStandalone ||
     isDismissed ||
     shouldSuppressInstallPrompt(pathname) ||

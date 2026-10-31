@@ -3,7 +3,7 @@
 import { z } from 'zod';
 
 export const FREE_INVOICE_LIMIT_MESSAGE =
-  "You've used your 3 free invoice PDFs this month. Start your 7-day Pro trial for unlimited invoices.";
+  'Start your 7-day Pro trial for your logo, all templates, estimates and reminders.';
 
 export const invoiceUsageResponseSchema = z.object({
   activePro: z.boolean(),

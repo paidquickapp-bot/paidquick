@@ -5,7 +5,7 @@ import Link from 'next/link';
 import styles from '@/components/custom/auth-pages.module.css';
 import { SignInForm } from '@/components/custom/sign-in-form';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
-import { isHolidayDealAvailable, isProPlanKey } from '@/lib/business/pro';
+import { isProPlanKey } from '@/lib/business/pro';
 import { seoMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = seoMetadata({
@@ -17,7 +17,6 @@ export const metadata: Metadata = seoMetadata({
 
 interface LoginPageProps {
   searchParams?: Promise<{
-    offer?: string | string[] | undefined;
     plan?: string | string[] | undefined;
     reset?: string | string[] | undefined;
   }>;
@@ -27,8 +26,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const resetSucceeded = params?.reset === 'success';
   const plan = typeof params?.plan === 'string' && isProPlanKey(params.plan) ? params.plan : null;
-  const holidayAnnualOffer =
-    plan === 'annual' && params?.offer === 'holiday-2026' && isHolidayDealAvailable();
 
   return (
     <div className={styles.page}>
@@ -84,17 +81,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <SignInForm />
             <p className={styles.accountSwitch}>
               Don&apos;t have an account?{' '}
-              <Link
-                href={
-                  holidayAnnualOffer
-                    ? '/signup?plan=annual&offer=holiday-2026'
-                    : plan
-                      ? `/signup?plan=${plan}`
-                      : '/signup'
-                }
-              >
-                Create one
-              </Link>
+              <Link href={plan ? `/signup?plan=${plan}` : '/signup'}>Create one</Link>
             </p>
           </CardContent>
         </Card>

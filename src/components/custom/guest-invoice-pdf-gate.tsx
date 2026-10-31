@@ -1,8 +1,9 @@
-// @polsia:user-owned — email-link confirmation gate for anonymous invoice PDFs.
+// @polsia:user-owned — optional "Email me a copy" flow for anonymous invoice PDFs.
+// The free PDF downloads instantly without this; emailing a copy keeps its
+// email-verification step as an anti-abuse guard.
 'use client';
 
 import { Mail, RefreshCw, Send } from 'lucide-react';
-import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,7 +22,6 @@ import {
   guestInvoiceChallengeResponseSchema,
   guestInvoiceEmailSchema,
 } from '@/lib/contracts/guest-invoice';
-import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import type { DocumentSpec } from '@/lib/pdf/schema';
 import styles from './guest-invoice-pdf-gate.module.css';
 
@@ -31,7 +31,7 @@ type RequestIdentity = { fingerprint: string; token: string };
 interface GuestInvoicePdfGateProps {
   documentSpec: DocumentSpec;
   fileName: string;
-  onRecipientEmail: (email: string) => void;
+  onRecipientEmail?: (email: string) => void;
   onValidate: () => boolean;
 }
 
@@ -174,13 +174,10 @@ export function GuestInvoicePdfGate({
 
   return (
     <>
-      <Button type="button" variant="default" size="lg" className="w-full" onClick={openGate}>
+      <Button type="button" variant="ghost" size="sm" className={styles.trigger} onClick={openGate}>
         <Mail aria-hidden="true" />
-        Email me this PDF - free
+        Email me a copy (optional)
       </Button>
-      <p className={styles.help}>
-        Free: 3 invoice PDFs per month. Need more? Try PaidQuick Pro free for 7 days.
-      </p>
       <Dialog
         open={open}
         onOpenChange={(nextOpen) => {
@@ -191,10 +188,10 @@ export function GuestInvoicePdfGate({
         <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {phase === 'awaiting' ? 'Check your email to finish' : 'Email your free invoice'}
+              {phase === 'awaiting' ? 'Check your email to finish' : 'Email me a copy'}
             </DialogTitle>
             <DialogDescription id="guest-invoice-email-help">
-              We email the PDF so you have a copy. No account needed.
+              Optional. Your PDF download never depends on this. No account needed.
             </DialogDescription>
           </DialogHeader>
 
@@ -215,7 +212,7 @@ export function GuestInvoicePdfGate({
                 onChange={(event) => {
                   setEmail(event.target.value);
                   setError(null);
-                  onRecipientEmail(event.target.value);
+                  onRecipientEmail?.(event.target.value);
                 }}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? 'guest-invoice-error' : 'guest-invoice-email-help'}
@@ -234,22 +231,14 @@ export function GuestInvoicePdfGate({
                   />
                   <span>
                     Yes, send me occasional PaidQuick tips and product/upgrade updates. This is
-                    optional and separate from email verification and PDF delivery; the free PDF
-                    allowance does not depend on this choice.
+                    optional and separate from emailing this copy.
                   </span>
                 </label>
               </fieldset>
               {error ? (
-                <>
-                  <p id="guest-invoice-error" className={styles.error} role="alert">
-                    {error}
-                  </p>
-                  {error === FREE_INVOICE_LIMIT_MESSAGE ? (
-                    <Button asChild type="button" size="sm">
-                      <Link href="/signup?plan=monthly">Start 7-day Pro trial</Link>
-                    </Button>
-                  ) : null}
-                </>
+                <p id="guest-invoice-error" className={styles.error} role="alert">
+                  {error}
+                </p>
               ) : null}
               <Button type="submit" disabled={busy}>
                 {busy ? (
@@ -269,20 +258,13 @@ export function GuestInvoicePdfGate({
                 <span>Check {emailMasked} for your confirmation link.</span>
               </output>
               <p className={styles.help}>
-                The verified PDF will be emailed to <strong>{email}</strong>.
+                After you confirm, we&apos;ll email the PDF to <strong>{email}</strong>.
               </p>
               <p className={styles.help}>
                 Don’t see it within a minute? Check your Spam or Promotions folder and mark it Not
                 spam.
               </p>
-              <p className={styles.help}>
-                Your invoice is ready to email. Verify your email address and we'll send your free
-                invoice PDF automatically.
-              </p>
-              <p className={styles.help}>
-                The link expires after 24 hours and works once. Before it is used, this browser
-                cannot access the invoice PDF.
-              </p>
+              <p className={styles.help}>The link expires after 24 hours and works once.</p>
               {notice ? (
                 <output className={styles.notice} aria-live="polite">
                   {notice}
@@ -299,16 +281,9 @@ export function GuestInvoicePdfGate({
                 </p>
               ) : null}
               {error ? (
-                <>
-                  <p className={styles.error} role="alert" aria-live="assertive">
-                    {error}
-                  </p>
-                  {error === FREE_INVOICE_LIMIT_MESSAGE ? (
-                    <Button asChild type="button" size="sm">
-                      <Link href="/signup?plan=monthly">Start 7-day Pro trial</Link>
-                    </Button>
-                  ) : null}
-                </>
+                <p className={styles.error} role="alert" aria-live="assertive">
+                  {error}
+                </p>
               ) : null}
               <Button
                 type="button"

@@ -11,7 +11,6 @@ import { signUp } from '@/lib/auth-client';
 import { captureCampaignAttribution } from '@/lib/business/campaign-attribution';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
 import { isProPlanKey } from '@/lib/business/pro';
-import { startProCheckout } from '@/lib/business/pro-checkout';
 import { trackSignupEvent } from '@/lib/business/product-events-client';
 import { trackTikTokEvent } from '@/lib/business/tiktok-pixel';
 import {
@@ -44,9 +43,6 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
     const repeatTrialWasAcknowledged = repeatTrialMessage !== null;
     const requestedPlan = new URLSearchParams(window.location.search).get('plan');
     const plan = isProPlanKey(requestedPlan) ? requestedPlan : null;
-    const holidayAnnualOffer =
-      plan === 'annual' &&
-      new URLSearchParams(window.location.search).get('offer') === 'holiday-2026';
     const signals = trialSignalValuesSchema.parse({ businessName, phone, paymentHandle });
 
     if (isTrialSignup) {
@@ -117,15 +113,6 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
           return;
         }
         if (trial.status === 'trialing' || trial.status === 'paid') {
-          if (holidayAnnualOffer) {
-            try {
-              const checkout = await startProCheckout('annual', true);
-              window.location.assign(checkout.kind === 'checkout' ? checkout.url : '/dashboard');
-            } catch {
-              window.location.assign('/pro?plan=annual');
-            }
-            return;
-          }
           window.location.assign('/dashboard');
           return;
         }

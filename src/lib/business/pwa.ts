@@ -1,7 +1,37 @@
 // @polsia:user-owned
 
 export const PWA_DISMISSAL_STORAGE_KEY = 'paidquick-pwa-install-dismissed-at';
-export const PWA_DISMISSAL_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+export const PWA_DISMISSAL_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
+/** Set after a visitor downloads an invoice PDF; the install prompt never shows on a first visit. */
+export const PWA_ELIGIBLE_STORAGE_KEY = 'paidquick-pwa-install-eligible';
+
+/**
+ * The install prompt is only offered to engaged visitors: signed-in users, or
+ * visitors who have downloaded at least one invoice in this browser.
+ */
+export function isInstallPromptEligible(input: {
+  signedIn: boolean;
+  hasDownloadedInvoice: boolean;
+}): boolean {
+  return input.signedIn || input.hasDownloadedInvoice;
+}
+
+export function readPwaInstallEligible(): boolean {
+  try {
+    return window.localStorage.getItem(PWA_ELIGIBLE_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/** Record that this browser downloaded an invoice, so a later visit may offer installation. */
+export function markPwaInstallEligible(): void {
+  try {
+    window.localStorage.setItem(PWA_ELIGIBLE_STORAGE_KEY, 'true');
+  } catch {
+    // Unavailable storage just means the install prompt stays hidden.
+  }
+}
 
 export function isStandaloneMode(displayModeStandalone: boolean, navigatorStandalone: boolean) {
   return displayModeStandalone || navigatorStandalone;

@@ -1,7 +1,7 @@
 // @polsia:user-owned — static public terms of service draft.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getPublicProPricingSummary, isHolidayDealAvailable } from '@/lib/business/pro';
+import { getPublicProPricingSummary } from '@/lib/business/pro';
 import { seoMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = seoMetadata({
@@ -16,7 +16,7 @@ const sections = [
   ['acceptance', '1. Acceptance and eligibility'],
   ['tools', '2. Free tools and your content'],
   ['pro', '3. PaidQuick Pro'],
-  ['holiday-deal', 'Holiday Deal'],
+  ['pro-plans', 'Pro plans'],
   ['billing', '4. Billing and hosted checkout'],
   ['use', '5. Acceptable use'],
   ['ownership', '6. Ownership'],
@@ -30,7 +30,6 @@ const sections = [
 ] as const;
 
 export default function TermsPage() {
-  const holidayDealAvailable = isHolidayDealAvailable();
   const pricingSummary = getPublicProPricingSummary();
 
   return (
@@ -118,18 +117,17 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section id="holiday-deal" className="scroll-mt-24">
-            <h2 className="font-display text-2xl text-foreground">Holiday Deal</h2>
+          <section id="pro-plans" className="scroll-mt-24">
+            <h2 className="font-display text-2xl text-foreground">Pro plans</h2>
             <p className="mt-4">
-              The $5/month price stays locked while your subscription remains active. The $39
-              one-time purchase provides 12 months of Pro starting after any trial and does not
-              auto-renew. Renew at $90/year only if you choose. No auto-renewal. Regular prices are
-              $9/month or $90/year.
+              Monthly: $5/month, billed each month until you cancel through the billing portal.
             </p>
             <p className="mt-4">
-              The offer ends Dec 31, 2026 at 11:59 PM ET. The existing 7-day free trial remains
-              available with no card needed.
+              Yearly: $39 paid once for 12 months of Pro, starting after any active trial (or after
+              your current prepaid year ends). It does not auto-renew. You can buy another year
+              within 30 days of your year ending, or any time after it ends, or switch to monthly.
             </p>
+            <p className="mt-4">The 7-day free trial is available with no card needed.</p>
           </section>
 
           <section id="billing" className="scroll-mt-24">
@@ -137,12 +135,12 @@ export default function TermsPage() {
               4. Billing and hosted checkout
             </h2>
             <p className="mt-4">
-              {holidayDealAvailable
-                ? 'During the Holiday Deal, the available choices are the $5/month subscription or the $39 one-time purchase described above. Regular subscription prices are $9/month or $90/year. Review the selected price and payment type in hosted checkout before authorizing it. '
-                : 'To continue with a paid Pro plan, choose $9/month or $90/year and authorize that subscription through the hosted checkout. '}
-              The selected subscription recurs at its stated interval until canceled through the
-              billing portal. Payment details, receipts, taxes, refunds, and other subscription
-              terms may also be governed by the checkout provider’s terms and policies.
+              To continue with a paid Pro plan, choose the $5/month subscription or the $39 one-time
+              yearly purchase described above, and review the price and payment type in hosted
+              checkout before authorizing it. The monthly subscription recurs each month until
+              canceled through the billing portal; the yearly purchase is a single charge. Payment
+              details, receipts, taxes, refunds, and other subscription terms may also be governed
+              by the checkout provider’s terms and policies.
             </p>
             <p className="mt-4">
               PaidQuick never processes or holds payments from your clients. Invoice payment options

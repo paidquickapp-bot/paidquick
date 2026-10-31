@@ -6,7 +6,7 @@ vi.mock('@/lib/api-client', () => ({ apiFetch }));
 
 import { startProTrialOrCheckout } from '@/lib/business/pro-checkout';
 
-describe('PaidQuick Holiday checkout request flow', () => {
+describe('PaidQuick Pro checkout request flow', () => {
   beforeEach(() => {
     apiFetch.mockReset();
   });
@@ -14,16 +14,16 @@ describe('PaidQuick Holiday checkout request flow', () => {
   it('uses the first status result and opens the selected annual checkout without another status request', async () => {
     apiFetch
       .mockResolvedValueOnce({ active: true, plan: 'trial', trialEligible: false })
-      .mockResolvedValueOnce({ url: 'https://checkout.example.test/holiday-annual' });
+      .mockResolvedValueOnce({ url: 'https://checkout.example.test/yearly-prepaid' });
 
-    await expect(startProTrialOrCheckout('annual', true)).resolves.toEqual({
+    await expect(startProTrialOrCheckout('annual')).resolves.toEqual({
       kind: 'checkout',
-      url: 'https://checkout.example.test/holiday-annual',
+      url: 'https://checkout.example.test/yearly-prepaid',
     });
     expect(apiFetch).toHaveBeenCalledTimes(2);
     expect(apiFetch).toHaveBeenNthCalledWith(2, '/api/pro/checkout', {
       method: 'POST',
-      body: JSON.stringify({ plan: 'annual', holidayDeal: true, continueHolidayAnnual: false }),
+      body: JSON.stringify({ plan: 'annual', continueHolidayAnnual: false }),
       schema: expect.anything(),
     });
   });
@@ -33,11 +33,11 @@ describe('PaidQuick Holiday checkout request flow', () => {
       .mockResolvedValueOnce({ active: false, trialEligible: true })
       .mockResolvedValueOnce({ status: 'trialing', active: true })
       .mockResolvedValueOnce({ active: true, plan: 'trial', trialEligible: false })
-      .mockResolvedValueOnce({ url: 'https://checkout.example.test/holiday-annual' });
+      .mockResolvedValueOnce({ url: 'https://checkout.example.test/yearly-prepaid' });
 
-    await expect(startProTrialOrCheckout('annual', true)).resolves.toEqual({
+    await expect(startProTrialOrCheckout('annual')).resolves.toEqual({
       kind: 'checkout',
-      url: 'https://checkout.example.test/holiday-annual',
+      url: 'https://checkout.example.test/yearly-prepaid',
     });
     expect(apiFetch).toHaveBeenCalledTimes(4);
     expect(apiFetch).toHaveBeenNthCalledWith(2, '/api/pro/trial/start', {
@@ -46,7 +46,7 @@ describe('PaidQuick Holiday checkout request flow', () => {
     });
     expect(apiFetch).toHaveBeenNthCalledWith(4, '/api/pro/checkout', {
       method: 'POST',
-      body: JSON.stringify({ plan: 'annual', holidayDeal: true, continueHolidayAnnual: false }),
+      body: JSON.stringify({ plan: 'annual', continueHolidayAnnual: false }),
       schema: expect.anything(),
     });
   });

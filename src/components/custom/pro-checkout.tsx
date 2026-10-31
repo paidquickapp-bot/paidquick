@@ -11,14 +11,18 @@ import { ProHostedInvoiceMockup } from '@/components/custom/pro-hosted-invoice-m
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api-client';
 import {
+  canBuyAnotherProYear,
   formatProDate,
   getProStatusDisclosure,
-  HOLIDAY_ANNUAL_BUTTON_LABEL,
-  HOLIDAY_ANNUAL_COPY,
-  HOLIDAY_DEAL_COPY,
+  PRO_DAY_MS,
+  PRO_MONTHLY_PRICE_USD,
   PRO_PLANS,
+  PRO_TRIAL_CTA_LABEL,
   PRO_TRIAL_LIMITS_DISCLOSURE,
   PRO_TRIAL_TERMS,
+  PRO_YEARLY_PRICE_USD,
+  PRO_YEARLY_RENEWAL_WINDOW_DAYS,
+  PRO_YEARLY_SAVINGS_PERCENT,
   type ProPlanKey,
 } from '@/lib/business/pro';
 import { startProTrialOrCheckout } from '@/lib/business/pro-checkout';
@@ -59,9 +63,9 @@ const verifiedFeatures = [
 ] as const;
 
 const comparisonRows = [
-  ['Free invoice PDFs', '3 per month', 'Unlimited'],
-  ['Invoice generator and PDF delivery', 'Emailed after email verification', 'yes'],
-  ['3 invoice templates', 'yes', 'yes'],
+  ['Free invoice PDFs', 'Unlimited, instant download', 'Unlimited'],
+  ['Invoice templates', 'Classic only', 'All 3'],
+  ['Your logo, no PaidQuick footer', 'Pro only', 'Pro only'],
   ['Budget planner', 'yes', 'yes'],
   ['Pay Now buttons (Venmo, Cash App, PayPal, and Zelle)', 'Pro only', 'Pro only'],
   ['Hosted invoice links and emails', 'Pro only', 'Pro only'],
@@ -86,18 +90,20 @@ const comparisonRows = [
 const safetyCopy =
   'PaidQuick never processes or holds payments. Clients pay through your own Venmo, Cash App, PayPal, or Zelle account, and each provider handles its own fees and terms.';
 
+const renewYearLabel = `Buy another year — $${PRO_YEARLY_PRICE_USD}`;
+const switchMonthlyLabel = `Switch to $${PRO_MONTHLY_PRICE_USD}/month`;
+
 interface ProCheckoutProps {
   initialPlan: ProPlanKey;
   cancelled?: boolean;
-  holidayDealAvailable?: boolean;
   planChoiceOnly?: boolean;
+  /** Set from `?continuation=renew` links (prepaid-year reminder emails and the dashboard). */
   continueHolidayAnnual?: boolean;
 }
 
 export function ProCheckout({
   initialPlan,
   cancelled = false,
-  holidayDealAvailable = false,
   planChoiceOnly = false,
   continueHolidayAnnual = false,
 }: ProCheckoutProps) {
@@ -120,15 +126,11 @@ export function ProCheckout({
     if (session?.user) void loadStatus();
   }, [loadStatus, session?.user]);
 
-  async function startTrialOrChoosePlan(
-    plan: ProPlanKey,
-    holidayDeal = false,
-    continueOneTimeAnnual = false,
-  ) {
+  async function startTrialOrChoosePlan(plan: ProPlanKey, continuePrepaidYear = false) {
     setCheckoutPending(true);
     setError(null);
     try {
-      const result = await startProTrialOrCheckout(plan, holidayDeal, continueOneTimeAnnual);
+      const result = await startProTrialOrCheckout(plan, continuePrepaidYear);
       if (result.kind === 'flagged') {
         setError(
           access?.trialMessage ??
@@ -146,13 +148,25 @@ export function ProCheckout({
 
   const active = access?.active === true;
   const activeTrial = active && access?.plan === 'trial';
-  const hasHolidayAnnualPurchase =
-    access?.plan === 'holiday_annual' || access?.proAccessEndsAt !== undefined;
-  const activeHolidayAnnual = active && hasHolidayAnnualPurchase;
-  const holidayAnnualOfferAvailable = holidayDealAvailable && !hasHolidayAnnualPurchase;
-  const paying = active && !activeTrial && !activeHolidayAnnual;
+  const hasPrepaidYear =
+    access?.plan === 'holiday_annual' ||
+    (access?.proAccessEndsAt !== undefined && access?.proAccessEndsAt !== null);
+  // A subscriber who once bought a year still gets proAccessEndsAt, so status decides here.
+  const activePrepaidYear =
+    active && (access?.status === 'one_time' || (activeTrial && hasPrepaidYear));
+  const prepaidYearEndsAt = access?.proAccessEndsAt ? new Date(access.proAccessEndsAt) : null;
+  const canRenewYear =
+    !prepaidYearEndsAt ||
+    Number.isNaN(prepaidYearEndsAt.getTime()) ||
+    canBuyAnotherProYear(prepaidYearEndsAt);
+  const renewalOpensOn = prepaidYearEndsAt
+    ? formatProDate(
+        new Date(prepaidYearEndsAt.getTime() - PRO_YEARLY_RENEWAL_WINDOW_DAYS * PRO_DAY_MS),
+      )
+    : null;
+  const paying = active && !activeTrial && !activePrepaidYear;
   const trialEnded = access?.trialEligible === false && !active;
-  function trialAction(plan: ProPlanKey, className?: string, holidayDeal = false) {
+  function trialAction(plan: ProPlanKey, className?: string) {
     if (paying) {
       return (
         <Button asChild size="lg" className={className}>
@@ -177,38 +191,33 @@ export function ProCheckout({
 
     if (!session?.user) {
       if (continueHolidayAnnual) {
+        const callbackURL = encodeURIComponent(`/pro?plan=${plan}&continuation=renew`);
         return (
           <Button asChild size="lg" className={className}>
-            <Link href="/login?callbackURL=%2Fpro%3Fplan%3Dannual%26continuation%3Dholiday">
-              Continue with $90/year
+            <Link href={`/login?callbackURL=${callbackURL}`}>
+              {plan === 'annual' ? renewYearLabel : switchMonthlyLabel}
             </Link>
           </Button>
         );
       }
       return (
         <Button asChild size="lg" className={className}>
-          <Link
-            data-paidquick-funnel="free-trial-cta"
-            href={`/signup?plan=${plan}${holidayDeal ? '&offer=holiday-2026' : ''}`}
-          >
-            {holidayDeal && plan === 'annual'
-              ? HOLIDAY_ANNUAL_BUTTON_LABEL
-              : 'Start my 7-day free trial, no card needed'}
+          <Link data-paidquick-funnel="free-trial-cta" href={`/signup?plan=${plan}`}>
+            {PRO_TRIAL_CTA_LABEL}
           </Link>
         </Button>
       );
     }
 
-    if (activeHolidayAnnual && plan !== 'annual') {
+    if (hasPrepaidYear && plan === 'annual' && !canRenewYear) {
       return (
-        <Button asChild size="lg" variant="outline" className={className}>
-          <Link href="/dashboard">Open Pro workspace</Link>
+        <Button type="button" size="lg" variant="outline" className={className} disabled>
+          {renewalOpensOn ? `Next year available from ${renewalOpensOn}` : 'Your year is active'}
         </Button>
       );
     }
 
-    const continueOneTimeAnnual =
-      plan === 'annual' && !holidayDeal && (hasHolidayAnnualPurchase || continueHolidayAnnual);
+    const continuePrepaidYear = hasPrepaidYear || continueHolidayAnnual;
 
     return (
       <Button
@@ -216,18 +225,16 @@ export function ProCheckout({
         size="lg"
         className={className}
         data-paidquick-funnel={activeTrial || trialEnded ? 'pro-plan-checkout' : 'free-trial-cta'}
-        onClick={() => void startTrialOrChoosePlan(plan, holidayDeal, continueOneTimeAnnual)}
+        onClick={() => void startTrialOrChoosePlan(plan, continuePrepaidYear)}
         disabled={checkoutPending}
       >
         {checkoutPending
           ? 'Opening secure checkout…'
-          : holidayDeal
+          : continuePrepaidYear
             ? plan === 'annual'
-              ? HOLIDAY_ANNUAL_BUTTON_LABEL
-              : 'Choose Holiday Deal · $5/month'
-            : continueOneTimeAnnual
-              ? 'Continue with $90/year'
-              : `Choose ${PRO_PLANS[plan].priceLabel}`}
+              ? renewYearLabel
+              : switchMonthlyLabel
+            : `Choose ${PRO_PLANS[plan].priceLabel}`}
       </Button>
     );
   }
@@ -235,36 +242,16 @@ export function ProCheckout({
   function planChoices() {
     return (
       <div className={styles.planGrid}>
-        {holidayDealAvailable && !activeHolidayAnnual ? (
-          <>
-            <article className={`${styles.choiceCard} ${styles.holidayChoice}`}>
-              <p className={styles.choiceEyebrow}>Holiday Deal · monthly</p>
-              <h3>$5/month</h3>
-              <p>Locked for life while your subscription remains active.</p>
-              {trialAction('monthly', styles.choiceCta, true)}
-            </article>
-          </>
-        ) : null}
-        {holidayAnnualOfferAvailable ? (
-          <>
-            <article className={`${styles.choiceCard} ${styles.holidayChoice}`}>
-              <p className={styles.choiceEyebrow}>Holiday Deal · annual</p>
-              <h3>$39 one-time</h3>
-              <p>{HOLIDAY_ANNUAL_COPY}</p>
-              {trialAction('annual', styles.choiceCta, true)}
-            </article>
-          </>
-        ) : null}
         <article className={styles.choiceCard}>
-          <p className={styles.choiceEyebrow}>Regular · monthly</p>
-          <h3>$9/month</h3>
-          <p>Paid monthly. Cancel any time through the billing portal.</p>
+          <p className={styles.choiceEyebrow}>Monthly</p>
+          <h3>{PRO_PLANS.monthly.priceLabel}</h3>
+          <p>{PRO_PLANS.monthly.description}</p>
           {trialAction('monthly', styles.choiceCta)}
         </article>
         <article className={styles.choiceCard}>
-          <p className={styles.choiceEyebrow}>Regular · annual</p>
-          <h3>$90/year</h3>
-          <p>Two months free compared with regular monthly billing.</p>
+          <p className={styles.choiceEyebrow}>Yearly · save {PRO_YEARLY_SAVINGS_PERCENT}%</p>
+          <h3>{PRO_PLANS.annual.priceLabel}</h3>
+          <p>{`Paid once, no auto-renew. Save ${PRO_YEARLY_SAVINGS_PERCENT}% vs monthly ($${PRO_MONTHLY_PRICE_USD * 12} vs $${PRO_YEARLY_PRICE_USD}).`}</p>
           {trialAction('annual', styles.choiceCta)}
         </article>
       </div>
@@ -272,10 +259,14 @@ export function ProCheckout({
   }
 
   const trialBillingCopy = activeTrial
-    ? `Your original 7-day trial remains active through ${formatProDate(access?.trialEndsAt ?? access?.currentPeriodEnd) ?? 'its scheduled end date'}. Billing starts when that trial ends.`
-    : trialEnded
-      ? 'Your 7-day trial has ended, so billing starts when checkout completes.'
-      : 'If you are eligible for the 7-day trial, choosing a plan starts it now and billing begins after those original seven days. An active trial keeps its original end date.';
+    ? `Your 7-day trial runs through ${formatProDate(access?.trialEndsAt ?? access?.currentPeriodEnd) ?? 'its scheduled end date'}. Monthly billing, or your prepaid year, starts when the trial ends.`
+    : activePrepaidYear
+      ? canRenewYear
+        ? 'Your year is ending soon. Buy another year and it starts when this one ends, so you lose no days. Or switch to monthly, billed from that date.'
+        : `You can buy your next year from ${renewalOpensOn ?? '30 days before your year ends'}. Switching to monthly starts billing when your year ends.`
+      : trialEnded
+        ? 'Your 7-day trial has ended, so billing starts when checkout completes.'
+        : 'If you are eligible, choosing a plan starts your 7-day trial now. Monthly billing, or your prepaid year, starts when the trial ends.';
 
   if (planChoiceOnly) {
     return (
@@ -284,11 +275,6 @@ export function ProCheckout({
           <p className={styles.eyebrow}>PaidQuick Pro</p>
           <h1>Choose your plan</h1>
           <p>{trialBillingCopy}</p>
-          {holidayDealAvailable && !activeHolidayAnnual ? (
-            <p className={styles.offerDeadline}>
-              Holiday Deal choices are available through Dec 31, 2026 at 11:59 PM ET.
-            </p>
-          ) : null}
         </header>
         {cancelled ? (
           <output className={styles.notice}>
@@ -351,20 +337,15 @@ export function ProCheckout({
           <p className={styles.trialNote}>
             {paying
               ? getProStatusDisclosure(access?.status, access?.currentPeriodEnd)
-              : activeTrial
-                ? trialBillingCopy
-                : trialEnded
-                  ? 'Your 7-day free trial has ended. No card was needed to start. Pro features are paused; your account data is retained and Free features continue. Choose a plan below to resume Pro.'
-                  : holidayDealAvailable && !activeHolidayAnnual
-                    ? 'Start with a 7-day free trial, no card needed. After the trial, choose the available Holiday Deal or regular Pro pricing.'
+              : activePrepaidYear
+                ? getProStatusDisclosure('one_time', access?.proAccessEndsAt)
+                : activeTrial
+                  ? trialBillingCopy
+                  : trialEnded
+                    ? 'Your 7-day free trial has ended. No card was needed to start. Pro features are paused; your account data is saved and Free features keep working. Choose a plan below to resume Pro.'
                     : PRO_TRIAL_TERMS}
           </p>
           <p className={styles.trialNote}>{safetyCopy}</p>
-          {holidayAnnualOfferAvailable ? (
-            <p className="rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm leading-6 text-foreground">
-              {HOLIDAY_DEAL_COPY}
-            </p>
-          ) : null}
           <HowToLink guide="trial-setup" />
         </div>
 
@@ -479,21 +460,6 @@ export function ProCheckout({
             <>
               {activeTrial ? (
                 <output className={styles.trialNote}>{trialBillingCopy}</output>
-              ) : null}
-              {holidayAnnualOfferAvailable ? (
-                <section
-                  id="holiday-deal"
-                  className={styles.holidayDealPanel}
-                  aria-labelledby="holiday-deal-heading"
-                >
-                  <div>
-                    <p className={styles.cardKicker}>Available through Dec 31, 2026</p>
-                    <h3 id="holiday-deal-heading" className={styles.holidayDealTitle}>
-                      Holiday Deal
-                    </h3>
-                    <p className={styles.holidayDealCopy}>{HOLIDAY_DEAL_COPY}</p>
-                  </div>
-                </section>
               ) : null}
               {planChoices()}
               <p className={styles.cardFinePrint}>{trialBillingCopy}</p>

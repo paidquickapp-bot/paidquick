@@ -2,19 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   buildInvoiceDocument,
   calculateInvoiceTotals,
-  formatInvoiceMoney,
   effectiveInvoiceBusinessName,
+  formatInvoiceMoney,
   hasMeaningfulInvoiceDraft,
-  parseMoneyToCents,
   hasMeaningfulInvoiceOptions,
+  type InvoiceDraft,
   isValidLogoDataUrl,
   MAX_LOGO_BYTES,
   PAYMENT_INSTRUCTION_TEMPLATES,
   parseInvoiceDraft,
-  serializeInvoiceDraft,
+  parseMoneyToCents,
   resolvePaymentInstruction,
+  serializeInvoiceDraft,
   validateInvoice,
-  type InvoiceDraft,
 } from '@/lib/business/invoice';
 
 const draft: InvoiceDraft = {
@@ -39,12 +39,11 @@ describe('PaidQuick invoice calculations', () => {
   it('provides editable direct-to-recipient payment instruction templates', () => {
     const templates = Object.values(PAYMENT_INSTRUCTION_TEMPLATES);
 
-    expect(new Set(templates).size).toBe(3);
+    expect(new Set(templates).size).toBe(4);
     expect(PAYMENT_INSTRUCTION_TEMPLATES.venmo).toContain('@your-venmo-username');
     expect(PAYMENT_INSTRUCTION_TEMPLATES['cash-app']).toContain('$your-cashtag');
-    expect(PAYMENT_INSTRUCTION_TEMPLATES.zelle).toContain(
-      'your-email@example.com or phone number',
-    );
+    expect(PAYMENT_INSTRUCTION_TEMPLATES.zelle).toContain('your-email@example.com or phone number');
+    expect(PAYMENT_INSTRUCTION_TEMPLATES.paypal).toContain('paypal.me/your-name');
 
     for (const template of templates) {
       expect(template).toContain('Send payment directly to:');
@@ -116,18 +115,18 @@ describe('PaidQuick invoice calculations', () => {
   });
 
   it('rejects malformed, negative, and over-subtotal discounts', () => {
-    expect(validateInvoice(draft, { currency: 'USD', discount: '-1', logoDataUrl: null })).toHaveProperty(
-      'discount',
-    );
-    expect(validateInvoice(draft, { currency: 'USD', discount: '12.345', logoDataUrl: null })).toHaveProperty(
-      'discount',
-    );
-    expect(validateInvoice(draft, { currency: 'USD', discount: '300', logoDataUrl: null })).toHaveProperty(
-      'discount',
-    );
-    expect(validateInvoice(draft, { currency: 'USD', discount: '25', logoDataUrl: null })).not.toHaveProperty(
-      'discount',
-    );
+    expect(
+      validateInvoice(draft, { currency: 'USD', discount: '-1', logoDataUrl: null }),
+    ).toHaveProperty('discount');
+    expect(
+      validateInvoice(draft, { currency: 'USD', discount: '12.345', logoDataUrl: null }),
+    ).toHaveProperty('discount');
+    expect(
+      validateInvoice(draft, { currency: 'USD', discount: '300', logoDataUrl: null }),
+    ).toHaveProperty('discount');
+    expect(
+      validateInvoice(draft, { currency: 'USD', discount: '25', logoDataUrl: null }),
+    ).not.toHaveProperty('discount');
   });
 
   it('validates an empty list and invalid fields on every line', () => {
@@ -152,7 +151,10 @@ describe('PaidQuick invoice calculations', () => {
     const classic = buildInvoiceDocument(draft, 'classic');
     const modern = buildInvoiceDocument(draft, 'modern');
     const minimal = buildInvoiceDocument(draft, 'minimal');
-    expect(new Set([classic.documentSpec.title, modern.documentSpec.title, minimal.documentSpec.title]).size).toBe(3);
+    expect(
+      new Set([classic.documentSpec.title, modern.documentSpec.title, minimal.documentSpec.title])
+        .size,
+    ).toBe(3);
     expect(classic.fileName).toBe('paidquick-invoice-INV-1042.pdf');
     expect(modern.documentSpec.totalCents).toBe(28416);
 
@@ -277,7 +279,9 @@ describe('PaidQuick invoice calculations', () => {
     const document = buildInvoiceDocument(draft, 'modern');
     expect(document.accentColor).toBeNull();
     expect(document.documentSpec.logoDataUrl).toBeUndefined();
-    expect(document.documentSpec.footer).toBe('No account required. Made with PaidQuick');
+    expect(document.documentSpec.footer).toBe(
+      'No account required. Made with PaidQuick · paidquickapp.com',
+    );
   });
 
   it('validates the bounded PNG/JPEG logo payload', () => {
@@ -331,8 +335,12 @@ describe('PaidQuick invoice calculations', () => {
 
   it('rejects malformed, unsupported, and incompatible stored drafts', () => {
     expect(parseInvoiceDraft('{not-json')).toBeNull();
-    expect(parseInvoiceDraft(JSON.stringify({ version: 2, draft, template: 'classic' }))).toBeNull();
-    expect(parseInvoiceDraft(JSON.stringify({ version: 1, draft: {}, template: 'classic' }))).toBeNull();
+    expect(
+      parseInvoiceDraft(JSON.stringify({ version: 2, draft, template: 'classic' })),
+    ).toBeNull();
+    expect(
+      parseInvoiceDraft(JSON.stringify({ version: 1, draft: {}, template: 'classic' })),
+    ).toBeNull();
     expect(
       parseInvoiceDraft(
         JSON.stringify({

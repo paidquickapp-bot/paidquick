@@ -42,9 +42,8 @@ export default function InvoiceGuidePage() {
             {articleTitle}
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
-            Learn the essentials of a clear invoice. No account is needed to start with PaidQuick;
-            after email verification, your PDF is emailed to you. Free includes 3 invoice PDFs per
-            month.
+            Learn the essentials of a clear invoice. With PaidQuick you can make unlimited free
+            invoices and download the PDF instantly. No signup needed.
           </p>
           <Link
             href="/invoice"
@@ -240,16 +239,15 @@ export default function InvoiceGuidePage() {
                 <li>□ The due date and payment method are easy to find.</li>
               </ul>
               <p className="mt-6">
-                PaidQuick provides three invoice templates. No account is needed; after you verify
-                your email address, PaidQuick emails your invoice PDF. The Free plan includes 3
-                invoice PDFs per month. When your details are ready,{' '}
+                PaidQuick&apos;s free invoice maker needs no account or email, and free invoices are
+                unlimited with an instant PDF download. When your details are ready,{' '}
                 <Link
                   href="/invoice"
                   className="font-semibold text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   create your free invoice
                 </Link>{' '}
-                and choose the layout that fits your work.
+                and download your PDF.
               </p>
             </section>
 
@@ -317,8 +315,8 @@ export default function InvoiceGuidePage() {
               Ready to make the next invoice?
             </h2>
             <p className="mt-4 max-w-2xl text-base leading-7 text-primary-foreground/85 sm:text-lg">
-              Create a clear invoice without an account. After email verification, PaidQuick emails
-              your PDF. Free includes 3 invoice PDFs per month.
+              Make unlimited free invoices without an account and download the PDF instantly. No
+              signup needed.
             </p>
             <Link
               href="/invoice"
