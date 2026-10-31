@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { hostedInvoiceQrSchema } from '@/lib/business/hosted-invoice-qr';
 import { invoiceLifecycleStatusSchema } from '@/lib/business/invoice-status';
+import { INVOICE_TEMPLATE_IDS } from '@/lib/business/invoice-templates';
 import { documentLanguageSchema } from '@/lib/contracts/document-language';
 import {
   invoiceAccentColorSchema,
@@ -11,9 +12,10 @@ import {
   hostedInvoicePaymentResponseSchema,
   paymentReportSchema,
 } from '@/lib/contracts/invoice-payments';
+import { invoiceLayoutSchema } from '@/lib/pdf/invoice-layout';
 import { documentSpecSchema } from '@/lib/pdf/schema';
 
-export const invoiceTemplateSchema = z.enum(['classic', 'modern', 'minimal']);
+export const invoiceTemplateSchema = z.enum(INVOICE_TEMPLATE_IDS);
 
 export const invoiceLineDraftSchema = z.object({
   id: z.string().min(1),
@@ -41,6 +43,7 @@ export const invoiceEditorOptionsSchema = z.object({
   currency: z.enum(['USD', 'EUR', 'GBP', 'CAD', 'AUD']),
   discount: z.string(),
   logoDataUrl: invoiceLogoDataUrlSchema.nullable(),
+  accentColor: invoiceAccentColorSchema.nullable().optional(),
 });
 
 export const paymentRequestKindSchema = z.enum(['deposit', 'partial']);
@@ -54,6 +57,7 @@ export const brandedDocumentSpecSchema = documentSpecSchema.extend({
   logoDataUrl: invoiceLogoDataUrlSchema.optional(),
   invoiceAccentColor: invoiceAccentColorSchema.optional(),
   hidePaidQuickFooter: z.boolean().optional(),
+  layout: invoiceLayoutSchema.optional(),
 });
 
 export const hostedInvoiceCreateRequestSchema = z.object({

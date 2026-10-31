@@ -11,7 +11,7 @@ import {
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import { recordProductEvent } from '@/lib/business/product-events';
 import { prisma } from '@/lib/db';
-import { renderDocumentPdf, UnsupportedPdfCharacterError } from '@/lib/pdf/client';
+import { renderInvoicePdf, UnsupportedPdfCharacterError } from '@/lib/pdf/invoice-renderer';
 import { documentSpecSchema } from '@/lib/pdf/schema';
 import { getSessionUser } from '@/lib/require-auth';
 
@@ -61,7 +61,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       invoice.language === 'es' ? 'es' : 'en',
       'invoice',
     );
-    const bytes = await renderDocumentPdf(document);
+    const bytes = await renderInvoicePdf(document);
     try {
       const user = await getSessionUser();
       // ProductEvent.occurredAt is intentionally database-generated. This

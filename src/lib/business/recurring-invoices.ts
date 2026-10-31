@@ -13,6 +13,7 @@ import {
   type InvoiceTemplate,
   validateInvoice,
 } from '@/lib/business/invoice';
+import { isInvoiceTemplate } from '@/lib/business/invoice-templates';
 import {
   getTrialAccountState,
   TRIAL_RECURRING_LIMIT_MESSAGE,
@@ -72,12 +73,7 @@ function parsedDraft(value: unknown): { draft: InvoiceDraft; template: InvoiceTe
   const record = value as { draft?: unknown; template?: unknown };
   const draft = invoiceDraftSchema.safeParse(record.draft);
   if (!draft.success) return null;
-  if (
-    record.template !== 'classic' &&
-    record.template !== 'modern' &&
-    record.template !== 'minimal'
-  )
-    return null;
+  if (!isInvoiceTemplate(record.template)) return null;
   return { draft: draft.data, template: record.template };
 }
 

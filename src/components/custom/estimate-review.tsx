@@ -182,6 +182,7 @@ export function EstimateReview({ token }: { token: string }) {
           </div>
           <PdfDownloadButton
             documentSpec={estimate.documentSpec}
+            downloadUrl={`/api/estimate-links/${encodeURIComponent(token)}/pdf`}
             fileName={`paidquick-${estimate.estimateNumber}.pdf`}
             variant="outline"
             onError={() =>

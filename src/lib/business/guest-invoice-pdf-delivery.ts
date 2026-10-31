@@ -18,7 +18,7 @@ import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import { prisma } from '@/lib/db';
 import { isEmailDeliveryAccepted, sendLoggedEmail } from '@/lib/email/delivery';
 import { UnsupportedPdfCharacterError } from '@/lib/pdf/client';
-import { documentSpecSchema } from '@/lib/pdf/schema';
+import { invoiceDocumentSpecSchema } from '@/lib/pdf/invoice-layout';
 import { GuestInvoicePdfContentError, renderGuestInvoicePdf } from './guest-invoice-pdf';
 import { applyInvoiceAttribution } from './invoice-attribution';
 
@@ -79,7 +79,7 @@ export async function deliverGuestInvoicePdf(
   }
 
   let reservationId: string | null = null;
-  const document = documentSpecSchema.safeParse(session.documentSpec);
+  const document = invoiceDocumentSpecSchema.safeParse(session.documentSpec);
   if (!document.success) {
     await markDeliveryFailed(session.id, 'invalid_document');
     return {

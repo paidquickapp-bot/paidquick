@@ -20,7 +20,8 @@ import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import { brandedDocumentSpecSchema } from '@/lib/contracts/hosted-invoice';
 import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import { prisma } from '@/lib/db';
-import { renderDocumentPdf, UnsupportedPdfCharacterError } from '@/lib/pdf/client';
+import { restrictFreeInvoiceLayout } from '@/lib/pdf/invoice-layout';
+import { renderInvoicePdf, UnsupportedPdfCharacterError } from '@/lib/pdf/invoice-renderer';
 import { getSessionUser } from '@/lib/require-auth';
 
 export const dynamic = 'force-dynamic';
@@ -79,7 +80,10 @@ export async function POST(request: Request) {
       }
       reservationId = reservation.reservationId;
     }
-    const bytes = await renderDocumentPdf(document);
+    // Free accounts get the Classic design only, without logo or custom accent.
+    const bytes = await renderInvoicePdf(
+      activePro ? document : restrictFreeInvoiceLayout(document),
+    );
     if (!activePro) {
       if (!reservationId) throw new Error('Invoice PDF reservation was not created.');
       await completeInvoicePdfUsage(reservationId);

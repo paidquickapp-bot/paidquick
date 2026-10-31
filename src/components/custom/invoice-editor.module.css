@@ -597,115 +597,497 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* Live preview: mirrors the PDF templates (see src/lib/pdf/invoice-renderer.ts). */
 .paper {
-  background: #fffefa;
-  border: 1px solid #e5ded3;
-  color: #182235;
+  --pq-muted: #5b6472;
+  --pq-rule: #d9dee5;
+  background: #ffffff;
+  border: 1px solid #e3e6eb;
+  border-radius: 0.35rem;
+  box-shadow: 0 10px 28px rgb(17 24 39 / 0.08);
+  color: #1a202c;
+  display: flex;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   margin-top: 0.8rem;
-  min-height: 25rem;
-  padding: 1.2rem;
   max-width: 100%;
+  min-height: 25rem;
   overflow: hidden;
+  position: relative;
 }
-.paperModern {
-  border-top: 0.45rem solid #e76645;
-}
-.paperMinimal {
-  border-color: #182235;
-  border-radius: 0;
-}
-.paperHeader {
-  border-bottom: 1px solid #ded8ce;
+.pqSheet {
   display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 1rem;
-}
-.paperBrand {
-  align-items: center;
-  display: flex;
-  gap: 0.75rem;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
 }
-.paperLogo {
-  height: 3.25rem;
-  object-fit: contain;
-  width: 6.5rem;
-}
-.paperTitle {
-  font-family: Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-.paperMuted {
-  color: #687180;
-  font-size: 0.7rem;
-  line-height: 1.45;
-}
-.paperMeta {
+.pqContent {
   display: grid;
-  gap: 0.45rem;
-  grid-template-columns: 1fr 1fr;
-  margin: 1rem 0;
+  flex: 1;
+  gap: 0.85rem;
+  padding: 0.9rem 1.1rem 1rem;
 }
-.paperMeta dt {
-  color: #687180;
-  font-size: 0.62rem;
-  text-transform: uppercase;
+.pqHead {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 1.1rem 1.1rem 0.2rem;
 }
-.paperMeta dd {
-  font-size: 0.72rem;
-  margin: 0.1rem 0 0;
+.pqBrand {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+  min-width: 0;
+}
+.pqLogo {
+  height: auto;
+  max-height: 2.6rem;
+  max-width: 6.5rem;
+  object-fit: contain;
+  width: auto;
+}
+.pqLogoChip {
+  background: #ffffff;
+  border-radius: 0.3rem;
+  display: inline-flex;
+  padding: 0.3rem 0.4rem;
+}
+.pqBusiness {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.paperTable {
-  border-top: 1px solid #ded8ce;
-  margin-top: 1rem;
-  padding-top: 0.65rem;
+.pqBusinessDetail {
+  font-size: 0.6rem;
+  opacity: 0.85;
 }
-.paperRow {
+.pqTitleBlock {
   display: grid;
   gap: 0.35rem;
-  grid-template-columns: minmax(0, 1fr) auto;
-  font-size: 0.72rem;
-  padding: 0.35rem 0;
+  justify-items: end;
+  text-align: right;
 }
-.paperLineDetail {
-  color: #687180;
-  display: block;
-  font-size: 0.65rem;
-  margin-top: 0.15rem;
+.pqTitle {
+  color: var(--pq-accent-text);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }
-.paperSummary {
-  color: #687180;
+.pqNumber {
+  font-size: 0.66rem;
+  opacity: 0.85;
+}
+.pqKicker {
+  color: var(--pq-muted);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pqHeroAmount {
+  color: var(--pq-accent-text);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.pqMetaBox {
+  background: var(--pq-tint);
+  border-left: 3px solid var(--pq-accent);
   display: grid;
-  font-size: 0.72rem;
-  gap: 0.3rem;
-  margin-top: 0.75rem;
+  gap: 0.2rem;
+  margin-top: 0.3rem;
+  min-width: 10.5rem;
+  padding: 0.45rem 0.6rem;
 }
-.paperSummary div {
+.pqMetaBox div,
+.pqTotals div {
   display: flex;
+  gap: 0.75rem;
   justify-content: space-between;
+}
+.pqMetaBox dt {
+  color: var(--pq-muted);
+  font-size: 0.58rem;
+}
+.pqMetaBox dd {
+  font-size: 0.62rem;
+  font-weight: 700;
+  margin: 0;
+}
+.pqMetaStrip {
+  border-bottom: 1px solid var(--pq-rule);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  padding-bottom: 0.6rem;
+}
+.pqMetaStrip div + div {
+  border-left: 1px solid var(--pq-rule);
+  padding-left: 0.5rem;
+}
+.pqMetaStrip dt,
+.pqParties h4,
+.pqPay h4,
+.pqNotes h4,
+.pqJob h4 {
+  color: var(--pq-accent-text);
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pqMetaStrip dd {
+  font-size: 0.64rem;
+  font-weight: 700;
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+.pqParties {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+}
+.pqParties section {
+  min-width: 0;
+}
+.pqParties h4 {
+  border-bottom: 1px solid var(--pq-tint);
+  margin-bottom: 0.3rem;
+  padding-bottom: 0.2rem;
+}
+.pqParties p {
+  color: var(--pq-muted);
+  font-size: 0.6rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pqParties .pqPartyName {
+  color: #1a202c;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.pqTable {
+  border-collapse: collapse;
+  font-size: 0.62rem;
+  width: 100%;
+}
+.pqTable th {
+  background: var(--pq-th-fill);
+  color: var(--pq-th-text);
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.4rem 0.45rem;
+  text-align: right;
+  text-transform: uppercase;
+}
+.pqTable td {
+  border-bottom: 1px solid var(--pq-rule);
+  padding: 0.4rem 0.45rem;
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.pqTable th:first-child,
+.pqTable td:first-child {
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+  width: 100%;
+}
+.pqTable td:last-child {
+  font-weight: 700;
+}
+.pqTable tbody tr:nth-child(even) td {
+  background: var(--pq-zebra);
+}
+.pqBottom {
+  align-items: start;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+.pqPay {
+  background: var(--pq-tint);
+  border-left: 3px solid var(--pq-accent);
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem;
+}
+.pqPay div {
+  display: grid;
+  font-size: 0.6rem;
+  gap: 0.05rem;
+  overflow-wrap: anywhere;
+}
+.pqPay small,
+.pqNotes p,
+.pqJob p {
+  color: var(--pq-muted);
+  font-size: 0.55rem;
+  white-space: pre-line;
+}
+.pqTotals {
+  color: var(--pq-muted);
+  display: grid;
+  font-size: 0.62rem;
+  gap: 0.3rem;
 }
 .discountRow {
   color: #b44937;
 }
-.paperTotal {
-  border-top: 2px solid #182235;
-  display: flex;
-  font-size: 0.85rem;
+.pqTotals .pqTotalRow {
+  border-top: 1px solid #1a202c;
+  color: #1a202c;
+  font-size: 0.7rem;
   font-weight: 700;
-  justify-content: space-between;
-  margin-top: 0.6rem;
-  padding-top: 0.65rem;
+  padding-top: 0.3rem;
 }
-.paperFooter {
-  border-top: 1px solid #ded8ce;
-  color: #687180;
-  font-size: 0.68rem;
-  margin-top: 1.2rem;
-  padding-top: 0.75rem;
+.pqTotals .pqBalance {
+  align-items: center;
+  background: var(--pq-accent);
+  border-radius: 0.3rem;
+  color: var(--pq-on-accent);
+  margin-top: 0.25rem;
+  padding: 0.55rem 0.65rem;
+}
+.pqBalance > span:first-child {
+  min-width: 0;
+}
+.pqBalance strong {
+  display: block;
+  white-space: nowrap;
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pqBalance small {
+  font-size: 0.52rem;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.pqBalanceAmount {
+  font-size: clamp(0.85rem, 3.2vw, 1.05rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pqNotes h4 {
+  margin-bottom: 0.25rem;
+}
+.pqJob {
+  background: #f4f5f7;
+  border-left: 4px solid var(--pq-accent);
+  padding: 0.5rem 0.65rem;
+}
+.pqJob h4 {
+  color: #111827;
+  margin-bottom: 0.2rem;
+}
+.pqFoot {
+  border-top: 1px solid var(--pq-rule);
+  color: var(--pq-muted);
+  display: flex;
+  font-size: 0.52rem;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin: 0 1.1rem;
+  padding: 0.55rem 0 0.7rem;
+}
+.pqFoot span:last-child {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Classic: accent top bar, accent title, tinted meta box. */
+.pq_classic {
+  border-top: 0.4rem solid var(--pq-accent);
+}
+
+/* Modern: full-width accent header band and footer band. */
+.pq_modern .pqHead {
+  background: var(--pq-accent);
+  color: var(--pq-on-accent);
+  padding-bottom: 1rem;
+}
+.pq_modern .pqTitle {
+  color: var(--pq-on-accent);
+  font-size: 1.8rem;
+}
+.pq_modern .pqFoot {
+  background: var(--pq-accent);
+  border: 0;
+  color: var(--pq-on-accent);
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+}
+
+/* Minimal: airy serif typography, thin accent rules; accent only on the balance box. */
+.pq_minimal .pqHead {
+  border-bottom: 1px solid var(--pq-accent);
+  margin: 0 1.1rem;
+  padding: 1.3rem 0 0.8rem;
+}
+.pq_minimal .pqBusiness,
+.pq_minimal .pqTitle {
+  color: #1f2937;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.pq_minimal .pqBusiness {
+  font-size: 1.05rem;
+}
+.pq_minimal .pqTitle {
+  font-size: 1.85rem;
+  font-weight: 400;
+}
+.pq_minimal .pqNumber {
+  color: var(--pq-muted);
+}
+.pq_minimal .pqMetaStrip dt,
+.pq_minimal .pqParties h4,
+.pq_minimal .pqNotes h4 {
+  color: var(--pq-muted);
+}
+.pq_minimal .pqPay {
+  background: transparent;
+  border-left-width: 1px;
+}
+.pq_minimal .pqPay h4 {
+  color: var(--pq-muted);
+}
+
+/* Bold: accent sidebar with the rotated title, dark meta box. */
+.pqSidebar {
+  background: var(--pq-accent);
+  border-right: 3px solid color-mix(in srgb, var(--pq-accent) 75%, #000000);
+  flex: 0 0 2.6rem;
+  position: relative;
+}
+.pqSidebar span {
+  color: var(--pq-on-accent);
+  font-size: 1.7rem;
+  font-weight: 900;
+  left: 50%;
+  letter-spacing: 0.02em;
+  position: absolute;
+  top: 1.2rem;
+  transform: translateX(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+}
+.pq_bold .pqMetaBox {
+  background: var(--pq-ink);
+}
+.pq_bold .pqMetaBox dt {
+  color: #c7cdd6;
+}
+.pq_bold .pqMetaBox dd {
+  color: #ffffff;
+}
+.pq_bold .pqFoot {
+  border-top: 2px solid var(--pq-ink);
+}
+
+/* Contractor: dark header, hazard stripe, boxed sections, gridded table. */
+.pq_contractor .pqHead {
+  background: #111827;
+  color: #ffffff;
+  padding-bottom: 1rem;
+}
+.pq_contractor .pqBusinessDetail {
+  color: #c7cdd6;
+}
+.pq_contractor .pqTitle {
+  color: var(--pq-dark-title);
+  font-size: 1.75rem;
+}
+.pqHazard {
+  background: repeating-linear-gradient(-45deg, var(--pq-accent) 0 0.4rem, #111827 0.4rem 0.8rem);
+  height: 0.4rem;
+}
+.pq_contractor .pqMetaStrip {
+  border: 1px solid #c9ced6;
+  border-top: 3px solid #111827;
+  padding: 0.45rem 0.5rem;
+}
+.pq_contractor .pqMetaStrip dt,
+.pq_contractor .pqParties h4 {
+  color: var(--pq-muted);
+}
+.pq_contractor .pqParties section {
+  border: 1px solid #c9ced6;
+  padding: 0 0.5rem 0.45rem;
+}
+.pq_contractor .pqParties h4 {
+  background: #111827;
+  border: 0;
+  color: var(--pq-dark-title);
+  margin: 0 -0.5rem 0.35rem;
+  padding: 0.25rem 0.5rem;
+}
+.pq_contractor .pqTable td {
+  border: 1px solid #c9ced6;
+}
+.pq_contractor .pqPay {
+  border: 1px solid #c9ced6;
+  border-left: 3px solid var(--pq-accent);
+}
+.pq_contractor .pqPay h4 {
+  color: #111827;
+}
+.pq_contractor .pqBalance {
+  border-radius: 0;
+}
+.pq_contractor .pqFoot {
+  background: #111827;
+  border-top: 3px solid var(--pq-accent);
+  color: #c7cdd6;
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+}
+.pq_contractor .pqFoot span:last-child {
+  color: var(--pq-dark-title);
+}
+
+/* Accent swatches (Pro). */
+.swatchFieldset {
+  border: 0;
+  margin: 1rem 0 0;
+  min-width: 0;
+  padding: 0;
+}
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.swatch {
+  border: 2px solid var(--card);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  height: 1.9rem;
+  width: 1.9rem;
+}
+.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--foreground);
+}
+.swatch:focus-visible {
+  outline: 2px solid var(--ring, var(--primary));
+  outline-offset: 2px;
+}
+.swatchReset {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0 0.75rem;
+}
+.swatchReset[aria-pressed="true"] {
+  border-color: var(--foreground);
+  color: var(--foreground);
 }
 .emptyPreview {
   color: #687180;
@@ -855,11 +1237,10 @@
     align-items: flex-start;
     text-align: left;
   }
-  .paperHeader {
-    align-items: flex-start;
-    flex-direction: column;
+  .pqHead {
+    flex-wrap: wrap;
   }
-  .paperMeta {
+  .pqBottom {
     grid-template-columns: 1fr;
   }
   .templateOption {

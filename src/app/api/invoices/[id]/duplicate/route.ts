@@ -10,6 +10,7 @@ import {
   normalizePaymentTermsDays,
   paymentTermsDaysBetween,
 } from '@/lib/business/invoice-defaults';
+import { isInvoiceTemplate } from '@/lib/business/invoice-templates';
 import { resolveInvoicePaymentText } from '@/lib/business/payment-links';
 import { requireProAccess } from '@/lib/business/pro-access';
 import {
@@ -17,6 +18,7 @@ import {
   invoiceDraftSchema,
 } from '@/lib/contracts/hosted-invoice';
 import { prisma } from '@/lib/db';
+import { readInvoiceLayout } from '@/lib/pdf/invoice-layout';
 import { documentSpecSchema } from '@/lib/pdf/schema';
 
 export const dynamic = 'force-dynamic';
@@ -106,7 +108,8 @@ function reconstructSource(invoice: {
   );
   const title = document.data.title;
   const template =
-    title === 'INVOICE' ? 'classic' : title.startsWith('Invoice ') ? 'minimal' : 'modern';
+    readInvoiceLayout(invoice.documentSpec)?.template ??
+    (title === 'INVOICE' ? 'classic' : title.startsWith('Invoice ') ? 'minimal' : 'modern');
   const draft = invoiceDraftSchema.parse({
     businessName: businessName || invoice.senderName,
     businessContact,
@@ -166,10 +169,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       paymentTermsDays?: unknown;
     };
     const draft = invoiceDraftSchema.safeParse(value.draft);
-    const template =
-      value.template === 'classic' || value.template === 'modern' || value.template === 'minimal'
-        ? value.template
-        : null;
+    const template = isInvoiceTemplate(value.template) ? value.template : null;
     const options = value.options && typeof value.options === 'object' ? value.options : null;
     if (draft.success && template && options) {
       const parsed = hostedInvoiceDuplicateResponseSchema.safeParse({

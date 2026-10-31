@@ -212,6 +212,7 @@ export async function createHostedInvoice(input: {
       currency: input.options?.currency ?? 'USD',
       discount: input.options?.discount ?? '',
       logoDataUrl: branding.logoDataUrl ?? input.options?.logoDataUrl ?? null,
+      ...(input.options?.accentColor ? { accentColor: input.options.accentColor } : {}),
     } satisfies InvoiceEditorOptions;
     const created = await transaction.hostedInvoice.create({
       data: {

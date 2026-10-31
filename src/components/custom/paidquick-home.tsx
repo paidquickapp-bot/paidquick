@@ -1,6 +1,17 @@
-// @polsia:user-owned — PaidQuick's marketing homepage composition.
+// @polsia:user-owned — PaidQuick's marketing homepage composition ("Bright premium").
 
-import { ArrowRight, BellRing, Check, Scale, WalletCards } from 'lucide-react';
+import {
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  FileSignature,
+  HandCoins,
+  Languages,
+  Lock,
+  Plus,
+  QrCode,
+  WalletCards,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -12,55 +23,77 @@ import { ProTrialButton } from '@/components/custom/pro-trial-button';
 import { JsonLd } from '@/components/custom/seo/structured-data';
 import { Button } from '@/components/ui/button';
 import { siteDescription, siteName } from '@/lib/brand';
-import { createSampleBudgetPlan, formatBudgetCents, sumBudgetEntries } from '@/lib/business/budget';
+import { INVOICE_ACCENT_SWATCHES, INVOICE_TEMPLATES } from '@/lib/business/invoice-templates';
 import {
   getHomeProPricingCopy,
   getPublicProPricingSummary,
   PRO_TRIAL_LIMITS_DISCLOSURE,
   PRO_TRIAL_TERMS,
+  PRO_YEARLY_PRICE_USD,
+  PRO_YEARLY_SAVINGS_PERCENT,
 } from '@/lib/business/pro';
 import { siteUrl } from '@/lib/site';
 import styles from './paidquick-home.module.css';
 
 const providerMarks = [
-  ['cashApp', 'Cash App'],
   ['venmo', 'Venmo'],
+  ['cashApp', 'Cash App'],
   ['paypal', 'PayPal'],
   ['zelle', 'Zelle'],
 ] as const;
 
-const adminFeatures = [
+const INVOICE_IMAGE_WIDTH = 935;
+const INVOICE_IMAGE_HEIGHT = 1210;
+
+const templateImages: Record<(typeof INVOICE_TEMPLATES)[number]['id'], string> = {
+  classic: '/assets/invoices/invoice-classic.webp',
+  modern: '/assets/invoices/invoice-modern.webp',
+  minimal: '/assets/invoices/invoice-minimal.webp',
+  bold: '/assets/invoices/invoice-bold.webp',
+  contractor: '/assets/invoices/invoice-contractor.webp',
+};
+
+const steps = [
   {
-    title: 'Request deposits',
-    description: 'Before buying materials or starting work.',
+    title: 'Send the estimate',
+    description: 'A clean estimate your client can review and approve from their phone.',
+    icon: FileSignature,
+  },
+  {
+    title: 'Collect the deposit',
+    description: 'Ask for a deposit before you buy materials or start the job.',
     icon: WalletCards,
   },
   {
-    title: 'Send payment reminders',
-    description: 'Follow up on unpaid invoices by email.',
-    icon: BellRing,
-  },
-  {
-    title: 'Track outstanding balances',
-    description: 'See exactly what clients still owe you.',
-    icon: Scale,
+    title: 'Get paid',
+    description: 'Clients tap Pay and open your own payment app. The money goes straight to you.',
+    icon: HandCoins,
   },
 ] as const;
 
 const freeFeatures = [
-  'Create and preview an invoice without an account.',
-  'Unlimited invoices with instant PDF download',
+  'Unlimited invoices, no signup',
+  'Instant PDF download',
   'Classic invoice template',
   'Add your Venmo, Cash App, PayPal or Zelle',
-  'Budget planner',
+  'Invoices in English or Spanish',
 ] as const;
 
 const proFeatures = [
-  'Estimates with client approval',
-  'Optional deposit workflows',
-  'Hosted invoices and payment options',
+  'All 5 templates, 8 accent colors and your logo',
+  'Estimates with client approval and deposits',
+  'Hosted invoice links with Pay buttons',
   'Follow-up email reminders',
   'Recurring invoices and payment tracking',
+] as const;
+
+const latestBlogPosts = [
+  { title: 'How to create an invoice', href: '/blog/how-to-create-an-invoice' },
+  {
+    title: 'Get clients to pay with Venmo, Cash App or Zelle',
+    href: '/blog/get-clients-to-pay-with-venmo-cash-app-or-zelle',
+  },
+  { title: 'Contractor invoice essentials', href: '/blog/contractor-invoice-essentials' },
 ] as const;
 
 function getTrialFaqAnswer(): string {
@@ -99,7 +132,7 @@ function getHomeFaqItems() {
         <>
           Find step-by-step walkthroughs for invoices, the Pro trial, estimates, deposits, and
           reminders in the{' '}
-          <Link className={styles.faqHelpLink} href="/help">
+          <Link className={styles.inlineLink} href="/help">
             PaidQuick help hub
           </Link>
           .
@@ -109,34 +142,10 @@ function getHomeFaqItems() {
   ] as const;
 }
 
-const latestBlogPosts = [
-  {
-    title: 'How to Create an Invoice (Free Template)',
-    category: 'Invoice guide',
-    href: '/blog/how-to-create-an-invoice',
-  },
-  {
-    title: 'How to Create a Monthly Budget as a Freelancer',
-    category: 'Budgeting guide',
-    href: '/blog/freelancer-monthly-budget',
-  },
-  {
-    title: 'How to get clients to pay you with Venmo, Cash App or Zelle',
-    category: 'Payment guide',
-    href: '/blog/get-clients-to-pay-with-venmo-cash-app-or-zelle',
-  },
-] as const;
-
-const sampleBudget = createSampleBudgetPlan();
-
-function formatSampleBudgetAmount(amountCents: number) {
-  return formatBudgetCents(amountCents).replace(/\.00$/, '');
-}
-
 function Logo() {
   return (
     <Link href="/" prefetch={false} className={styles.brand} aria-label="PaidQuick home">
-      <Image src="/icon.svg" alt="PaidQuick logo" width={34} height={34} priority />
+      <Image src="/icon.svg" alt="" width={30} height={30} />
       <span>PaidQuick</span>
     </Link>
   );
@@ -147,22 +156,22 @@ function Cta({
   children,
   variant = 'default',
   showArrow = true,
+  className,
 }: {
   href: string;
   children: ReactNode;
   variant?: 'default' | 'outline';
   showArrow?: boolean;
+  className?: string;
 }) {
   const trialPlan = href.endsWith('plan=monthly') ? 'monthly' : null;
+  const classes = [variant === 'default' ? styles.primaryCta : styles.secondaryCta, className]
+    .filter(Boolean)
+    .join(' ');
 
   if (trialPlan) {
     return (
-      <ProTrialButton
-        plan={trialPlan}
-        size="lg"
-        variant={variant}
-        className={variant === 'default' ? styles.primaryCta : styles.secondaryCta}
-      >
+      <ProTrialButton plan={trialPlan} size="lg" variant={variant} className={classes}>
         {children}
         {showArrow ? <ArrowRight aria-hidden="true" size={16} /> : null}
       </ProTrialButton>
@@ -170,12 +179,7 @@ function Cta({
   }
 
   return (
-    <Button
-      asChild
-      size="lg"
-      variant={variant}
-      className={variant === 'default' ? styles.primaryCta : styles.secondaryCta}
-    >
+    <Button asChild size="lg" variant={variant} className={classes}>
       <Link
         href={href}
         data-paidquick-funnel={
@@ -189,188 +193,299 @@ function Cta({
   );
 }
 
-function InvoicePreview() {
+function InvoiceFan() {
   return (
-    <figure className={styles.invoicePreview}>
-      <div className={styles.invoicePreviewChrome}>
-        <span>Illustrative sample invoice</span>
-        <span>#1042</span>
-      </div>
-      <div className={styles.invoiceSheet}>
-        <div className={styles.invoiceHeader}>
-          <div className={styles.invoiceBrand}>
-            <Image src="/icon.svg" alt="PaidQuick logo" width={24} height={24} />
-            <strong>PaidQuick</strong>
-          </div>
-          <div className={styles.invoiceHeadingMeta}>
-            <strong>Invoice #1042</strong>
-          </div>
+    <figure className={styles.fan}>
+      <div className={styles.fanStage}>
+        <div className={`${styles.fanCard} ${styles.fanBack}`}>
+          <Image
+            src="/assets/invoices/invoice-classic.webp"
+            alt="Sample invoice in the Classic template"
+            width={INVOICE_IMAGE_WIDTH}
+            height={INVOICE_IMAGE_HEIGHT}
+            sizes="300px"
+          />
         </div>
-
-        <div className={styles.invoiceAddressGrid}>
-          <div>
-            <span className={styles.invoiceLabel}>From</span>
-            <strong>Sample Painting Co.</strong>
-            <span>123 Maple Street</span>
-            <span>Denver, CO 80203</span>
-            <span>samplepainting.co</span>
-            <span>hello@samplepainting.co</span>
-          </div>
-          <div>
-            <span className={styles.invoiceLabel}>Bill to</span>
-            <strong>Sample Client</strong>
-            <span>456 Oak Avenue</span>
-            <span>Denver, CO 80204</span>
-            <span>client@example.com</span>
-          </div>
+        <div className={`${styles.fanCard} ${styles.fanMiddle}`}>
+          <Image
+            src="/assets/invoices/invoice-bold.webp"
+            alt="Sample invoice in the Bold template"
+            width={INVOICE_IMAGE_WIDTH}
+            height={INVOICE_IMAGE_HEIGHT}
+            sizes="300px"
+          />
         </div>
-
-        <table className={styles.invoiceTable}>
-          <thead>
-            <tr>
-              <th>Description</th>
-              <th>Qty</th>
-              <th>Rate</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Interior painting</td>
-              <td>1</td>
-              <td>$1,000.00</td>
-              <td>$1,000.00</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div className={styles.invoiceTotals}>
-          <div>
-            <span>Job total</span>
-            <strong>$1,000.00</strong>
-          </div>
-          <div>
-            <span>Deposit received</span>
-            <strong>-$250.00</strong>
-          </div>
-          <div className={styles.balanceDue}>
-            <span>Balance due</span>
-            <strong>$750.00</strong>
-          </div>
+        <div className={`${styles.fanCard} ${styles.fanFront}`}>
+          <Image
+            src="/assets/invoices/invoice-modern.webp"
+            alt="Sample invoice in the Modern template for Green Lawn Care, balance due $640.93"
+            width={INVOICE_IMAGE_WIDTH}
+            height={INVOICE_IMAGE_HEIGHT}
+            sizes="(max-width: 900px) 82vw, 360px"
+            priority
+          />
         </div>
-
-        <div className={styles.invoicePayButton}>
-          <span className={styles.invoicePayLabel}>Pay remaining balance</span>
-          <span className={styles.invoiceSampleNotice}>Sample only—not a payable invoice.</span>
+        <div className={styles.fanBadge} aria-hidden="true">
+          <span>Balance due</span>
+          <strong>$640.93</strong>
         </div>
       </div>
+      <figcaption className={styles.fanCaption}>Real PaidQuick invoices, sample data.</figcaption>
     </figure>
   );
 }
 
-function BudgetPreview() {
-  const incomeTotal = sumBudgetEntries(sampleBudget.income);
-  const expensesTotal = sumBudgetEntries(sampleBudget.bills);
-  const remaining = incomeTotal - expensesTotal;
-
+function HomeHero() {
   return (
-    <div className={styles.budgetPreview}>
-      <div className={styles.budgetPreviewHeader}>
-        <div>
-          <p className={styles.budgetLabel}>Monthly Budget</p>
-          <h3>Sample month</h3>
-        </div>
-        <span className={styles.editTag}>Example</span>
+    <section className={styles.hero} aria-labelledby="home-title">
+      <div className={`${styles.container} ${styles.heroGrid}`}>
+        <Reveal className={styles.heroCopy} trigger="load" as="div">
+          <p className={styles.eyebrow}>Invoices &amp; estimates for service pros</p>
+          <h1 id="home-title" className={styles.heroTitle}>
+            Invoices that look as good as <em>your work.</em>
+          </h1>
+          <p className={styles.heroLead}>
+            Make a polished invoice on your phone in minutes. Clients pay you directly with Venmo,
+            Cash App, PayPal or Zelle.
+          </p>
+          <div className={styles.heroActions}>
+            <Cta href="/invoice">Make a free invoice — no signup</Cta>
+            <Cta href="/signup?plan=monthly" variant="outline" showArrow={false}>
+              Try Pro free for 7 days
+            </Cta>
+          </div>
+          <ul className={styles.trustLine} aria-label="Good to know">
+            <li>No card to start</li>
+            <li>Payments go straight to you</li>
+            <li>English &amp; Español</li>
+          </ul>
+        </Reveal>
+        <Reveal className={styles.heroVisual} trigger="load" delay={0.08} as="div">
+          <InvoiceFan />
+        </Reveal>
       </div>
-      <div className={styles.budgetSummary}>
-        <div>
-          <span>Money in</span>
-          <strong>{formatSampleBudgetAmount(incomeTotal)}</strong>
+    </section>
+  );
+}
+
+function TrustStrip() {
+  return (
+    <section id="why-paidquick" className={styles.trustStrip} aria-label="Payments and languages">
+      <div className={`${styles.container} ${styles.trustInner}`}>
+        <div className={styles.trustGroup}>
+          <span className={styles.trustLabel}>Clients pay with</span>
+          <ul className={styles.providerList} aria-label="Supported payment apps">
+            {providerMarks.map(([methodKey, label]) => (
+              <li key={methodKey}>
+                <span className={styles.logoBox}>
+                  <PaymentProviderLogo methodKey={methodKey} label={label} />
+                </span>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div>
-          <span>Expenses</span>
-          <strong>{formatSampleBudgetAmount(expensesTotal)}</strong>
-        </div>
-        <div className={styles.budgetRemaining}>
-          <span>Remaining</span>
-          <strong>{formatSampleBudgetAmount(remaining)}</strong>
+        <div className={styles.trustFacts}>
+          <span className={styles.trustFact}>
+            <Lock aria-hidden="true" size={16} />
+            Secure checkout by Stripe
+          </span>
+          <span className={styles.trustFact}>
+            <Languages aria-hidden="true" size={16} />
+            Bilingual invoices
+          </span>
         </div>
       </div>
-      <div className={styles.budgetDetails}>
-        <div>
-          <p>Income</p>
-          {sampleBudget.income.map((entry) => (
-            <span className={styles.budgetDetailRow} key={entry.id}>
-              {entry.label}
-              <strong>{formatSampleBudgetAmount(entry.amountCents)}</strong>
-            </span>
+    </section>
+  );
+}
+
+function TemplateGallery() {
+  return (
+    <section id="templates" className={styles.section} aria-labelledby="templates-heading">
+      <div className={styles.container}>
+        <Reveal className={styles.sectionIntro} as="div">
+          <p className={styles.kicker}>Templates</p>
+          <h2 id="templates-heading" className={styles.sectionTitle}>
+            {INVOICE_TEMPLATES.length} designer templates. {INVOICE_ACCENT_SWATCHES.length} colors.
+          </h2>
+          <p className={styles.sectionLead}>
+            Start free with Classic. Pro unlocks every template, your logo and an accent color that
+            matches your truck, your shirts or your sign.
+          </p>
+          <ul className={styles.swatches} aria-label="Accent colors">
+            {INVOICE_ACCENT_SWATCHES.map((swatch) => (
+              <li key={swatch.value} title={swatch.name}>
+                <span style={{ background: swatch.value }} aria-hidden="true" />
+                <span className="sr-only">{swatch.name}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+        <ul className={styles.galleryRow} aria-label="Invoice templates">
+          {INVOICE_TEMPLATES.map((template, index) => (
+            <Reveal as="li" className={styles.galleryItem} delay={index * 0.05} key={template.id}>
+              <div className={styles.galleryPaper}>
+                <Image
+                  src={templateImages[template.id]}
+                  alt={`Sample invoice in the ${template.name} template`}
+                  width={INVOICE_IMAGE_WIDTH}
+                  height={INVOICE_IMAGE_HEIGHT}
+                  sizes="(max-width: 760px) 62vw, 220px"
+                />
+              </div>
+              <div className={styles.galleryMeta}>
+                <strong>{template.name}</strong>
+                <span className={template.proOnly ? styles.tagPro : styles.tagFree}>
+                  {template.proOnly ? 'Pro' : 'Free'}
+                </span>
+              </div>
+              <p>{template.description}</p>
+            </Reveal>
           ))}
-        </div>
-        <div>
-          <p>Expenses</p>
-          {sampleBudget.bills.map((entry) => (
-            <span className={styles.budgetDetailRow} key={entry.id}>
-              {entry.label}
-              <strong>{formatSampleBudgetAmount(entry.amountCents)}</strong>
-            </span>
+        </ul>
+        <p className={styles.footnote}>
+          Samples shown with a Pro logo. Free invoices use the Classic template.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function StepsSection() {
+  return (
+    <section
+      id="how-it-works"
+      className={`${styles.section} ${styles.sectionMist}`}
+      aria-labelledby="steps-heading"
+    >
+      <span id="work" className={styles.anchor} aria-hidden="true" />
+      <div className={styles.container}>
+        <Reveal className={styles.sectionIntro} as="div">
+          <p className={styles.kicker}>How it works</p>
+          <h2 id="steps-heading" className={styles.sectionTitle}>
+            From estimate to paid.
+          </h2>
+          <p className={styles.sectionLead}>
+            One tidy flow for every job, whether it&apos;s a lawn, a living room or a leaky faucet.
+          </p>
+        </Reveal>
+        <ol className={styles.steps}>
+          {steps.map(({ title, description, icon: Icon }, index) => (
+            <Reveal as="li" className={styles.step} delay={index * 0.06} key={title}>
+              <div className={styles.stepHead}>
+                <span className={styles.stepIcon}>
+                  <Icon aria-hidden="true" size={22} strokeWidth={1.6} />
+                </span>
+                <span className={styles.stepNumber}>0{index + 1}</span>
+              </div>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </Reveal>
           ))}
+        </ol>
+        <p className={styles.footnote}>
+          Estimates, deposits and hosted invoices are part of Pro. PaidQuick never processes or
+          holds payments.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function PhoneMockup() {
+  return (
+    <div
+      className={styles.phone}
+      role="img"
+      aria-label="Illustration of a PaidQuick hosted invoice on a phone: Green Lawn Care LLC, amount due $640.93, with a Pay button and Venmo, Cash App and Zelle options."
+    >
+      <div className={styles.phoneScreen} aria-hidden="true">
+        <div className={styles.phoneNotch} />
+        <div className={styles.phoneStatus}>
+          <span>9:41</span>
+          <span className={styles.phoneUrl}>paidquick.app</span>
         </div>
+        <div className={styles.payHeader}>
+          <span className={styles.payLogo}>GL</span>
+          <div>
+            <strong>Green Lawn Care LLC</strong>
+            <span>Invoice INV-1042</span>
+          </div>
+        </div>
+        <div className={styles.payAmount}>
+          <span>Amount due</span>
+          <strong>$640.93</strong>
+          <small>Due Nov 14, 2026</small>
+        </div>
+        <div className={styles.payLines}>
+          <div>
+            <span>Weekly mowing (4 visits)</span>
+            <span>$180.00</span>
+          </div>
+          <div>
+            <span>Brown mulch, installed</span>
+            <span>$204.00</span>
+          </div>
+          <div>
+            <span>Hedge trimming</span>
+            <span>$120.00</span>
+          </div>
+        </div>
+        <div className={styles.payButton}>Pay $640.93</div>
+        <div className={styles.payChips}>
+          {providerMarks
+            .filter(([key]) => key !== 'paypal')
+            .map(([methodKey, label]) => (
+              <span className={styles.payChip} key={methodKey}>
+                <span className={styles.chipLogo}>
+                  <PaymentProviderLogo methodKey={methodKey} label={label} />
+                </span>
+                {label}
+              </span>
+            ))}
+        </div>
+        <p className={styles.payNote}>Payments go directly to Green Lawn Care.</p>
       </div>
-      <p className={styles.budgetCaption}>Illustrative sample • Before taxes and savings</p>
     </div>
   );
 }
 
-function MiniInvoiceVisual() {
+function PhoneSection() {
   return (
-    <div className={styles.miniInvoice} aria-hidden="true">
-      <div className={styles.miniInvoiceTop}>
-        <span className={styles.miniInvoiceRow}>Invoice #1042</span>
-        <strong>$1,000.00</strong>
+    <section className={styles.section} aria-labelledby="pay-page-heading">
+      <div className={`${styles.container} ${styles.split}`}>
+        <Reveal className={styles.splitCopy} as="div">
+          <p className={styles.kicker}>Hosted invoices · Pro</p>
+          <h2 id="pay-page-heading" className={styles.sectionTitle}>
+            A pay page your clients can use in one tap.
+          </h2>
+          <p className={styles.sectionLead}>
+            Every Pro invoice gets its own link. Clients see what they owe, tap Pay, and land in
+            your Venmo, Cash App, PayPal or Zelle. No new app for them, no middleman for you.
+          </p>
+          <ul className={styles.checkList}>
+            <li>
+              <BadgeCheck aria-hidden="true" size={18} />
+              &ldquo;I&apos;ve paid&rdquo; reports, and nothing is marked paid until you confirm
+            </li>
+            <li>
+              <QrCode aria-hidden="true" size={18} />A QR code for every hosted invoice
+            </li>
+            <li>
+              <Check aria-hidden="true" size={18} />
+              Follow-up reminders for unpaid invoices
+            </li>
+          </ul>
+          <Link className={styles.textLink} href="/pro">
+            See everything in Pro <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+        </Reveal>
+        <Reveal className={styles.phoneStage} variant="scale" as="div">
+          <PhoneMockup />
+        </Reveal>
       </div>
-      <div className={styles.miniInvoiceLine}>
-        <span className={styles.miniInvoiceRow}>Interior painting</span>
-        <strong>$1,000.00</strong>
-      </div>
-      <div className={styles.miniInvoiceTotals}>
-        <span className={styles.miniInvoiceRow}>
-          Subtotal <strong>$1,000.00</strong>
-        </span>
-        <span className={styles.miniInvoiceRow}>
-          Deposit received <strong>-$250.00</strong>
-        </span>
-        <span className={`${styles.miniInvoiceRow} ${styles.miniInvoiceTotal}`}>
-          Balance due <strong>$750.00</strong>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function PaymentGridVisual() {
-  return (
-    <div className={styles.paymentGridVisual} aria-hidden="true">
-      {providerMarks.map(([methodKey, label]) => (
-        <span className={styles.paymentLogoCell} key={methodKey} title={label}>
-          <PaymentProviderLogo methodKey={methodKey} label={label} />
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function ReminderVisual() {
-  return (
-    <div className={styles.reminderVisual} aria-hidden="true">
-      <div className={styles.reminderIcon}>
-        <BellRing size={18} />
-      </div>
-      <div>
-        <strong>Payment reminder</strong>
-        <span className={styles.reminderInvoice}>Invoice #1042</span>
-        <b className={styles.reminderBalance}>Balance due $750.00</b>
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -379,7 +494,7 @@ function FeatureList({ items }: { items: readonly string[] }) {
     <ul className={styles.featureList}>
       {items.map((item) => (
         <li key={item}>
-          <Check aria-hidden="true" size={16} />
+          <Check aria-hidden="true" size={16} strokeWidth={2.25} />
           <span>{item}</span>
         </li>
       ))}
@@ -387,46 +502,214 @@ function FeatureList({ items }: { items: readonly string[] }) {
   );
 }
 
-function HomeHero() {
+function PricingSection() {
+  const homePricing = getHomeProPricingCopy();
   return (
-    <section className={styles.hero} aria-labelledby="home-title">
-      <div className={styles.section}>
-        <div className={styles.heroGrid}>
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>PaidQuick for independent work</p>
-            <h1 id="home-title">
-              <span>Send the estimate.</span>
-              <span>Collect the deposit.</span>
-              <span>Get paid.</span>
-            </h1>
-            <p className={styles.heroLead}>
-              Send estimates, collect deposits, and see what clients still owe.
+    <section
+      id="pricing"
+      className={`${styles.section} ${styles.sectionMist}`}
+      aria-labelledby="pricing-heading"
+    >
+      <div className={styles.container}>
+        <Reveal className={styles.sectionIntro} as="div">
+          <p className={styles.kicker}>Pricing</p>
+          <h2 id="pricing-heading" className={styles.sectionTitle}>
+            Start free. Upgrade when it pays for itself.
+          </h2>
+          <p className={styles.sectionLead}>
+            Free invoices stay free. Pro adds the tools that help you collect.
+          </p>
+        </Reveal>
+        <div className={styles.priceGrid}>
+          <Reveal as="article" className={styles.priceCard}>
+            <p className={styles.planName}>Free</p>
+            <p className={styles.priceAmount}>
+              $0<span className={styles.pricePeriod}>/no signup</span>
             </p>
-            <div className={styles.heroActions}>
-              <Cta href="/invoice">Make a free invoice — no signup</Cta>
-              <Cta href="/signup?plan=monthly" variant="outline">
-                Start my 7-day free trial, no card needed
-              </Cta>
+            <p className={styles.priceNote}>A polished invoice and an instant PDF.</p>
+            <FeatureList items={freeFeatures} />
+            <Cta href="/invoice" className={styles.priceCta}>
+              Make a free invoice
+            </Cta>
+          </Reveal>
+          <Reveal as="article" className={`${styles.priceCard} ${styles.proCard}`} delay={0.06}>
+            <div className={styles.planHead}>
+              <p className={styles.planName}>PaidQuick Pro</p>
+              <span className={styles.proBadge}>Pro</span>
             </div>
-            <p className={styles.trialNote}>{PRO_TRIAL_TERMS}</p>
-            <div className={styles.providerStrip}>
-              <span>Use the payment apps you already have</span>
-              <ul aria-label="Supported payment providers">
-                {providerMarks.map(([methodKey, label]) => (
-                  <li key={methodKey}>
-                    <PaymentProviderLogo methodKey={methodKey} label={label} />
-                    <span>{label}</span>
+            <p className={styles.priceAmount}>
+              {homePricing.amount}
+              <span className={styles.pricePeriod}>{homePricing.period}</span>
+            </p>
+            <p className={styles.priceNote}>
+              or <strong>${PRO_YEARLY_PRICE_USD}/year</strong> paid once (save{' '}
+              {PRO_YEARLY_SAVINGS_PERCENT}%). No auto-renew.
+            </p>
+            <FeatureList items={proFeatures} />
+            <Cta href="/signup?plan=monthly" variant="outline" className={styles.priceCta}>
+              Try Pro free for 7 days
+            </Cta>
+            <p className={styles.priceFine}>{homePricing.trialLine}</p>
+            <HowToLink guide="trial-setup" className={styles.howTo} />
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FaqSection() {
+  const items = getHomeFaqItems();
+  return (
+    <section id="faq" className={styles.section} aria-labelledby="faq-heading">
+      <div className={`${styles.container} ${styles.faqLayout}`}>
+        <Reveal className={styles.faqIntro} as="div">
+          <p className={styles.kicker}>Questions</p>
+          <h2 id="faq-heading" className={styles.sectionTitle}>
+            Good to know.
+          </h2>
+          <p className={styles.sectionLead}>
+            Still stuck? The <Link href="/help">help hub</Link> has short walkthroughs.
+          </p>
+        </Reveal>
+        <div className={styles.faqList}>
+          {items.map((item, index) => (
+            <details className={styles.faqItem} key={item.question} open={index === 0}>
+              <summary>
+                <span>{item.question}</span>
+                <Plus aria-hidden="true" size={18} className={styles.faqIcon} />
+              </summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AlsoFreeSection() {
+  return (
+    <section className={styles.sectionTight} aria-label="More free tools">
+      <div className={`${styles.container} ${styles.extrasGrid}`}>
+        <Reveal as="article" className={styles.extraCard}>
+          <p className={styles.kicker}>Also free</p>
+          <h3>Budget planner</h3>
+          <p>Add what came in and what went out. See what&apos;s left for the month.</p>
+          <Link className={styles.textLink} href="/budget">
+            Open the budget planner <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+        </Reveal>
+        <Reveal as="article" className={styles.extraCard} delay={0.06}>
+          <p className={styles.kicker}>Guides</p>
+          <h3>Get paid faster</h3>
+          <ul className={styles.guideList}>
+            {latestBlogPosts.map((post) => (
+              <li key={post.href}>
+                <Link href={post.href}>{post.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function FinalCta() {
+  return (
+    <section className={styles.finalCta} aria-labelledby="final-heading">
+      <Reveal className={`${styles.container} ${styles.finalInner}`} as="div">
+        <h2 id="final-heading" className={styles.finalTitle}>
+          Look professional on <em>the very next job.</em>
+        </h2>
+        <p className={styles.sectionLead}>
+          Unlimited free invoices, no signup. Pro when you want estimates, deposits and reminders.
+        </p>
+        <div className={styles.heroActions}>
+          <Cta href="/invoice">Make a free invoice — no signup</Cta>
+          <Cta href="/signup?plan=monthly" variant="outline" showArrow={false}>
+            Try Pro free for 7 days
+          </Cta>
+        </div>
+        <p className={styles.finalFine}>{PRO_TRIAL_TERMS}</p>
+        <p className={styles.finalFine}>
+          PaidQuick never processes or holds payments; clients pay through your Venmo, Cash App,
+          PayPal, or Zelle account.
+        </p>
+      </Reveal>
+    </section>
+  );
+}
+
+const footerColumns = [
+  {
+    title: 'Product',
+    links: [
+      { href: '/invoice', label: 'Free invoice' },
+      { href: '/invoice-templates', label: 'Invoice templates' },
+      { href: '/pro', label: 'PaidQuick Pro' },
+      { href: '/compare', label: 'Compare' },
+      { href: '/budget', label: 'Budget planner' },
+    ],
+  },
+  {
+    title: 'Estimate templates',
+    links: [
+      { href: '/estimate-template/lawn-care', label: 'Lawn care estimates' },
+      { href: '/estimate-template/pressure-washing', label: 'Pressure washing estimates' },
+      { href: '/estimate-template/painting', label: 'Painting estimates' },
+      { href: '/estimate-template/cleaning', label: 'Cleaning estimates' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { href: '/blog', label: 'Guides' },
+      { href: '/help', label: 'Help' },
+      { href: '/contact', label: 'Contact' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy', label: 'Privacy' },
+      { href: '/terms', label: 'Terms' },
+    ],
+  },
+] as const;
+
+function HomeFooter() {
+  return (
+    <footer className={styles.footer}>
+      <div className={`${styles.container} ${styles.footerInner}`}>
+        <div className={styles.footerBrand}>
+          <Logo />
+          <p>Estimates, invoices and a clearer view of your money.</p>
+          <Link href="/es" hrefLang="es" lang="es" className={styles.footerLang}>
+            <Languages aria-hidden="true" size={16} />
+            Español
+          </Link>
+        </div>
+        <nav className={styles.footerColumns} aria-label="Footer links">
+          {footerColumns.map((column) => (
+            <div key={column.title}>
+              <h2>{column.title}</h2>
+              <ul>
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>{link.label}</Link>
                   </li>
                 ))}
               </ul>
             </div>
-          </div>
-          <div className={styles.heroPreview}>
-            <InvoicePreview />
-          </div>
-        </div>
+          ))}
+        </nav>
       </div>
-    </section>
+      <div className={`${styles.container} ${styles.footerBase}`}>
+        <span>PaidQuick never processes or holds client payments.</span>
+      </div>
+    </footer>
   );
 }
 
@@ -442,8 +725,6 @@ export function PaidQuickFirstPaint() {
 }
 
 export function PaidQuickHome() {
-  const homePricing = getHomeProPricingCopy();
-  const homeFaqItems = getHomeFaqItems();
   const trialFaqAnswer = getTrialFaqAnswer();
   return (
     <div className={styles.page}>
@@ -527,209 +808,16 @@ export function PaidQuickHome() {
       <PaidQuickHomeHeader />
       <main>
         <HomeHero />
-
-        <section id="why-paidquick" className={styles.adminSection} aria-labelledby="admin-heading">
-          <div className={styles.section}>
-            <Reveal className={styles.sectionIntro} as="div">
-              <p className={styles.sectionEyebrow}>Less admin</p>
-              <h2 id="admin-heading">Less admin. More time for your business.</h2>
-            </Reveal>
-            <div className={styles.adminGrid}>
-              {adminFeatures.map(({ title, description, icon: Icon }) => (
-                <Reveal className={styles.adminCard} as="article" key={title}>
-                  <span className={styles.iconCircle}>
-                    <Icon aria-hidden="true" size={20} />
-                  </span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="budget" className={styles.budgetSection} aria-labelledby="budget-heading">
-          <div className={`${styles.section} ${styles.splitSection}`}>
-            <Reveal className={styles.sectionCopy} as="div">
-              <p className={styles.sectionEyebrow}>A clearer picture of your money</p>
-              <h2 id="budget-heading">Plan your month. Know what's left.</h2>
-              <p>See your income, expenses, and remaining budget—all in one place.</p>
-              <p>
-                Try a sample budget. Change the numbers and see how your monthly picture changes.
-              </p>
-              <div className={styles.budgetActions}>
-                <Cta href="/budget">Try the Budget Planner</Cta>
-                <p>Explore the example without changing your saved budget.</p>
-              </div>
-            </Reveal>
-            <Reveal className={styles.previewFrame} variant="scale" as="figure">
-              <BudgetPreview />
-            </Reveal>
-          </div>
-        </section>
-
-        <section id="work" className={styles.workSection} aria-labelledby="work-heading">
-          <div className={styles.section}>
-            <Reveal className={styles.sectionIntro} as="div">
-              <p className={styles.sectionEyebrow}>Built around your work</p>
-              <h2 id="work-heading">Look professional. Make getting paid simpler.</h2>
-              <p>Clear invoices, familiar payment options, and less time spent following up.</p>
-            </Reveal>
-            <div className={styles.workGrid}>
-              <Reveal className={styles.workCard} as="article">
-                <MiniInvoiceVisual />
-                <h3>Invoices you're proud to send.</h3>
-                <p>
-                  Create professional PDFs with clear line items, tax, due dates, and payment
-                  instructions.
-                </p>
-              </Reveal>
-              <Reveal className={styles.workCard} delay={0.04} as="article">
-                <PaymentGridVisual />
-                <h3>Your payment apps. Your money.</h3>
-                <p>Clients pay you through the payment provider you already use.</p>
-                <p>
-                  PaidQuick does not process or hold client payments. Your provider's fees and
-                  payout terms apply.
-                </p>
-              </Reveal>
-              <Reveal className={styles.workCard} delay={0.08} as="article">
-                <ReminderVisual />
-                <h3>Less chasing. More time back.</h3>
-                <p>
-                  Set up follow-up email reminders for unpaid invoices and keep outstanding balances
-                  in view.
-                </p>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
-        <section id="pricing" className={styles.pricingSection} aria-labelledby="pricing-heading">
-          <div className={styles.section}>
-            <Reveal className={styles.sectionIntro} as="div">
-              <p className={styles.sectionEyebrow}>Simple pricing. Less payment admin.</p>
-              <h2 id="pricing-heading">Start free. Put Pro to work.</h2>
-              <p>
-                Professional invoices today. Estimates, deposits, and payment tracking when you need
-                more.
-              </p>
-            </Reveal>
-            <div className={styles.priceGrid}>
-              <article className={styles.priceCard}>
-                <p className={styles.priceEyebrow}>Free</p>
-                <h3>A polished invoice. No subscription.</h3>
-                <p className={styles.priceAmount}>$0</p>
-                <FeatureList items={freeFeatures} />
-                <Cta href="/invoice" variant="outline" showArrow={false}>
-                  Make a free invoice
-                </Cta>
-              </article>
-              <article className={`${styles.priceCard} ${styles.proCard}`}>
-                <p className={styles.planTag}>{homePricing.label}</p>
-                <p className={styles.priceEyebrow}>PaidQuick Pro</p>
-                <h3>From estimate to final payment.</h3>
-                <p className={styles.priceAmount}>
-                  {homePricing.amount}
-                  <span className={styles.pricePeriod}>{homePricing.period}</span>
-                </p>
-                <p className={styles.trialPrice}>{homePricing.offerLine}</p>
-                <p className={styles.trialPrice}>{homePricing.trialLine}</p>
-                <FeatureList items={proFeatures} />
-                <div className={styles.priceActions}>
-                  <Cta href="/signup?plan=monthly" showArrow={false}>
-                    Start my 7-day free trial, no card needed
-                  </Cta>
-                </div>
-                <HowToLink guide="trial-setup" />
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.blogSection} aria-labelledby="blog-heading">
-          <div className={styles.section}>
-            <Reveal className={styles.sectionIntro} as="div">
-              <p className={styles.sectionEyebrow}>Ideas for the work behind the work</p>
-              <h2 id="blog-heading">From the blog</h2>
-            </Reveal>
-            <div className={styles.blogGrid}>
-              {latestBlogPosts.map((post) => (
-                <Link className={styles.blogCard} href={post.href} key={post.href}>
-                  <span className={styles.blogCategory}>{post.category}</span>
-                  <h3>{post.title}</h3>
-                  <span className={styles.blogReadLink}>Read the guide</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="faq" className={styles.faqSection} aria-labelledby="faq-heading">
-          <div className={`${styles.section} ${styles.faqLayout}`}>
-            <Reveal className={styles.sectionIntro} as="div">
-              <p className={styles.sectionEyebrow}>Before you start</p>
-              <h2 id="faq-heading">A few answers. Then you're ready.</h2>
-              <p>Simple tools. Clear next steps.</p>
-            </Reveal>
-            <div className={styles.faqList}>
-              {homeFaqItems.map((item, index) => (
-                <details className={styles.faqItem} key={item.question} open={index === 0}>
-                  <summary>{item.question}</summary>
-                  <p>{item.answer}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.finalCta} aria-labelledby="final-heading">
-          <div className={styles.finalCopy}>
-            <p className={styles.sectionEyebrow}>One less thing to chase</p>
-            <h2 id="final-heading">Less time chasing payments. More time growing your business.</h2>
-          </div>
-          <div className={styles.finalDetails}>
-            <Cta href="/signup?plan=monthly" showArrow={false}>
-              Start my 7-day free trial, no card needed
-            </Cta>
-            <p>{PRO_TRIAL_TERMS}</p>
-            <p>
-              No card is needed. After 7 days, Pro pauses until you choose a plan. PaidQuick never
-              processes or holds payments; clients pay through your Venmo, Cash App, PayPal, or
-              Zelle account.
-            </p>
-          </div>
-        </section>
+        <TrustStrip />
+        <TemplateGallery />
+        <StepsSection />
+        <PhoneSection />
+        <PricingSection />
+        <FaqSection />
+        <AlsoFreeSection />
+        <FinalCta />
       </main>
-
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <div>
-            <Logo />
-            <p>Estimates. Invoices. A clearer view of your money.</p>
-          </div>
-          <nav className={styles.footerLinks} aria-label="Footer links">
-            <Link href="/invoice">Free invoice</Link>
-            <Link href="/budget">Budget planner</Link>
-            <Link href="/invoice-templates">Invoice templates</Link>
-            <Link href="/estimate-template/lawn-care">Lawn care estimates</Link>
-            <Link href="/estimate-template/pressure-washing">Pressure washing estimates</Link>
-            <Link href="/estimate-template/painting">Painting estimates</Link>
-            <Link href="/estimate-template/cleaning">Cleaning estimates</Link>
-            <Link href="/blog">Guides</Link>
-            <Link href="/compare">Compare</Link>
-            <Link href="/es" hrefLang="es" lang="es">
-              Español
-            </Link>
-            <Link href="/help">Help</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-          </nav>
-        </div>
-      </footer>
+      <HomeFooter />
     </div>
   );
 }

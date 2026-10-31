@@ -197,8 +197,8 @@ export function HostedInvoice({ token }: { token: string }) {
         </div>
         <PdfDownloadButton
           documentSpec={invoice.documentSpec}
+          downloadUrl={`/api/invoices/${encodeURIComponent(token)}/pdf`}
           fileName={invoice.fileName}
-          trackInvoiceDownload
           size="lg"
           className={styles.download}
           onError={() =>

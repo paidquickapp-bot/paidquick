@@ -1,6 +1,8 @@
 // @polsia:user-owned — Spanish landing page for Spanish-speaking contractors.
 
+import { ArrowRight, Check } from 'lucide-react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { DocumentLang } from '@/components/custom/document-lang';
 import { Button } from '@/components/ui/button';
@@ -43,30 +45,69 @@ const proFeatures = [
   'Pagos con tarjeta a través de tu propia cuenta de Stripe',
 ] as const;
 
+const primaryButton = 'h-12 w-full rounded-full px-6 text-base font-semibold sm:w-auto';
+const secondaryButton =
+  'h-12 w-full rounded-full border-foreground px-6 text-base font-semibold sm:w-auto';
+
 export default function SpanishLandingPage() {
   return (
     <main lang="es" className="relative isolate overflow-x-clip">
       <DocumentLang lang="es" />
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-20">
-        <header className="flex flex-col items-start gap-5">
-          <p className="rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            PaidQuick en español
-          </p>
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            Facturas gratis para contratistas — en inglés o en español
-          </h1>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Haz una factura profesional en minutos, desde tu teléfono. Sin registrarte y sin
-            tarjeta.
-          </p>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href="/invoice?lang=es">Hacer una factura gratis</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-              <Link href="/signup">Prueba Pro gratis 7 días</Link>
-            </Button>
+      <div className="mx-auto flex w-full max-w-[70rem] flex-col gap-14 px-4 py-12 sm:gap-20 sm:px-6 sm:py-20">
+        <header className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+          <div className="flex flex-col items-start gap-6">
+            <p className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground before:size-1.5 before:rounded-full before:bg-[var(--pq-orange)] before:content-['']">
+              PaidQuick en español
+            </p>
+            <h1 className="max-w-[16ch] font-serif text-[2.5rem] font-[450] leading-[1.06] tracking-[-0.025em] text-balance text-foreground sm:text-5xl lg:text-6xl">
+              Facturas gratis para contratistas — <em>en inglés o en español</em>
+            </h1>
+            <p className="max-w-[60ch] text-[1.0625rem] leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              Haz una factura profesional en minutos, desde tu teléfono. Sin registrarte y sin
+              tarjeta.
+            </p>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Button asChild size="lg" className={primaryButton}>
+                <Link href="/invoice?lang=es">
+                  Hacer una factura gratis
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className={secondaryButton}>
+                <Link href="/signup">Prueba Pro gratis 7 días</Link>
+              </Button>
+            </div>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+              <li className="inline-flex items-center gap-1.5">
+                <Check aria-hidden="true" className="size-4 text-foreground" />
+                Sin tarjeta
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <Check aria-hidden="true" className="size-4 text-foreground" />
+                El pago llega directo a ti
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <Check aria-hidden="true" className="size-4 text-foreground" />
+                English &amp; Español
+              </li>
+            </ul>
           </div>
+          <figure className="mx-auto w-full max-w-[22rem] lg:max-w-[24rem]">
+            <div className="-rotate-[1.5deg] overflow-hidden rounded-[10px] border border-[rgb(11_27_51/0.06)] bg-white shadow-[0_2px_6px_rgb(11_27_51/0.06),0_36px_80px_rgb(11_27_51/0.2)]">
+              <Image
+                src="/assets/invoices/invoice-bold-es.webp"
+                alt="Factura de ejemplo en español con la plantilla Bold"
+                width={935}
+                height={1210}
+                sizes="(max-width: 1024px) 88vw, 384px"
+                priority
+                className="block h-auto w-full"
+              />
+            </div>
+            <figcaption className="mt-4 text-center text-[0.8125rem] text-muted-foreground">
+              Factura real de PaidQuick con datos de ejemplo.
+            </figcaption>
+          </figure>
         </header>
 
         <section aria-labelledby="es-beneficios">
@@ -75,9 +116,16 @@ export default function SpanishLandingPage() {
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2">
             {benefits.map((benefit) => (
-              <li key={benefit.title} className="rounded-2xl border bg-card p-5 shadow-sm">
-                <h3 className="font-semibold text-foreground">{benefit.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{benefit.body}</p>
+              <li
+                key={benefit.title}
+                className="rounded-[20px] border bg-card p-6 shadow-[var(--pq-shadow-sm)]"
+              >
+                <h3 className="text-[1.0625rem] font-semibold tracking-tight text-foreground">
+                  {benefit.title}
+                </h3>
+                <p className="mt-2 text-[0.9375rem] leading-6 text-muted-foreground">
+                  {benefit.body}
+                </p>
               </li>
             ))}
           </ul>
@@ -85,27 +133,36 @@ export default function SpanishLandingPage() {
 
         <section
           aria-labelledby="es-pro"
-          className="flex flex-col gap-5 rounded-2xl border border-primary/20 bg-primary/[0.045] p-6 sm:p-8"
+          className="flex flex-col gap-6 rounded-[20px] border border-foreground bg-card p-6 shadow-[0_0_0_1px_var(--foreground),var(--pq-shadow-lg)] sm:p-10"
         >
           <div>
-            <h2 id="es-pro" className="text-2xl font-semibold tracking-tight">
-              PaidQuick Pro: $5 al mes o $39 al año
+            <span className="inline-flex rounded-full border border-[var(--pq-gold-line)] bg-[var(--pq-gold-soft)] px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--pq-gold)]">
+              Pro
+            </span>
+            <h2
+              id="es-pro"
+              className="mt-4 font-serif text-3xl font-[450] leading-[1.1] tracking-[-0.02em] text-balance sm:text-4xl"
+            >
+              PaidQuick Pro: <span className="text-primary">$5 al mes</span> o $39 al año
             </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
+            <p className="mt-3 max-w-[60ch] text-[0.9375rem] leading-7 text-muted-foreground sm:text-base">
               Prueba Pro gratis 7 días, sin tarjeta. El plan anual se paga una sola vez y no se
               renueva solo.
             </p>
           </div>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-foreground sm:text-base">
+          <ul className="grid gap-3 border-t pt-5 text-[0.9375rem] leading-6 text-foreground sm:grid-cols-2 sm:text-base">
             {proFeatures.map((feature) => (
-              <li key={feature}>{feature}</li>
+              <li key={feature} className="flex items-start gap-3">
+                <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
+                {feature}
+              </li>
             ))}
           </ul>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button asChild size="lg" className="w-full sm:w-auto">
+            <Button asChild size="lg" className={primaryButton}>
               <Link href="/signup">Prueba Pro gratis 7 días</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+            <Button asChild size="lg" variant="outline" className={secondaryButton}>
               <Link href="/invoice?lang=es">Hacer una factura gratis</Link>
             </Button>
           </div>
@@ -116,7 +173,7 @@ export default function SpanishLandingPage() {
             href="/"
             hrefLang="en"
             lang="en"
-            className="font-semibold text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
           >
             English version
           </Link>

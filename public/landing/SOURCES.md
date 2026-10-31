@@ -20,3 +20,14 @@ landscape.
 The company-uploaded phone-evidence URL was inspected, but it is a desktop homepage capture rather
 than a Pay Now phone capture, so the phone treatment uses the genuine local hosted-invoice source
 instead of presenting unrelated evidence as a phone screenshot.
+
+## Invoice template samples (`public/assets/invoices/`)
+
+Stored under `public/assets/` because `next.config.ts` only allows `next/image` optimization for
+`/assets/**`.
+
+WebP conversions (935×1210, quality 80, metadata stripped) of real PDFs rendered by PaidQuick's own
+invoice renderer with sample data ("Green Lawn Care LLC" / "Maria Lopez"): `invoice-classic.webp`
+(Classic template with a Pro logo), `invoice-modern.webp`, `invoice-minimal.webp`, `invoice-bold.webp`,
+`invoice-contractor.webp`, and `invoice-bold-es.webp` (Bold template, Spanish). Used by the homepage
+hero, the template gallery, and the `/es` hero.

@@ -1,5 +1,6 @@
 // @polsia:user-owned — customer-facing invoice and estimate localization.
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
+import { readInvoiceLayout } from '@/lib/pdf/invoice-layout';
 import type { DocumentSpec } from '@/lib/pdf/schema';
 
 export type CustomerDocumentKind = 'invoice' | 'estimate';
@@ -156,6 +157,7 @@ export function localizeDocumentSpec(
   kind: CustomerDocumentKind,
 ): DocumentSpec {
   if (language === 'en') return document;
+  const layout = readInvoiceLayout(document);
   const localizedNotes = document.notes?.split('\n').map(spanishNoteLine).join('\n');
   return {
     ...document,
@@ -182,6 +184,8 @@ export function localizeDocumentSpec(
     footer: [spanishFooter(document.footer, kind), 'PaidQuick no procesa ni retiene pagos.']
       .filter((value): value is string => Boolean(value))
       .join(' '),
+    // The designed templates translate their own labels, dates and terms at render time.
+    ...(layout ? { layout: { ...layout, language } } : {}),
   };
 }
 

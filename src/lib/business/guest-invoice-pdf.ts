@@ -2,7 +2,8 @@
 import 'server-only';
 
 import { PDFDocument } from 'pdf-lib';
-import { renderDocumentPdf } from '@/lib/pdf/client';
+import { restrictFreeInvoiceLayout } from '@/lib/pdf/invoice-layout';
+import { renderInvoicePdf } from '@/lib/pdf/invoice-renderer';
 import type { DocumentSpec } from '@/lib/pdf/schema';
 
 export class GuestInvoicePdfContentError extends Error {
@@ -43,5 +44,6 @@ export async function validateGuestInvoicePdf(bytes: Uint8Array): Promise<Uint8A
 
 export async function renderGuestInvoicePdf(document: DocumentSpec): Promise<Uint8Array> {
   validateGuestInvoicePdfContent(document);
-  return validateGuestInvoicePdf(await renderDocumentPdf(document));
+  // Guest/free PDFs always use the free Classic design without logo or custom accent.
+  return validateGuestInvoicePdf(await renderInvoicePdf(restrictFreeInvoiceLayout(document)));
 }

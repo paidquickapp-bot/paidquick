@@ -43,22 +43,31 @@ export default function ComparePage() {
 
   return (
     <main className="relative isolate overflow-x-clip">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-20">
+      <div className="mx-auto flex w-full max-w-[70rem] flex-col gap-12 px-4 py-14 sm:gap-16 sm:px-6 sm:py-24">
         <header className="flex max-w-3xl flex-col items-start gap-5">
-          <p className="rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground before:size-1.5 before:rounded-full before:bg-[var(--pq-orange)] before:content-['']">
             {content.eyebrow}
           </p>
-          <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-3xl font-serif text-[2.5rem] font-[450] leading-[1.06] tracking-[-0.025em] text-balance text-foreground sm:text-5xl lg:text-6xl">
             {content.title}
           </h1>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+          <p className="max-w-[60ch] text-[1.0625rem] leading-7 text-muted-foreground sm:text-lg sm:leading-8">
             {content.intro}
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button asChild size="lg" className="w-full sm:w-auto">
+            <Button
+              asChild
+              size="lg"
+              className="h-12 w-full rounded-full px-6 text-base font-semibold sm:w-auto"
+            >
               <Link href="/invoice">Make a free invoice</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-12 w-full rounded-full border-foreground px-6 text-base font-semibold sm:w-auto"
+            >
               <Link href="/signup">Try Pro free for 7 days</Link>
             </Button>
           </div>
@@ -69,12 +78,15 @@ export default function ComparePage() {
 
         <section aria-label="PaidQuick plans" className="grid gap-4 sm:grid-cols-2">
           {plans.map((plan) => (
-            <article key={plan.name} className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-              <h2 className="text-lg font-semibold">
-                PaidQuick {plan.name}{' '}
-                <span className="font-normal text-muted-foreground">· {plan.price}</span>
+            <article
+              key={plan.name}
+              className={`rounded-[20px] border bg-card p-6 shadow-[var(--pq-shadow)] sm:p-7 ${plan.name === 'Pro' ? 'border-foreground' : ''}`}
+            >
+              <h2 className="text-lg font-semibold tracking-tight">
+                PaidQuick {plan.name} <span className="font-normal text-muted-foreground">· </span>
+                <span className="font-semibold text-primary">{plan.price}</span>
               </h2>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-muted-foreground">
+              <ul className="mt-4 list-disc space-y-2 border-t pt-4 pl-5 text-[0.9375rem] leading-6 text-muted-foreground marker:text-primary">
                 {plan.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
@@ -97,18 +109,29 @@ export default function ComparePage() {
           </Link>
         </p>
 
-        <section className="flex flex-col gap-5 rounded-2xl border border-primary/20 bg-primary/[0.045] p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8">
+        <section className="flex flex-col gap-6 rounded-[20px] border bg-muted p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold tracking-tight">{content.cta.title}</h2>
+            <h2 className="font-serif text-3xl font-[450] leading-[1.1] tracking-[-0.02em] text-balance sm:text-4xl">
+              {content.cta.title}
+            </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
               {content.cta.description}
             </p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:shrink-0">
-            <Button asChild size="lg" className="w-full sm:w-auto">
+            <Button
+              asChild
+              size="lg"
+              className="h-12 w-full rounded-full px-6 text-base font-semibold sm:w-auto"
+            >
               <Link href="/invoice">Make a free invoice</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-12 w-full rounded-full border-foreground px-6 text-base font-semibold sm:w-auto"
+            >
               <Link href={content.cta.href}>{content.cta.label}</Link>
             </Button>
           </div>

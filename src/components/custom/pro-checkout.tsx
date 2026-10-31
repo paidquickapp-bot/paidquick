@@ -64,7 +64,7 @@ const verifiedFeatures = [
 
 const comparisonRows = [
   ['Free invoice PDFs', 'Unlimited, instant download', 'Unlimited'],
-  ['Invoice templates', 'Classic only', 'All 3'],
+  ['Invoice templates', 'Classic only', 'All 5'],
   ['Your logo, no PaidQuick footer', 'Pro only', 'Pro only'],
   ['Budget planner', 'yes', 'yes'],
   ['Pay Now buttons (Venmo, Cash App, PayPal, and Zelle)', 'Pro only', 'Pro only'],

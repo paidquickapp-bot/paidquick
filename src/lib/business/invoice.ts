@@ -3,6 +3,11 @@
 import { applyInvoiceAttribution } from '@/lib/business/invoice-attribution';
 import { invoicePaymentTermsLabel, paymentTermsDaysBetween } from '@/lib/business/invoice-defaults';
 import {
+  type InvoiceTemplateId,
+  isInvoiceTemplate as isKnownInvoiceTemplate,
+  normalizeHexColor,
+} from '@/lib/business/invoice-templates';
+import {
   buildCashAppPaymentInstruction,
   resolveInvoicePaymentText,
 } from '@/lib/business/payment-links';
@@ -10,9 +15,10 @@ import {
   invoiceAccentColorSchema,
   invoiceLogoDataUrlSchema,
 } from '@/lib/contracts/invoice-branding';
+import { type InvoiceLayout, splitPaymentInstructions } from '@/lib/pdf/invoice-layout';
 import type { DocumentSpec } from '@/lib/pdf/schema';
 
-export type InvoiceTemplate = 'classic' | 'modern' | 'minimal';
+export type InvoiceTemplate = InvoiceTemplateId;
 export type CurrencyCode = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD';
 
 export const SUPPORTED_CURRENCIES: readonly CurrencyCode[] = ['USD', 'EUR', 'GBP', 'CAD', 'AUD'];
@@ -110,6 +116,8 @@ export interface InvoiceEditorOptions {
   currency: CurrencyCode;
   discount: string;
   logoDataUrl: string | null;
+  /** Per-invoice accent (Pro). Falls back to account branding, then the template default. */
+  accentColor?: string | null;
 }
 
 export interface InvoiceBrandingPreference {
@@ -134,6 +142,8 @@ export type InvoiceDocumentSpec = DocumentSpec & {
   /** Optional branded fields consumed by the invoice UI and future PDF renderer. */
   invoiceAccentColor?: string;
   hidePaidQuickFooter?: boolean;
+  /** Structured data for the designed invoice/estimate PDF templates. */
+  layout?: InvoiceLayout;
 };
 
 export interface InvoiceTotals {
@@ -177,7 +187,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isInvoiceTemplate(value: unknown): value is InvoiceTemplate {
-  return value === 'classic' || value === 'modern' || value === 'minimal';
+  return isKnownInvoiceTemplate(value);
 }
 
 function isCurrencyCode(value: unknown): value is CurrencyCode {
@@ -240,10 +250,12 @@ export const DEFAULT_INVOICE_EDITOR_OPTIONS: InvoiceEditorOptions = {
 
 export function normalizeInvoiceOptions(value: unknown): InvoiceEditorOptions {
   if (!isRecord(value)) return { ...DEFAULT_INVOICE_EDITOR_OPTIONS };
+  const accentColor = normalizeHexColor(value.accentColor);
   return {
     currency: isCurrencyCode(value.currency) ? value.currency : DEFAULT_CURRENCY,
     discount: typeof value.discount === 'string' ? value.discount : '',
     logoDataUrl: isValidLogoDataUrl(value.logoDataUrl) ? value.logoDataUrl : null,
+    ...(accentColor ? { accentColor } : {}),
   };
 }
 
@@ -327,7 +339,8 @@ export function hasMeaningfulInvoiceOptions(
   return (
     options.currency !== initialOptions.currency ||
     options.discount !== initialOptions.discount ||
-    options.logoDataUrl !== initialOptions.logoDataUrl
+    options.logoDataUrl !== initialOptions.logoDataUrl ||
+    (options.accentColor ?? null) !== (initialOptions.accentColor ?? null)
   );
 }
 
@@ -500,15 +513,13 @@ export function buildInvoiceDocument(
   ]
     .filter(Boolean)
     .join('\n');
+  const paymentTermsLabel = invoicePaymentTermsLabel(
+    context.paymentTermsDays ?? paymentTermsDaysBetween(draft.issueDate, draft.dueDate) ?? 14,
+  );
   const commonMeta = [
     { label: 'Invoice number', value: draft.invoiceNumber.trim() || 'Draft' },
     { label: 'Issue date', value: draft.issueDate || 'Not set' },
-    {
-      label: 'Payment terms',
-      value: invoicePaymentTermsLabel(
-        context.paymentTermsDays ?? paymentTermsDaysBetween(draft.issueDate, draft.dueDate) ?? 14,
-      ),
-    },
+    { label: 'Payment terms', value: paymentTermsLabel },
     { label: 'Due date', value: draft.dueDate || 'Not set' },
   ];
 
@@ -528,6 +539,49 @@ export function buildInvoiceDocument(
     },
     normalizedBranding.hidePaidQuickFooter,
   ).footer;
+  const accentColor =
+    normalizeHexColor(normalizedOptions.accentColor) ?? normalizedBranding.invoiceAccentColor;
+  const logoDataUrl = normalizedBranding.logoDataUrl ?? normalizedOptions.logoDataUrl ?? undefined;
+  const splitNotes = splitPaymentInstructions(draft.notes);
+  const layout: InvoiceLayout = {
+    version: 1,
+    kind: 'invoice',
+    template,
+    ...(accentColor ? { accentColor } : {}),
+    ...(logoDataUrl ? { logoDataUrl } : {}),
+    language: 'en',
+    business: {
+      name: effectiveInvoiceBusinessName(draft.businessName, context.fallbackBusinessName),
+      contact: draft.businessContact.trim(),
+      address: draft.businessAddress.trim(),
+    },
+    client: {
+      name: draft.clientName.trim(),
+      contact: draft.clientContact.trim(),
+      address: draft.clientAddress.trim(),
+    },
+    number: draft.invoiceNumber.trim() || 'Draft',
+    issueDate: draft.issueDate,
+    dueDate: draft.dueDate,
+    paymentTerms: paymentTermsLabel,
+    currency: normalizedOptions.currency,
+    lineItems: draft.lineItems.map((item, index) => ({
+      description: item.description.trim() || 'Line item',
+      quantity: parseQuantity(item.quantity) ?? 0,
+      unitAmountCents: parseMoneyToCents(item.rate) ?? 0,
+      amountCents: totals.lineAmountsCents[index] ?? 0,
+    })),
+    subtotalCents: totals.subtotalCents,
+    discountCents,
+    taxRatePercent: parsePercent(draft.taxRate) ?? 0,
+    taxCents: totals.taxCents,
+    adjustments: [],
+    totalCents: totals.totalCents,
+    amountPaidCents: 0,
+    balanceDueCents: totals.totalCents,
+    paymentInstructions: splitNotes.instructions,
+    notes: splitNotes.notes,
+  };
   const documentSpec: InvoiceDocumentSpec = {
     title:
       template === 'modern'
@@ -572,15 +626,10 @@ export function buildInvoiceDocument(
     notes: [taxSummary, draft.notes.trim()].filter(Boolean).join('\n'),
     footer,
     currency: normalizedOptions.currency,
-    ...(normalizedBranding.logoDataUrl || normalizedOptions.logoDataUrl
-      ? {
-          logoDataUrl: normalizedBranding.logoDataUrl ?? normalizedOptions.logoDataUrl ?? undefined,
-        }
-      : {}),
-    ...(normalizedBranding.invoiceAccentColor
-      ? { invoiceAccentColor: normalizedBranding.invoiceAccentColor }
-      : {}),
+    ...(logoDataUrl ? { logoDataUrl } : {}),
+    ...(accentColor ? { invoiceAccentColor: accentColor } : {}),
     hidePaidQuickFooter: normalizedBranding.hidePaidQuickFooter,
+    layout,
   };
 
   const safeNumber = (draft.invoiceNumber.trim() || 'draft').replace(/[^a-zA-Z0-9-]+/g, '-');
@@ -588,6 +637,6 @@ export function buildInvoiceDocument(
     documentSpec,
     fileName: `paidquick-invoice-${safeNumber}.pdf`,
     totals,
-    accentColor: normalizedBranding.invoiceAccentColor,
+    accentColor,
   };
 }

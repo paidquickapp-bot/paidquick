@@ -15,35 +15,35 @@
 
 .story {
   padding: clamp(1.5rem, 4vw, 3rem);
-  border: 1px solid #eaded5;
-  border-radius: 1.5rem;
-  background: #fff0e7;
+  border: 1px solid var(--pq-hairline);
+  border-radius: 20px;
+  background: var(--pq-mist);
 }
 
 .eyebrow,
 .cardEyebrow {
   margin: 0;
-  color: #a9432c;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  color: var(--pq-slate);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .storyTitle {
   margin: 1rem 0;
-  color: #26211e;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.7vw, 3.75rem);
-  font-weight: 700;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
+  color: var(--pq-ink);
+  font-family: var(--pq-serif);
+  font-size: clamp(2.25rem, 4.7vw, 3.5rem);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
 }
 
 .storyCopy {
   max-width: 34rem;
   margin: 0;
-  color: #6a6059;
+  color: var(--pq-slate);
   font-size: 1rem;
   line-height: 1.7;
 }
@@ -61,35 +61,35 @@
   align-items: flex-start;
   gap: 0.85rem;
   padding-top: 0.85rem;
-  border-top: 1px solid #eaded5;
+  border-top: 1px solid var(--pq-hairline);
 }
 
 .stepNumber {
   flex: 0 0 auto;
-  color: #a9432c;
+  color: var(--pq-orange-strong);
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
 .stepText {
   display: grid;
   gap: 0.15rem;
-  color: #6a6059;
+  color: var(--pq-slate);
   font-size: 0.85rem;
   line-height: 1.5;
 }
 
 .stepText strong {
-  color: #26211e;
+  color: var(--pq-ink);
   font-size: 0.93rem;
 }
 
 .card {
-  border: 1px solid #eaded5;
-  border-radius: 1.25rem;
+  border: 1px solid var(--pq-hairline);
+  border-radius: 20px;
   background: var(--card);
-  box-shadow: 0 24px 70px rgb(76 46 32 / 9%);
+  box-shadow: var(--pq-shadow);
 }
 
 .cardHeader {
@@ -99,17 +99,17 @@
 
 .cardTitle {
   margin: 0;
-  color: #26211e;
-  font-family: var(--font-display);
+  color: var(--pq-ink);
+  font-family: var(--pq-serif);
   font-size: clamp(1.85rem, 4vw, 2.35rem);
-  font-weight: 700;
-  letter-spacing: -0.06em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.08;
 }
 
 .cardDescription {
   max-width: 32rem;
-  color: #6a6059;
+  color: var(--pq-slate);
   line-height: 1.55;
 }
 
@@ -123,39 +123,39 @@
 
 .input {
   min-height: 2.9rem;
-  border-color: #d8c9bd;
+  border-color: var(--input);
   border-radius: 0.65rem;
-  background: #fff;
+  background: var(--card);
 }
 
 .submit {
   min-height: 3rem;
-  border-radius: 0.7rem;
-  font-weight: 700;
+  border-radius: 999px;
+  font-weight: 600;
 }
 
 .accountSwitch {
   margin: 1.2rem 0 0;
-  color: #6a6059;
+  color: var(--pq-slate);
   font-size: 0.88rem;
   line-height: 1.6;
   text-align: center;
 }
 
 .accountSwitch a {
-  color: #a9432c;
-  font-weight: 700;
+  color: var(--pq-orange-strong);
+  font-weight: 600;
   text-underline-offset: 3px;
 }
 
 .successNotice {
   display: block;
   margin-bottom: 1rem;
-  border: 1px solid #e3bdab;
+  border: 1px solid var(--pq-hairline);
   border-radius: 0.65rem;
-  background: #fff0e7;
+  background: var(--pq-mist);
   padding: 0.75rem 0.85rem;
-  color: #633221;
+  color: var(--pq-ink);
   font-size: 0.88rem;
   line-height: 1.5;
 }
@@ -174,7 +174,7 @@
 
   .story {
     padding: 1.4rem;
-    border-radius: 1.1rem;
+    border-radius: 16px;
   }
 
   .storyTitle {

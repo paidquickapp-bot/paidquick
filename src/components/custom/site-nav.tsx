@@ -2,12 +2,12 @@
 
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AuthNav } from '@/components/custom/auth-nav';
 import { PaidQuickAppHeader } from '@/components/custom/paidquick-app-header';
 import { ThemeToggle } from '@/components/custom/theme-toggle';
-import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { type NavGroup, type NavItem, navItems } from '@/lib/nav';
 
@@ -92,35 +92,75 @@ export function SiteFooter() {
     else grouped.set(item.footerGroup, [item]);
   }
 
+  const groupOrder = ['Product', 'Templates', 'Guides', 'Company'];
+  const groups = [...grouped].sort(
+    ([a], [b]) =>
+      (groupOrder.indexOf(a) + 1 || groupOrder.length + 1) -
+      (groupOrder.indexOf(b) + 1 || groupOrder.length + 1),
+  );
+
   return (
     <footer className="site-footer border-t border-border">
-      <nav
-        aria-label="Footer"
-        className="mx-auto flex max-w-screen-xl flex-wrap items-start gap-x-8 gap-y-6 px-4 py-6 text-sm"
-      >
-        {ungrouped.map((item) => (
-          <Button key={item.href} asChild variant="link" size="sm">
-            <Link href={item.href}>{item.label}</Link>
-          </Button>
-        ))}
-        {[...grouped].map(([title, items]) => (
-          <section key={title} aria-labelledby={`footer-group-${title}`} className="flex flex-col">
-            <h2
-              id={`footer-group-${title}`}
-              className="px-3 text-xs font-semibold uppercase tracking-wide"
-            >
-              {title}
-            </h2>
-            <div className="flex flex-wrap items-center">
-              {items.map((item) => (
-                <Button key={item.href} asChild variant="link" size="sm">
-                  <Link href={item.href}>{item.label}</Link>
-                </Button>
-              ))}
-            </div>
-          </section>
-        ))}
-      </nav>
+      <div className="mx-auto grid w-[min(calc(100%-2rem),70rem)] gap-10 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] md:py-14">
+        <div className="flex flex-col items-start gap-3">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 text-[1.0625rem] font-bold tracking-tight text-foreground"
+          >
+            <Image src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />
+            PaidQuick
+          </Link>
+          <p className="max-w-[26ch] text-sm leading-6 text-muted-foreground">
+            Estimates, invoices and a clearer view of your money.
+          </p>
+        </div>
+        <nav
+          aria-label="Footer"
+          className="grid grid-cols-2 gap-x-6 gap-y-8 text-sm sm:grid-cols-4"
+        >
+          {groups.map(([title, items]) => (
+            <section key={title} aria-labelledby={`footer-group-${title}`} className="min-w-0">
+              <h2
+                id={`footer-group-${title}`}
+                className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-foreground"
+              >
+                {title}
+              </h2>
+              <ul className="flex flex-col">
+                {items.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {ungrouped.length > 0 ? (
+            <section aria-label="More links" className="min-w-0">
+              <ul className="flex flex-col">
+                {ungrouped.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </nav>
+      </div>
+      <div className="mx-auto w-[min(calc(100%-2rem),70rem)] border-t border-border py-6 text-xs text-muted-foreground">
+        PaidQuick never processes or holds client payments.
+      </div>
     </footer>
   );
 }

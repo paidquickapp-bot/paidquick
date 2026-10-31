@@ -28,6 +28,7 @@ import {
   normalizeInvoiceDefaults,
 } from '@/lib/business/invoice-defaults';
 import { normalizeLateFeePolicy } from '@/lib/business/invoice-late-fees';
+import { isInvoiceTemplate } from '@/lib/business/invoice-templates';
 import { releaseTrialUsage, reserveTrialUsage } from '@/lib/business/pro-trial-usage';
 import { recordInvoiceCreatedEvent } from '@/lib/business/product-events';
 import {
@@ -60,11 +61,7 @@ function parseStoredDraft(value: unknown): { draft: InvoiceDraft; template: Invo
   }
   const stored = value as { draft?: unknown; template?: unknown };
   const draft = estimateDraftSchema.parse(stored.draft);
-  if (
-    stored.template !== 'classic' &&
-    stored.template !== 'modern' &&
-    stored.template !== 'minimal'
-  ) {
+  if (!isInvoiceTemplate(stored.template)) {
     throw new Error('Stored estimate template is invalid.');
   }
   return { draft, template: stored.template };
@@ -127,7 +124,9 @@ export async function createEstimate(input: {
         );
         const estimateNumber = formatInvoiceNumber(defaults.estimateNumberPrefix, sequence);
         const draft = { ...input.request.draft, invoiceNumber: estimateNumber };
-        const document = buildEstimateDocument(draft, input.request.template);
+        const document = buildEstimateDocument(draft, input.request.template, {
+          depositCents: input.request.depositCents,
+        });
         await transaction.invoiceDefaults.update({
           where: { userId: input.userId },
           data: {
@@ -226,7 +225,9 @@ export async function updateEstimate(input: {
   if (!current) return { kind: 'missing' as const };
   if (statusOf(current.status) !== 'draft') return { kind: 'locked' as const, estimate: current };
   const draft = { ...input.request.draft, invoiceNumber: current.estimateNumber };
-  const document = buildEstimateDocument(draft, input.request.template);
+  const document = buildEstimateDocument(draft, input.request.template, {
+    depositCents: input.request.depositCents,
+  });
   const recipient = await resolveSavedClientRecipient({
     userId: input.userId,
     clientName: draft.clientName,

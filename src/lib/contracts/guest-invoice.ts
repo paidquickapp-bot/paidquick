@@ -1,6 +1,6 @@
 // @polsia:user-owned — anonymous invoice PDF verification REST contract.
 import { z } from 'zod';
-import { documentSpecSchema } from '@/lib/pdf/schema';
+import { invoiceDocumentSpecSchema } from '@/lib/pdf/invoice-layout';
 
 export const guestInvoiceEmailSchema = z
   .string()
@@ -24,7 +24,7 @@ export const guestInvoiceVisitorIdSchema = z
 
 export const guestInvoiceChallengeRequestSchema = z.object({
   email: guestInvoiceEmailSchema,
-  documentSpec: documentSpecSchema,
+  documentSpec: invoiceDocumentSpecSchema,
   fileName: guestInvoiceFileNameSchema.optional(),
   requestToken: z.string().trim().min(20).max(160).optional(),
   token: z.string().trim().min(20).max(160).optional(),

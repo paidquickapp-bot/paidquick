@@ -16,6 +16,12 @@ export interface PdfDownloadButtonProps
   beforeDownload?: () => boolean | Promise<boolean>;
   trackInvoiceDownload?: boolean;
   endpoint?: string;
+  /**
+   * Server-rendered PDF URL fetched with GET instead of POSTing `documentSpec`
+   * (used for stored hosted invoices and estimates so they render with their
+   * saved design).
+   */
+  downloadUrl?: string;
   onSuccess?: () => void;
   onError?: (error: Error) => void;
 }
@@ -27,6 +33,7 @@ export function PdfDownloadButton({
   beforeDownload,
   trackInvoiceDownload = false,
   endpoint = '/api/pdf/document',
+  downloadUrl,
   onSuccess,
   onError,
   disabled,
@@ -41,11 +48,13 @@ export function PdfDownloadButton({
     try {
       if (beforeDownload && !(await beforeDownload())) return;
       setDownloadState('loading');
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(documentSpec),
-      });
+      const res = downloadUrl
+        ? await fetch(downloadUrl, { method: 'GET' })
+        : await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(documentSpec),
+          });
       if (!res.ok) {
         const payload = (await res.json().catch(() => null)) as { error?: unknown } | null;
         const message =

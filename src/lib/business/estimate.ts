@@ -7,6 +7,7 @@ import {
   type InvoiceTemplate,
   validateInvoice,
 } from '@/lib/business/invoice';
+import { readInvoiceLayout } from '@/lib/pdf/invoice-layout';
 import type { DocumentSpec } from '@/lib/pdf/schema';
 
 export const ESTIMATE_STATUSES = [
@@ -38,8 +39,12 @@ export function withEstimateSenderName(
   senderName: string,
 ): DocumentSpec {
   if (!documentSpec.meta) return documentSpec;
+  const layout = readInvoiceLayout(documentSpec);
   return {
     ...documentSpec,
+    ...(layout
+      ? { layout: { ...layout, business: { ...layout.business, name: senderName } } }
+      : {}),
     meta: documentSpec.meta.map((row) => {
       if (row.label !== 'From') return row;
       const [, ...details] = row.value.split(' | ');
@@ -104,11 +109,22 @@ export function matchesDepositAmount(
 export function buildEstimateDocument(
   draft: InvoiceDraft,
   template: InvoiceTemplate,
+  extras: { depositCents?: number | null } = {},
 ): { documentSpec: DocumentSpec; fileName: string; totalCents: number } {
   const invoice = buildInvoiceDocument(draft, template);
+  const layout = invoice.documentSpec.layout
+    ? {
+        ...invoice.documentSpec.layout,
+        kind: 'estimate' as const,
+        ...(extras.depositCents && extras.depositCents > 0
+          ? { depositCents: extras.depositCents }
+          : {}),
+      }
+    : undefined;
   const documentSpec = normalizeEstimateDocument(
     {
       ...invoice.documentSpec,
+      ...(layout ? { layout } : {}),
       title: 'ESTIMATE',
       subtitle: `${draft.businessName.trim() || 'Your business'} | ${draft.clientName.trim() || 'Your client'}`,
       footer: 'Thank you for considering this estimate. Prepared with PaidQuick.',

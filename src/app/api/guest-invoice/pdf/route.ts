@@ -20,7 +20,7 @@ import {
 } from '@/lib/business/invoice-pdf-usage';
 import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import { UnsupportedPdfCharacterError } from '@/lib/pdf/client';
-import { documentSpecSchema } from '@/lib/pdf/schema';
+import { invoiceDocumentSpecSchema } from '@/lib/pdf/invoice-layout';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const document = documentSpecSchema.safeParse(session.documentSpec);
+  const document = invoiceDocumentSpecSchema.safeParse(session.documentSpec);
   if (!document.success)
     return NextResponse.json(
       { error: 'This invoice PDF is no longer available.' },

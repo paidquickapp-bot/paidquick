@@ -13,13 +13,13 @@ export const googleSiteVerificationCode = '';
 // values are achromatic placeholders, not a palette.
 export const brandVisual = {
   /** PWA browser-UI / status-bar color — usually your background or primary. */
-  themeColor: '#fffaf4',
+  themeColor: '#ffffff',
   /** PWA splash + install background. */
-  backgroundColor: '#fffaf4',
+  backgroundColor: '#ffffff',
   /** Social-share (OG/Twitter) image. */
   og: {
-    background: '#fffaf4',
-    foreground: '#252321',
+    background: '#ffffff',
+    foreground: '#0b1b33',
     /** Second line under the site name; '' hides it. */
     tagline: 'Let clients pay through the provider you already use.',
     /** Optional https PNG/JPEG background photo; '' keeps the plain-color card. */

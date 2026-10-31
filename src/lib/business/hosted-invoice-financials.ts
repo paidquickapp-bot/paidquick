@@ -9,6 +9,7 @@ import { getInvoicePaymentData } from '@/lib/business/invoice-payment-data';
 import { buildInvoicePaymentDocument } from '@/lib/business/invoice-payment-document';
 import type { PaymentRequest } from '@/lib/contracts/hosted-invoice';
 import { brandedDocumentSpecSchema } from '@/lib/contracts/hosted-invoice';
+import { withLayoutFinancials } from '@/lib/pdf/invoice-layout';
 
 export function normalizePaymentRequest(
   kind: string | null | undefined,
@@ -106,13 +107,29 @@ export async function getHostedInvoiceFinancials(
         invoice.invoiceNumber,
       )
     : basePayments;
+  const lateFeeLine = lateFee.applied
+    ? lateFee.document.lineItems?.find((item) => item.description.startsWith('Late fee ('))
+    : undefined;
+  const document = withLayoutFinancials(
+    buildInvoicePaymentDocument(lateFee.document, payments.methods, invoice.invoiceNumber),
+    {
+      totalCents: lateFee.document.totalCents ?? 0,
+      lateFee: lateFeeLine
+        ? { label: lateFeeLine.description, amountCents: lateFeeLine.unitAmountCents }
+        : null,
+      amountPaidCents: payments.summary.paidCents,
+      balanceDueCents: payments.summary.remainingCents,
+      paymentMethods: payments.methods.map((method) => ({
+        label: method.label,
+        value: method.value,
+        // Provider prefill notes are UI guidance; the PDF shows the pay link when there is one.
+        ...(method.actionUrl ? { detail: method.actionUrl } : {}),
+      })),
+    },
+  );
   return {
     baseDocument,
-    document: buildInvoicePaymentDocument(
-      lateFee.document,
-      payments.methods,
-      invoice.invoiceNumber,
-    ),
+    document,
     lateFeeCents: lateFee.lateFeeCents,
     overdueDays: lateFee.overdueDays,
     payments,

@@ -40,7 +40,7 @@ function displayValue(value: ComparisonValue | undefined) {
 }
 
 function columnClassName(column: ComparisonContent['columns'][number]): string | undefined {
-  return column.featured ? 'bg-primary/[0.045]' : undefined;
+  return column.featured ? 'bg-muted' : undefined;
 }
 
 type MobileLayout = 'by-feature' | 'by-product';
@@ -54,7 +54,7 @@ function ProductCards({ content }: { content: ComparisonContent }) {
           aria-labelledby={`comparison-card-${column.id}`}
           className={cn(
             'rounded-xl border bg-background p-4',
-            column.featured && 'border-primary/40 bg-primary/[0.045]',
+            column.featured && 'border-foreground bg-muted',
           )}
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -198,7 +198,7 @@ export function ComparisonTable({
           <ProductCards content={content} />
         ) : (
           <div className="space-y-6 border-t p-4 lg:hidden">
-            <p className="rounded-lg bg-primary/[0.045] p-3 text-sm leading-6 text-foreground">
+            <p className="rounded-lg bg-muted p-3 text-sm leading-6 text-foreground">
               <strong>PaidQuick</strong> is the featured option in this comparison.
             </p>
             {content.groups.map((group) => (
@@ -224,7 +224,7 @@ export function ComparisonTable({
                             key={column.id}
                             className={cn(
                               'rounded-lg border border-border/70 p-3',
-                              column.featured && 'bg-primary/[0.045]',
+                              column.featured && 'bg-muted',
                             )}
                           >
                             <dt className="text-xs font-semibold text-foreground">{column.name}</dt>

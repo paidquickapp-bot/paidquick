@@ -313,8 +313,8 @@ function InvoicePortalCard({
         </Button>
         <PdfDownloadButton
           documentSpec={invoice.documentSpec}
+          downloadUrl={`/api/invoices/${encodeURIComponent(invoice.token)}/pdf`}
           fileName={invoice.fileName}
-          trackInvoiceDownload
           type="button"
           variant="outline"
         >

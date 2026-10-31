@@ -34,6 +34,7 @@ import {
   type InvoiceDraft,
   type InvoiceTemplate,
 } from '@/lib/business/invoice';
+import { INVOICE_TEMPLATES } from '@/lib/business/invoice-templates';
 import { dueDateOffset } from '@/lib/business/recurring-invoice-rules';
 import {
   type PaymentInstructions,
@@ -420,9 +421,11 @@ export function RecurringInvoiceWorkspace() {
                   value={template}
                   onChange={(event) => setTemplate(event.target.value as InvoiceTemplate)}
                 >
-                  <option value="classic">Classic</option>
-                  <option value="modern">Modern</option>
-                  <option value="minimal">Minimal</option>
+                  {INVOICE_TEMPLATES.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>

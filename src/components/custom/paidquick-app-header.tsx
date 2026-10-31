@@ -8,8 +8,8 @@ import type { ReactNode } from 'react';
 import styles from './paidquick-app-header.module.css';
 
 const homepageLinks = [
-  { href: '/#why-paidquick', label: 'Why PaidQuick' },
-  { href: '/#work', label: 'How it works' },
+  { href: '/#templates', label: 'Templates' },
+  { href: '/#how-it-works', label: 'How it works' },
   { href: '/#pricing', label: 'Pricing' },
   { href: '/blog', label: 'Guides' },
   { href: '/help', label: 'Help' },
@@ -20,7 +20,7 @@ export function PaidQuickAppHeader({ children }: { children?: ReactNode }) {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" prefetch={false} className={styles.brand} aria-label="PaidQuick home">
-          <Image src="/icon.svg" alt="" width={34} height={34} priority />
+          <Image src="/icon.svg" alt="" width={30} height={30} priority />
           <span>PaidQuick</span>
         </Link>
         <nav className={styles.links} aria-label="PaidQuick homepage">

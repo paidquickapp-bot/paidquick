@@ -11,6 +11,7 @@ import { DocumentLanguageToggle } from '@/components/custom/document-language-se
 import { GuestInvoicePdfGate } from '@/components/custom/guest-invoice-pdf-gate';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { InvoiceDownloadSignupPrompt } from '@/components/custom/invoice-download-signup-prompt';
+import { InvoicePaperPreview } from '@/components/custom/invoice-paper-preview';
 import { InvoiceSendDialog } from '@/components/custom/invoice-send-dialog';
 import { PdfDownloadButton } from '@/components/custom/pdf-download-button';
 import { SavedClientPicker } from '@/components/custom/saved-client-picker';
@@ -52,6 +53,11 @@ import {
   paymentTermsDaysBetween,
 } from '@/lib/business/invoice-defaults';
 import { applySavedServiceToLine } from '@/lib/business/invoice-services';
+import {
+  FREE_INVOICE_TEMPLATE,
+  INVOICE_ACCENT_SWATCHES,
+  INVOICE_TEMPLATES,
+} from '@/lib/business/invoice-templates';
 import { trackProductEvent } from '@/lib/business/product-events-client';
 import { markPwaInstallEligible } from '@/lib/business/pwa';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
@@ -106,8 +112,6 @@ function initialDraft(): InvoiceDraft {
   };
 }
 
-/** Free invoices (guests and Free accounts) use the basic Classic template only. */
-const FREE_INVOICE_TEMPLATE: InvoiceTemplate = 'classic';
 const MORE_OPTIONS_STORAGE_KEY = 'paidquick.invoice-more-options-open';
 
 /** Fields that live under "More options"; a validation error there opens the section. */
@@ -129,12 +133,6 @@ const FREE_INVOICE_USAGE: InvoiceUsageResponse = {
   remaining: null,
   periodKey: null,
 };
-
-const templateInfo: { id: InvoiceTemplate; name: string; description: string }[] = [
-  { id: 'classic', name: 'Classic', description: 'Traditional and familiar' },
-  { id: 'modern', name: 'Modern', description: 'Sender-led and crisp' },
-  { id: 'minimal', name: 'Minimal', description: 'Quiet and focused' },
-];
 
 const DEFAULT_ESTIMATE_NUMBER = formatInvoiceNumber('EST', 1001);
 
@@ -241,18 +239,26 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const proStatusKnown = invoiceUsageState === 'ready';
   const hasSignedInUser = Boolean(session?.user);
   const activePro = invoiceUsage?.activePro === true && hasSignedInUser;
-  // Free tier: one basic template and no logo. Pro unlocks the rest.
+  // Free tier: one basic template, no logo and the default accent. Pro unlocks the rest.
   const effectiveTemplate: InvoiceTemplate = activePro ? template : FREE_INVOICE_TEMPLATE;
   const effectiveOptions = useMemo<InvoiceEditorOptions>(
-    () => (activePro ? invoiceOptions : { ...invoiceOptions, logoDataUrl: null }),
+    () =>
+      activePro ? invoiceOptions : { ...invoiceOptions, logoDataUrl: null, accentColor: null },
     [activePro, invoiceOptions],
+  );
+  const effectiveBranding = useMemo<InvoiceBrandingPreference | null>(
+    () =>
+      activePro || !invoiceBranding
+        ? invoiceBranding
+        : { ...invoiceBranding, invoiceAccentColor: null, logoDataUrl: null },
+    [activePro, invoiceBranding],
   );
   const result = useMemo(
     () =>
-      buildInvoiceDocument(draft, effectiveTemplate, invoiceBranding, effectiveOptions, {
+      buildInvoiceDocument(draft, effectiveTemplate, effectiveBranding, effectiveOptions, {
         paymentTermsDays,
       }),
-    [draft, effectiveOptions, effectiveTemplate, invoiceBranding, paymentTermsDays],
+    [draft, effectiveOptions, effectiveTemplate, effectiveBranding, paymentTermsDays],
   );
   const totals = calculateInvoiceTotals(draft, invoiceOptions);
 
@@ -1465,8 +1471,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             <div className={styles.section}>
               <h3>Template</h3>
               <div className={styles.templateGrid} role="radiogroup" aria-label="Invoice template">
-                {templateInfo.map((option) => {
-                  const locked = !activePro && option.id !== FREE_INVOICE_TEMPLATE;
+                {INVOICE_TEMPLATES.map((option) => {
+                  const locked = !activePro && option.proOnly;
                   return (
                     <label
                       className={`${styles.templateOption} ${locked ? styles.templateOptionLocked : ''}`}
@@ -1493,6 +1499,40 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   );
                 })}
               </div>
+              {activePro && editorMode === 'invoice' ? (
+                <fieldset className={styles.swatchFieldset}>
+                  <legend className={styles.fieldHelp}>
+                    Accent color{' '}
+                    {invoiceOptions.accentColor
+                      ? ''
+                      : invoiceBranding?.invoiceAccentColor
+                        ? '(your brand color)'
+                        : '(template default)'}
+                  </legend>
+                  <div className={styles.swatchRow}>
+                    <button
+                      type="button"
+                      className={styles.swatchReset}
+                      aria-pressed={!invoiceOptions.accentColor}
+                      onClick={() => updateInvoiceOption('accentColor', null)}
+                    >
+                      Default
+                    </button>
+                    {INVOICE_ACCENT_SWATCHES.map((swatch) => (
+                      <button
+                        key={swatch.value}
+                        type="button"
+                        className={styles.swatch}
+                        style={{ background: swatch.value }}
+                        aria-pressed={invoiceOptions.accentColor === swatch.value}
+                        aria-label={`${swatch.name} accent`}
+                        title={swatch.name}
+                        onClick={() => updateInvoiceOption('accentColor', swatch.value)}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+              ) : null}
             </div>
 
             {editorMode === 'invoice' ? (
@@ -1710,119 +1750,29 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         <span className={styles.previewLabel}>
           {editorMode === 'estimate' ? 'Estimate preview' : 'Live preview'}
         </span>
-        <div
-          className={`${styles.paper} ${effectiveTemplate === 'modern' ? styles.paperModern : ''} ${effectiveTemplate === 'minimal' ? styles.paperMinimal : ''}`}
-          style={result.accentColor ? { borderTopColor: result.accentColor } : undefined}
-        >
-          <div className={styles.paperHeader}>
-            <div className={styles.paperBrand}>
-              {result.documentSpec.logoDataUrl ? (
-                <Image
-                  src={result.documentSpec.logoDataUrl}
-                  alt="Invoice logo"
-                  width={104}
-                  height={52}
-                  className={styles.paperLogo}
-                  unoptimized
-                />
-              ) : null}
-              <div>
-                <p
-                  className={styles.paperTitle}
-                  style={result.accentColor ? { color: result.accentColor } : undefined}
-                >
-                  {editorMode === 'estimate'
-                    ? 'ESTIMATE'
-                    : effectiveTemplate === 'classic'
-                      ? 'INVOICE'
-                      : effectiveTemplate === 'modern'
-                        ? draft.businessName || 'PaidQuick'
-                        : `Invoice ${draft.invoiceNumber || 'Draft'}`}
-                </p>
-                <p className={styles.paperMuted}>
-                  {effectiveTemplate === 'minimal'
-                    ? draft.businessName || 'Your business'
-                    : draft.invoiceNumber || 'Draft number'}
-                </p>
-              </div>
-            </div>
-            <p className={styles.paperMuted}>
-              {draft.issueDate || 'Issue date'}
-              <br />
-              {invoicePaymentTermsLabel(paymentTermsDays)}
-              <br />
-              Due {draft.dueDate || 'date'}
-            </p>
-          </div>
-          <dl className={styles.paperMeta}>
-            <div>
-              <dt>From</dt>
-              <dd>{draft.businessName || 'Your business'}</dd>
-            </div>
-            <div>
-              <dt>Bill to</dt>
-              <dd>{draft.clientName || 'Your client'}</dd>
-            </div>
-          </dl>
-          {draft.lineItems.length > 0 ? (
-            <div className={styles.paperTable}>
-              {draft.lineItems.map((item, index) => (
-                <div className={styles.paperRow} key={item.id}>
-                  <span>
-                    {item.description || 'Line item'}
-                    <small className={styles.paperLineDetail}>
-                      {item.quantity || '0'} ×{' '}
-                      {formatInvoiceMoney(
-                        parseMoneyToCents(item.rate) ?? 0,
-                        invoiceOptions.currency,
-                      )}
-                    </small>
-                  </span>
-                  <span>
-                    {formatInvoiceMoney(
-                      totals.lineAmountsCents[index] ?? 0,
-                      invoiceOptions.currency,
-                    )}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className={styles.emptyPreview}>Add a line item to see it here.</p>
-          )}
-          <div className={styles.paperSummary}>
-            <div>
-              <span>Subtotal</span>
-              <span>{formatInvoiceMoney(totals.subtotalCents, invoiceOptions.currency)}</span>
-            </div>
-            {totals.discountCents ? (
-              <div className={styles.discountRow}>
-                <span>Discount</span>
-                <span>-{formatInvoiceMoney(totals.discountCents, invoiceOptions.currency)}</span>
-              </div>
-            ) : null}
-            <div>
-              <span>Tax</span>
-              <span>{formatInvoiceMoney(totals.taxCents, invoiceOptions.currency)}</span>
-            </div>
-          </div>
-          <div
-            className={styles.paperTotal}
-            style={
-              result.accentColor
-                ? { borderTopColor: result.accentColor, color: result.accentColor }
-                : undefined
+        {result.documentSpec.layout ? (
+          <InvoicePaperPreview
+            layout={{
+              ...result.documentSpec.layout,
+              business: {
+                ...result.documentSpec.layout.business,
+                name: draft.businessName.trim() || 'Your business',
+              },
+              client: {
+                ...result.documentSpec.layout.client,
+                name: draft.clientName.trim() || 'Your client',
+              },
+            }}
+            kind={editorMode}
+            language={documentLanguage}
+            footer={
+              editorMode === 'estimate'
+                ? 'Private estimate draft — not an invoice.'
+                : (localizeDocumentSpec(result.documentSpec, documentLanguage, editorMode).footer ??
+                  '')
             }
-          >
-            <span>Total</span>
-            <span>{formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)}</span>
-          </div>
-          <p className={styles.paperFooter}>
-            {editorMode === 'estimate'
-              ? 'Private estimate draft — not an invoice.'
-              : result.documentSpec.footer}
-          </p>
-        </div>
+          />
+        ) : null}
         <h2 id="preview-heading" className="sr-only">
           {editorMode === 'estimate' ? 'Estimate preview' : 'Invoice preview'}
         </h2>

@@ -5,7 +5,11 @@
 // features are restricted instead (fixed PaidQuick footer, no logo, no accent).
 
 import { applyInvoiceAttribution } from '@/lib/business/invoice-attribution';
-import { type DocumentSpec, documentSpecSchema } from '@/lib/pdf/schema';
+import {
+  type InvoiceLayoutDocumentSpec,
+  invoiceDocumentSpecSchema,
+  restrictFreeInvoiceLayout,
+} from '@/lib/pdf/invoice-layout';
 
 export const GUEST_INVOICE_DOWNLOAD_MAX_BODY_BYTES = 64 * 1024;
 export const GUEST_INVOICE_DOWNLOAD_MAX_LINE_ITEMS = 100;
@@ -14,7 +18,7 @@ export const GUEST_INVOICE_DOWNLOAD_RATE_LIMIT = 30;
 export const GUEST_INVOICE_DOWNLOAD_RATE_WINDOW_MS = 10 * 60 * 1000;
 
 export type GuestInvoiceDownloadParseResult =
-  | { ok: true; document: DocumentSpec }
+  | { ok: true; document: InvoiceLayoutDocumentSpec }
   | { ok: false; error: string };
 
 function tooLong(value: string | undefined): boolean {
@@ -22,14 +26,19 @@ function tooLong(value: string | undefined): boolean {
 }
 
 /**
- * Parse a browser-supplied invoice into the plain free document. Unknown keys
- * such as a logo, accent colour or footer-hiding flag are dropped, and the
- * PaidQuick attribution is always applied.
+ * Parse a browser-supplied invoice into the free document. Unknown keys such as
+ * a logo, accent colour or footer-hiding flag are dropped, the structured layout
+ * is forced to the free Classic template, and the PaidQuick attribution is
+ * always applied.
  */
 export function parseGuestInvoiceDownload(body: unknown): GuestInvoiceDownloadParseResult {
-  const parsed = documentSpecSchema.safeParse(body);
+  const parsed = invoiceDocumentSpecSchema.safeParse(body);
   if (!parsed.success) return { ok: false, error: 'invalid_document_spec' };
-  const document = parsed.data;
+  const document = restrictFreeInvoiceLayout(parsed.data);
+  const layout = document.layout;
+  if ((layout?.lineItems.length ?? 0) > GUEST_INVOICE_DOWNLOAD_MAX_LINE_ITEMS) {
+    return { ok: false, error: 'Use 100 line items or fewer.' };
+  }
   if ((document.lineItems?.length ?? 0) > GUEST_INVOICE_DOWNLOAD_MAX_LINE_ITEMS) {
     return { ok: false, error: 'Use 100 line items or fewer.' };
   }
@@ -40,6 +49,19 @@ export function parseGuestInvoiceDownload(body: unknown): GuestInvoiceDownloadPa
     document.footer,
     ...(document.meta ?? []).flatMap((row) => [row.label, row.value]),
     ...(document.lineItems ?? []).map((item) => item.description),
+    ...(layout
+      ? [
+          layout.notes,
+          layout.business.name,
+          layout.business.contact,
+          layout.business.address,
+          layout.client.name,
+          layout.client.contact,
+          layout.client.address,
+          ...layout.lineItems.map((item) => item.description),
+          ...layout.paymentInstructions.flatMap((item) => [item.label, item.value, item.detail]),
+        ]
+      : []),
   ];
   if (texts.some(tooLong)) return { ok: false, error: 'This invoice has too much text.' };
   return { ok: true, document: applyInvoiceAttribution(document, false) };
