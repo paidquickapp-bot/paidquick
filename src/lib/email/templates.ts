@@ -172,13 +172,17 @@ export function notificationEmail(input: {
   return { subject: input.subject, html, text };
 }
 
-export function proTrialTwoDaysLeftEmail(input: { endsAt: Date }): EmailContent {
+export function proTrialTwoDaysLeftEmail(input: {
+  endsAt: Date;
+  trialDays?: number;
+}): EmailContent {
   const endDate = formatProDate(input.endsAt) ?? 'in two days';
+  const days = input.trialDays ?? 7;
   const { html, text } = renderEmail({
     heading: 'Two days left in your PaidQuick Pro trial',
     body: [
-      `Your 7-day free trial ends ${endDate}. Pro features stay active for two more days. No card was needed to start.`,
-      `After 7 days, Pro pauses unless you choose a plan: $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%, no auto-renew). Your account data stays saved and Free features keep working.`,
+      `Your ${days}-day free trial ends ${endDate}. Pro features stay active for two more days. No card was needed to start.`,
+      `After ${days} days, Pro pauses unless you choose a plan: $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%, no auto-renew). Your account data stays saved and Free features keep working.`,
       'PaidQuick never processes or holds payments from your clients. Invoice payment options connect to your own Venmo, Cash App, PayPal, or Zelle account.',
     ],
     cta: { label: 'Review Pro plans', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
@@ -186,11 +190,11 @@ export function proTrialTwoDaysLeftEmail(input: { endsAt: Date }): EmailContent 
   return { subject: '2 days left in your PaidQuick Pro trial', html, text };
 }
 
-export function proTrialDayOneEmail(input: { name: string }): EmailContent {
+export function proTrialDayOneEmail(input: { name: string; trialDays?: number }): EmailContent {
   const { html, text } = renderEmail({
     heading: `Welcome to your PaidQuick Pro trial, ${input.name}`,
     body: [
-      'Your 7-day free trial is underway, and no card was needed to start. Add one of your payment destinations, save a client, and send your first estimate.',
+      `Your ${input.trialDays ?? 7}-day free trial is underway, and no card was needed to start. Add one of your payment destinations, save a client, and send your first estimate.`,
       'Your trial includes 10 estimate or invoice sends and 20 reminders. Verify your email before sending client-facing messages.',
       'PaidQuick never processes or holds payments. Clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
     ],
@@ -202,12 +206,12 @@ export function proTrialDayOneEmail(input: { name: string }): EmailContent {
   return { subject: 'Your first day with PaidQuick Pro', html, text };
 }
 
-export function proTrialDayThreeEmail(): EmailContent {
+export function proTrialDayThreeEmail(input: { trialDays?: number } = {}): EmailContent {
   const { html, text } = renderEmail({
     heading: 'A PaidQuick Pro tip for day three',
     body: [
       'Add the payment destination you want clients to use before you send an invoice. The hosted invoice then shows the payment options you chose.',
-      'Your 7-day free trial includes 10 estimate or invoice sends and 20 reminders, with no card needed to start. You can check what remains in your dashboard.',
+      `Your ${input.trialDays ?? 7}-day free trial includes 10 estimate or invoice sends and 20 reminders, with no card needed to start. You can check what remains in your dashboard.`,
       'PaidQuick never processes or holds payments. Clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
     ],
     cta: { label: 'Review your payment settings', url: `${PRO_CANONICAL_ORIGIN}/dashboard` },
@@ -216,11 +220,11 @@ export function proTrialDayThreeEmail(): EmailContent {
   return { subject: 'A PaidQuick Pro tip for day three', html, text };
 }
 
-export function proTrialEndedEmail(): EmailContent {
+export function proTrialEndedEmail(input: { trialDays?: number } = {}): EmailContent {
   const { html, text } = renderEmail({
     heading: 'Your PaidQuick Pro trial has ended',
     body: [
-      'Your 7-day free trial has ended. No card was needed to start, and Pro features are paused until you choose a plan.',
+      `Your ${input.trialDays ?? 7}-day free trial has ended. No card was needed to start, and Pro features are paused until you choose a plan.`,
       `Your account data is saved, and Free features keep working. Pick up Pro anytime for $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once — save ${PRO_YEARLY_SAVINGS_PERCENT}% vs monthly, no auto-renew.`,
       'PaidQuick never processes or holds payments from your clients. Invoice payment options connect to your own Venmo, Cash App, PayPal, or Zelle account.',
     ],

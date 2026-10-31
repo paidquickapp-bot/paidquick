@@ -4,6 +4,7 @@
 import {
   CalendarClock,
   FileCheck2,
+  Gift,
   LayoutDashboard,
   PiggyBank,
   Settings2,
@@ -40,6 +41,11 @@ const navItems = [
     href: '/dashboard/estimates',
     label: 'Estimates',
     icon: FileCheck2,
+  },
+  {
+    href: '/dashboard/refer',
+    label: 'Refer & Earn',
+    icon: Gift,
   },
   {
     href: '/dashboard#settings',

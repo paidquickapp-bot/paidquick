@@ -308,6 +308,13 @@ const en = {
     reviewPlan: 'Review this plan',
     redirectingCheckout: (plan: string) => `Taking you to secure ${plan} checkout…`,
   },
+  referral: {
+    shareMessage: (link: string) =>
+      `I use PaidQuick to send estimates and invoices and get paid faster. Sign up with my link and get a 14-day free Pro trial (I earn a referral reward): ${link}`,
+    shareLanguage: 'Message language',
+    signupInvite:
+      'You were invited by a PaidQuick user: your free Pro trial is 14 days instead of 7. No card needed.',
+  },
 };
 
 export type UiCopy = Widen<typeof en>;
@@ -615,6 +622,13 @@ const es: UiCopy = {
     reviewPlan: 'Ver este plan',
     redirectingCheckout: (plan: string) =>
       `Te llevamos al pago seguro del plan ${plan === 'yearly' ? 'anual' : plan === 'monthly' ? 'mensual' : plan}…`,
+  },
+  referral: {
+    shareMessage: (link: string) =>
+      `Uso PaidQuick para mandar cotizaciones y facturas y cobrar más rápido. Regístrate con mi enlace y recibe 14 días gratis de Pro (yo gano una recompensa por referirte): ${link}`,
+    shareLanguage: 'Idioma del mensaje',
+    signupInvite:
+      'Te invitó un usuario de PaidQuick: tu prueba gratis de Pro es de 14 días en lugar de 7. No necesitas tarjeta.',
   },
 };
 

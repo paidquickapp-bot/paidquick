@@ -69,7 +69,8 @@ function spanishSubtitle(
 function spanishFooter(value: string | undefined, kind: CustomerDocumentKind): string | undefined {
   if (!value) return value;
   // Free invoices end with the fixed PaidQuick attribution; translate the text before it.
-  const attributed = /^(.+?)\s+(Made with PaidQuick(?: · paidquickapp\.com)?)$/.exec(value);
+  const attributed =
+    /^(.+?)\s+(Made with PaidQuick(?: · paidquickapp\.com(?:\/r\/[a-z0-9]+)?)?)$/.exec(value);
   if (attributed?.[1] && attributed[2]) {
     return `${spanishFooter(attributed[1], kind)} ${attributed[2]}`;
   }

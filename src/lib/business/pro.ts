@@ -113,8 +113,15 @@ export function isProPlanKey(value: unknown): value is ProPlanKey {
   return value === 'monthly' || value === 'annual';
 }
 
-export function getProTrialEndDate(start: Date): Date {
-  return new Date(start.getTime() + PRO_TRIAL_PERIOD_DAYS * 24 * 60 * 60 * 1000);
+/** Trial end for a trial of `trialDays` (7 by default; referred friends get 14). */
+export function getProTrialEndDate(start: Date, trialDays: number = PRO_TRIAL_PERIOD_DAYS): Date {
+  return new Date(start.getTime() + trialDays * 24 * 60 * 60 * 1000);
+}
+
+/** Whole-day length of a stored trial (7 or 14), used for trial copy. */
+export function getProTrialLengthDays(trial: { startedAt: Date; endsAt: Date }): number {
+  const days = Math.round((trial.endsAt.getTime() - trial.startedAt.getTime()) / PRO_DAY_MS);
+  return days > 0 ? days : PRO_TRIAL_PERIOD_DAYS;
 }
 
 /** Returns a Stripe-compatible whole-day trial that never ends before the app trial. */

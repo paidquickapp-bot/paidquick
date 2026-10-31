@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import {
   applyInvoiceAttribution,
   DEFAULT_PRO_HIDE_PAIDQUICK_FOOTER,
+  referralInvoiceAttribution,
   TRIAL_PAIDQUICK_ATTRIBUTION,
 } from '@/lib/business/invoice-attribution';
 import {
@@ -17,6 +18,7 @@ import {
 } from '@/lib/business/invoice-pdf-usage';
 import { hasProEntitlement } from '@/lib/business/pro-access';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
+import { getReferralFooterCode } from '@/lib/business/referrals';
 import { brandedDocumentSpecSchema } from '@/lib/contracts/hosted-invoice';
 import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
 import { prisma } from '@/lib/db';
@@ -57,12 +59,17 @@ export async function POST(request: Request) {
       })
     : null;
   const trialState = await getTrialAccountState(user.id);
+  // Signed-in Free accounts: the "Made with PaidQuick" link is their own Refer & Earn link.
+  const freeAttribution =
+    !activePro && !trialState.active
+      ? referralInvoiceAttribution(await getReferralFooterCode(user))
+      : undefined;
   const document = applyInvoiceAttribution(
     parsed.data,
     trialState.active
       ? false
       : activePro && (branding?.hidePaidQuickFooter ?? DEFAULT_PRO_HIDE_PAIDQUICK_FOOTER),
-    trialState.active ? TRIAL_PAIDQUICK_ATTRIBUTION : undefined,
+    trialState.active ? TRIAL_PAIDQUICK_ATTRIBUTION : freeAttribution,
   );
 
   let reservationId: string | null = null;

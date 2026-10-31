@@ -17,6 +17,7 @@ import {
   PRO_YEARLY_SAVINGS_PERCENT,
   type ProPlanKey,
 } from '@/lib/business/pro';
+import { hasValidReferralCookie } from '@/lib/business/referrals';
 import { type UiCopy, uiCopy } from '@/lib/i18n/ui-copy';
 import type { UiLanguage } from '@/lib/i18n/ui-language';
 import { getUiLanguage } from '@/lib/i18n/ui-language-server';
@@ -43,11 +44,13 @@ function SignupCardContents({
   pricingSummary,
   language,
   copy,
+  invited,
 }: {
   plan: ProPlanKey | null;
   pricingSummary: string;
   language: UiLanguage;
   copy: UiCopy['auth'];
+  invited: boolean;
 }) {
   return (
     <>
@@ -64,6 +67,11 @@ function SignupCardContents({
         {plan ? (
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             {pricingSummary} {copy.paymentsNote}
+          </p>
+        ) : null}
+        {invited ? (
+          <p className="mt-2 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-sm font-medium leading-6 text-foreground">
+            {uiCopy(language).referral.signupInvite}
           </p>
         ) : null}
         <HowToLink
@@ -87,6 +95,8 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
   const plan = typeof params?.plan === 'string' && isProPlanKey(params.plan) ? params.plan : null;
   const language = await getUiLanguage(params?.lang);
   const copy = uiCopy(language).auth;
+  // Visitors who arrived through a Refer & Earn link see the longer friend trial.
+  const invited = await hasValidReferralCookie();
   const pricingSummary =
     language === 'en'
       ? getPublicProPricingSummary()
@@ -138,6 +148,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
                 pricingSummary={pricingSummary}
                 language={language}
                 copy={copy}
+                invited={invited}
               />
             </SignupPlanGate>
           </Card>

@@ -87,6 +87,20 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
+        <Card className="mt-6 shadow-brand border border-border/60 bg-card/95 backdrop-blur-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-h4">Refer &amp; Earn</CardTitle>
+            <CardDescription>
+              Earn $2 every month for every contractor you bring to PaidQuick Pro.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link href="/dashboard/refer">Get your referral link</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
         <div className="mt-6 flex justify-end">
           <Button
             type="button"

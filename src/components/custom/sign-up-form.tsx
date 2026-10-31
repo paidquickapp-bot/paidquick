@@ -82,7 +82,12 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
     }
 
     captureCampaignAttribution(window.location.search);
-    const destination = '/dashboard';
+    // Only same-site dashboard paths are honored (e.g. /refer -> /dashboard/refer).
+    const requestedNext = new URLSearchParams(window.location.search).get('next');
+    const destination =
+      requestedNext && /^\/dashboard(?:\/[a-z-]+)?$/.test(requestedNext)
+        ? requestedNext
+        : '/dashboard';
     trackTikTokEvent('RegistrationStart', { content_name: 'paidquick_account' });
     const { error: signUpError } = await signUp.email({
       name,

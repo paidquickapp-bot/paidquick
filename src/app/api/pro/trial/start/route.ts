@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     return result.active
       ? NextResponse.json(result)
       : NextResponse.json(
-          { error: 'Your 7-day trial has ended. Choose a plan to resume Pro.' },
+          { error: 'Your free trial has ended. Choose a plan to resume Pro.' },
           { status: 409 },
         );
   }
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
   }
   if (!result.created && result.trial.endsAt.getTime() <= Date.now()) {
     return NextResponse.json(
-      { error: 'Your 7-day trial has ended. Choose a plan to resume Pro.' },
+      { error: 'Your free trial has ended. Choose a plan to resume Pro.' },
       { status: 409 },
     );
   }

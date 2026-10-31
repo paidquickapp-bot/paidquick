@@ -15,6 +15,7 @@ import {
   getVisitorIdFromHeaders,
   recordProductEvent,
 } from '@/lib/business/product-events';
+import { getProTrialDaysForUser } from '@/lib/business/referrals';
 import { prisma } from '@/lib/db';
 
 export interface ProTrialStartResult {
@@ -70,6 +71,8 @@ export async function startProTrialForUser(
     return { trial: null, created: false, previousTrial: false, flagged: true };
   }
 
+  // Per-user trial length: friends who signed up through a referral link get 14 days.
+  const trialDays = await getProTrialDaysForUser(userId);
   const startedAt = new Date();
   let trial: Awaited<ReturnType<typeof prisma.proTrial.create>>;
   try {
@@ -77,7 +80,7 @@ export async function startProTrialForUser(
       data: {
         userId,
         startedAt,
-        endsAt: getProTrialEndDate(startedAt),
+        endsAt: getProTrialEndDate(startedAt, trialDays),
         ...eligibility.hashes,
       },
     });

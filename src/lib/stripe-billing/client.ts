@@ -103,10 +103,34 @@ export function encodeStripeForm(input: FormObject): string {
   return parts.join('&');
 }
 
+/** A non-2xx Stripe API response. `status` is the HTTP status; 4xx means Stripe answered definitively. */
+export class StripeApiError extends Error {
+  readonly status: number;
+  readonly stripeCode: string | null;
+  readonly stripeType: string | null;
+  readonly stripeMessage: string;
+
+  constructor(status: number, error?: { message?: string; code?: string; type?: string } | null) {
+    const detail = error?.message ?? '';
+    super(`Stripe API request failed: ${status} ${detail}`.trim());
+    this.name = 'StripeApiError';
+    this.status = status;
+    this.stripeCode = error?.code ?? null;
+    this.stripeType = error?.type ?? null;
+    this.stripeMessage = detail;
+  }
+}
+
+export interface StripeRequestOptions {
+  /** Sent as the Idempotency-Key header on POST requests so retries never repeat a money move. */
+  idempotencyKey?: string;
+}
+
 async function stripeRequest<T>(
   method: 'GET' | 'POST',
   path: string,
   params: FormObject = {},
+  options: StripeRequestOptions = {},
 ): Promise<T> {
   const encoded = encodeStripeForm(params);
   const url =
@@ -117,17 +141,19 @@ async function stripeRequest<T>(
       authorization: `Bearer ${stripeSecretKey()}`,
       accept: 'application/json',
       ...(method === 'POST' ? { 'content-type': 'application/x-www-form-urlencoded' } : {}),
+      ...(method === 'POST' && options.idempotencyKey
+        ? { 'idempotency-key': options.idempotencyKey }
+        : {}),
     },
     ...(method === 'POST' ? { body: encoded } : {}),
     cache: 'no-store',
     signal: AbortSignal.timeout(30_000),
   });
   const body = (await res.json().catch(() => null)) as
-    | (T & { error?: { message?: string; code?: string } })
+    | (T & { error?: { message?: string; code?: string; type?: string } })
     | null;
   if (!res.ok || !body) {
-    const detail = body?.error?.message ?? '';
-    throw new Error(`Stripe API request failed: ${res.status} ${detail}`.trim());
+    throw new StripeApiError(res.status, body?.error);
   }
   return body;
 }
@@ -495,4 +521,159 @@ export async function listPaymentEvents(
     events,
     nextCursor: events.at(-1)?.id ?? since,
   });
+}
+
+// ---------------------------------------------------------------------------
+// Refer & Earn: raw event feed, Stripe Connect Express payouts and Pro credit.
+// ---------------------------------------------------------------------------
+
+export interface StripeRawEvent {
+  id: string;
+  type: string;
+  created: number;
+  data: { object: Record<string, unknown> };
+}
+
+export interface ListStripeEventsInput {
+  types: string[];
+  /** Unix seconds; events created at or after this second are returned. */
+  createdGte: number;
+  /** Safety bound (100 events per page). */
+  maxPages?: number;
+}
+
+/** Events of the given types created at/after `createdGte`, oldest first (Stripe keeps 30 days). */
+export async function listStripeEvents(input: ListStripeEventsInput): Promise<StripeRawEvent[]> {
+  const collected: StripeRawEvent[] = [];
+  let startingAfter: string | undefined;
+  const maxPages = input.maxPages ?? 50;
+  for (let page = 0; page < maxPages; page++) {
+    const result = await stripeRequest<{ data: StripeRawEvent[]; has_more: boolean }>(
+      'GET',
+      '/events',
+      {
+        types: input.types,
+        created: { gte: input.createdGte },
+        limit: 100,
+        ...(startingAfter ? { starting_after: startingAfter } : {}),
+      },
+    );
+    collected.push(...result.data);
+    const last = result.data.at(-1);
+    if (!result.has_more || !last) break;
+    startingAfter = last.id;
+  }
+  return collected.sort((a, b) => a.created - b.created || a.id.localeCompare(b.id));
+}
+
+export interface StripeConnectedAccount {
+  id: string;
+  details_submitted: boolean;
+  payouts_enabled: boolean;
+}
+
+/** Express connected account for a referrer (US, transfers capability). */
+export async function createExpressConnectedAccount(input: {
+  email: string;
+  userId: string;
+}): Promise<StripeConnectedAccount> {
+  return stripeRequest<StripeConnectedAccount>(
+    'POST',
+    '/accounts',
+    {
+      type: 'express',
+      country: 'US',
+      email: input.email,
+      capabilities: { transfers: { requested: true } },
+      metadata: { pq_user_id: input.userId, pq_purpose: 'referral_payouts' },
+    },
+    { idempotencyKey: `pq-referral-account-${input.userId}` },
+  );
+}
+
+export async function createAccountOnboardingLink(input: {
+  accountId: string;
+  refreshUrl: string;
+  returnUrl: string;
+}): Promise<{ url: string }> {
+  return stripeRequest<{ url: string }>('POST', '/account_links', {
+    account: input.accountId,
+    refresh_url: input.refreshUrl,
+    return_url: input.returnUrl,
+    type: 'account_onboarding',
+  });
+}
+
+export async function retrieveConnectedAccount(accountId: string): Promise<StripeConnectedAccount> {
+  return stripeRequest<StripeConnectedAccount>('GET', `/accounts/${encodeURIComponent(accountId)}`);
+}
+
+export async function createConnectTransfer(input: {
+  amountCents: number;
+  destination: string;
+  idempotencyKey: string;
+  description: string;
+  metadata?: Record<string, string>;
+}): Promise<{ id: string }> {
+  return stripeRequest<{ id: string }>(
+    'POST',
+    '/transfers',
+    {
+      amount: input.amountCents,
+      currency: 'usd',
+      destination: input.destination,
+      description: input.description,
+      metadata: input.metadata,
+    },
+    { idempotencyKey: input.idempotencyKey },
+  );
+}
+
+/** First Stripe customer for the email, or a new one (used for referral Pro credit). */
+export async function findOrCreateCustomerByEmail(input: {
+  email: string;
+  userId: string;
+}): Promise<string> {
+  const existing = await customersByEmail(input.email);
+  if (existing[0]) return existing[0].id;
+  const created = await stripeRequest<StripeCustomer>(
+    'POST',
+    '/customers',
+    { email: input.email, metadata: { pq_user_id: input.userId } },
+    { idempotencyKey: `pq-referral-customer-${input.userId}` },
+  );
+  return created.id;
+}
+
+/**
+ * Adds account credit: a NEGATIVE customer balance transaction, which Stripe applies to the
+ * customer's next invoices (the monthly subscription).
+ */
+export async function createCustomerCredit(input: {
+  customerId: string;
+  creditCents: number;
+  description: string;
+  idempotencyKey: string;
+  metadata?: Record<string, string>;
+}): Promise<{ id: string }> {
+  return stripeRequest<{ id: string }>(
+    'POST',
+    `/customers/${encodeURIComponent(input.customerId)}/balance_transactions`,
+    {
+      amount: -Math.abs(input.creditCents),
+      currency: 'usd',
+      description: input.description,
+      metadata: input.metadata,
+    },
+    { idempotencyKey: input.idempotencyKey },
+  );
+}
+
+/** True when Stripe refused because the platform has not (fully) enabled Connect. */
+export function isConnectNotEnabledError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const message = error instanceof StripeApiError ? error.stripeMessage : error.message;
+  return /signed up for connect|sign up for connect|connect.{0,40}(not enabled|isn't enabled|is not enabled)|platform profile|stripe\.com\/docs\/connect|review the responsibilities of managing losses|connect is not/i.test(
+    message,
+  );
 }

@@ -2,6 +2,7 @@
 
 import { randomUUID } from 'node:crypto';
 import type { ProTrialReminderKind } from '@prisma/client';
+import { getProTrialLengthDays } from '@/lib/business/pro';
 import { prisma } from '@/lib/db';
 import { sendAcceptedEmail } from '@/lib/email/delivery';
 import {
@@ -24,7 +25,7 @@ async function enqueueDueReminders(now: Date): Promise<void> {
   const threeDaysAgo = new Date(now.getTime() - 3 * DAY_MS);
   const fourDaysAgo = new Date(now.getTime() - 4 * DAY_MS);
   const fiveDaysAgo = new Date(now.getTime() - 5 * DAY_MS);
-  const sixDaysAgo = new Date(now.getTime() - 6 * DAY_MS);
+  const twoDaysFromNow = new Date(now.getTime() + 2 * DAY_MS);
   const sevenDaysAgo = new Date(now.getTime() - 7 * DAY_MS);
 
   const [dayOneTrials, dayThreeTrials, dayFiveTrials, daySevenTrials] = await Promise.all([
@@ -46,10 +47,11 @@ async function enqueueDueReminders(now: Date): Promise<void> {
       select: { id: true },
       take: 500,
     }),
+    // "Two days left": keyed to the trial end so 14-day referral trials are reminded on time.
     prisma.proTrial.findMany({
       where: {
-        startedAt: { gt: sixDaysAgo, lte: fiveDaysAgo },
-        endsAt: { gt: now },
+        startedAt: { lte: fiveDaysAgo },
+        endsAt: { gt: now, lte: twoDaysFromNow },
         reminders: { none: { kind: dayFive } },
       },
       select: { id: true },
@@ -142,14 +144,15 @@ async function sendPendingReminders(now: Date): Promise<number> {
         // Keep the existing trial lifecycle schedule when billing cannot be checked.
       }
 
+      const trialDays = getProTrialLengthDays(reminder.trial);
       const message =
         reminder.kind === dayOne
-          ? proTrialDayOneEmail({ name: user.name })
+          ? proTrialDayOneEmail({ name: user.name, trialDays })
           : reminder.kind === dayThree
-            ? proTrialDayThreeEmail()
+            ? proTrialDayThreeEmail({ trialDays })
             : reminder.kind === dayFive
-              ? proTrialTwoDaysLeftEmail({ endsAt: reminder.trial.endsAt })
-              : proTrialEndedEmail();
+              ? proTrialTwoDaysLeftEmail({ endsAt: reminder.trial.endsAt, trialDays })
+              : proTrialEndedEmail({ trialDays });
       await sendAcceptedEmail({ to: user.email, ...message });
       await prisma.proTrialReminder.updateMany({
         where: { id: reminder.id, lockToken, sentAt: null },

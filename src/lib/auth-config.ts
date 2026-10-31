@@ -33,6 +33,7 @@ import {
   recordProductEvent,
 } from '@/lib/business/product-events';
 import { pendingQaUserAccount } from '@/lib/business/qa-account-creation';
+import { attributeReferralAtSignup } from '@/lib/business/referrals';
 import { prisma } from '@/lib/db';
 import { sendAcceptedEmail } from '@/lib/email/delivery';
 import { passwordResetEmail, verificationEmail, welcomeEmail } from '@/lib/email/templates';
@@ -126,6 +127,8 @@ export const authConfig: BetterAuthOptions = {
           }
 
           const requestHeaders = context?.headers;
+          // Refer & Earn: store referrer -> new account once, from the first-party pq_ref cookie.
+          await attributeReferralAtSignup(user, requestHeaders).catch(() => undefined);
           const visitorId = getVisitorIdFromHeaders(requestHeaders);
           const campaignMetadata = campaignAttributionMetadata(
             getCampaignAttributionFromHeaders(requestHeaders),

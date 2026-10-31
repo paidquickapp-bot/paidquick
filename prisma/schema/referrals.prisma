@@ -1,0 +1,123 @@
+// @polsia:user-owned — one-level "Refer & Earn" program: links, attribution, earnings ledger, payouts.
+//
+// Additive only (production uses `prisma db push`). User ids are scalar, like every other
+// user-owned module; auth.prisma stays untouched.
+
+model ReferralCode {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  code      String   @unique
+  // Share-message / landing language chosen by the referrer ("en" | "es").
+  language  String   @default("en")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model ReferralClick {
+  id          String   @id @default(cuid())
+  codeId      String
+  landingPath String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  createdAt   DateTime @default(now())
+
+  @@index([codeId, createdAt])
+}
+
+// One row per referred account, written once at signup and never changed.
+model Referral {
+  id             String   @id @default(cuid())
+  referrerUserId String
+  referredUserId String   @unique
+  codeId         String
+  source         String   @default("cookie")
+  createdAt      DateTime @default(now())
+
+  @@index([referrerUserId, createdAt])
+}
+
+// Ledger: pending -> available -> paid, or voided. Negative "clawback" rows offset
+// earnings that were already paid out before a refund or dispute arrived.
+model ReferralEarning {
+  id               String    @id @default(cuid())
+  referralId       String
+  referrerUserId   String
+  referredUserId   String
+  stripeEventId    String    @unique
+  stripeObjectId   String
+  stripePaymentIntentId String?
+  stripeChargeId   String?
+  kind             String
+  amountCents      Int
+  status           String    @default("pending")
+  occurredAt       DateTime
+  availableAt      DateTime
+  paidAt           DateTime?
+  payoutId         String?
+  voidReason       String?
+  clawbackOfId     String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([referrerUserId, status])
+  @@index([referralId, occurredAt])
+  @@index([status, availableAt])
+  @@index([stripePaymentIntentId])
+  @@index([stripeChargeId])
+  @@index([stripeObjectId])
+  @@index([payoutId])
+}
+
+model ReferralPayout {
+  id                  String    @id @default(cuid())
+  userId              String
+  periodKey           String
+  method              String
+  amountCents         Int
+  creditCents         Int?
+  status              String    @default("processing")
+  attempts            Int       @default(0)
+  stripeTransferId    String?
+  stripeBalanceTxnId  String?
+  error               String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  completedAt         DateTime?
+
+  @@unique([userId, periodKey])
+  @@index([periodKey, status])
+}
+
+model ReferralPayoutAccount {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  stripeAccountId   String?  @unique
+  payoutsEnabled    Boolean  @default(false)
+  detailsSubmitted  Boolean  @default(false)
+  preferredMethod   String   @default("cash")
+  lastError         String?
+  lastCheckedAt     DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// Single-row cursor for the referral Stripe event poll (id = "stripe_events").
+model ReferralCursor {
+  id               String   @id
+  lastEventCreated Int      @default(0)
+  lastEventId      String?
+  updatedAt        DateTime @updatedAt
+}
+
+// Records each monthly payout run so the 1st-of-month job acts once per period.
+model ReferralPayoutRun {
+  id          String    @id @default(cuid())
+  periodKey   String    @unique
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  paidCount   Int       @default(0)
+  errorCount  Int       @default(0)
+  lastError   String?
+}

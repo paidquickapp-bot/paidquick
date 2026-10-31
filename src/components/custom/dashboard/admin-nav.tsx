@@ -6,6 +6,7 @@ import {
   ClipboardList,
   FileChartColumn,
   FlaskConical,
+  Gift,
   LayoutDashboard,
   ListFilter,
   MailCheck,
@@ -26,6 +27,7 @@ const navItems = [
   { href: '/admin/pro-trials', label: 'Pro trial report', icon: BarChart3 },
   { href: '/admin/pro-holiday-purchases', label: 'Prepaid years', icon: ReceiptText },
   { href: '/admin/pro-campaign', label: 'Pro upgrade campaign', icon: MailCheck },
+  { href: '/admin/referrals', label: 'Refer & Earn', icon: Gift },
   { href: '/admin/qa-accounts', label: 'QA accounts', icon: FlaskConical },
   { href: '/admin/qa-emails', label: 'QA emails', icon: MailOpen },
 ];

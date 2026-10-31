@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   Check,
   FileSignature,
+  Gift,
   HandCoins,
   Languages,
   Lock,
@@ -554,6 +555,13 @@ function PricingSection() {
             <HowToLink guide="trial-setup" className={styles.howTo} />
           </Reveal>
         </div>
+        <p className={styles.referNote}>
+          <Gift aria-hidden="true" size={16} />
+          <span>
+            <strong>Refer &amp; Earn:</strong> get $2 a month for every contractor you bring to Pro.
+            Your friend gets a 14-day free trial. <Link href="/refer">Get your link</Link>
+          </span>
+        </p>
       </div>
     </section>
   );
@@ -724,6 +732,7 @@ const footerColumns = [
       { href: '/pro', label: 'PaidQuick Pro' },
       { href: '/compare', label: 'Compare' },
       { href: '/budget', label: 'Budget planner' },
+      { href: '/refer', label: 'Refer & Earn' },
     ],
   },
   {

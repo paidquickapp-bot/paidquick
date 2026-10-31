@@ -1080,6 +1080,46 @@
   text-align: center;
 }
 
+.referNote {
+  display: flex;
+  max-width: 56rem;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.75rem auto 0;
+  color: var(--slate);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.referNote svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--orange-strong);
+}
+
+.referNote strong {
+  color: var(--ink);
+}
+
+.referNote a {
+  color: var(--orange-strong);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.referNote a:hover {
+  color: var(--orange-hover);
+}
+
+.referNote a:focus-visible {
+  border-radius: 4px;
+  box-shadow: var(--focus);
+  outline: none;
+}
+
 .howTo {
   align-self: center;
   color: var(--slate);
