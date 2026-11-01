@@ -3,6 +3,7 @@ import 'server-only';
 
 import { randomUUID } from 'node:crypto';
 import { AwsClient } from 'aws4fetch';
+import { canonicalUrl } from '@/lib/business/canonical-url';
 import type { ExpenseReceiptPayload } from '@/lib/contracts/expenses';
 
 export const MAX_RECEIPT_BYTES = 8 * 1024 * 1024;
@@ -109,9 +110,81 @@ const EXTENSION_BY_MIME: Record<string, string> = {
   'image/webp': 'webp',
 };
 
+/** Prefixes the app may serve back through /api/storage (unguessable uuid keys only). */
+export const SERVABLE_STORAGE_PREFIXES = ['job-photos/', 'receipts/'] as const;
+
+/** URL the app serves a private object from (see /api/storage/[...key]). */
+export function storageProxyUrl(key: string): string {
+  return canonicalUrl(`/api/storage/${key}`);
+}
+
 /**
- * Uploads one validated image to Spaces under `<prefix>/<yyyy-mm>/<uuid>.<ext>` with a public-read
- * ACL. Shared by expense receipts and Pro invoice job photos.
+ * PUTs one object. Tries a public-read object first; when the bucket or a bucket-limited access
+ * key refuses the ACL, stores it private instead and returns an app URL that serves it.
+ */
+async function putSpacesObject(
+  key: string,
+  body: Buffer,
+  headers: Record<string, string>,
+  words: ImageNoun,
+): Promise<UploadedReceipt> {
+  const { client, endpoint, publicBase } = spacesConfig(words);
+  const put = (acl: boolean) =>
+    client.fetch(`${endpoint}/${key}`, {
+      method: 'PUT',
+      headers: {
+        ...headers,
+        ...(acl ? { 'x-amz-acl': 'public-read' } : {}),
+        'cache-control': 'public, max-age=31536000, immutable',
+      },
+      body: new Uint8Array(body),
+    });
+
+  let response: Response;
+  try {
+    response = await put(true);
+    if (!response.ok && response.status >= 400 && response.status < 500) {
+      const detail = await response.text().catch(() => '');
+      console.warn(
+        `Spaces public upload refused (${response.status}); retrying private.`,
+        detail.slice(0, 300),
+      );
+      response = await put(false);
+      if (response.ok) return { url: storageProxyUrl(key), key };
+    }
+  } catch {
+    throw new ReceiptStorageError('upload_failed', `${words.Noun} upload failed.`);
+  }
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    console.error(`Spaces upload failed (${response.status}).`, detail.slice(0, 300));
+    const code = /<Code>([A-Za-z]+)<\/Code>/.exec(detail)?.[1];
+    throw new ReceiptStorageError(
+      'upload_failed',
+      `${words.Noun} upload failed${code ? ` (${code})` : ''}.`,
+      response.status >= 400 && response.status < 500 ? response.status : 502,
+    );
+  }
+  return { url: `${publicBase}/${key}`, key };
+}
+
+/** Signed GET of a private object for the /api/storage proxy. Returns null when missing. */
+export async function getSpacesObject(key: string): Promise<Response | null> {
+  if (!SERVABLE_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))) return null;
+  if (!/^[a-z-]+\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(?:jpg|jpeg|png|gif|webp|pdf)$/.test(key))
+    return null;
+  try {
+    const { client, endpoint } = spacesConfig();
+    const response = await client.fetch(`${endpoint}/${key}`, { method: 'GET' });
+    return response.ok ? response : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Uploads one validated image to Spaces under `<prefix>/<yyyy-mm>/<uuid>.<ext>`. Shared by
+ * expense receipts and Pro invoice job photos.
  */
 export async function uploadSpacesImage(
   payload: ExpenseReceiptPayload,
@@ -119,68 +192,27 @@ export async function uploadSpacesImage(
   words: ImageNoun = RECEIPT_NOUN,
 ): Promise<UploadedReceipt> {
   const buffer = validateReceiptPayload(payload, words);
-  const { client, endpoint, publicBase } = spacesConfig(words);
   const ext = EXTENSION_BY_MIME[payload.mimeType] ?? extension(payload.fileName);
   const key = `${prefix}/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
-
-  let response: Response;
-  try {
-    response = await client.fetch(`${endpoint}/${key}`, {
-      method: 'PUT',
-      headers: {
-        'content-type': payload.mimeType,
-        'x-amz-acl': 'public-read',
-        'cache-control': 'public, max-age=31536000, immutable',
-      },
-      body: new Uint8Array(buffer),
-    });
-  } catch {
-    throw new ReceiptStorageError('upload_failed', `${words.Noun} upload failed.`);
-  }
-  if (!response.ok) {
-    throw new ReceiptStorageError(
-      'upload_failed',
-      `${words.Noun} upload failed.`,
-      response.status >= 400 && response.status < 500 ? response.status : 502,
-    );
-  }
-  return { url: `${publicBase}/${key}`, key };
+  return putSpacesObject(key, buffer, { 'content-type': payload.mimeType }, words);
 }
 
 /**
- * Uploads an already-validated PDF to Spaces under `<prefix>/<yyyy-mm>/<uuid>.pdf` (public-read,
- * shown inline). Used for Pro job attachments such as permits and receipts.
+ * Uploads an already-validated PDF to Spaces under `<prefix>/<yyyy-mm>/<uuid>.pdf` (shown
+ * inline). Used for Pro job attachments such as permits and receipts.
  */
 export async function uploadSpacesPdf(
   buffer: Buffer,
   prefix: string,
   words: ImageNoun = { noun: 'file', Noun: 'File' },
 ): Promise<UploadedReceipt> {
-  const { client, endpoint, publicBase } = spacesConfig(words);
   const key = `${prefix}/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.pdf`;
-  let response: Response;
-  try {
-    response = await client.fetch(`${endpoint}/${key}`, {
-      method: 'PUT',
-      headers: {
-        'content-type': 'application/pdf',
-        'content-disposition': 'inline',
-        'x-amz-acl': 'public-read',
-        'cache-control': 'public, max-age=31536000, immutable',
-      },
-      body: new Uint8Array(buffer),
-    });
-  } catch {
-    throw new ReceiptStorageError('upload_failed', `${words.Noun} upload failed.`);
-  }
-  if (!response.ok) {
-    throw new ReceiptStorageError(
-      'upload_failed',
-      `${words.Noun} upload failed.`,
-      response.status >= 400 && response.status < 500 ? response.status : 502,
-    );
-  }
-  return { url: `${publicBase}/${key}`, key };
+  return putSpacesObject(
+    key,
+    buffer,
+    { 'content-type': 'application/pdf', 'content-disposition': 'inline' },
+    words,
+  );
 }
 
 export async function uploadExpenseReceipt(

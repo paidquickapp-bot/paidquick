@@ -4,6 +4,7 @@
 import 'server-only';
 
 import { PDFDocument, type PDFFont, type PDFImage, rgb, StandardFonts } from 'pdf-lib';
+import { getSpacesObject } from '@/lib/business/expense-receipts';
 import type { JobAttachment } from '@/lib/contracts/job-attachments';
 
 const PAGE_W = 612; // US Letter, same as the invoice renderer
@@ -39,6 +40,12 @@ const COPY = {
 
 async function fetchBytes(url: string): Promise<Uint8Array | null> {
   if (!/^https:\/\//i.test(url)) return null;
+  // Private objects are served by our own /api/storage proxy: read them straight from Spaces.
+  const proxied = /\/api\/storage\/(.+)$/.exec(new URL(url).pathname);
+  if (proxied?.[1]) {
+    const object = await getSpacesObject(decodeURIComponent(proxied[1]));
+    return object ? new Uint8Array(await object.arrayBuffer()) : null;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {

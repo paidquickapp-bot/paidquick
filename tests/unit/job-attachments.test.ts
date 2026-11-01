@@ -88,6 +88,7 @@ vi.mock('@/lib/business/expense-receipts', () => {
         key: `job-photos/f${state.uploads}.pdf`,
       };
     }),
+    getSpacesObject: vi.fn(async () => null),
     deleteSpacesObject: vi.fn(async (key: string) => {
       state.deleted.push(key);
     }),
