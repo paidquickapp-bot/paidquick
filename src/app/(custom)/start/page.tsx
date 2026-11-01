@@ -4,16 +4,11 @@
 // form itself ("Your business name"). The Pro trial pitch follows the form.
 
 import type { Metadata } from 'next';
-import {
-  AD_LANDING_FORM_ID,
-  AdLandingHelp,
-  AdLandingIntro,
-  AdLandingProOffer,
-  adLandingTrialHref,
-} from '@/components/custom/ad-landing';
+import { AdLandingHelp, AdLandingIntro, AdLandingProOffer } from '@/components/custom/ad-landing';
 import styles from '@/components/custom/ad-landing.module.css';
 import { InvoiceEditor } from '@/components/custom/invoice-editor';
 import { UiLanguageProvider } from '@/components/custom/ui-language';
+import { AD_LANDING_FORM_ID, adLandingTrialHref } from '@/lib/business/ad-landing';
 import { normalizeUiLanguage } from '@/lib/i18n/ui-language';
 import { getUiLanguage } from '@/lib/i18n/ui-language-server';
 import { seoMetadata } from '@/lib/seo';

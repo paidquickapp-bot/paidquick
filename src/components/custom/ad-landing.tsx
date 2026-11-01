@@ -7,31 +7,8 @@
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useUiCopy } from '@/components/custom/ui-language';
+import { AD_LANDING_FORM_ID } from '@/lib/business/ad-landing';
 import styles from './ad-landing.module.css';
-
-export const AD_LANDING_FORM_ID = 'make-invoice';
-
-const attributionKeys = [
-  'fbclid',
-  'ttclid',
-  'utm_source',
-  'utm_medium',
-  'utm_campaign',
-  'utm_content',
-  'utm_term',
-] as const;
-
-/** Pro trial signup link that keeps the ad click's attribution parameters. */
-export function adLandingTrialHref(
-  params: Record<string, string | string[] | undefined> | undefined,
-): string {
-  const query = new URLSearchParams({ plan: 'monthly' });
-  for (const key of attributionKeys) {
-    const value = params?.[key];
-    if (typeof value === 'string' && value) query.set(key, value);
-  }
-  return `/signup?${query.toString()}`;
-}
 
 /** Brand bar + one heading + one line. Kept short so the form starts on the first phone screen. */
 export function AdLandingIntro() {
