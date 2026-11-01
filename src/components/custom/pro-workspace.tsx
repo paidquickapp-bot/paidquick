@@ -34,6 +34,7 @@ import {
   canBuyAnotherProYear,
   formatProDate,
   getProStatusDisclosure,
+  PRO_MONTHLY_PRICE_USD,
   PRO_PRICING_LINE,
   PRO_YEARLY_PRICE_USD,
 } from '@/lib/business/pro';
@@ -92,7 +93,12 @@ export function ProWorkspace() {
         if (eventId !== null) {
           trackMetaEvent(
             'Subscribe',
-            { value: 9, currency: 'USD' },
+            {
+              // Current pricing: the prepaid year is $39, monthly is $5.
+              value:
+                access?.plan === 'holiday_annual' ? PRO_YEARLY_PRICE_USD : PRO_MONTHLY_PRICE_USD,
+              currency: 'USD',
+            },
             `pro-first-payment:${eventId}`,
           );
         }
@@ -100,7 +106,7 @@ export function ProWorkspace() {
       .catch(() => {
         subscribeEventChecked.current = false;
       });
-  }, [access?.status, loading]);
+  }, [access?.plan, access?.status, loading]);
 
   if (loading) {
     return (

@@ -7,6 +7,7 @@ import {
   proTrialDayOneEmail,
   proTrialDayThreeEmail,
   proTrialEndedEmail,
+  proTrialEndsTomorrowEmail,
 } from '@/lib/email/templates';
 
 describe('PaidQuick trial emails', () => {
@@ -55,11 +56,52 @@ describe('PaidQuick trial emails', () => {
     expect(invoiceReminderEmail(reminder).text).not.toContain('Sent with PaidQuick');
   });
 
-  it('includes the day-one guide, day-three tip, and current day-seven plan offer', () => {
-    expect(proTrialDayOneEmail({ name: 'QA user' }).text).toContain('/help#trial-setup');
-    expect(proTrialDayThreeEmail().text).toContain('A PaidQuick Pro tip for day three');
+  it('includes the day-one link guide, day-three tap-to-pay tip, and current day-seven plan offer', () => {
+    const dayOne = proTrialDayOneEmail({ name: 'QA user' });
+    expect(dayOne.subject).toBe('Send your first invoice link with PaidQuick Pro');
+    expect(dayOne.text).toContain('Tap "Email invoice"');
+    expect(dayOne.text).toContain('"Send by WhatsApp"');
+    expect(dayOne.text).toContain('https://www.paidquickapp.com/invoice');
+    expect(dayOne.text).toContain('/help#send-invoice');
+
+    const dayThree = proTrialDayThreeEmail();
+    expect(dayThree.text).toContain('Let clients pay you in one tap');
+    expect(dayThree.text).toContain('Pay Now destinations');
+    expect(dayThree.text).toContain('Venmo username');
+    expect(dayThree.text).toContain('Cash App $cashtag');
+    expect(dayThree.text).toContain('https://www.paidquickapp.com/dashboard#settings');
     expect(proTrialEndedEmail().text).toContain(
       'Pick up Pro anytime for $5/month, or $39/year paid once — save 35% vs monthly, no auto-renew.',
     );
+  });
+
+  it('sends a trial-ends-tomorrow email with current pricing for 7- and 14-day trials', () => {
+    const endsAt = new Date('2026-11-08T12:00:00.000Z');
+    const seven = proTrialEndsTomorrowEmail({ endsAt });
+    const fourteen = proTrialEndsTomorrowEmail({ endsAt, trialDays: 14 });
+
+    expect(seven.subject).toBe('Your PaidQuick Pro trial ends tomorrow');
+    expect(seven.text).toContain('Your 7-day free trial ends on');
+    expect(fourteen.text).toContain('Your 14-day free trial ends on');
+    expect(seven.text).toContain('$5/month, or $39/year paid once (save 35%, no auto-renew)');
+    expect(seven.html).toContain('https://www.paidquickapp.com/upgrade');
+  });
+
+  it('keeps retired offers out of every trial lifecycle email', () => {
+    const texts = [
+      proTrialDayOneEmail({ name: 'QA user', trialDays: 14 }),
+      proTrialDayThreeEmail({ trialDays: 14 }),
+      proTrialEndsTomorrowEmail({ endsAt: new Date('2026-11-08T12:00:00.000Z'), trialDays: 14 }),
+      proTrialEndedEmail({ trialDays: 14 }),
+    ].map((email) => `${email.subject}\n${email.text}`);
+
+    for (const text of texts) {
+      expect(text).not.toMatch(/\$9\b/);
+      expect(text).not.toMatch(/holiday/i);
+      expect(text).not.toMatch(/3 free/i);
+      expect(text).not.toMatch(/PDF by email/i);
+      expect(text).not.toMatch(/for life/i);
+      expect(text).not.toContain('7-day');
+    }
   });
 });

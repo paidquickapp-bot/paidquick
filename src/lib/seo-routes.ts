@@ -16,6 +16,14 @@ import {
   spanishInvoiceTemplatePages,
   spanishInvoiceTemplateSlugs,
 } from '@/lib/business/spanish-template-pages';
+import {
+  spanishTradeLandingPages,
+  spanishTradeLandingPath,
+  spanishTradeLandingSlugs,
+  tradeLandingPages,
+  tradeLandingPath,
+  tradeLandingSlugs,
+} from '@/lib/business/trade-landing-pages';
 import { siteUrl } from '@/lib/site';
 
 /** App-absolute `path` (e.g. /items/aatrox) + optional Next sitemap fields. */
@@ -36,8 +44,34 @@ const spanishEstimateSlugByEnglish = new Map(
   }),
 );
 
+/** Blog posts not already listed in the footer (src/lib/nav.ts). */
+const blogPosts = [
+  '/blog/how-much-to-charge-for-lawn-mowing',
+  '/blog/how-to-ask-a-client-for-a-deposit',
+  '/blog/get-paid-with-zelle-venmo-cash-app',
+];
+
 export async function seoRoutes(): Promise<SeoRoute[]> {
   return [
+    { path: '/for', priority: 0.75, alternates: languageAlternates('/for', '/es/para') },
+    ...tradeLandingSlugs.map((slug) => ({
+      path: tradeLandingPath(slug),
+      priority: 0.75,
+      alternates: languageAlternates(
+        tradeLandingPath(slug),
+        spanishTradeLandingPath(tradeLandingPages[slug].twinSlug),
+      ),
+    })),
+    { path: '/es/para', priority: 0.7, alternates: languageAlternates('/for', '/es/para') },
+    ...spanishTradeLandingSlugs.map((slug) => ({
+      path: spanishTradeLandingPath(slug),
+      priority: 0.7,
+      alternates: languageAlternates(
+        tradeLandingPath(spanishTradeLandingPages[slug].twinSlug),
+        spanishTradeLandingPath(slug),
+      ),
+    })),
+    ...blogPosts.map((path) => ({ path, priority: 0.6 })),
     { path: '/compare', priority: 0.8 },
     { path: '/compare/invoice-fly', priority: 0.7 },
     { path: '/es', priority: 0.8, alternates: languageAlternates('/', '/es') },

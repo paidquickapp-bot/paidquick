@@ -24,6 +24,13 @@ export interface TestimonialItem {
   /** Where they work. Omit if unknown. */
   authorCompany?: string;
   /**
+   * The customer's trade, e.g. 'Lawn care'. Shown next to the first name. Fill it in ONLY with
+   * what the customer told you; omit it if unknown — the card then shows the name alone.
+   */
+  authorTrade?: string;
+  /** The customer's city, e.g. 'San Antonio, TX'. Same rule: only if the customer gave it. */
+  authorCity?: string;
+  /**
    * Avatar image URL. Rendered through the shadcn <AvatarImage> (a plain <img>),
    * so a REMOTE url needs no `images.remotePatterns` entry in next.config.ts.
    * Omit it and the card falls back to the author's initials.

@@ -14,9 +14,12 @@ vi.mock('@/lib/business/product-events-client', () => ({
 vi.mock('@/lib/business/tiktok-pixel', () => ({ trackTikTokEvent: vi.fn() }));
 vi.mock('@/components/custom/guest-invoice-pdf-gate.module.css', () => ({ default: {} }));
 vi.mock('@/components/ui/button', () => ({
-  Button: ({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-    <button {...props}>{children}</button>
-  ),
+  Button: ({
+    asChild,
+    children,
+    ...props
+  }: React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean }) =>
+    asChild ? children : <button {...props}>{children}</button>,
 }));
 vi.mock('@/components/ui/input', () => ({
   Input: (props: React.InputHTMLAttributes<HTMLInputElement>) => <input {...props} />,
@@ -31,9 +34,13 @@ vi.mock('@/components/ui/dialog', () => ({
 }));
 
 vi.mock('lucide-react', () => ({
+  ArrowRight: () => null,
   Mail: () => null,
   RefreshCw: () => null,
   Send: () => null,
+  UserPlus: () => null,
+  X: () => null,
+  Zap: () => null,
 }));
 
 const documentSpec = { title: 'Invoice', lineItems: [] };
@@ -128,6 +135,19 @@ describe('guest invoice PDF confirmation request feedback', () => {
     );
   });
 
+  it('offers a free account and the Pro trial while the guest waits for the email', async () => {
+    apiFetch.mockResolvedValue(challengeResponse);
+    await renderGate();
+    await act(async () => Promise.resolve());
+
+    const hrefs = [...container.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    expect(hrefs).toContain('/signup?from=invoice');
+    expect(hrefs).toContain('/signup?plan=monthly&from=invoice');
+    expect(container.textContent).toContain('Save this client for next time');
+    expect(container.textContent).toContain('Want them to pay you in one tap?');
+    expect(container.textContent).toContain('Try Pro free for 7 days');
+  });
+
   it('renders a send error and leaves the resend control available for retry', async () => {
     apiFetch.mockResolvedValue(challengeResponse);
     await renderGate();
@@ -135,7 +155,9 @@ describe('guest invoice PDF confirmation request feedback', () => {
 
     apiFetch.mockRejectedValueOnce(
       new Error('request failed', {
-        cause: { error: 'We could not send a new confirmation link. No changes were made. Try again.' },
+        cause: {
+          error: 'We could not send a new confirmation link. No changes were made. Try again.',
+        },
       }),
     );
     const resend = [...container.querySelectorAll('button')].find((button) =>
@@ -234,10 +256,7 @@ describe('guest invoice PDF confirmation request feedback', () => {
     await act(async () => container.querySelector('button')?.click());
     const input = container.querySelector<HTMLInputElement>('#guest-invoice-email');
     if (!input) throw new Error('Email field did not render');
-    const setInputValue = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      'value',
-    )?.set;
+    const setInputValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
 
     for (const email of ['First@Example.Test', 'second@example.test']) {
       await act(async () => {

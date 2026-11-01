@@ -137,4 +137,42 @@ export const navItems: NavItem[] = [
   },
   { label: 'Blog', href: '/blog', group: 'footer', footerGroup: 'Guides', order: 7 },
   { label: 'Help', href: '/help', group: 'footer', footerGroup: 'Company', order: 8 },
+  { label: 'About', href: '/about', group: 'footer', footerGroup: 'Company', order: 0.5 },
+  {
+    // Zero-width space after "@" lets the address wrap in the narrow two-column phone footer.
+    label: 'support@\u200Bpaidquickapp.com',
+    href: 'mailto:support@paidquickapp.com',
+    group: 'footer',
+    footerGroup: 'Company',
+    order: 1.5,
+  },
+  {
+    label: 'Lawn care',
+    href: '/for/lawn-care',
+    group: 'footer',
+    footerGroup: 'For your trade',
+    order: 9,
+  },
+  {
+    label: 'Cleaning',
+    href: '/for/cleaning',
+    group: 'footer',
+    footerGroup: 'For your trade',
+    order: 9.1,
+  },
+  {
+    label: 'Pressure washing',
+    href: '/for/pressure-washing',
+    group: 'footer',
+    footerGroup: 'For your trade',
+    order: 9.2,
+  },
+  {
+    label: 'Handyman',
+    href: '/for/handyman',
+    group: 'footer',
+    footerGroup: 'For your trade',
+    order: 9.3,
+  },
+  { label: 'All trades', href: '/for', group: 'footer', footerGroup: 'For your trade', order: 9.9 },
 ];

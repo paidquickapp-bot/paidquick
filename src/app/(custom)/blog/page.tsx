@@ -30,6 +30,33 @@ const contractorInvoiceArticleDescription =
   'A practical contractor invoice checklist covering business and client details, labor, materials, adjustments, and final totals.';
 const contractorInvoiceArticlePath = '/blog/contractor-invoice-essentials';
 
+const newArticles = [
+  {
+    kind: 'Lawn care guide',
+    title: 'How Much to Charge for Lawn Mowing (and How to Invoice It)',
+    description:
+      'Work out a lawn mowing price from your own costs and time, set a minimum per stop, and send an invoice customers pay quickly.',
+    path: '/blog/how-much-to-charge-for-lawn-mowing',
+    cta: 'Read the lawn pricing guide',
+  },
+  {
+    kind: 'Payment guide',
+    title: 'How to Ask a Client for a Deposit Before You Start',
+    description:
+      'When a deposit makes sense, how to decide the amount, what to say, and how to show it on the final invoice.',
+    path: '/blog/how-to-ask-a-client-for-a-deposit',
+    cta: 'Read the deposit guide',
+  },
+  {
+    kind: 'Payment guide',
+    title: 'How to Get Paid With Zelle, Venmo or Cash App Without the Awkward Follow-Up',
+    description:
+      'Set expectations before the job, make paying take one minute, and follow up on a schedule so you never have to chase.',
+    path: '/blog/get-paid-with-zelle-venmo-cash-app',
+    cta: 'Read the follow-up guide',
+  },
+] as const;
+
 export const metadata: Metadata = seoMetadata({
   title: 'PaidQuick Blog',
   description:
@@ -64,15 +91,45 @@ export default function BlogPage() {
           <p className="text-muted-foreground">
             Looking for a trade-specific invoice starting point?
           </p>
-          <Link
-            href="/invoice-templates"
-            className="mt-2 inline-flex font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            Browse all invoice templates
-          </Link>
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+            <Link
+              href="/invoice-templates"
+              className="inline-flex font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Browse all invoice templates
+            </Link>
+            <Link
+              href="/for"
+              className="inline-flex font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Invoice apps by trade
+            </Link>
+          </div>
         </div>
 
         <div className="mx-auto mt-12 max-w-3xl space-y-6">
+          {newArticles.map((article) => (
+            <article
+              key={article.path}
+              className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10"
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                {article.kind}
+              </p>
+              <h2 className="mt-4 font-display text-3xl leading-tight tracking-tight sm:text-4xl">
+                {article.title}
+              </h2>
+              <p className="mt-5 text-base leading-8 text-muted-foreground sm:text-lg">
+                {article.description}
+              </p>
+              <Link
+                href={article.path}
+                className="mt-7 inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                {article.cta}
+              </Link>
+            </article>
+          ))}
           <article className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
               Invoice guide

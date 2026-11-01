@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api-client';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
-import { formatProDate, getProStatusDisclosure } from '@/lib/business/pro';
+import { formatProDate, getProStatusDisclosure, PRO_MONTHLY_PRICE_USD } from '@/lib/business/pro';
 import { trackTikTokEvent } from '@/lib/business/tiktok-pixel';
 import { type ProVerifyResponse, proVerifyResponseSchema } from '@/lib/contracts/pro';
 
@@ -61,7 +61,12 @@ export function ProSuccess() {
           if (next.status === 'trialing') {
             trackMetaEvent(
               'StartTrial',
-              { content_name: 'paidquick_pro_trial', value: 0, currency: 'USD', predicted_ltv: 9 },
+              {
+                content_name: 'paidquick_pro_trial',
+                value: 0,
+                currency: 'USD',
+                predicted_ltv: PRO_MONTHLY_PRICE_USD,
+              },
               `trial:${sessionId}`,
             );
           }

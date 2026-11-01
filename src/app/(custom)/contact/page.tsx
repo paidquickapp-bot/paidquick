@@ -2,10 +2,11 @@
 import type { Metadata } from 'next';
 import { ContactForm } from '@/components/custom/contact-form';
 import { seoMetadata } from '@/lib/seo';
+import { supportEmail, supportMailto } from '@/lib/support-contact';
 
 export const metadata: Metadata = seoMetadata({
   title: 'Contact PaidQuick',
-  description: 'Send a question or message to the PaidQuick team.',
+  description: `Questions about invoices, PaidQuick Pro or your account? Email ${supportEmail} or send a message here.`,
   path: '/contact',
 });
 
@@ -24,6 +25,19 @@ export default function ContactPage() {
             Send us a note about your invoice, budget, or PaidQuick Pro. We&apos;ll make sure it
             reaches the right place.
           </p>
+          <div className="mt-8 rounded-2xl border border-border bg-card p-5">
+            <p className="text-sm font-semibold text-foreground">Prefer email?</p>
+            <a
+              href={supportMailto}
+              className="mt-1 inline-flex break-words text-lg font-semibold text-primary underline decoration-primary/30 underline-offset-4 hover:text-primary/80"
+            >
+              {supportEmail}
+            </a>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Include your invoice number or the email on your account if your question is about a
+              specific invoice.
+            </p>
+          </div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
           <ContactForm />

@@ -2,6 +2,8 @@
 
 import type { Metadata } from 'next';
 import { ProCheckout } from '@/components/custom/pro-checkout';
+import { PublicInvoiceCountBadge } from '@/components/custom/public-invoice-count-badge';
+import { TestimonialsSection } from '@/components/custom/testimonials-section';
 import { isProPlanKey, type ProPlanKey } from '@/lib/business/pro';
 import { seoMetadata } from '@/lib/seo';
 
@@ -35,6 +37,9 @@ export default async function ProPage({ searchParams }: ProPageProps) {
         // `holiday` is kept so links in reminder emails sent before the rename still work.
         continueHolidayAnnual={
           params?.continuation === 'renew' || params?.continuation === 'holiday'
+        }
+        proof={
+          <TestimonialsSection id="pro-customer-stories" countSlot={<PublicInvoiceCountBadge />} />
         }
       />
     </main>

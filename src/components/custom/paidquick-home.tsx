@@ -21,7 +21,10 @@ import { Reveal } from '@/components/custom/motion-kit/reveal';
 import { PaidQuickHomeHeader } from '@/components/custom/paidquick-home-header';
 import { PaymentProviderLogo } from '@/components/custom/payment-provider-logo';
 import { ProTrialButton } from '@/components/custom/pro-trial-button';
+import { PublicInvoiceCountBadge } from '@/components/custom/public-invoice-count-badge';
 import { JsonLd } from '@/components/custom/seo/structured-data';
+import { TapToPayDemo } from '@/components/custom/tap-to-pay-demo';
+import { TestimonialsSection } from '@/components/custom/testimonials-section';
 import { Button } from '@/components/ui/button';
 import { siteDescription, siteName } from '@/lib/brand';
 import { INVOICE_ACCENT_SWATCHES, INVOICE_TEMPLATES } from '@/lib/business/invoice-templates';
@@ -34,7 +37,6 @@ import {
   PRO_YEARLY_SAVINGS_PERCENT,
 } from '@/lib/business/pro';
 import { siteUrl } from '@/lib/site';
-import { testimonialsContent } from '@/lib/testimonials/content';
 import styles from './paidquick-home.module.css';
 
 const providerMarks = [
@@ -395,64 +397,6 @@ function StepsSection() {
   );
 }
 
-function PhoneMockup() {
-  return (
-    <div
-      className={styles.phone}
-      role="img"
-      aria-label="Illustration of a PaidQuick hosted invoice on a phone: Green Lawn Care LLC, amount due $640.93, with a Pay button and Venmo, Cash App and Zelle options."
-    >
-      <div className={styles.phoneScreen} aria-hidden="true">
-        <div className={styles.phoneNotch} />
-        <div className={styles.phoneStatus}>
-          <span>9:41</span>
-          <span className={styles.phoneUrl}>paidquick.app</span>
-        </div>
-        <div className={styles.payHeader}>
-          <span className={styles.payLogo}>GL</span>
-          <div>
-            <strong>Green Lawn Care LLC</strong>
-            <span>Invoice INV-1042</span>
-          </div>
-        </div>
-        <div className={styles.payAmount}>
-          <span>Amount due</span>
-          <strong>$640.93</strong>
-          <small>Due Nov 14, 2026</small>
-        </div>
-        <div className={styles.payLines}>
-          <div>
-            <span>Weekly mowing (4 visits)</span>
-            <span>$180.00</span>
-          </div>
-          <div>
-            <span>Brown mulch, installed</span>
-            <span>$204.00</span>
-          </div>
-          <div>
-            <span>Hedge trimming</span>
-            <span>$120.00</span>
-          </div>
-        </div>
-        <div className={styles.payButton}>Pay $640.93</div>
-        <div className={styles.payChips}>
-          {providerMarks
-            .filter(([key]) => key !== 'paypal')
-            .map(([methodKey, label]) => (
-              <span className={styles.payChip} key={methodKey}>
-                <span className={styles.chipLogo}>
-                  <PaymentProviderLogo methodKey={methodKey} label={label} />
-                </span>
-                {label}
-              </span>
-            ))}
-        </div>
-        <p className={styles.payNote}>Payments go directly to Green Lawn Care.</p>
-      </div>
-    </div>
-  );
-}
-
 function PhoneSection() {
   return (
     <section className={styles.section} aria-labelledby="pay-page-heading">
@@ -484,7 +428,7 @@ function PhoneSection() {
           </Link>
         </Reveal>
         <Reveal className={styles.phoneStage} variant="scale" as="div">
-          <PhoneMockup />
+          <TapToPayDemo />
         </Reveal>
       </div>
     </section>
@@ -590,39 +534,6 @@ function FaqSection() {
               </summary>
               <p>{item.answer}</p>
             </details>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CustomerStories() {
-  return (
-    <section
-      className={`${styles.section} ${styles.sectionMist}`}
-      aria-labelledby="stories-heading"
-    >
-      <div className={styles.container}>
-        <Reveal className={styles.sectionIntro} as="div">
-          <p className={styles.kicker}>From PaidQuick users</p>
-          <h2 id="stories-heading" className={styles.sectionTitle}>
-            {testimonialsContent.title}
-          </h2>
-        </Reveal>
-        <div className={styles.storiesGrid}>
-          {testimonialsContent.items.map((item, index) => (
-            <Reveal as="figure" className={styles.storyFigure} key={item.id} delay={index * 0.06}>
-              <blockquote>
-                <p>“{item.quote}”</p>
-              </blockquote>
-              <figcaption>
-                <span className={styles.storyAvatar} aria-hidden="true">
-                  {item.authorName.slice(0, 1)}
-                </span>
-                <span>{item.authorName}</span>
-              </figcaption>
-            </Reveal>
           ))}
         </div>
       </div>
@@ -890,11 +801,11 @@ export function PaidQuickHome() {
       <PaidQuickHomeHeader />
       <main>
         <HomeHero />
+        <TestimonialsSection id="customer-stories" countSlot={<PublicInvoiceCountBadge />} />
         <TrustStrip />
         <TemplateGallery />
         <StepsSection />
         <PhoneSection />
-        <CustomerStories />
         <CompareTeaser />
         <PricingSection />
         <FaqSection />

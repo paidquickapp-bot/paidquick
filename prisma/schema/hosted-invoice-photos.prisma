@@ -1,0 +1,16 @@
+// @polsia:user-owned — Pro job photos (before/after) attached to a hosted invoice.
+// Additive table only: no relation fields are added to existing models.
+model HostedInvoicePhoto {
+  id        String   @id @default(cuid())
+  invoiceId String
+  userId    String
+  url       String
+  key       String
+  /// "before", "after", or null for an unlabeled job photo.
+  label     String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId, position])
+  @@index([userId, createdAt])
+}

@@ -11,7 +11,7 @@ import { apiFetch } from '@/lib/api-client';
 import { signUp } from '@/lib/auth-client';
 import { captureCampaignAttribution } from '@/lib/business/campaign-attribution';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
-import { isProPlanKey } from '@/lib/business/pro';
+import { isProPlanKey, PRO_MONTHLY_PRICE_USD } from '@/lib/business/pro';
 import { trackSignupEvent } from '@/lib/business/product-events-client';
 import { trackTikTokEvent } from '@/lib/business/tiktok-pixel';
 import {
@@ -19,6 +19,13 @@ import {
   trialSignalValuesSchema,
   trialStartResponseSchema,
 } from '@/lib/contracts/pro-trial';
+
+// Ad pixels send asynchronously; give a just-queued conversion a moment before a full-page
+// navigation so it is not cancelled. Only waits when consent allowed an event to be queued.
+const PIXEL_FLUSH_MS = 400;
+function waitForPixels(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, PIXEL_FLUSH_MS));
+}
 
 // Email + password sign-up. Composes the template's base shadcn primitives
 // (Button/Input/Label) styled through the theme tokens. Restyle freely — this
@@ -106,8 +113,13 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
       return;
     }
     trackSignupEvent();
-    trackTikTokEvent('CompleteRegistration', { content_name: 'paidquick_account' });
-    trackMetaEvent('CompleteRegistration', { content_name: 'paidquick_account_signup' });
+    const tiktokRegistration = trackTikTokEvent('CompleteRegistration', {
+      content_name: 'paidquick_account',
+    });
+    const metaRegistration = trackMetaEvent('CompleteRegistration', {
+      content_name: 'paidquick_account_signup',
+    });
+    const registrationTracked = tiktokRegistration || metaRegistration;
     if (isTrialSignup && plan) {
       try {
         const trial = await apiFetch('/api/pro/trial/start', {
@@ -120,6 +132,27 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
           return;
         }
         if (trial.status === 'trialing' || trial.status === 'paid') {
+          if (trial.status === 'trialing') {
+            // The no-card trial starts here, not through Stripe checkout, so /pro/success never
+            // fires StartTrial for it. Fire it once per trial (same event id on retries).
+            const eventId = `no-card-trial:${trial.trialEndsAt ?? 'started'}`;
+            const tiktokTrial = trackTikTokEvent(
+              'StartTrial',
+              { content_name: 'paidquick_pro' },
+              eventId,
+            );
+            const metaTrial = trackMetaEvent(
+              'StartTrial',
+              {
+                content_name: 'paidquick_pro_trial',
+                value: 0,
+                currency: 'USD',
+                predicted_ltv: PRO_MONTHLY_PRICE_USD,
+              },
+              eventId,
+            );
+            if (tiktokTrial || metaTrial) await waitForPixels();
+          }
           window.location.assign('/dashboard');
           return;
         }
@@ -130,6 +163,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
         return;
       }
     }
+    if (registrationTracked) await waitForPixels();
     setPending(false);
     window.location.assign(destination);
   }

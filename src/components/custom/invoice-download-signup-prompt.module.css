@@ -1,53 +1,103 @@
 .prompt {
-  align-items: center;
   background: var(--muted);
   border: 1px solid var(--border);
   border-radius: 0.8rem;
-  display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-  margin-top: 1rem;
-  padding: 0.85rem 1rem;
-}
-
-.copy {
+  container-type: inline-size;
   display: grid;
-  gap: 0.2rem;
-  min-width: 0;
+  gap: 0.7rem;
+  margin-top: 1rem;
+  padding: 0.85rem;
 }
 
-.copy p {
+.header {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.title {
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.offers {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.offersCompact {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0.25rem;
+}
+
+.offer {
+  align-content: start;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+.offerPro {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+
+.offerTitle {
+  align-items: flex-start;
+  color: var(--foreground);
+  display: flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  gap: 0.4rem;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.offerIcon {
+  color: var(--primary);
+  flex: 0 0 auto;
+  height: 1rem;
+  margin-top: 0.1rem;
+  width: 1rem;
+}
+
+.offerBody,
+.offerNote {
   color: var(--muted-foreground);
   font-size: 0.78rem;
   line-height: 1.45;
   margin: 0;
 }
 
-.copy .title {
-  color: var(--foreground);
-  font-size: 0.82rem;
-  font-weight: 700;
+.offerNote {
+  font-size: 0.72rem;
 }
 
-.actions {
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: flex-end;
+.offerButton {
+  justify-self: start;
+  margin-top: 0.15rem;
+  white-space: normal;
 }
 
 .dismiss {
+  align-items: center;
   background: transparent;
   border: 0;
+  border-radius: 0.25rem;
   color: var(--muted-foreground);
   cursor: pointer;
-  font: inherit;
-  font-size: 0.78rem;
-  padding: 0.4rem 0;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
 }
 
 .dismiss:hover {
@@ -55,18 +105,19 @@
 }
 
 .dismiss:focus-visible {
-  border-radius: 0.25rem;
   outline: 2px solid var(--ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+@container (max-width: 34rem) {
+  .offers {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 600px) {
-  .prompt {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .actions {
-    justify-content: flex-start;
+  .offerButton {
+    justify-self: stretch;
+    min-height: 2.75rem;
   }
 }

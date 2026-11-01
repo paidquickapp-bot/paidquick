@@ -30,7 +30,17 @@ interface SpacesConfig {
   publicBase: string;
 }
 
-function spacesConfig(): SpacesConfig {
+/** Wording for errors, so job photos and receipts each read naturally. */
+export interface ImageNoun {
+  /** lower-case, e.g. 'receipt' */
+  noun: string;
+  /** capitalized, e.g. 'Receipt' */
+  Noun: string;
+}
+
+const RECEIPT_NOUN: ImageNoun = { noun: 'receipt', Noun: 'Receipt' };
+
+function spacesConfig(words: ImageNoun = RECEIPT_NOUN): SpacesConfig {
   const key = process.env.SPACES_KEY?.trim();
   const secret = process.env.SPACES_SECRET?.trim();
   const bucket = process.env.SPACES_BUCKET?.trim();
@@ -38,7 +48,7 @@ function spacesConfig(): SpacesConfig {
   if (!key || !secret || !bucket) {
     throw new ReceiptStorageError(
       'storage_not_configured',
-      'Receipt storage is not configured for this deployment.',
+      `${words.Noun} storage is not configured for this deployment.`,
       503,
     );
   }
@@ -55,7 +65,10 @@ function extension(fileName: string): string {
   return fileName.toLowerCase().split('.').pop() ?? '';
 }
 
-function validateReceiptPayload(payload: ExpenseReceiptPayload): Buffer {
+function validateReceiptPayload(
+  payload: ExpenseReceiptPayload,
+  words: ImageNoun = RECEIPT_NOUN,
+): Buffer {
   const allowedExtensions: Record<string, string> = {
     'image/jpeg': 'jpg|jpeg',
     'image/png': 'png',
@@ -67,18 +80,22 @@ function validateReceiptPayload(payload: ExpenseReceiptPayload): Buffer {
   if (!expectedExtensions || !new RegExp(`^(?:${expectedExtensions})$`).test(suffix)) {
     throw new ReceiptStorageError(
       'unsupported_image_format',
-      'Use a JPG, PNG, GIF, or WebP receipt image. HEIC and HEIF are not supported.',
+      `Use a JPG, PNG, GIF, or WebP ${words.noun} image. HEIC and HEIF are not supported.`,
       400,
     );
   }
   if (payload.data.length % 4 === 1 || !/^[A-Za-z0-9+/]*={0,2}$/.test(payload.data)) {
-    throw new ReceiptStorageError('malformed_multipart', 'The receipt image data is invalid.', 400);
+    throw new ReceiptStorageError(
+      'malformed_multipart',
+      `The ${words.noun} image data is invalid.`,
+      400,
+    );
   }
   const buffer = Buffer.from(payload.data, 'base64');
   if (buffer.length === 0 || buffer.length > MAX_RECEIPT_BYTES) {
     throw new ReceiptStorageError(
       'file_too_large',
-      'Receipt images must be smaller than 8 MB.',
+      `${words.Noun} images must be smaller than 8 MB.`,
       413,
     );
   }
@@ -92,13 +109,19 @@ const EXTENSION_BY_MIME: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-export async function uploadExpenseReceipt(
+/**
+ * Uploads one validated image to Spaces under `<prefix>/<yyyy-mm>/<uuid>.<ext>` with a public-read
+ * ACL. Shared by expense receipts and Pro invoice job photos.
+ */
+export async function uploadSpacesImage(
   payload: ExpenseReceiptPayload,
+  prefix: string,
+  words: ImageNoun = RECEIPT_NOUN,
 ): Promise<UploadedReceipt> {
-  const buffer = validateReceiptPayload(payload);
-  const { client, endpoint, publicBase } = spacesConfig();
+  const buffer = validateReceiptPayload(payload, words);
+  const { client, endpoint, publicBase } = spacesConfig(words);
   const ext = EXTENSION_BY_MIME[payload.mimeType] ?? extension(payload.fileName);
-  const key = `receipts/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
+  const key = `${prefix}/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
 
   let response: Response;
   try {
@@ -112,24 +135,35 @@ export async function uploadExpenseReceipt(
       body: new Uint8Array(buffer),
     });
   } catch {
-    throw new ReceiptStorageError('upload_failed', 'Receipt upload failed.');
+    throw new ReceiptStorageError('upload_failed', `${words.Noun} upload failed.`);
   }
   if (!response.ok) {
     throw new ReceiptStorageError(
       'upload_failed',
-      'Receipt upload failed.',
+      `${words.Noun} upload failed.`,
       response.status >= 400 && response.status < 500 ? response.status : 502,
     );
   }
   return { url: `${publicBase}/${key}`, key };
 }
 
-export async function deleteExpenseReceipt(key: string | null): Promise<void> {
-  if (!key || !key.startsWith('receipts/')) return;
+export async function uploadExpenseReceipt(
+  payload: ExpenseReceiptPayload,
+): Promise<UploadedReceipt> {
+  return uploadSpacesImage(payload, 'receipts');
+}
+
+/** Best-effort delete of an object this app uploaded under `prefix/`. */
+export async function deleteSpacesObject(key: string | null, prefix: string): Promise<void> {
+  if (!key || !key.startsWith(`${prefix}/`)) return;
   try {
     const { client, endpoint } = spacesConfig();
     await client.fetch(`${endpoint}/${key}`, { method: 'DELETE' });
   } catch {
-    // Receipt cleanup is best effort after the database mutation is complete.
+    // Storage cleanup is best effort after the database mutation is complete.
   }
+}
+
+export async function deleteExpenseReceipt(key: string | null): Promise<void> {
+  await deleteSpacesObject(key, 'receipts');
 }

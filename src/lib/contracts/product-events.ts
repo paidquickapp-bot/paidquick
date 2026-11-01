@@ -150,6 +150,7 @@ export const productFunnelStageSchema = z.enum([
   'email_verified',
   'pdf_delivered',
   'signup',
+  'trial_started',
   'pro',
 ]);
 
@@ -166,7 +167,7 @@ export const productEventReportSchema = z.object({
     timeZone: z.literal('UTC'),
   }),
   daily: z.array(productEventDailySchema),
-  funnel: z.array(productFunnelStepSchema).length(8),
+  funnel: z.array(productFunnelStepSchema).length(10),
 });
 
 export type ProductEventName = z.infer<typeof productEventNameSchema>;

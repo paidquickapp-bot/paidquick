@@ -3,11 +3,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useRetryableSession } from '@/components/custom/dashboard/use-retryable-session';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { ProBillingButton } from '@/components/custom/pro-billing-button';
-import { ProHostedInvoiceMockup } from '@/components/custom/pro-hosted-invoice-mockup';
+import { TapToPayDemo } from '@/components/custom/tap-to-pay-demo';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api-client';
 import {
@@ -99,6 +99,8 @@ interface ProCheckoutProps {
   planChoiceOnly?: boolean;
   /** Set from `?continuation=renew` links (prepaid-year reminder emails and the dashboard). */
   continueHolidayAnnual?: boolean;
+  /** Server-rendered social proof (testimonials + live count) shown under the hero. */
+  proof?: ReactNode;
 }
 
 export function ProCheckout({
@@ -106,6 +108,7 @@ export function ProCheckout({
   cancelled = false,
   planChoiceOnly = false,
   continueHolidayAnnual = false,
+  proof,
 }: ProCheckoutProps) {
   const { data: session, isRetryableError, retrySession } = useRetryableSession();
   const [access, setAccess] = useState<ProAccess | null>(null);
@@ -349,8 +352,13 @@ export function ProCheckout({
           <HowToLink guide="trial-setup" />
         </div>
 
-        <ProHostedInvoiceMockup />
+        <div className={styles.mockupStage}>
+          <div className={styles.mockupGlow} aria-hidden="true" />
+          <TapToPayDemo className={styles.tapDemo} />
+        </div>
       </section>
+
+      {proof ? <div className={styles.proof}>{proof}</div> : null}
 
       <section className={styles.contentSection} aria-labelledby="how-it-works-heading">
         <div className={styles.sectionIntro}>

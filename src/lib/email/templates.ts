@@ -172,52 +172,77 @@ export function notificationEmail(input: {
   return { subject: input.subject, html, text };
 }
 
-export function proTrialTwoDaysLeftEmail(input: {
+const TRIAL_PRICE_LINE = `$${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%, no auto-renew)`;
+const TRIAL_PAYMENTS_LINE =
+  'PaidQuick never processes or holds payments. Clients pay you directly through your own Venmo, Cash App, PayPal, or Zelle account.';
+
+/** Sent in the last 24 hours of a trial (7-day or 14-day referred). */
+export function proTrialEndsTomorrowEmail(input: {
   endsAt: Date;
   trialDays?: number;
 }): EmailContent {
-  const endDate = formatProDate(input.endsAt) ?? 'in two days';
+  const endDate = formatProDate(input.endsAt);
   const days = input.trialDays ?? 7;
   const { html, text } = renderEmail({
-    heading: 'Two days left in your PaidQuick Pro trial',
+    heading: 'Your PaidQuick Pro trial ends tomorrow',
     body: [
-      `Your ${days}-day free trial ends ${endDate}. Pro features stay active for two more days. No card was needed to start.`,
-      `After ${days} days, Pro pauses unless you choose a plan: $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%, no auto-renew). Your account data stays saved and Free features keep working.`,
-      'PaidQuick never processes or holds payments from your clients. Invoice payment options connect to your own Venmo, Cash App, PayPal, or Zelle account.',
+      `Your ${days}-day free trial ends ${endDate ? `on ${endDate}` : 'tomorrow'}. No card was needed to start, so nothing will be charged.`,
+      `To keep tap-to-pay invoice links, estimates with deposits, automatic reminders, and recurring invoices, choose a plan: ${TRIAL_PRICE_LINE}.`,
+      'If you do nothing, Pro pauses and the free invoice maker keeps working. Your account data stays saved.',
+      TRIAL_PAYMENTS_LINE,
     ],
-    cta: { label: 'Review Pro plans', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
+    cta: { label: 'Keep Pro', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
   });
-  return { subject: '2 days left in your PaidQuick Pro trial', html, text };
+  return { subject: 'Your PaidQuick Pro trial ends tomorrow', html, text };
 }
 
+/** @deprecated The "two days left" email became the "ends tomorrow" email. */
+export const proTrialTwoDaysLeftEmail = proTrialEndsTomorrowEmail;
+
+/** Day 1: how to send the first invoice link. */
 export function proTrialDayOneEmail(input: { name: string; trialDays?: number }): EmailContent {
   const { html, text } = renderEmail({
-    heading: `Welcome to your PaidQuick Pro trial, ${input.name}`,
+    heading: `Send your first invoice link today, ${input.name}`,
     body: [
-      `Your ${input.trialDays ?? 7}-day free trial is underway, and no card was needed to start. Add one of your payment destinations, save a client, and send your first estimate.`,
-      'Your trial includes 10 estimate or invoice sends and 20 reminders. Verify your email before sending client-facing messages.',
-      'PaidQuick never processes or holds payments. Clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
+      `Your ${input.trialDays ?? 7}-day free Pro trial is on, no card needed. The biggest change from a PDF: you send your client a link they can open on their phone and pay from.`,
+      '1. Open the invoice maker while signed in. Add your client (with their email) and the job.',
+      '2. Tap "Email invoice". Your client gets an email with a link to the invoice.',
+      '3. Prefer text? After sending, tap "Copy link", "Send by WhatsApp" or "Send by text". The message is filled in for you.',
+      '4. Your client opens the link, sees the total and your Pay buttons, and pays you directly. You confirm the payment in Payments.',
+      'Your trial includes 10 estimate or invoice sends and 20 reminders. Verify your email first so client messages can go out.',
+      TRIAL_PAYMENTS_LINE,
     ],
-    cta: { label: 'Open your checklist', url: `${PRO_CANONICAL_ORIGIN}/dashboard` },
+    cta: { label: 'Make an invoice', url: `${PRO_CANONICAL_ORIGIN}/invoice` },
     extraCtas: [
-      { label: 'Read the PaidQuick help guide', url: `${PRO_CANONICAL_ORIGIN}/help#trial-setup` },
+      {
+        label: 'How to send an invoice link',
+        url: `${PRO_CANONICAL_ORIGIN}/help#send-invoice`,
+      },
     ],
   });
-  return { subject: 'Your first day with PaidQuick Pro', html, text };
+  return { subject: 'Send your first invoice link with PaidQuick Pro', html, text };
 }
 
+/** Day 3: how tap-to-pay buttons work and where to add payment handles. */
 export function proTrialDayThreeEmail(input: { trialDays?: number } = {}): EmailContent {
   const { html, text } = renderEmail({
-    heading: 'A PaidQuick Pro tip for day three',
+    heading: 'Let clients pay you in one tap',
     body: [
-      'Add the payment destination you want clients to use before you send an invoice. The hosted invoice then shows the payment options you chose.',
-      `Your ${input.trialDays ?? 7}-day free trial includes 10 estimate or invoice sends and 20 reminders, with no card needed to start. You can check what remains in your dashboard.`,
-      'PaidQuick never processes or holds payments. Clients pay through your own Venmo, Cash App, PayPal, or Zelle account.',
+      'Every invoice link you send shows a Pay button for each payment app you save. Your client taps it and pays you directly in that app. Cash App opens with the amount filled in, and so does PayPal for USD invoices.',
+      'To turn the buttons on, open Settings in your dashboard and fill in "Pay Now destinations": your Venmo username, your Cash App $cashtag, your PayPal.Me link, or your Zelle email or phone. Tap "Save Pay Now settings".',
+      'When a client pays, they tap to let you know. Check your app, then confirm it in Payments so the invoice is marked paid.',
+      `Your ${input.trialDays ?? 7}-day free trial includes 10 estimate or invoice sends and 20 reminders, no card needed.`,
+      TRIAL_PAYMENTS_LINE,
     ],
-    cta: { label: 'Review your payment settings', url: `${PRO_CANONICAL_ORIGIN}/dashboard` },
-    extraCtas: [{ label: 'Read the PaidQuick help guide', url: `${PRO_CANONICAL_ORIGIN}/help` }],
+    cta: { label: 'Add your payment apps', url: `${PRO_CANONICAL_ORIGIN}/dashboard#settings` },
+    extraCtas: [
+      {
+        label: 'How clients pay an invoice link',
+        url: `${PRO_CANONICAL_ORIGIN}/help#send-invoice`,
+      },
+    ],
   });
-  return { subject: 'A PaidQuick Pro tip for day three', html, text };
+  return { subject: 'Add your Venmo and Cash App: let clients pay in one tap', html, text };
 }
 
 export function proTrialEndedEmail(input: { trialDays?: number } = {}): EmailContent {

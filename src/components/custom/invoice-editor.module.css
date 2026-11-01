@@ -168,6 +168,13 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
+.tradeStarter {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border: 1px dashed var(--input);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--primary) 4%, transparent);
+}
 .fieldHelp {
   color: var(--muted-foreground);
   font-size: 0.75rem;

@@ -10,10 +10,12 @@ import {
   normalizeInvoiceOptions,
   validateInvoice,
 } from '@/lib/business/invoice';
+import { countJobPhotosByInvoice } from '@/lib/business/invoice-job-photos';
 import { projectInvoiceStatus } from '@/lib/business/invoice-status';
 import { aggregateMoneyOwed, type MoneyOwedPaymentEvent } from '@/lib/business/money-owed';
 import { requireProAccess } from '@/lib/business/pro-access';
 import { SavedClientRecipientUnavailableError } from '@/lib/business/saved-client-recipient';
+import { findSharePhone, partyContactSegment } from '@/lib/business/share-links';
 import {
   hostedInvoiceCreateRequestSchema,
   hostedInvoiceCreateResponseSchema,
@@ -122,6 +124,20 @@ export async function GET(request: Request) {
       orderBy: { createdAt: 'desc' },
     });
     const now = new Date();
+    const savedClientIds = [
+      ...new Set(
+        invoices
+          .map((invoice) => invoice.savedClientId)
+          .filter((id): id is string => typeof id === 'string'),
+      ),
+    ];
+    const [savedClientPhone, photoCounts] = await Promise.all([
+      loadSavedClientPhones(user.id, savedClientIds),
+      countJobPhotosByInvoice(
+        user.id,
+        invoices.map((invoice) => invoice.id),
+      ),
+    ]);
     const baseItems = await Promise.all(
       invoices.map(async (invoice) => {
         const document = documentSpecSchema.safeParse(invoice.documentSpec);
@@ -136,6 +152,13 @@ export async function GET(request: Request) {
           hostedUrl: canonicalUrl(hostedInvoicePath(invoice.token)),
           invoiceNumber: invoice.invoiceNumber,
           clientName: invoice.clientName,
+          senderName: invoice.senderName,
+          clientPhone: findSharePhone([
+            sourceDraftClientContact(invoice.sourceDraft),
+            partyContactSegment(document.data.meta?.find((row) => row.label === 'Bill to')?.value),
+            invoice.savedClientId ? savedClientPhone.get(invoice.savedClientId) : null,
+          ]),
+          photoCount: photoCounts.get(invoice.id) ?? 0,
           createdAt: invoice.createdAt.toISOString(),
           sentAt: invoice.sentAt?.toISOString() ?? null,
           firstViewedAt: invoice.firstViewedAt?.toISOString() ?? null,
@@ -229,6 +252,31 @@ export async function GET(request: Request) {
   } catch {
     return NextResponse.json({ error: 'Unable to load hosted invoices.' }, { status: 500 });
   }
+}
+
+/** Saved-client phones for text reminders. Optional enrichment: failures yield an empty map. */
+async function loadSavedClientPhones(
+  userId: string,
+  ids: string[],
+): Promise<Map<string, string | null>> {
+  if (ids.length === 0) return new Map();
+  try {
+    const clients = await prisma.savedClient.findMany({
+      where: { userId, id: { in: ids } },
+      select: { id: true, phone: true },
+    });
+    return new Map(clients.map((client) => [client.id, client.phone]));
+  } catch {
+    return new Map();
+  }
+}
+
+function sourceDraftClientContact(sourceDraft: unknown): string | null {
+  if (!sourceDraft || typeof sourceDraft !== 'object') return null;
+  const draft = (sourceDraft as { draft?: unknown }).draft;
+  if (!draft || typeof draft !== 'object') return null;
+  const contact = (draft as { clientContact?: unknown }).clientContact;
+  return typeof contact === 'string' ? contact : null;
 }
 
 function metaValue(

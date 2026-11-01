@@ -5,6 +5,7 @@
 
 import { Mail, RefreshCw, Send } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { InvoiceUpgradeOffers } from '@/components/custom/invoice-download-signup-prompt';
 import { useUiCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import {
@@ -301,6 +302,8 @@ export function GuestInvoicePdfGate({
               >
                 {copy.differentEmail}
               </button>
+              {/* While the guest waits for the email, offer the same two next steps as after a download. */}
+              <InvoiceUpgradeOffers compact />
             </div>
           ) : null}
         </DialogContent>

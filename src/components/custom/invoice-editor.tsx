@@ -65,6 +65,7 @@ import {
 } from '@/lib/business/invoice-templates';
 import { trackProductEvent } from '@/lib/business/product-events-client';
 import { markPwaInstallEligible } from '@/lib/business/pwa';
+import { TRADE_STARTER_OPTIONS, tradeStarterOption } from '@/lib/business/trade-starter-options';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
 import {
   type EstimateDetail,
@@ -716,6 +717,46 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     });
   };
 
+  /** Replaces the line items with a trade's typical items (sample prices, all editable). */
+  const applyTradeStarter = async (slug: string) => {
+    const option = tradeStarterOption(slug);
+    if (!option) return;
+    try {
+      const { buildTradeStarterLines } = await import('@/lib/business/trade-starter-kits');
+      const lines = buildTradeStarterLines(option.slug, documentLanguage);
+      if (lines.length === 0) return;
+      markInvoiceStarted();
+      const previous = draft.lineItems;
+      const nextItems = lines.map((line) => {
+        const id = `line-${nextLineId.current}`;
+        nextLineId.current += 1;
+        return { id, ...line };
+      });
+      setDraft((current) => ({ ...current, lineItems: nextItems }));
+      setErrors((current) => {
+        const next = { ...current };
+        for (const key of Object.keys(next)) {
+          if (key.startsWith('lineItems')) delete next[key];
+        }
+        return next;
+      });
+      const hadContent = previous.some((item) => item.description.trim() || item.rate.trim());
+      toast.success(
+        t.tradeStarterApplied(option[uiLanguage]),
+        hadContent
+          ? {
+              action: {
+                label: t.tradeStarterUndo,
+                onClick: () => setDraft((current) => ({ ...current, lineItems: previous })),
+              },
+            }
+          : undefined,
+      );
+    } catch {
+      toast.error(t.tradeStarterFailed);
+    }
+  };
+
   const removeLine = (id: string) => {
     markInvoiceStarted();
     const removedIndex = draft.lineItems.findIndex((item) => item.id === id);
@@ -1077,6 +1118,25 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
         <div className={styles.section}>
           <h3>{t.lineItems}</h3>
+          <div className={`${styles.field} ${styles.tradeStarter}`}>
+            <label htmlFor="trade-starter">{t.tradeStarterLabel}</label>
+            <select
+              id="trade-starter"
+              value=""
+              onChange={(event) => void applyTradeStarter(event.target.value)}
+              aria-describedby="trade-starter-hint"
+            >
+              <option value="">{t.tradeStarterPlaceholder}</option>
+              {TRADE_STARTER_OPTIONS.map((option) => (
+                <option value={option.slug} key={option.slug}>
+                  {option[uiLanguage]}
+                </option>
+              ))}
+            </select>
+            <p id="trade-starter-hint" className={styles.fieldHelp}>
+              {t.tradeStarterHint}
+            </p>
+          </div>
           {activePro && savedServiceLoadState === 'unavailable' ? (
             <output className={styles.serviceStatus}>{t.servicesUnavailable}</output>
           ) : null}

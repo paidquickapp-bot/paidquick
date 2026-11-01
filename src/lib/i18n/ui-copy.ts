@@ -5,7 +5,16 @@
 // double-checks key parity at runtime. Spanish is neutral Latin-American Spanish as used by
 // US contractors; estimates are always "cotización" to match the PDF ("COTIZACIÓN").
 
+import {
+  PRO_MONTHLY_PRICE_USD,
+  PRO_TRIAL_PERIOD_DAYS,
+  PRO_YEARLY_PRICE_USD,
+} from '@/lib/business/pro';
 import type { UiLanguage } from '@/lib/i18n/ui-language';
+
+const MONTHLY = `$${PRO_MONTHLY_PRICE_USD}`;
+const YEARLY = `$${PRO_YEARLY_PRICE_USD}`;
+const TRIAL_DAYS = PRO_TRIAL_PERIOD_DAYS;
 
 type Widen<T> = T extends string
   ? string
@@ -95,6 +104,13 @@ const en = {
     removeItemAria: (index: number) => `Remove item ${index}`,
     removeItem: 'Remove item',
     addLine: 'Add line item',
+    tradeStarterLabel: 'Start from a trade',
+    tradeStarterPlaceholder: 'Choose your trade…',
+    tradeStarterHint: 'Fills in typical line items with sample prices. Change anything.',
+    tradeStarterApplied: (trade: string) =>
+      `${trade} items added. Edit the prices to match your work.`,
+    tradeStarterFailed: 'Those items could not be loaded. Try again.',
+    tradeStarterUndo: 'Undo',
     paymentInfo: 'Payment info',
     howClientPays: 'How should your client pay you?',
     notesLabel: 'Payment details and notes',
@@ -226,11 +242,34 @@ const en = {
     invalidEmail: 'Enter a valid email address.',
   },
   signupPrompt: {
-    aria: 'Free account invitation',
+    aria: 'Next steps after your download',
     title: 'Your PDF is downloading.',
-    body: 'Save this invoice and your client details for next time — create a free account.',
-    cta: 'Create free account',
-    dismiss: 'Dismiss free account invitation',
+    saveTitle: 'Save this client for next time',
+    saveBody: 'Free account. Your business and client details are ready next time, no retyping.',
+    saveCta: 'Create free account',
+    proTitle: 'Want them to pay you in one tap?',
+    proBody:
+      'With Pro you send a link instead of a PDF. Your client taps Venmo, Cash App, PayPal or Zelle and pays you directly.',
+    proCta: `Try Pro free for ${TRIAL_DAYS} days`,
+    proNote: `No card needed. Then ${MONTHLY}/month, or ${YEARLY}/year paid once.`,
+    dismiss: 'Dismiss these offers',
+  },
+  startPage: {
+    brandDescriptor: 'Free invoice maker',
+    title: 'Make your free invoice',
+    lead: 'Unlimited free invoices. Download the PDF instantly. No signup.',
+    proEyebrow: 'Optional: PaidQuick Pro',
+    proTitle: 'Want clients to pay you in one tap?',
+    proBody:
+      'Pro turns your invoice into a link with Pay buttons for Venmo, Cash App, PayPal and Zelle. Clients pay you directly. PaidQuick never processes or holds your money.',
+    pricing: `Free for ${TRIAL_DAYS} days, no card needed. Then ${MONTHLY}/month, or ${YEARLY}/year paid once (no auto-renew).`,
+    trialCta: `Start my ${TRIAL_DAYS}-day free trial`,
+    trialLimits: 'The trial includes 10 estimate or invoice sends and 20 reminders.',
+    benefitPay: 'Tap-to-pay invoice links',
+    benefitEstimates: 'Estimates with deposits',
+    benefitReminders: 'Automatic payment reminders',
+    helpPrefix: 'Need a hand?',
+    helpLink: 'Read the free invoice guide',
   },
   share: {
     copyLink: 'Copy link',
@@ -408,6 +447,13 @@ const es: UiCopy = {
     removeItemAria: (index: number) => `Quitar el artículo ${index}`,
     removeItem: 'Quitar artículo',
     addLine: 'Agregar artículo',
+    tradeStarterLabel: 'Empieza con tu oficio',
+    tradeStarterPlaceholder: 'Elige tu oficio…',
+    tradeStarterHint: 'Llena artículos comunes con precios de ejemplo. Cambia lo que quieras.',
+    tradeStarterApplied: (trade: string) =>
+      `Se agregaron artículos de ${trade.toLowerCase()}. Ajusta los precios a tu trabajo.`,
+    tradeStarterFailed: 'No se pudieron cargar esos artículos. Inténtalo de nuevo.',
+    tradeStarterUndo: 'Deshacer',
     paymentInfo: 'Cómo te pagan',
     howClientPays: '¿Cómo te va a pagar tu cliente?',
     notesLabel: 'Datos de pago y notas',
@@ -543,11 +589,35 @@ const es: UiCopy = {
     invalidEmail: 'Escribe un correo electrónico válido.',
   },
   signupPrompt: {
-    aria: 'Invitación a crear una cuenta gratis',
+    aria: 'Próximos pasos después de tu descarga',
     title: 'Tu PDF se está descargando.',
-    body: 'Guarda esta factura y los datos de tu cliente para la próxima vez: crea una cuenta gratis.',
-    cta: 'Crear cuenta gratis',
-    dismiss: 'Cerrar la invitación a crear una cuenta',
+    saveTitle: 'Guarda este cliente para la próxima vez',
+    saveBody:
+      'Cuenta gratis. Los datos de tu negocio y de tu cliente quedan listos para la próxima, sin volver a escribirlos.',
+    saveCta: 'Crear cuenta gratis',
+    proTitle: '¿Quieres que te paguen con un solo toque?',
+    proBody:
+      'Con Pro envías un enlace en vez de un PDF. Tu cliente toca Venmo, Cash App, PayPal o Zelle y te paga directamente.',
+    proCta: `Prueba Pro gratis por ${TRIAL_DAYS} días`,
+    proNote: `Sin tarjeta. Después, ${MONTHLY} al mes, o ${YEARLY} al año en un solo pago.`,
+    dismiss: 'Cerrar estas ofertas',
+  },
+  startPage: {
+    brandDescriptor: 'Facturas gratis',
+    title: 'Haz tu factura gratis',
+    lead: 'Facturas gratis e ilimitadas. Descarga el PDF al instante. Sin registrarte.',
+    proEyebrow: 'Opcional: PaidQuick Pro',
+    proTitle: '¿Quieres que tus clientes te paguen con un solo toque?',
+    proBody:
+      'Pro convierte tu factura en un enlace con botones de pago para Venmo, Cash App, PayPal y Zelle. Tus clientes te pagan directamente. PaidQuick nunca procesa ni guarda tu dinero.',
+    pricing: `Gratis por ${TRIAL_DAYS} días, sin tarjeta. Después, ${MONTHLY} al mes, o ${YEARLY} al año en un solo pago (sin renovación automática).`,
+    trialCta: `Empezar mi prueba gratis de ${TRIAL_DAYS} días`,
+    trialLimits: 'La prueba incluye 10 envíos de cotizaciones o facturas y 20 recordatorios.',
+    benefitPay: 'Enlaces de factura para pagar con un toque',
+    benefitEstimates: 'Cotizaciones con anticipo',
+    benefitReminders: 'Recordatorios de pago automáticos',
+    helpPrefix: '¿Necesitas ayuda?',
+    helpLink: 'Lee la guía de la factura gratis',
   },
   share: {
     copyLink: 'Copiar enlace',

@@ -8,6 +8,7 @@ import {
   invoiceAccentColorSchema,
   invoiceLogoDataUrlSchema,
 } from '@/lib/contracts/invoice-branding';
+import { jobPhotoSchema } from '@/lib/contracts/invoice-job-photos';
 import {
   hostedInvoicePaymentResponseSchema,
   paymentReportSchema,
@@ -122,6 +123,8 @@ export const hostedInvoicePublicResponseSchema = z.object({
   payments: hostedInvoicePaymentResponseSchema,
   paymentRequest: paymentRequestSchema.nullable().optional(),
   trialAttribution: z.boolean().default(false),
+  /** Pro job photos (before/after), in display order. */
+  photos: z.array(jobPhotoSchema).optional(),
 });
 
 export const hostedInvoiceListItemSchema = z.object({
@@ -130,6 +133,12 @@ export const hostedInvoiceListItemSchema = z.object({
   hostedUrl: z.string().url(),
   invoiceNumber: z.string().min(1),
   clientName: z.string().min(1),
+  /** Business name shown on the invoice; used to sign text-message reminders. */
+  senderName: z.string().optional(),
+  /** Client phone from the invoice's contact details, when one was entered. */
+  clientPhone: z.string().nullable().optional(),
+  /** Number of job photos attached (Pro). */
+  photoCount: z.number().int().nonnegative().optional(),
   createdAt: z.string().datetime(),
   sentAt: z.string().datetime().nullable(),
   firstViewedAt: z.string().datetime().nullable(),

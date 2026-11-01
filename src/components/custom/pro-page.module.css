@@ -233,6 +233,23 @@
   place-items: center;
 }
 
+.tapDemo {
+  position: relative;
+  z-index: 1;
+}
+
+/* Testimonials strip under the hero: a rounded band inside the page column. */
+.proof {
+  margin-block: clamp(1rem, 3vw, 2rem) clamp(2.5rem, 6vw, 4rem);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+}
+
+.proof > section {
+  border-block: 0;
+}
+
 .mockupGlow {
   position: absolute;
   width: 82%;

@@ -27,6 +27,7 @@ const requestedEventNames = [
   'email_verified',
   'pdf_delivered',
   'signup',
+  'trial_started',
   'pro',
 ] as const;
 
@@ -251,7 +252,9 @@ export function ProductFunnelDashboard() {
                                 ? 'distinct linked visitors, accounts, or requests delivered'
                                 : step.stage === 'signup'
                                   ? 'distinct linked visitors or accounts created'
-                                  : 'distinct linked visitors or accounts with active Pro'
+                                  : step.stage === 'trial_started'
+                                    ? 'distinct linked visitors or accounts that started the no-card Pro trial'
+                                    : 'distinct linked visitors or accounts that paid for Pro after a trial'
                 }
               />
             ))}

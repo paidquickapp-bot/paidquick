@@ -90,7 +90,7 @@ export function SiteNav() {
   const pathname = usePathname();
   if (hasOwnNavigation(pathname)) return null;
   // The configured landing supplies its own header and footer.
-  if (pathname === '/' || pathname === '/start') return null;
+  if (pathname === '/' || pathname === '/start' || pathname === '/tiktok') return null;
 
   if (pathname === '/login' || pathname === '/signup') {
     return (

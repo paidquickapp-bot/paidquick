@@ -1,12 +1,13 @@
 // @polsia:user-owned — Pro hosted-invoice lifecycle dashboard island.
 'use client';
 
-import { Copy, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
+import { ExternalLink, LoaderCircle, MessageSquareText, RefreshCw, Repeat2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { AccountantExportActions } from '@/components/custom/accountant-export-actions';
 import { HostedInvoiceSendAction } from '@/components/custom/hosted-invoice-send-action';
 import { InvoiceEstimatesPanel } from '@/components/custom/invoice-estimates-panel';
+import { InvoiceJobPhotosDialog } from '@/components/custom/invoice-job-photos-dialog';
 import { InvoiceReminderSettings } from '@/components/custom/invoice-reminder-settings';
 import { ManualPaymentDialog } from '@/components/custom/manual-payment-dialog';
 import { PaymentReportConfirmation } from '@/components/custom/payment-report-confirmation';
@@ -19,7 +20,7 @@ import {
   invoiceLifecycleStatusLabel,
   isValidDateOnly,
 } from '@/lib/business/invoice-status';
-import { buildShareMessage } from '@/lib/business/share-links';
+import { buildReminderMessage, buildShareMessage, buildSmsUrl } from '@/lib/business/share-links';
 import {
   type HostedInvoiceListItem,
   hostedInvoiceListResponseSchema,
@@ -60,6 +61,18 @@ function dateLabel(value: string): string {
 function agingLabel(invoice: HostedInvoiceListItem): string | null {
   if (invoice.remainingCents <= 0 || invoice.overdueDays <= 0) return null;
   return `${invoice.overdueDays} day${invoice.overdueDays === 1 ? '' : 's'} overdue`;
+}
+
+/** Prefilled SMS body: balance due + hosted link, in the invoice's language. */
+function textReminderMessage(invoice: HostedInvoiceListItem): string {
+  return buildReminderMessage({
+    language: invoice.language,
+    clientName: invoice.clientName,
+    businessName: invoice.senderName,
+    documentNumber: invoice.invoiceNumber,
+    amountDue: money(invoice.remainingCents, invoice.currency),
+    link: invoice.hostedUrl,
+  });
 }
 
 function SummaryCard({ label, value }: { label: string; value: number | null }) {
@@ -295,58 +308,84 @@ function InvoiceActions({
   invoice: HostedInvoiceListItem;
   onSaved: () => void;
 }) {
+  const unpaid = invoice.remainingCents > 0;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {invoice.sentAt ? (
-        <>
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild type="button" size="sm">
+          <Link
+            href={`/invoice?duplicate=${encodeURIComponent(invoice.id)}`}
+            aria-label={`Repeat invoice ${invoice.invoiceNumber} with today's date`}
+            title="Same as last time: a new invoice with today's date, ready to send"
+          >
+            <Repeat2 aria-hidden="true" />
+            Repeat invoice
+          </Link>
+        </Button>
+        {invoice.sentAt && unpaid ? (
           <Button asChild type="button" variant="outline" size="sm">
-            <a href={invoice.hostedUrl} target="_blank" rel="noreferrer">
-              Open link
-              <ExternalLink aria-hidden="true" />
+            <a
+              href={buildSmsUrl(textReminderMessage(invoice), invoice.clientPhone)}
+              aria-label={`Text a payment reminder for invoice ${invoice.invoiceNumber}`}
+            >
+              <MessageSquareText aria-hidden="true" />
+              Text reminder
             </a>
           </Button>
-          <ShareLinkActions
-            url={invoice.hostedUrl}
-            message={buildShareMessage({
-              kind: 'invoice',
-              language: invoice.language,
-              clientName: invoice.clientName,
-              documentNumber: invoice.invoiceNumber,
-              total: money(
-                invoice.remainingCents > 0 ? invoice.remainingCents : invoice.totalCents,
-                invoice.currency,
-              ),
-              link: invoice.hostedUrl,
-            })}
-          />
-        </>
-      ) : (
-        <HostedInvoiceSendAction
+        ) : null}
+        <InvoiceJobPhotosDialog
           invoiceId={invoice.id}
           invoiceNumber={invoice.invoiceNumber}
-          onSent={onSaved}
+          photoCount={invoice.photoCount ?? 0}
         />
-      )}
-      <Button asChild type="button" variant="outline" size="sm">
-        <Link href={`/invoice?duplicate=${encodeURIComponent(invoice.id)}`}>
-          <Copy aria-hidden="true" />
-          Duplicate
-        </Link>
-      </Button>
-      {invoice.remainingCents > 0 ? (
-        <>
-          <ManualPaymentDialog invoice={invoice} mode="full" onSaved={onSaved} />
-          <ManualPaymentDialog invoice={invoice} mode="partial" onSaved={onSaved} />
-        </>
-      ) : null}
-      <InvoiceReminderSettings invoice={invoice} />
-      {invoice.report?.status === 'reported' ? (
-        <PaymentReportConfirmation
-          invoiceId={invoice.id}
-          reportId={invoice.report.id}
-          onReviewed={onSaved}
-        />
-      ) : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {invoice.sentAt ? (
+          <>
+            <Button asChild type="button" variant="outline" size="sm">
+              <a href={invoice.hostedUrl} target="_blank" rel="noreferrer">
+                Open link
+                <ExternalLink aria-hidden="true" />
+              </a>
+            </Button>
+            <ShareLinkActions
+              url={invoice.hostedUrl}
+              phone={invoice.clientPhone}
+              message={buildShareMessage({
+                kind: 'invoice',
+                language: invoice.language,
+                clientName: invoice.clientName,
+                documentNumber: invoice.invoiceNumber,
+                total: money(
+                  invoice.remainingCents > 0 ? invoice.remainingCents : invoice.totalCents,
+                  invoice.currency,
+                ),
+                link: invoice.hostedUrl,
+              })}
+            />
+          </>
+        ) : (
+          <HostedInvoiceSendAction
+            invoiceId={invoice.id}
+            invoiceNumber={invoice.invoiceNumber}
+            onSent={onSaved}
+          />
+        )}
+        {unpaid ? (
+          <>
+            <ManualPaymentDialog invoice={invoice} mode="full" onSaved={onSaved} />
+            <ManualPaymentDialog invoice={invoice} mode="partial" onSaved={onSaved} />
+          </>
+        ) : null}
+        <InvoiceReminderSettings invoice={invoice} />
+        {invoice.report?.status === 'reported' ? (
+          <PaymentReportConfirmation
+            invoiceId={invoice.id}
+            reportId={invoice.report.id}
+            onReviewed={onSaved}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

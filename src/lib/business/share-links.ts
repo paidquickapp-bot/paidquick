@@ -74,3 +74,54 @@ export function buildShareMessage(input: ShareMessageInput): string {
     `. ${action}: ${input.link}`,
   ].join('');
 }
+
+/** First value that is a usable phone number (e.g. the invoice's client contact), or null. */
+export function findSharePhone(
+  candidates: ReadonlyArray<string | null | undefined>,
+): string | null {
+  for (const candidate of candidates) {
+    if (candidate && normalizeSharePhone(candidate)) return candidate.trim();
+  }
+  return null;
+}
+
+/** The contact segment of a stored "Name | Contact | Address" party line, e.g. the Bill to row. */
+export function partyContactSegment(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const [, contact = ''] = value.split(' | ');
+  return contact.trim() || null;
+}
+
+export type ReminderMessageInput = {
+  language: DocumentLanguage;
+  clientName?: string | null;
+  businessName?: string | null;
+  documentNumber: string;
+  /** Already formatted balance due, e.g. "$640.93". */
+  amountDue: string;
+  link: string;
+};
+
+/** Polite, short payment-reminder text for an unpaid invoice, in the invoice's language. */
+export function buildReminderMessage(input: ReminderMessageInput): string {
+  const client = input.clientName?.trim();
+  const business = input.businessName?.trim();
+  if (input.language === 'es') {
+    const greeting = `Hola${client ? ` ${client}` : ''}, `;
+    const reminder = `te recordamos amablemente que la factura ${input.documentNumber} tiene un saldo pendiente de ${input.amountDue}.`;
+    return [
+      greeting,
+      business ? `te escribe ${business}. T${reminder.slice(1)}` : reminder,
+      ` Puedes verla y pagarla aquí: ${input.link}`,
+      ' ¡Gracias!',
+    ].join('');
+  }
+  const greeting = `Hi${client ? ` ${client}` : ''}, `;
+  const reminder = `just a friendly reminder that invoice ${input.documentNumber} has ${input.amountDue} due.`;
+  return [
+    greeting,
+    business ? `this is ${business}. J${reminder.slice(1)}` : reminder,
+    ` You can view and pay it here: ${input.link}`,
+    ' Thank you!',
+  ].join('');
+}

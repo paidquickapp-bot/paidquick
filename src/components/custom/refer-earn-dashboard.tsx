@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { DashboardCard } from '@/components/custom/dashboard/dashboard-card';
+import { SocialKitCard } from '@/components/custom/social-kit-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api-client';
@@ -444,6 +445,8 @@ export function ReferEarnDashboard() {
       ) : (
         <>
           <ShareCard data={data} onLanguageChange={(language) => void saveSettings({ language })} />
+
+          <SocialKitCard link={data.link} initialLanguage={data.language} />
 
           <DashboardCard title="Your results" description="Updated every 15 minutes.">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

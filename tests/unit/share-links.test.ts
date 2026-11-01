@@ -1,11 +1,72 @@
 // @polsia:user-owned — WhatsApp / SMS share link builder.
 import { describe, expect, it } from 'vitest';
 import {
+  buildReminderMessage,
   buildShareMessage,
   buildSmsUrl,
   buildWhatsAppUrl,
+  findSharePhone,
   normalizeSharePhone,
+  partyContactSegment,
 } from '@/lib/business/share-links';
+
+describe('text reminders', () => {
+  it('writes a polite English reminder with the balance and link', () => {
+    expect(
+      buildReminderMessage({
+        language: 'en',
+        clientName: 'Maria',
+        businessName: 'Green Lawn Care',
+        documentNumber: 'INV-1042',
+        amountDue: '$640.93',
+        link: 'https://x.test/i',
+      }),
+    ).toBe(
+      'Hi Maria, this is Green Lawn Care. Just a friendly reminder that invoice INV-1042 has $640.93 due. You can view and pay it here: https://x.test/i Thank you!',
+    );
+    expect(
+      buildReminderMessage({
+        language: 'en',
+        documentNumber: 'INV-1',
+        amountDue: '$10.00',
+        link: 'https://x.test/i',
+      }),
+    ).toBe(
+      'Hi, just a friendly reminder that invoice INV-1 has $10.00 due. You can view and pay it here: https://x.test/i Thank you!',
+    );
+  });
+
+  it('writes the Spanish reminder for Spanish invoices', () => {
+    expect(
+      buildReminderMessage({
+        language: 'es',
+        clientName: 'Luis',
+        documentNumber: 'INV-7',
+        amountDue: '$120.00',
+        link: 'https://x.test/i',
+      }),
+    ).toBe(
+      'Hola Luis, te recordamos amablemente que la factura INV-7 tiene un saldo pendiente de $120.00. Puedes verla y pagarla aquí: https://x.test/i ¡Gracias!',
+    );
+    expect(
+      buildReminderMessage({
+        language: 'es',
+        clientName: 'Luis',
+        businessName: 'Jardines Ruiz',
+        documentNumber: 'INV-7',
+        amountDue: '$120.00',
+        link: 'https://x.test/i',
+      }),
+    ).toContain('Hola Luis, te escribe Jardines Ruiz. Te recordamos amablemente');
+  });
+
+  it('finds the client phone from contact details', () => {
+    expect(findSharePhone(['maria@example.com', '(305) 555-0142'])).toBe('(305) 555-0142');
+    expect(findSharePhone([null, undefined, 'n/a'])).toBeNull();
+    expect(partyContactSegment('Maria | 305-555-0142 | 1 Main St')).toBe('305-555-0142');
+    expect(partyContactSegment('Maria')).toBeNull();
+  });
+});
 
 describe('normalizeSharePhone', () => {
   it('normalizes US numbers to 1XXXXXXXXXX', () => {
