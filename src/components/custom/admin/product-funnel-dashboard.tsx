@@ -4,6 +4,7 @@
 
 import { BarChart3, LoaderCircle, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProductPagesPanel } from '@/components/custom/admin/product-pages-panel';
 import { ReportDateFilter } from '@/components/custom/admin/report-date-filter';
 import { type DataColumn, DataTable } from '@/components/custom/app-ui/data-table';
 import { EmptyState } from '@/components/custom/app-ui/empty-state';
@@ -259,6 +260,8 @@ export function ProductFunnelDashboard() {
               />
             ))}
           </MetricGrid>
+
+          {report.pages ? <ProductPagesPanel pages={report.pages} /> : null}
 
           {noEvents ? (
             <Panel

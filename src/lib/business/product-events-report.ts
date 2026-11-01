@@ -7,6 +7,7 @@ import {
   type ProductEventReport,
   type ProductEventRequest,
   type ProductFunnelStep,
+  type ProductPageReport,
 } from '@/lib/contracts/product-events';
 
 export const PRODUCT_EVENT_REPORT_DAYS = 30;
@@ -145,6 +146,94 @@ function buildFunnel(events: readonly EventForReport[]): ProductFunnelStep[] {
   });
 }
 
+const TOP_PAGES = 40;
+
+function metadataRecord(metadata: unknown): Record<string, unknown> {
+  return typeof metadata === 'object' && metadata !== null && !Array.isArray(metadata)
+    ? (metadata as Record<string, unknown>)
+    : {};
+}
+
+/** "/ES/Refiere/" → "/es/refiere"; referral links /r/<code> group as "/r/…". */
+export function normalizeLandingPath(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.startsWith('/')) return null;
+  let path = value.split(/[?#]/)[0]?.toLowerCase().replace(/\/+$/, '') || '/';
+  if (/^\/r\/[^/]+$/.test(path)) path = '/r/…';
+  if (/^\/(?:i|invoice|invoices|estimate|e|portal)\/[a-z0-9_-]{16,}/.test(path)) {
+    path = `${path.split('/').slice(0, 2).join('/')}/…`;
+  }
+  return path.slice(0, 120);
+}
+
+export function pageLanguage(path: string): 'en' | 'es' {
+  return path === '/es' || path.startsWith('/es/') ? 'es' : 'en';
+}
+
+/** Where a visit came from, from the trusted campaign metadata on the page_view. */
+export function trafficSource(metadata: unknown): string {
+  const record = metadataRecord(metadata);
+  const utm = typeof record.utm_source === 'string' ? record.utm_source.toLowerCase() : '';
+  if (record.source === 'tiktok' || typeof record.ttclid === 'string' || utm.includes('tiktok')) {
+    return 'TikTok';
+  }
+  if (
+    record.source === 'meta' ||
+    typeof record.fbclid === 'string' ||
+    /^(?:fb|facebook|ig|instagram|meta)/.test(utm)
+  ) {
+    return 'Facebook / Instagram';
+  }
+  if (/google/.test(utm)) return 'Google';
+  if (utm) return `Other (${utm.slice(0, 30)})`;
+  return 'Direct / unknown';
+}
+
+function buildPageReport(events: readonly EventForReport[]): ProductPageReport {
+  type Bucket = { views: number; visitors: Set<string> };
+  const bucket = (): Bucket => ({ views: 0, visitors: new Set() });
+  const languages = { en: bucket(), es: bucket() };
+  const pages = new Map<string, Bucket>();
+  const sources = new Map<string, { all: Bucket; es: Bucket }>();
+
+  for (const event of events) {
+    if (event.eventName !== 'page_view') continue;
+    const path = normalizeLandingPath(metadataRecord(event.metadata).landing_path);
+    if (!path) continue;
+    const identity = funnelIdentity(event) ?? `event:${event.occurredAt.getTime()}`;
+    const language = pageLanguage(path);
+    const add = (target: Bucket) => {
+      target.views += 1;
+      target.visitors.add(identity);
+    };
+    add(languages[language]);
+    const page = pages.get(path) ?? bucket();
+    add(page);
+    pages.set(path, page);
+    const sourceName = trafficSource(event.metadata);
+    const source = sources.get(sourceName) ?? { all: bucket(), es: bucket() };
+    add(source.all);
+    if (language === 'es') add(source.es);
+    sources.set(sourceName, source);
+  }
+
+  const stat = (target: Bucket) => ({ views: target.views, visitors: target.visitors.size });
+  return {
+    languages: { en: stat(languages.en), es: stat(languages.es) },
+    top: [...pages]
+      .map(([path, target]) => ({ path, language: pageLanguage(path), ...stat(target) }))
+      .sort((a, b) => b.visitors - a.visitors || b.views - a.views || a.path.localeCompare(b.path))
+      .slice(0, TOP_PAGES),
+    sources: [...sources]
+      .map(([source, target]) => ({
+        source,
+        ...stat(target.all),
+        spanishViews: target.es.views,
+        spanishVisitors: target.es.visitors.size,
+      }))
+      .sort((a, b) => b.visitors - a.visitors || a.source.localeCompare(b.source)),
+  };
+}
+
 /** Pure report builder, also used by focused unit tests. All dates are UTC. */
 export function buildProductEventReport(
   events: readonly EventForReport[],
@@ -188,5 +277,6 @@ export function buildProductEventReport(
     range: { from: utcDateKey(from), to: utcDateKey(to), timeZone: 'UTC' },
     daily: [...countsByDay].map(([date, counts]) => ({ date, counts })),
     funnel: buildFunnel(normalizedInRange),
+    pages: buildPageReport(normalizedInRange),
   };
 }

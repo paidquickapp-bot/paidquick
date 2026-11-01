@@ -160,6 +160,24 @@ export const productFunnelStepSchema = z.object({
   count: z.number().int().nonnegative(),
 });
 
+const pageStatSchema = z.object({
+  views: z.number().int().nonnegative(),
+  visitors: z.number().int().nonnegative(),
+});
+
+/** Page views by landing page, language (English vs Spanish /es pages) and traffic source. */
+export const productPageReportSchema = z.object({
+  languages: z.object({ en: pageStatSchema, es: pageStatSchema }),
+  top: z.array(pageStatSchema.extend({ path: z.string(), language: z.enum(['en', 'es']) })),
+  sources: z.array(
+    pageStatSchema.extend({
+      source: z.string(),
+      spanishViews: z.number().int().nonnegative(),
+      spanishVisitors: z.number().int().nonnegative(),
+    }),
+  ),
+});
+
 export const productEventReportSchema = z.object({
   range: z.object({
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -168,6 +186,7 @@ export const productEventReportSchema = z.object({
   }),
   daily: z.array(productEventDailySchema),
   funnel: z.array(productFunnelStepSchema).length(10),
+  pages: productPageReportSchema.optional(),
 });
 
 export type ProductEventName = z.infer<typeof productEventNameSchema>;
@@ -179,3 +198,4 @@ export type ProductEventCounts = z.infer<typeof productEventCountsSchema>;
 export type ProductEventDaily = z.infer<typeof productEventDailySchema>;
 export type ProductFunnelStep = z.infer<typeof productFunnelStepSchema>;
 export type ProductEventReport = z.infer<typeof productEventReportSchema>;
+export type ProductPageReport = z.infer<typeof productPageReportSchema>;

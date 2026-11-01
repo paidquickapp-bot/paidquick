@@ -43,3 +43,53 @@ describe('product funnel report', () => {
     expect(stages.indexOf('trial_started')).toBeLessThan(stages.indexOf('pro'));
   });
 });
+
+describe('page report', () => {
+  it('splits English and Spanish pages and attributes sources', async () => {
+    const {
+      buildProductEventReport: build,
+      trafficSource,
+      normalizeLandingPath,
+    } = await import('@/lib/business/product-events-report');
+    const at = new Date('2026-11-01T12:00:00Z');
+    const view = (
+      visitorId: string,
+      landing_path: string,
+      extra: Record<string, unknown> = {},
+    ) => ({
+      eventName: 'page_view' as const,
+      visitorId,
+      userId: null,
+      metadata: { landing_path, ...extra },
+      occurredAt: at,
+    });
+    const report = build(
+      [
+        view('v1', '/es/refiere', { fbclid: 'abc' }),
+        view('v1', '/es'),
+        view('v2', '/ES/Refiere/'),
+        view('v3', '/invoice', { source: 'tiktok', attribution_verified: true }),
+        view('v4', '/r/williamtvpr'),
+      ],
+      { start: '2026-11-01', end: '2026-11-01' },
+    );
+    expect(report.pages?.languages).toEqual({
+      es: { views: 3, visitors: 2 },
+      en: { views: 2, visitors: 2 },
+    });
+    expect(report.pages?.top[0]).toEqual({
+      path: '/es/refiere',
+      language: 'es',
+      views: 2,
+      visitors: 2,
+    });
+    expect(report.pages?.top.map((page) => page.path)).toContain('/r/…');
+    const facebook = report.pages?.sources.find(
+      (source) => source.source === 'Facebook / Instagram',
+    );
+    expect(facebook).toMatchObject({ visitors: 1, spanishVisitors: 1 });
+    expect(trafficSource({ utm_source: 'google' })).toBe('Google');
+    expect(trafficSource({})).toBe('Direct / unknown');
+    expect(normalizeLandingPath('https://x')).toBeNull();
+  });
+});
