@@ -129,8 +129,11 @@ async function putSpacesObject(
   words: ImageNoun,
 ): Promise<UploadedReceipt> {
   const { client, endpoint, publicBase } = spacesConfig(words);
-  const put = (acl: boolean) =>
-    client.fetch(`${endpoint}/${key}`, {
+  // Sign with aws4fetch, then send the bytes with a plain fetch. aws4fetch's own fetch passes a
+  // Request object, which Node streams with chunked encoding and no Content-Length; Spaces
+  // waits for the length and answers RequestTimeout.
+  const put = async (acl: boolean) => {
+    const signed = await client.sign(`${endpoint}/${key}`, {
       method: 'PUT',
       headers: {
         ...headers,
@@ -139,6 +142,12 @@ async function putSpacesObject(
       },
       body: new Uint8Array(body),
     });
+    return fetch(signed.url, {
+      method: 'PUT',
+      headers: signed.headers,
+      body: new Uint8Array(body),
+    });
+  };
 
   let response: Response;
   try {
@@ -152,7 +161,8 @@ async function putSpacesObject(
       response = await put(false);
       if (response.ok) return { url: storageProxyUrl(key), key };
     }
-  } catch {
+  } catch (error) {
+    console.error('Spaces upload request failed.', error);
     throw new ReceiptStorageError('upload_failed', `${words.Noun} upload failed.`);
   }
   if (!response.ok) {
