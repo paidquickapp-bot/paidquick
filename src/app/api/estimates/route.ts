@@ -12,6 +12,7 @@ import {
   projectOwnerEstimate,
 } from '@/lib/business/estimate-delivery';
 import { calculateInvoiceTotals } from '@/lib/business/invoice';
+import { claimDraftAttachments } from '@/lib/business/job-attachments';
 import { requireProAccess } from '@/lib/business/pro-access';
 import { SavedClientRecipientUnavailableError } from '@/lib/business/saved-client-recipient';
 import {
@@ -99,6 +100,11 @@ export async function POST(request: Request) {
       senderName: user.name,
       request: parsed.data,
       idempotencyKey: idempotencyKey?.success ? idempotencyKey.data : undefined,
+    });
+    await claimDraftAttachments({
+      draftId: parsed.data.attachmentDraftId,
+      userId: user.id,
+      owner: { estimateId: created.estimate.id },
     });
     return NextResponse.json({ item: projectEstimate(created.estimate) }, { status: 201 });
   } catch (error) {

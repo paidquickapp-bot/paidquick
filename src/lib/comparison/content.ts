@@ -46,6 +46,18 @@ export const topAppsSources: ComparisonSource[] = [
     label: 'Invoice Fly estimate features, including deposit requests',
     href: 'https://invoicefly.com/product/',
   },
+  {
+    label: 'Invoice Fly: photos on estimates (estimate templates page)',
+    href: 'https://invoicefly.com/free-resources/free-templates/estimate-templates/',
+  },
+  {
+    label: 'Invoice Fly: “add images & PDFs” on invoices (vendor reply, Capterra reviews)',
+    href: 'https://www.capterra.com/p/10002692/Invoice-Fly/reviews/',
+  },
+  {
+    label: 'Invoice Simple: adding images to invoices and estimates (help center)',
+    href: 'https://help.invoicesimple.com/en/articles/6964773-how-do-i-add-an-image-to-an-invoice-or-estimate',
+  },
   ...paidQuickSources,
 ];
 
@@ -58,6 +70,14 @@ export const invoiceFlySources: ComparisonSource[] = [
   {
     label: 'Invoice Fly estimate and business features, including deposit requests',
     href: 'https://invoicefly.com/product/',
+  },
+  {
+    label: 'Invoice Fly: photos on estimates (estimate templates page)',
+    href: 'https://invoicefly.com/free-resources/free-templates/estimate-templates/',
+  },
+  {
+    label: 'Invoice Fly: “add images & PDFs” on invoices (vendor reply, Capterra reviews)',
+    href: 'https://www.capterra.com/p/10002692/Invoice-Fly/reviews/',
   },
   {
     label: 'Invoice Fly on the Apple App Store',
@@ -227,6 +247,18 @@ export function getTopAppsComparisonContent(): ComparisonContent {
             },
           },
           {
+            label: 'Job photos and attachments (permits, receipts)',
+            values: {
+              paidquick:
+                'Pro. Take photos with your phone camera and attach PDFs, up to 10 per invoice or estimate, with captions. Shown on the invoice link and in the PDF.',
+              'invoice-fly': 'Yes. Images and PDFs on invoices; photos on estimates',
+              'invoice-simple': 'Photos on invoices and estimates, with descriptions',
+              invoice2go: NOT_LISTED,
+              joist: NOT_LISTED,
+              square: NOT_LISTED,
+            },
+          },
+          {
             label: 'See what’s paid, partly paid and overdue',
             values: {
               paidquick: 'Pro',
@@ -343,6 +375,15 @@ export function getInvoiceFlyComparisonContent(): ComparisonContent {
               paidquick: 'Pro supports client-approved estimates with deposits.',
               'invoice-fly':
                 'Invoice Fly supports estimate deposit requests when Stripe or PayPal is enabled.',
+            },
+          },
+          {
+            label: 'Job photos and attachments',
+            values: {
+              paidquick:
+                'Pro: take photos with your phone camera, label them Before or After, add captions, and attach PDFs such as permits and receipts (up to 10 per invoice or estimate). They show on the online invoice and are added to the PDF, and an estimate’s photos carry over when it becomes an invoice.',
+              'invoice-fly':
+                'Invoice Fly lets you add images and PDFs at the bottom of the invoice form, and photos to estimates.',
             },
           },
           {

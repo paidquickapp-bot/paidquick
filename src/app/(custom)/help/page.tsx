@@ -212,6 +212,10 @@ const guides: Guide[] = [
         body: 'For weekly or monthly clients, go to Retainers, add the client and the line items, pick how often it sends, and save. PaidQuick sends each invoice for you.',
       },
       {
+        title: 'Add job photos, permits and receipts',
+        body: 'In the invoice or estimate form, open "Photos & attachments". Tap "Take photo" to use your phone camera, "Choose photos" for pictures you already took, or "Attach PDF" for a permit or receipt. Label photos Before or After and add a short caption. Your client sees them on the invoice link and in the PDF, and an estimate’s photos carry over when it becomes an invoice. For an invoice you already sent, use "Add photos or files" in Payments.',
+      },
+      {
         title: 'Duplicate a past invoice',
         body: 'In Payments, tap "Duplicate" on an invoice to start a new one with the same client and items.',
       },

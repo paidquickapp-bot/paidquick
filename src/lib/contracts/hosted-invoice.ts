@@ -8,11 +8,11 @@ import {
   invoiceAccentColorSchema,
   invoiceLogoDataUrlSchema,
 } from '@/lib/contracts/invoice-branding';
-import { jobPhotoSchema } from '@/lib/contracts/invoice-job-photos';
 import {
   hostedInvoicePaymentResponseSchema,
   paymentReportSchema,
 } from '@/lib/contracts/invoice-payments';
+import { jobAttachmentSchema } from '@/lib/contracts/job-attachments';
 import { invoiceLayoutSchema } from '@/lib/pdf/invoice-layout';
 import { documentSpecSchema } from '@/lib/pdf/schema';
 
@@ -71,6 +71,13 @@ export const hostedInvoiceCreateRequestSchema = z.object({
   paymentRequest: paymentRequestSchema.nullable().optional(),
   paymentTermsDays: z.number().int().min(0).max(365).optional(),
   useAutomaticNumber: z.boolean().default(true),
+  /** Pro: an unsaved editor draft whose job photos/attachments move onto this document. */
+  attachmentDraftId: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .nullable()
+    .optional(),
 });
 
 export const hostedInvoiceCreateResponseSchema = z.object({
@@ -123,8 +130,8 @@ export const hostedInvoicePublicResponseSchema = z.object({
   payments: hostedInvoicePaymentResponseSchema,
   paymentRequest: paymentRequestSchema.nullable().optional(),
   trialAttribution: z.boolean().default(false),
-  /** Pro job photos (before/after), in display order. */
-  photos: z.array(jobPhotoSchema).optional(),
+  /** Pro job photos and attached files (permits, receipts), in display order. */
+  attachments: z.array(jobAttachmentSchema).optional(),
 });
 
 export const hostedInvoiceListItemSchema = z.object({

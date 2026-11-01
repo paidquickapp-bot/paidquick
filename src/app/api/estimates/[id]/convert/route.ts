@@ -4,6 +4,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { canonicalUrl, hostedInvoicePath } from '@/lib/business/canonical-url';
 import { convertEstimate } from '@/lib/business/estimate-delivery';
+import { copyEstimateAttachmentsToInvoice } from '@/lib/business/job-attachments';
 import { requireProAccess } from '@/lib/business/pro-access';
 import { estimateConvertResponseSchema } from '@/lib/contracts/estimate';
 
@@ -26,6 +27,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         { error: 'Only an accepted estimate can become an invoice.' },
         { status: 409 },
       );
+    await copyEstimateAttachmentsToInvoice({
+      estimateId: result.estimate.id,
+      invoiceId: result.invoice.id,
+      userId: user.id,
+    });
     return NextResponse.json(
       estimateConvertResponseSchema.parse({
         estimateId: result.estimate.id,

@@ -6,6 +6,7 @@ import {
   paymentMethodKeySchema,
   paymentMethodOptionSchema,
 } from '@/lib/contracts/invoice-payments';
+import { jobAttachmentSchema } from '@/lib/contracts/job-attachments';
 import { documentSpecSchema } from '@/lib/pdf/schema';
 
 export const estimateStatusSchema = z.enum([
@@ -49,6 +50,13 @@ export const estimateCreateRequestSchema = z.object({
   savedClientId: z.string().trim().min(1).nullable().optional(),
   language: documentLanguageSchema.optional(),
   depositCents: z.number().int().positive().nullable().optional(),
+  /** Pro: an unsaved editor draft whose job photos/attachments move onto this document. */
+  attachmentDraftId: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .nullable()
+    .optional(),
 });
 export const estimateUpdateRequestSchema = estimateCreateRequestSchema;
 
@@ -123,6 +131,8 @@ export const estimatePublicResponseSchema = z.object({
   depositPayment: estimateDepositPaymentSchema,
   documentSpec: documentSpecSchema,
   trialAttribution: z.boolean().default(false),
+  /** Pro job photos and attached files (permits, receipts), in display order. */
+  attachments: z.array(jobAttachmentSchema).optional(),
 });
 
 export const estimateDecisionResponseSchema = z.object({

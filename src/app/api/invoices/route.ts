@@ -10,8 +10,11 @@ import {
   normalizeInvoiceOptions,
   validateInvoice,
 } from '@/lib/business/invoice';
-import { countJobPhotosByInvoice } from '@/lib/business/invoice-job-photos';
 import { projectInvoiceStatus } from '@/lib/business/invoice-status';
+import {
+  claimDraftAttachments,
+  countJobAttachmentsByInvoice,
+} from '@/lib/business/job-attachments';
 import { aggregateMoneyOwed, type MoneyOwedPaymentEvent } from '@/lib/business/money-owed';
 import { requireProAccess } from '@/lib/business/pro-access';
 import { SavedClientRecipientUnavailableError } from '@/lib/business/saved-client-recipient';
@@ -88,6 +91,11 @@ export async function POST(request: Request) {
       language: parsed.data.language,
       useAutomaticNumber: parsed.data.useAutomaticNumber,
     });
+    await claimDraftAttachments({
+      draftId: parsed.data.attachmentDraftId,
+      userId: user.id,
+      owner: { invoiceId: invoice.id },
+    });
 
     return NextResponse.json(
       hostedInvoiceCreateResponseSchema.parse({
@@ -133,7 +141,7 @@ export async function GET(request: Request) {
     ];
     const [savedClientPhone, photoCounts] = await Promise.all([
       loadSavedClientPhones(user.id, savedClientIds),
-      countJobPhotosByInvoice(
+      countJobAttachmentsByInvoice(
         user.id,
         invoices.map((invoice) => invoice.id),
       ),

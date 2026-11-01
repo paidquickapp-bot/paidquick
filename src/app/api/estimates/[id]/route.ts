@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { validateDeposit, validateEstimateDraft } from '@/lib/business/estimate';
 import { projectOwnerEstimate, updateEstimate } from '@/lib/business/estimate-delivery';
 import { calculateInvoiceTotals } from '@/lib/business/invoice';
+import { claimDraftAttachments } from '@/lib/business/job-attachments';
 import { requireProAccess } from '@/lib/business/pro-access';
 import {
   resolveSavedClientRecipient,
@@ -100,6 +101,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return NextResponse.json({ error: 'Estimate not found.' }, { status: 404 });
     if (result.kind === 'locked')
       return NextResponse.json({ error: 'Sent estimates cannot be edited.' }, { status: 409 });
+    await claimDraftAttachments({
+      draftId: parsed.data.attachmentDraftId,
+      userId: user.id,
+      owner: { estimateId: result.estimate.id },
+    });
     return NextResponse.json({ item: await projectOwnerEstimate(result.estimate) });
   } catch (error) {
     if (error instanceof SavedClientRecipientUnavailableError) {

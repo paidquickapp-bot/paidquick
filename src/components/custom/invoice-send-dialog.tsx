@@ -53,6 +53,9 @@ interface InvoiceSendDialogProps {
   onRecipientChange: () => void;
   onValidate: () => boolean;
   onInvoiceNumberAssigned: (invoiceNumber: string) => void;
+  /** Pro: editor draft whose job photos/attachments move onto the new invoice. */
+  attachmentDraftId?: string | null;
+  onInvoiceCreated?: (invoiceId: string) => void;
 }
 
 type DeliveryState = 'idle' | 'working' | 'sent' | 'error';
@@ -90,6 +93,8 @@ export function InvoiceSendDialog({
   onRecipientChange,
   onValidate,
   onInvoiceNumberAssigned,
+  attachmentDraftId = null,
+  onInvoiceCreated,
 }: InvoiceSendDialogProps) {
   const { data: session } = useSession();
   const shareCopy = useUiCopy().share;
@@ -162,11 +167,13 @@ export function InvoiceSendDialog({
             paymentTermsDays,
             paymentRequest,
             useAutomaticNumber: true,
+            attachmentDraftId,
           }),
           schema: hostedInvoiceCreateResponseSchema,
         });
         setCreatedInvoice(invoice);
         onInvoiceNumberAssigned(invoice.invoiceNumber);
+        onInvoiceCreated?.(invoice.id);
         if (invoice.clientEmail !== parsedEmail.data) {
           setClientEmail(invoice.clientEmail);
           setState('error');

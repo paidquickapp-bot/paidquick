@@ -9,6 +9,8 @@ import {
   applyInvoiceAttribution,
   TRIAL_PAIDQUICK_ATTRIBUTION,
 } from '@/lib/business/invoice-attribution';
+import { listJobAttachments } from '@/lib/business/job-attachments';
+import { appendJobAttachmentsToPdf } from '@/lib/business/job-attachments-pdf';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import { prisma } from '@/lib/db';
 import { readInvoiceLayout, withParsedLayout } from '@/lib/pdf/invoice-layout';
@@ -61,7 +63,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
       item.language,
       'estimate',
     );
-    const bytes = await renderInvoicePdf(document);
+    const bytes = await appendJobAttachmentsToPdf(
+      await renderInvoicePdf(document),
+      await listJobAttachments({ type: 'estimate', id: estimate.id }),
+      item.language,
+    );
     const safeNumber = estimate.estimateNumber.replace(/[^a-zA-Z0-9-]+/g, '-') || 'estimate';
     return new NextResponse(Buffer.from(bytes), {
       status: 200,

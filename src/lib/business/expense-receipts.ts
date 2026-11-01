@@ -147,6 +147,42 @@ export async function uploadSpacesImage(
   return { url: `${publicBase}/${key}`, key };
 }
 
+/**
+ * Uploads an already-validated PDF to Spaces under `<prefix>/<yyyy-mm>/<uuid>.pdf` (public-read,
+ * shown inline). Used for Pro job attachments such as permits and receipts.
+ */
+export async function uploadSpacesPdf(
+  buffer: Buffer,
+  prefix: string,
+  words: ImageNoun = { noun: 'file', Noun: 'File' },
+): Promise<UploadedReceipt> {
+  const { client, endpoint, publicBase } = spacesConfig(words);
+  const key = `${prefix}/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.pdf`;
+  let response: Response;
+  try {
+    response = await client.fetch(`${endpoint}/${key}`, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/pdf',
+        'content-disposition': 'inline',
+        'x-amz-acl': 'public-read',
+        'cache-control': 'public, max-age=31536000, immutable',
+      },
+      body: new Uint8Array(buffer),
+    });
+  } catch {
+    throw new ReceiptStorageError('upload_failed', `${words.Noun} upload failed.`);
+  }
+  if (!response.ok) {
+    throw new ReceiptStorageError(
+      'upload_failed',
+      `${words.Noun} upload failed.`,
+      response.status >= 400 && response.status < 500 ? response.status : 502,
+    );
+  }
+  return { url: `${publicBase}/${key}`, key };
+}
+
 export async function uploadExpenseReceipt(
   payload: ExpenseReceiptPayload,
 ): Promise<UploadedReceipt> {

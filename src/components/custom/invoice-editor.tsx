@@ -13,6 +13,7 @@ import { HowToLink } from '@/components/custom/how-to-link';
 import { InvoiceDownloadSignupPrompt } from '@/components/custom/invoice-download-signup-prompt';
 import { InvoicePaperPreview } from '@/components/custom/invoice-paper-preview';
 import { InvoiceSendDialog } from '@/components/custom/invoice-send-dialog';
+import { JobAttachmentsManager } from '@/components/custom/job-attachments-manager';
 import { PdfDownloadButton } from '@/components/custom/pdf-download-button';
 import { SavedClientPicker } from '@/components/custom/saved-client-picker';
 import { SharePdfButton } from '@/components/custom/share-pdf-button';
@@ -92,6 +93,7 @@ import {
   type InvoiceUsageResponse,
   invoiceUsageResponseSchema,
 } from '@/lib/contracts/invoice-usage';
+import type { JobAttachmentTarget } from '@/lib/contracts/job-attachments';
 import type { SavedClientItem } from '@/lib/contracts/saved-client';
 import { translateUiMessage, uiCopy } from '@/lib/i18n/ui-copy';
 import type { UiLanguage } from '@/lib/i18n/ui-language';
@@ -243,6 +245,9 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [paymentRequestError, setPaymentRequestError] = useState<string | null>(null);
   const [editorMode, setEditorMode] = useState<'invoice' | 'estimate'>('invoice');
   const [estimateId, setEstimateId] = useState<string | null>(null);
+  // Pro job photos/attachments: kept on an unsaved draft until the invoice or estimate is saved.
+  const [attachmentDraftId] = useState(() => crypto.randomUUID());
+  const [attachedInvoiceId, setAttachedInvoiceId] = useState<string | null>(null);
   const [estimateStatus, setEstimateStatus] = useState<EstimateDetail['status'] | null>(null);
   const [estimateLoadState, setEstimateLoadState] = useState<EstimateLoadState>('idle');
   const [estimateMessage, setEstimateMessage] = useState<string | null>(null);
@@ -262,6 +267,16 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const activePro = invoiceUsage?.activePro === true && hasSignedInUser;
   // Free tier: one basic template, no logo and the default accent. Pro unlocks the rest.
   const effectiveTemplate: InvoiceTemplate = activePro ? template : FREE_INVOICE_TEMPLATE;
+  const attachmentTarget: JobAttachmentTarget = attachedInvoiceId
+    ? { type: 'invoice', id: attachedInvoiceId }
+    : editorMode === 'estimate' && estimateId
+      ? { type: 'estimate', id: estimateId }
+      : { type: 'draft', id: attachmentDraftId };
+  const pdfEndpoint = !hasSignedInUser
+    ? '/api/guest-invoice/download'
+    : activePro
+      ? `/api/invoice-pdf?attachments=${encodeURIComponent(`${attachmentTarget.type}:${attachmentTarget.id}`)}&lang=${documentLanguage}`
+      : '/api/invoice-pdf';
   const effectiveOptions = useMemo<InvoiceEditorOptions>(
     () =>
       activePro ? invoiceOptions : { ...invoiceOptions, logoDataUrl: null, accentColor: null },
@@ -958,6 +973,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         savedClientId: savedClientId || null,
         language: documentLanguage,
         depositCents: null,
+        attachmentDraftId: activePro ? attachmentDraftId : null,
       };
       const payload = JSON.stringify(body);
       if (!estimateId && pendingEstimateCreateRef.current?.payload !== payload) {
@@ -1309,6 +1325,20 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               {t.notesHelp}
             </p>
           </div>
+        </div>
+
+        <div className={styles.section}>
+          <h3>{t.jobAttachments}</h3>
+          {activePro ? (
+            <JobAttachmentsManager target={attachmentTarget} language={uiLanguage} />
+          ) : proStatusKnown ? (
+            <p className={styles.proHint}>
+              <Lock aria-hidden="true" />
+              <span>
+                {t.jobAttachmentsPro} <Link href="/pro">PaidQuick Pro</Link>.
+              </span>
+            </p>
+          ) : null}
         </div>
 
         <div className={styles.moreOptions}>
@@ -1737,7 +1767,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                     documentLanguage,
                     editorMode,
                   )}
-                  endpoint={hasSignedInUser ? '/api/invoice-pdf' : '/api/guest-invoice/download'}
+                  endpoint={pdfEndpoint}
                   fileName={result.fileName}
                   trackInvoiceDownload
                   loadingLabel={t.preparingPdf}
@@ -1760,7 +1790,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                       documentLanguage,
                       editorMode,
                     )}
-                    endpoint={hasSignedInUser ? '/api/invoice-pdf' : '/api/guest-invoice/download'}
+                    endpoint={pdfEndpoint}
                     fileName={result.fileName}
                     shareTitle={
                       draft.invoiceNumber.trim()
@@ -1785,6 +1815,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                     onInvoiceNumberAssigned={(invoiceNumber) =>
                       updateDraft('invoiceNumber', invoiceNumber)
                     }
+                    attachmentDraftId={activePro ? attachmentDraftId : null}
+                    onInvoiceCreated={setAttachedInvoiceId}
                   />
                 ) : null}
               </>

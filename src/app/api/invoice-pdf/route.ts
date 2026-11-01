@@ -16,11 +16,14 @@ import {
   releaseInvoicePdfUsage,
   reserveInvoicePdfUsage,
 } from '@/lib/business/invoice-pdf-usage';
+import { listJobAttachments } from '@/lib/business/job-attachments';
+import { appendJobAttachmentsToPdf } from '@/lib/business/job-attachments-pdf';
 import { hasProEntitlement } from '@/lib/business/pro-access';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import { getReferralFooterCode } from '@/lib/business/referrals';
 import { brandedDocumentSpecSchema } from '@/lib/contracts/hosted-invoice';
 import { FREE_INVOICE_LIMIT_MESSAGE } from '@/lib/contracts/invoice-usage';
+import { jobAttachmentTargetSchema } from '@/lib/contracts/job-attachments';
 import { prisma } from '@/lib/db';
 import { restrictFreeInvoiceLayout } from '@/lib/pdf/invoice-layout';
 import { renderInvoicePdf, UnsupportedPdfCharacterError } from '@/lib/pdf/invoice-renderer';
@@ -88,9 +91,22 @@ export async function POST(request: Request) {
       reservationId = reservation.reservationId;
     }
     // Free accounts get the Classic design only, without logo or custom accent.
-    const bytes = await renderInvoicePdf(
-      activePro ? document : restrictFreeInvoiceLayout(document),
-    );
+    let bytes = await renderInvoicePdf(activePro ? document : restrictFreeInvoiceLayout(document));
+    // Pro: job photos and attached PDFs from the editor (?attachments=draft:<id>|estimate:<id>).
+    const searchParams = new URL(request.url).searchParams;
+    const attachmentParam = searchParams.get('attachments') ?? '';
+    const [attachmentType, attachmentId] = attachmentParam.split(':');
+    const attachmentTarget = jobAttachmentTargetSchema.safeParse({
+      type: attachmentType,
+      id: attachmentId,
+    });
+    if (activePro && attachmentTarget.success) {
+      bytes = await appendJobAttachmentsToPdf(
+        bytes,
+        await listJobAttachments(attachmentTarget.data, user.id),
+        searchParams.get('lang') === 'es' ? 'es' : 'en',
+      );
+    }
     if (!activePro) {
       if (!reservationId) throw new Error('Invoice PDF reservation was not created.');
       await completeInvoicePdfUsage(reservationId);

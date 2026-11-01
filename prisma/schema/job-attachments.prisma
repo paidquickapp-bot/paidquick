@@ -1,0 +1,30 @@
+// @polsia:user-owned — Pro job photos and file attachments (permits, receipts) on invoices and
+// estimates. Additive table only: no relation fields are added to existing models.
+//
+// A row belongs to exactly one of: a hosted invoice (invoiceId), an estimate (estimateId), or an
+// unsaved editor draft (draftId) that is claimed when the invoice/estimate is first saved.
+model JobAttachment {
+  id         String   @id @default(cuid())
+  userId     String
+  invoiceId  String?
+  estimateId String?
+  draftId    String?
+  /// "photo" (re-encoded JPEG) or "file" (PDF).
+  kind       String   @default("photo")
+  url        String
+  /// Spaces object key. Several rows can share one key after an estimate becomes an invoice.
+  key        String
+  /// "before", "after", or null (photos only).
+  label      String?
+  caption    String?
+  fileName   String?
+  mimeType   String?
+  sizeBytes  Int?
+  position   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([invoiceId, position])
+  @@index([estimateId, position])
+  @@index([userId, draftId])
+  @@index([key])
+}

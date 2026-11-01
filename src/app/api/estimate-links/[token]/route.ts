@@ -16,6 +16,7 @@ import {
   applyInvoiceAttribution,
   TRIAL_PAIDQUICK_ATTRIBUTION,
 } from '@/lib/business/invoice-attribution';
+import { listJobAttachments } from '@/lib/business/job-attachments';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import { estimatePublicResponseSchema } from '@/lib/contracts/estimate';
 import { prisma } from '@/lib/db';
@@ -42,10 +43,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
     return NextResponse.json({ error: 'Estimate not found.' }, { status: 404 });
   }
   try {
-    const [item, depositPayment, trialState] = await Promise.all([
+    const [item, depositPayment, trialState, attachments] = await Promise.all([
       Promise.resolve(projectEstimate(estimate)),
       withTransientDatabaseRetry(() => getEstimateDepositPayment(estimate)),
       getTrialAccountState(estimate.userId),
+      listJobAttachments({ type: 'estimate', id: estimate.id }),
     ]);
     const trialAttribution = Boolean(
       trialState.trial &&
@@ -110,6 +112,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
           ),
         ),
         trialAttribution,
+        attachments,
       }),
     );
   } catch (error) {

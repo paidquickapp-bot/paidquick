@@ -116,6 +116,9 @@ const en = {
     notesLabel: 'Payment details and notes',
     notesPlaceholder: 'Venmo @your-name · Thank you for your business.',
     notesHelp: 'Replace the placeholder with your details. Clients pay you directly.',
+    jobAttachments: 'Photos & attachments',
+    jobAttachmentsPro:
+      'Take job photos with your phone and attach permits, receipts or warranties with',
     cashAppAdded: 'Cash App instructions added to notes.',
     cashAppPlaceholder: 'Cash App placeholder added. Replace $your-cashtag before sending.',
     moreOptions: 'More options',
@@ -459,6 +462,9 @@ const es: UiCopy = {
     notesLabel: 'Datos de pago y notas',
     notesPlaceholder: 'Zelle 555-123-4567 · Gracias por su preferencia.',
     notesHelp: 'Cambia el ejemplo por tus datos. Tu cliente te paga directo a ti.',
+    jobAttachments: 'Fotos y archivos adjuntos',
+    jobAttachmentsPro:
+      'Toma fotos del trabajo con tu teléfono y adjunta permisos, recibos o garantías con',
     cashAppAdded: 'Agregamos las instrucciones de Cash App a las notas.',
     cashAppPlaceholder:
       'Agregamos un ejemplo de Cash App. Cambia $your-cashtag por tu $Cashtag antes de enviar.',

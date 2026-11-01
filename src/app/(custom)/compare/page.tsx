@@ -37,6 +37,7 @@ const plans = [
       'An online invoice link you send by text, WhatsApp or email',
       'Card payments through your own Stripe account',
       'Estimates clients approve online, with deposits',
+      'Job photos from your phone camera, plus permits and receipts attached to invoices and estimates (in the PDF too)',
       'Automatic payment reminders and recurring invoices',
       'See what’s paid, partly paid and overdue at a glance',
       'Your logo, all 5 templates and 8 brand colors, no PaidQuick footer',

@@ -14,6 +14,7 @@ import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { InvoiceQrCode } from '@/components/custom/invoice-qr-code';
+import { JobAttachmentsGallery } from '@/components/custom/job-attachments-gallery';
 import {
   getPaymentProviderStyle,
   PaymentProviderLogo,
@@ -64,46 +65,6 @@ function actionLabel(
   return language === 'es'
     ? `Pagar con ${localizedPaymentMethodLabel(method.label, language)}`
     : `Pay with ${method.label}`;
-}
-
-const jobPhotoCopy = {
-  en: { heading: 'Job photos', before: 'Before', after: 'After', open: 'Open photo' },
-  es: { heading: 'Fotos del trabajo', before: 'Antes', after: 'Después', open: 'Abrir foto' },
-} as const;
-
-function JobPhotos({
-  photos,
-  language,
-}: {
-  photos: NonNullable<HostedInvoicePublicResponse['photos']>;
-  language: 'en' | 'es';
-}) {
-  const text = jobPhotoCopy[language];
-  return (
-    <section className={styles.photos} aria-labelledby="job-photos-heading">
-      <h3 id="job-photos-heading">{text.heading}</h3>
-      <ul className={styles.photoGrid}>
-        {photos.map((photo, index) => {
-          const label = photo.label ? text[photo.label] : null;
-          return (
-            <li key={photo.id}>
-              <a href={photo.url} target="_blank" rel="noopener noreferrer">
-                {/* biome-ignore lint/performance/noImgElement: remote Spaces URLs are not in next/image remotePatterns. */}
-                <img
-                  src={photo.url}
-                  alt={label ? `${text.heading}: ${label}` : `${text.heading} ${index + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                />
-                {label ? <span className={styles.photoLabel}>{label}</span> : null}
-                <span className="sr-only">{text.open}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
 }
 
 export function HostedInvoice({ token }: { token: string }) {
@@ -387,8 +348,8 @@ export function HostedInvoice({ token }: { token: string }) {
             <p>{invoice.documentSpec.notes}</p>
           </div>
         ) : null}
-        {invoice.photos && invoice.photos.length > 0 ? (
-          <JobPhotos photos={invoice.photos} language={invoice.language} />
+        {invoice.attachments && invoice.attachments.length > 0 ? (
+          <JobAttachmentsGallery attachments={invoice.attachments} language={invoice.language} />
         ) : null}
         <section className={styles.paymentSection} aria-labelledby="payment-heading">
           <div className={styles.paymentIntro}>

@@ -19,8 +19,8 @@ import {
 } from '@/lib/business/invoice-attribution';
 import { getInvoiceCurrency } from '@/lib/business/invoice-currency';
 import { invoicePaymentTermsLabel, paymentTermsDaysBetween } from '@/lib/business/invoice-defaults';
-import { listJobPhotos } from '@/lib/business/invoice-job-photos';
 import { projectInvoiceStatus } from '@/lib/business/invoice-status';
+import { listJobAttachments } from '@/lib/business/job-attachments';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import {
   brandedDocumentSpecSchema,
@@ -66,11 +66,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const viewedInvoice = await prisma.hostedInvoice.findUnique({ where: { id: invoice.id } });
   const currentInvoice = viewedInvoice ?? invoice;
 
-  const [financials, estimateDepositPaidCents, trialState, photos] = await Promise.all([
+  const [financials, estimateDepositPaidCents, trialState, attachments] = await Promise.all([
     getHostedInvoiceFinancials(currentInvoice),
     getConfirmedEstimateDepositPaidCents(currentInvoice),
     getTrialAccountState(currentInvoice.userId),
-    listJobPhotos(currentInvoice.id),
+    listJobAttachments({ type: 'invoice', id: currentInvoice.id }),
   ]);
   const trialAttribution = Boolean(
     trialState.trial &&
@@ -140,7 +140,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         })),
       },
       trialAttribution,
-      photos,
+      attachments,
     }),
   );
 }

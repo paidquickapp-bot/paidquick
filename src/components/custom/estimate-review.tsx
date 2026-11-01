@@ -14,6 +14,7 @@ import {
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { JobAttachmentsGallery } from '@/components/custom/job-attachments-gallery';
 import { PdfDownloadButton } from '@/components/custom/pdf-download-button';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -275,6 +276,12 @@ export function EstimateReview({ token }: { token: string }) {
                   {estimate.documentSpec.notes}
                 </p>
               </div>
+            ) : null}
+            {estimate.attachments && estimate.attachments.length > 0 ? (
+              <JobAttachmentsGallery
+                attachments={estimate.attachments}
+                language={estimate.language}
+              />
             ) : null}
           </div>
         </article>

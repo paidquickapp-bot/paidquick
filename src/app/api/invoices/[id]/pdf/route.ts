@@ -8,6 +8,8 @@ import {
   applyInvoiceAttribution,
   TRIAL_PAIDQUICK_ATTRIBUTION,
 } from '@/lib/business/invoice-attribution';
+import { listJobAttachments } from '@/lib/business/job-attachments';
+import { appendJobAttachmentsToPdf } from '@/lib/business/job-attachments-pdf';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import { recordProductEvent } from '@/lib/business/product-events';
 import { prisma } from '@/lib/db';
@@ -61,7 +63,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       invoice.language === 'es' ? 'es' : 'en',
       'invoice',
     );
-    const bytes = await renderInvoicePdf(document);
+    const bytes = await appendJobAttachmentsToPdf(
+      await renderInvoicePdf(document),
+      await listJobAttachments({ type: 'invoice', id: invoice.id }),
+      invoice.language === 'es' ? 'es' : 'en',
+    );
     try {
       const user = await getSessionUser();
       // ProductEvent.occurredAt is intentionally database-generated. This
