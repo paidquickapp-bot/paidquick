@@ -1215,6 +1215,7 @@
   }
   .quickFillOptions {
     display: grid;
+    flex: 0 0 auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .quickFillButton {
@@ -1302,7 +1303,88 @@
 /* Site (UI) language switch — sits above the document toolbar so it is not
    confused with the customer document language toggle. */
 .uiLanguageSwitch {
-  border-bottom: 1px dashed var(--border);
+  margin: -0.5rem -0.25rem 0.5rem 0;
+}
+.campaignCompact .toolbar {
+  display: none;
+}
+.documentLanguage {
   margin-bottom: 1rem;
-  padding-bottom: 0.875rem;
+}
+
+/* Missing-info guidance shown next to the Download button. */
+.missingInfo {
+  background: color-mix(in srgb, var(--destructive) 8%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent);
+  border-radius: 0.75rem;
+  color: var(--destructive);
+  flex-basis: 100%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+}
+
+/* Phone-only sticky Download bar (shown while the real button is off screen). */
+.stickyDownload {
+  display: none;
+}
+@media (max-width: 760px) {
+  .page {
+    padding-bottom: 9rem;
+  }
+  .stickyDownload {
+    align-items: center;
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    bottom: var(--pq-consent-offset, 0px);
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.08);
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+    left: 0;
+    padding: 0.6rem 1rem calc(0.6rem + var(--pq-bar-safe-area, env(safe-area-inset-bottom)));
+    position: fixed;
+    right: 0;
+    z-index: 45;
+  }
+  .stickyTotal {
+    display: grid;
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .stickyTotal span {
+    color: var(--muted-foreground);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .stickyTotal strong {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .stickyDownloadButton {
+    align-items: center;
+    background: var(--primary);
+    border: 0;
+    border-radius: 0.75rem;
+    color: var(--primary-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    gap: 0.45rem;
+    min-height: 2.875rem;
+    padding: 0 1.1rem;
+  }
+  .stickyDownloadButton svg {
+    height: 1.1rem;
+    width: 1.1rem;
+  }
+  .stickyDownloadButton:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }

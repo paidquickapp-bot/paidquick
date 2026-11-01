@@ -80,9 +80,12 @@ export function useUiCopy(): UiCopy {
 export function UiLanguageSwitch({
   className = '',
   onChange,
+  variant = 'default',
 }: {
   className?: string;
   onChange?: (language: UiLanguage) => void;
+  /** "compact": one small "English · Español" line (invoice form on phones). */
+  variant?: 'default' | 'compact';
 }) {
   const { language, setLanguage } = useUiLanguage();
   const copy = uiCopy(language);
@@ -90,6 +93,42 @@ export function UiLanguageSwitch({
     { value: 'en', label: copy.common.english },
     { value: 'es', label: copy.common.spanish },
   ];
+  if (variant === 'compact') {
+    return (
+      <fieldset className={`flex items-center justify-end gap-1 text-sm ${className}`}>
+        <legend className="sr-only">{copy.common.siteLanguage}</legend>
+        {options.map((option, index) => {
+          const active = language === option.value;
+          return (
+            <span key={option.value} className="inline-flex items-center gap-1">
+              {index > 0 ? (
+                <span aria-hidden="true" className="text-muted-foreground">
+                  ·
+                </span>
+              ) : null}
+              <button
+                type="button"
+                lang={option.value}
+                aria-pressed={active}
+                onClick={() => {
+                  if (active) return;
+                  setLanguage(option.value);
+                  onChange?.(option.value);
+                }}
+                className={`min-h-8 rounded px-1.5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  active
+                    ? 'text-foreground'
+                    : 'text-muted-foreground underline underline-offset-4 hover:text-foreground'
+                }`}
+              >
+                {option.label}
+              </button>
+            </span>
+          );
+        })}
+      </fieldset>
+    );
+  }
   return (
     <fieldset className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
       <legend className="float-left mr-3 text-sm font-semibold">{copy.common.siteLanguage}</legend>

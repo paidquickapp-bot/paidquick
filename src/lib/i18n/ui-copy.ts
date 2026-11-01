@@ -117,6 +117,16 @@ const en = {
     notesPlaceholder: 'Venmo @your-name · Thank you for your business.',
     notesHelp: 'Replace the placeholder with your details. Clients pay you directly.',
     jobAttachments: 'Photos & attachments',
+    stickyTotal: 'Total',
+    missingAnd: 'and',
+    missingInfo: (list: string) => `Add ${list}.`,
+    missingParts: {
+      client: 'your client name',
+      description: 'an item description',
+      quantity: 'a quantity',
+      price: 'a price',
+      details: 'the invoice details under More options',
+    },
     jobAttachmentsPro:
       'Take job photos with your phone and attach permits, receipts or warranties with',
     cashAppAdded: 'Cash App instructions added to notes.',
@@ -463,6 +473,16 @@ const es: UiCopy = {
     notesPlaceholder: 'Zelle 555-123-4567 · Gracias por su preferencia.',
     notesHelp: 'Cambia el ejemplo por tus datos. Tu cliente te paga directo a ti.',
     jobAttachments: 'Fotos y archivos adjuntos',
+    stickyTotal: 'Total',
+    missingAnd: 'y',
+    missingInfo: (list: string) => `Agrega ${list}.`,
+    missingParts: {
+      client: 'el nombre de tu cliente',
+      description: 'una descripción del trabajo',
+      quantity: 'una cantidad',
+      price: 'un precio',
+      details: 'los datos de la factura en Más opciones',
+    },
     jobAttachmentsPro:
       'Toma fotos del trabajo con tu teléfono y adjunta permisos, recibos o garantías con',
     cashAppAdded: 'Agregamos las instrucciones de Cash App a las notas.',

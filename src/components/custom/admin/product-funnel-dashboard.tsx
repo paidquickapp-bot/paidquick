@@ -30,6 +30,7 @@ const requestedEventNames = [
   'signup',
   'trial_started',
   'pro',
+  'download_blocked',
 ] as const;
 
 function formatDate(value: string): string {
@@ -242,7 +243,7 @@ export function ProductFunnelDashboard() {
                     : step.stage === 'invoice_started'
                       ? 'distinct linked visitors or accounts with a first edit'
                       : step.stage === 'preview'
-                        ? 'distinct linked visitors or accounts with a preview'
+                        ? 'distinct visitors whose invoice form loaded (counted automatically, not a click)'
                         : step.stage === 'pdf_downloaded'
                           ? 'distinct linked visitors or accounts that downloaded a PDF'
                           : step.stage === 'email_entered'
@@ -259,6 +260,16 @@ export function ProductFunnelDashboard() {
                 }
               />
             ))}
+          </MetricGrid>
+
+          <MetricGrid label="Invoice form problems">
+            <MetricCard
+              label="Download blocked (missing info)"
+              value={report.daily
+                .reduce((total, day) => total + (day.counts.download_blocked ?? 0), 0)
+                .toLocaleString('en-US')}
+              detail="Browser sessions where someone pressed Download with a required field missing (client name, item or price). Counted once per session."
+            />
           </MetricGrid>
 
           {report.pages ? <ProductPagesPanel pages={report.pages} /> : null}

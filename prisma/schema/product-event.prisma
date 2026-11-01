@@ -20,6 +20,7 @@ enum ProductEventName {
   invoice_sent
   invoice_paid
   reminder_sent
+  download_blocked
 }
 
 model ProductEvent {

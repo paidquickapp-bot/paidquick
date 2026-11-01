@@ -38,6 +38,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
   const [hydrated, setHydrated] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const pageTracked = useRef<string | null>(null);
+  const bannerRef = useRef<HTMLElement>(null);
 
   const eligible = isTikTokEligiblePath(pathname);
 
@@ -99,6 +100,33 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
     return () => document.removeEventListener('click', handleClick);
   }, [eligible, hydrated]);
 
+  // Tell fixed page elements (the invoice form's sticky Download bar) how tall the banner is,
+  // so they sit above it instead of underneath.
+  const bannerShown = hydrated && eligible && consent === 'unknown';
+  useEffect(() => {
+    const root = document.documentElement;
+    const clear = () => {
+      root.style.removeProperty('--pq-consent-offset');
+      root.style.removeProperty('--pq-bar-safe-area');
+    };
+    const banner = bannerRef.current;
+    if (!bannerShown || !banner) {
+      clear();
+      return;
+    }
+    const update = () => {
+      root.style.setProperty('--pq-consent-offset', `${banner.offsetHeight}px`);
+      root.style.setProperty('--pq-bar-safe-area', '0px');
+    };
+    update();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(banner);
+    return () => {
+      observer?.disconnect();
+      clear();
+    };
+  }, [bannerShown]);
+
   function chooseConsent(next: Exclude<TikTokConsent, 'unknown'>) {
     saveTikTokConsent(next);
     if (next === 'refused') revokeMetaPixelConsent();
@@ -109,20 +137,22 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
 
   return consent === 'unknown' ? (
     <aside
+      ref={bannerRef}
       aria-label="Privacy choices"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 text-card-foreground shadow-[0_-6px_18px_rgb(0_0_0/0.06)] backdrop-blur supports-[backdrop-filter]:bg-card/85"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-1.5 text-xs sm:gap-3 sm:text-sm">
+      <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-1 text-[0.72rem] sm:gap-3 sm:px-4 sm:py-1.5 sm:text-sm">
         <p
           className="min-w-0 flex-1 truncate"
           title="Optional TikTok and Meta measurement stays off unless you allow it."
         >
-          Allow optional TikTok/Meta ad measurement?
+          <span className="sm:hidden">Allow optional ad measurement?</span>
+          <span className="hidden sm:inline">Allow optional TikTok/Meta ad measurement?</span>
         </p>
         <button
           type="button"
-          className="shrink-0 rounded-sm px-1 py-1.5 font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="shrink-0 rounded-sm px-1 py-1 font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-expanded={showOptions}
           aria-controls="privacy-choice-options"
           onClick={() => setShowOptions((current) => !current)}
@@ -131,7 +161,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
         </button>
         <button
           type="button"
-          className="shrink-0 rounded-full bg-primary px-3.5 py-1.5 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="shrink-0 rounded-full bg-primary px-3 py-1 font-semibold sm:px-3.5 sm:py-1.5 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="OK, allow optional TikTok and Meta measurement"
           onClick={() => chooseConsent('accepted')}
         >
@@ -162,7 +192,8 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
   ) : (
     <button
       type="button"
-      className="fixed bottom-4 right-4 z-40 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-card-foreground shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      style={{ bottom: 'calc(1rem + var(--pq-sticky-offset, 0px))' }}
+      className="fixed right-4 z-40 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-card-foreground shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={() => {
         setShowOptions(true);
         setConsent('unknown');

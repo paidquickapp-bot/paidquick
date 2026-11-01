@@ -22,6 +22,7 @@ export const PRODUCT_EVENT_NAMES = [
   'invoice_sent',
   'invoice_paid',
   'reminder_sent',
+  'download_blocked',
 ] as const;
 
 export const productEventNameSchema = z.enum(PRODUCT_EVENT_NAMES);
@@ -36,6 +37,7 @@ export const PRODUCT_EVENT_BROWSER_NAMES = [
   'email_entered',
   'pdf_downloaded',
   'budget_saved',
+  'download_blocked',
 ] as const;
 
 export const productEventBrowserNameSchema = z.enum(PRODUCT_EVENT_BROWSER_NAMES);
@@ -134,6 +136,8 @@ export const productEventCountsSchema = z.object({
   invoice_sent: z.number().int().nonnegative(),
   invoice_paid: z.number().int().nonnegative(),
   reminder_sent: z.number().int().nonnegative(),
+  /** Download pressed with required fields missing (once per browser session). */
+  download_blocked: z.number().int().nonnegative(),
 });
 
 export const productEventDailySchema = z.object({

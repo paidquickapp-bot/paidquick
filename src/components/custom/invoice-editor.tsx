@@ -1,7 +1,7 @@
 // @polsia:user-owned — interactive no-signup invoice editor.
 'use client';
 
-import { ChevronDown, Lock, Plus, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, Download, Lock, Plus, Save, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ChangeEvent } from 'react';
@@ -197,6 +197,39 @@ interface InvoiceEditorProps {
   compactStart?: boolean;
 }
 
+type EditorCopy = ReturnType<typeof uiCopy>['editor'];
+
+/** "Add your client name, an item description and a price." from the current errors. */
+export function describeMissingInfo(
+  errors: InvoiceValidationErrors,
+  t: Pick<EditorCopy, 'missingParts' | 'missingInfo' | 'missingAnd'>,
+): string | null {
+  const keys = Object.keys(errors).filter((key) => errors[key as keyof typeof errors]);
+  if (keys.length === 0) return null;
+  const parts: string[] = [];
+  if (keys.includes('clientName')) parts.push(t.missingParts.client);
+  if (keys.some((key) => key === 'lineItems' || key.endsWith('.description'))) {
+    parts.push(t.missingParts.description);
+  }
+  if (keys.some((key) => key.endsWith('.quantity'))) parts.push(t.missingParts.quantity);
+  if (keys.some((key) => key.endsWith('.rate'))) parts.push(t.missingParts.price);
+  if (
+    keys.some((key) =>
+      ['invoiceNumber', 'issueDate', 'dueDate', 'taxRate', 'currency', 'discount', 'logo'].includes(
+        key,
+      ),
+    )
+  ) {
+    parts.push(t.missingParts.details);
+  }
+  if (parts.length === 0) parts.push(t.missingParts.details);
+  const list =
+    parts.length === 1
+      ? (parts[0] ?? '')
+      : `${parts.slice(0, -1).join(', ')} ${t.missingAnd} ${parts[parts.length - 1]}`;
+  return t.missingInfo(list);
+}
+
 export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const { data: session, isPending: sessionPending } = useSession();
   const { language: uiLanguage } = useUiLanguage();
@@ -248,6 +281,15 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   // Pro job photos/attachments: kept on an unsaved draft until the invoice or estimate is saved.
   const [attachmentDraftId] = useState(() => crypto.randomUUID());
   const [attachedInvoiceId, setAttachedInvoiceId] = useState<string | null>(null);
+  // Missing-info guidance: jump to the first invalid field and explain next to Download.
+  const [missingInfoShown, setMissingInfoShown] = useState(false);
+  const [focusErrorTick, setFocusErrorTick] = useState(0);
+  const downloadBlockedTracked = useRef(false);
+  const formPanelRef = useRef<HTMLElement>(null);
+  // Phone sticky Download bar: shown while the real Download button is off screen.
+  const downloadRowRef = useRef<HTMLDivElement>(null);
+  const [downloadInView, setDownloadInView] = useState(true);
+  const [formFieldFocused, setFormFieldFocused] = useState(false);
   const [estimateStatus, setEstimateStatus] = useState<EstimateDetail['status'] | null>(null);
   const [estimateLoadState, setEstimateLoadState] = useState<EstimateLoadState>('idle');
   const [estimateMessage, setEstimateMessage] = useState<string | null>(null);
@@ -589,6 +631,49 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     void trackProductEvent('preview', { dedupeHint: 'invoice-preview' });
   }, [editorMode, hasHydrated]);
 
+  useEffect(() => {
+    if (!focusErrorTick) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = formPanelRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      if (!target) return;
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      target.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusErrorTick]);
+
+  useEffect(() => {
+    if (missingInfoShown && Object.keys(errors).length === 0) setMissingInfoShown(false);
+  }, [errors, missingInfoShown]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the Download row remounts when the mode or session state changes.
+  useEffect(() => {
+    const row = downloadRowRef.current;
+    if (!row || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setDownloadInView(Boolean(entry?.isIntersecting)),
+      { rootMargin: '0px 0px -24px 0px' },
+    );
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [editorMode, sessionPending]);
+
+  const stickyBarVisible =
+    editorMode === 'invoice' &&
+    hasHydrated &&
+    !sessionPending &&
+    !downloadInView &&
+    !formFieldFocused;
+
+  useEffect(() => {
+    // Lets other fixed elements (the privacy-choices button) sit above the bar on phones.
+    const root = document.documentElement;
+    const phone = window.matchMedia?.('(max-width: 760px)').matches ?? false;
+    root.style.setProperty('--pq-sticky-offset', stickyBarVisible && phone ? '4.5rem' : '0px');
+    return () => root.style.setProperty('--pq-sticky-offset', '0px');
+  }, [stickyBarVisible]);
+
   const markInvoiceStarted = () => {
     if (editorMode !== 'invoice' || invoiceStartedTracked.current) return;
     invoiceStartedTracked.current = true;
@@ -921,6 +1006,15 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     setGenerationError(null);
     revealMoreOptionsErrors(nextErrors);
     const valid = Object.keys(nextErrors).length === 0;
+    setMissingInfoShown(!valid);
+    if (!valid) {
+      // Jump to the first field that needs attention (effect below) and count the block once.
+      setFocusErrorTick((tick) => tick + 1);
+      if (editorMode === 'invoice' && !downloadBlockedTracked.current) {
+        downloadBlockedTracked.current = true;
+        void trackProductEvent('download_blocked', { dedupeHint: 'download-blocked' });
+      }
+    }
     return valid;
   };
 
@@ -1027,10 +1121,32 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           amountCents: parseMoneyToCents(paymentRequestAmount) ?? 0,
         };
 
+  const missingInfoMessage = missingInfoShown ? describeMissingInfo(errors, t) : null;
+
   return (
     <div className={`${styles.page} ${compactStart ? styles.campaignCompact : ''}`}>
-      <section className={styles.formPanel} aria-labelledby="invoice-details-heading">
-        <UiLanguageSwitch className={styles.uiLanguageSwitch} onChange={setDocumentLanguage} />
+      <section
+        ref={formPanelRef}
+        className={styles.formPanel}
+        aria-labelledby="invoice-details-heading"
+        onFocus={(event) => {
+          const field = event.target;
+          if (
+            field instanceof HTMLTextAreaElement ||
+            field instanceof HTMLSelectElement ||
+            (field instanceof HTMLInputElement &&
+              !['button', 'checkbox', 'radio', 'file', 'submit'].includes(field.type))
+          ) {
+            setFormFieldFocused(true);
+          }
+        }}
+        onBlur={() => setFormFieldFocused(false)}
+      >
+        <UiLanguageSwitch
+          variant="compact"
+          className={styles.uiLanguageSwitch}
+          onChange={setDocumentLanguage}
+        />
         <div className={styles.toolbar}>
           <fieldset className={styles.modeSwitch}>
             <legend className="sr-only">{t.documentType}</legend>
@@ -1051,11 +1167,6 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               {t.modeEstimate}
             </button>
           </fieldset>
-          <DocumentLanguageToggle
-            value={documentLanguage}
-            onChange={setDocumentLanguage}
-            label={editorMode === 'estimate' ? t.estimateLanguage : t.invoiceLanguage}
-          />
         </div>
         <div className={styles.panelHeader}>
           <div>
@@ -1327,19 +1438,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           </div>
         </div>
 
-        <div className={styles.section}>
-          <h3>{t.jobAttachments}</h3>
-          {activePro ? (
+        {activePro ? (
+          <div className={styles.section}>
+            <h3>{t.jobAttachments}</h3>
             <JobAttachmentsManager target={attachmentTarget} language={uiLanguage} />
-          ) : proStatusKnown ? (
-            <p className={styles.proHint}>
-              <Lock aria-hidden="true" />
-              <span>
-                {t.jobAttachmentsPro} <Link href="/pro">PaidQuick Pro</Link>.
-              </span>
-            </p>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
 
         <div className={styles.moreOptions}>
           <button
@@ -1434,6 +1538,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
             <div className={styles.section}>
               <h3>{editorMode === 'estimate' ? t.estimateSetup : t.invoiceSetup}</h3>
+              <DocumentLanguageToggle
+                className={styles.documentLanguage}
+                value={documentLanguage}
+                onChange={setDocumentLanguage}
+                label={editorMode === 'estimate' ? t.estimateLanguage : t.invoiceLanguage}
+              />
               <div className={styles.grid}>
                 <div className={styles.field}>
                   <label htmlFor="invoiceNumber">
@@ -1736,11 +1846,22 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                 )}
               </div>
             ) : null}
+            {!activePro && proStatusKnown ? (
+              <div className={styles.section}>
+                <h3>{t.jobAttachments}</h3>
+                <p className={styles.proHint}>
+                  <Lock aria-hidden="true" />
+                  <span>
+                    {t.jobAttachmentsPro} <Link href="/pro">PaidQuick Pro</Link>.
+                  </span>
+                </p>
+              </div>
+            ) : null}
           </div>
         </div>
 
         <div className={styles.actions}>
-          <div className={styles.actionButtons}>
+          <div className={styles.actionButtons} ref={downloadRowRef}>
             {editorMode === 'estimate' ? (
               <button
                 type="button"
@@ -1822,6 +1943,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               </>
             )}
           </div>
+          {missingInfoMessage ? (
+            <p className={styles.missingInfo} role="alert">
+              {missingInfoMessage}
+            </p>
+          ) : null}
           {editorMode === 'invoice' && !sessionPending ? (
             <p className={styles.planNote}>{activePro ? t.planPro : t.planFree}</p>
           ) : null}
@@ -1843,6 +1969,25 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           <p className={styles.generationError} role="alert">
             {generationError}
           </p>
+        ) : null}
+        {stickyBarVisible ? (
+          <div className={styles.stickyDownload}>
+            <div className={styles.stickyTotal}>
+              <span>{t.stickyTotal}</span>
+              <strong>{formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)}</strong>
+            </div>
+            <button
+              type="button"
+              className={styles.stickyDownloadButton}
+              onClick={() => {
+                // Same flow as the real button (validation, guest limits, tracking).
+                downloadRowRef.current?.querySelector<HTMLButtonElement>('button')?.click();
+              }}
+            >
+              <Download aria-hidden="true" />
+              {t.downloadPdf}
+            </button>
+          </div>
         ) : null}
       </section>
 

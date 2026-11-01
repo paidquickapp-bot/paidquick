@@ -700,7 +700,7 @@ describe('PaidQuick product events', () => {
     expect(report.funnel).toEqual([
       { stage: 'visit', label: 'Distinct visitors', count: 0 },
       { stage: 'invoice_started', label: 'Invoice started', count: 0 },
-      { stage: 'preview', label: 'Preview', count: 0 },
+      { stage: 'preview', label: 'Saw invoice form', count: 0 },
       { stage: 'pdf_downloaded', label: 'PDF downloaded', count: 0 },
       { stage: 'email_entered', label: 'Email entered', count: 0 },
       { stage: 'email_verified', label: 'Email verified', count: 0 },
