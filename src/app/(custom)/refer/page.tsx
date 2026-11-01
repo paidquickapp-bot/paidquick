@@ -21,6 +21,7 @@ export const metadata: Metadata = seoMetadata({
   title: 'Refer & Earn | PaidQuick',
   description: `Earn ${formatReferralUsd(REFERRAL_MONTHLY_REWARD_CENTS)} every month for every contractor you bring to PaidQuick Pro.`,
   path: '/refer',
+  languages: { 'en-US': '/refer', 'es-US': '/es/refiere', 'x-default': '/refer' },
 });
 
 export const dynamic = 'force-dynamic';
@@ -79,9 +80,19 @@ export default async function ReferPage() {
     <main className="min-h-screen bg-background">
       <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
         <header>
-          <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-primary">
-            PaidQuick Refer &amp; Earn
-          </p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">
+              PaidQuick Refer &amp; Earn
+            </p>
+            <Link
+              href="/es/refiere"
+              hrefLang="es"
+              lang="es"
+              className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Español
+            </Link>
+          </div>
           <h1 className="font-display text-4xl leading-tight tracking-tight text-foreground sm:text-5xl">
             Earn {monthly} every month for every contractor you bring to PaidQuick
           </h1>

@@ -75,6 +75,8 @@ export async function seoRoutes(): Promise<SeoRoute[]> {
     { path: '/compare', priority: 0.8 },
     { path: '/compare/invoice-fly', priority: 0.7 },
     { path: '/es', priority: 0.8, alternates: languageAlternates('/', '/es') },
+    { path: '/refer', priority: 0.7, alternates: languageAlternates('/refer', '/es/refiere') },
+    { path: '/es/refiere', priority: 0.7, alternates: languageAlternates('/refer', '/es/refiere') },
     {
       path: '/invoice-templates',
       priority: 0.75,

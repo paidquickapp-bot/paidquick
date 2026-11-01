@@ -194,6 +194,30 @@ export default function SpanishLandingPage() {
           </Button>
         </section>
 
+        <section
+          aria-labelledby="es-refiere"
+          className="flex flex-col gap-4 rounded-[20px] border-2 border-primary bg-card p-6 shadow-[var(--pq-shadow-sm)] sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        >
+          <div>
+            <h2
+              id="es-refiere"
+              className="font-serif text-2xl font-[450] leading-[1.15] tracking-[-0.02em] text-balance sm:text-3xl"
+            >
+              Refiere y gana: $2 al mes por cada contratista que traigas
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-6 text-muted-foreground">
+              Comparte tu enlace con nuestros reels listos para publicar. Tu amigo recibe 14 días de
+              Pro gratis y tú ganas cada mes que se quede.
+            </p>
+          </div>
+          <Button asChild size="lg" className="h-12 rounded-full px-6 text-base font-semibold">
+            <Link href="/es/refiere">
+              Saca tu enlace
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </section>
+
         <p className="text-sm text-muted-foreground">
           <UiLanguageLink
             language="en"
