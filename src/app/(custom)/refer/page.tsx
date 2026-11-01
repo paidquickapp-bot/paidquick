@@ -129,8 +129,8 @@ export default async function ReferPage() {
           </h2>
           <p className="mt-3 leading-7 text-muted-foreground">
             You don’t have to make anything. Inside Refer &amp; Earn you get {kitReels} short reels
-            and {kitPosts} pictures for Instagram, TikTok, Facebook and WhatsApp, in English and
-            Spanish. Every caption already has your personal link in it.
+            with a voiceover and music, and {kitPosts} pictures for Instagram, TikTok, Facebook and
+            WhatsApp, in English and Spanish. Every caption already has your personal link in it.
           </p>
           <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
             {kitPreview.map((item) => (

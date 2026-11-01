@@ -100,13 +100,12 @@ function KitItem({
         className={`overflow-hidden rounded-lg border border-border/60 bg-muted ${isReel ? 'mx-auto aspect-[9/16] w-full max-w-[220px]' : 'aspect-square w-full'}`}
       >
         {isReel ? (
-          // biome-ignore lint/a11y/useMediaCaption: silent promo clip; its words are in the caption below.
+          // biome-ignore lint/a11y/useMediaCaption: short promo clip; its spoken words are in the caption below.
           <video
             className="size-full object-cover"
             src={media}
             poster={socialKitPosterPath(item, language)}
             controls
-            muted
             playsInline
             preload="none"
           />
@@ -185,7 +184,7 @@ export function SocialKitCard({
   return (
     <DashboardCard
       title="Ready-to-post kit"
-      description="Reels and posts for Instagram, TikTok, Facebook and WhatsApp. Your referral link is already in every caption: copy the caption, download (or share) the video or picture, paste, post."
+      description="Reels (with voiceover and music) and posts for Instagram, TikTok, Facebook and WhatsApp. Your referral link is already in every caption: copy the caption, download (or share) the video or picture, paste, post."
     >
       <div className="grid gap-5">
         <fieldset className="flex flex-wrap items-center gap-2">
@@ -213,7 +212,8 @@ export function SocialKitCard({
             <strong>2.</strong> Tap <em>Download</em> (or <em>Share</em> on your phone).
           </li>
           <li>
-            <strong>3.</strong> Post it and paste the caption. Tip: add a trending sound to reels.
+            <strong>3.</strong> Post it and paste the caption. Reels already have a voiceover and
+            music.
           </li>
         </ol>
 
