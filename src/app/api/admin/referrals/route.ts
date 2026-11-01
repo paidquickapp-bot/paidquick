@@ -4,6 +4,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { getReferredPeople } from '@/lib/business/referrals-people';
 import { adminReferralReportSchema } from '@/lib/contracts/referrals';
 import { prisma } from '@/lib/db';
 
@@ -19,7 +20,7 @@ export async function GET() {
   }
 
   const now = Date.now();
-  const [referrals, earnings, payouts, recentEarnings, accounts] = await Promise.all([
+  const [referrals, earnings, payouts, recentEarnings, accounts, people] = await Promise.all([
     prisma.referral.findMany({ select: { referrerUserId: true, referredUserId: true } }),
     prisma.referralEarning.findMany({
       select: {
@@ -34,6 +35,7 @@ export async function GET() {
     prisma.referralPayout.findMany({ orderBy: { createdAt: 'desc' }, take: 200 }),
     prisma.referralEarning.findMany({ orderBy: { createdAt: 'desc' }, take: 200 }),
     prisma.referralPayoutAccount.findMany(),
+    getReferredPeople(),
   ]);
 
   const referrerIds = [...new Set(referrals.map((referral) => referral.referrerUserId))];
@@ -98,6 +100,18 @@ export async function GET() {
       paidCents: sum('paid'),
       payoutMethod: method,
       payoutStatus,
+      people: people
+        .filter((person) => person.referrerUserId === userId)
+        .map((person) => ({
+          id: person.referralId,
+          name: person.name,
+          email: person.email || '(deleted account)',
+          joinedAt: person.joinedAt.toISOString(),
+          status: person.status,
+          trialEndsAt: person.trialEndsAt?.toISOString() ?? null,
+          lastPaymentAt: person.lastPaymentAt?.toISOString() ?? null,
+          earnedCents: person.earnedCents,
+        })),
     };
   });
   rows.sort((a, b) => b.earnedCents - a.earnedCents || b.referrals - a.referrals);

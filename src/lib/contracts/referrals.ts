@@ -32,11 +32,31 @@ export const referralPayoutStatusSchema = z.object({
     .nullable(),
 });
 
+export const referredPersonStatusSchema = z.enum([
+  'free',
+  'trial',
+  'paying_monthly',
+  'paying_yearly',
+  'stopped',
+]);
+
+/** One person a member referred, as the member sees them (first name + last initial). */
+export const referredPersonSchema = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  joinedAt: z.string().datetime(),
+  status: referredPersonStatusSchema,
+  trialEndsAt: z.string().datetime().nullable(),
+  lastPaymentAt: z.string().datetime().nullable(),
+  earnedCents: z.number().int(),
+});
+
 export const referralDashboardResponseSchema = z.object({
   code: z.string(),
   link: z.string().url(),
   language: z.enum(['en', 'es']),
   stats: referralStatsSchema,
+  people: z.array(referredPersonSchema),
   payout: referralPayoutStatusSchema,
 });
 
@@ -63,6 +83,18 @@ export const adminReferrerRowSchema = z.object({
   paidCents: z.number().int(),
   payoutMethod: z.enum(['cash', 'credit']),
   payoutStatus: z.string(),
+  people: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      email: z.string(),
+      joinedAt: z.string().datetime(),
+      status: referredPersonStatusSchema,
+      trialEndsAt: z.string().datetime().nullable(),
+      lastPaymentAt: z.string().datetime().nullable(),
+      earnedCents: z.number().int(),
+    }),
+  ),
 });
 
 export const adminReferralEarningSchema = z.object({
@@ -103,6 +135,8 @@ export const adminReferralPayoutRunResponseSchema = z.object({
   errors: z.array(z.string()),
 });
 
+export type ReferredPersonStatus = z.infer<typeof referredPersonStatusSchema>;
+export type ReferredPersonView = z.infer<typeof referredPersonSchema>;
 export type ReferralDashboardResponse = z.infer<typeof referralDashboardResponseSchema>;
 export type AdminReferralReport = z.infer<typeof adminReferralReportSchema>;
 export type AdminReferralPayoutRunResponse = z.infer<typeof adminReferralPayoutRunResponseSchema>;

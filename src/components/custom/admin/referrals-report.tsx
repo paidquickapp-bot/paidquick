@@ -4,6 +4,8 @@
 import { LoaderCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { REFERRED_STATUS_LABELS } from '@/components/custom/referred-people-card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api-client';
@@ -154,6 +156,87 @@ export function ReferralsAdminReport() {
                 ))}
               </tbody>
             </table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Everyone they referred</CardTitle>
+          <CardDescription>
+            Each referrer and every account that signed up with their link: full name, email, plan
+            right now and what it has earned the referrer. Referrers see the same list with first
+            name and last initial only.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          {report.referrers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No referrals yet.</p>
+          ) : (
+            report.referrers.map((row) => (
+              <details key={row.userId} className="rounded-xl border border-border">
+                <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                  <span className="break-all font-semibold text-foreground">{row.email}</span>
+                  <span className="text-muted-foreground">
+                    {row.people.length} referred · {row.paying} paying · {usd(row.earnedCents)}{' '}
+                    earned
+                  </span>
+                </summary>
+                <div className="overflow-x-auto border-t border-border">
+                  {row.people.length === 0 ? (
+                    <p className="px-4 py-3 text-sm text-muted-foreground">No signups yet.</p>
+                  ) : (
+                    <table className="w-full min-w-[52rem] text-left text-sm">
+                      <thead>
+                        <tr className="border-b text-muted-foreground">
+                          <th scope="col" className={th}>
+                            Name
+                          </th>
+                          <th scope="col" className={th}>
+                            Email
+                          </th>
+                          <th scope="col" className={th}>
+                            Joined
+                          </th>
+                          <th scope="col" className={th}>
+                            Plan now
+                          </th>
+                          <th scope="col" className={th}>
+                            Trial ends / last payment
+                          </th>
+                          <th scope="col" className={th}>
+                            Earned referrer
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {row.people.map((person) => {
+                          const status = REFERRED_STATUS_LABELS[person.status];
+                          return (
+                            <tr key={person.id} className="border-b last:border-0">
+                              <td className={td}>{person.name || '—'}</td>
+                              <td className={`${td} break-all`}>{person.email}</td>
+                              <td className={td}>{dateLabel(person.joinedAt)}</td>
+                              <td className={td}>
+                                <Badge variant={status.tone}>{status.label}</Badge>
+                              </td>
+                              <td className={td}>
+                                {person.status === 'trial' && person.trialEndsAt
+                                  ? `Trial ends ${dateLabel(person.trialEndsAt)}`
+                                  : person.lastPaymentAt
+                                    ? `Paid ${dateLabel(person.lastPaymentAt)}`
+                                    : '—'}
+                              </td>
+                              <td className={td}>{usd(person.earnedCents)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </details>
+            ))
           )}
         </CardContent>
       </Card>

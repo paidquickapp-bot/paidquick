@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { DashboardCard } from '@/components/custom/dashboard/dashboard-card';
+import { ReferredPeopleCard } from '@/components/custom/referred-people-card';
 import { SocialKitCard } from '@/components/custom/social-kit-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -470,6 +471,8 @@ export function ReferEarnDashboard() {
               <Stat label="Paid out to date" value={formatReferralUsd(stats.paidOutCents)} />
             </div>
           </DashboardCard>
+
+          <ReferredPeopleCard people={data.people} />
 
           <PayoutCard
             data={data}
