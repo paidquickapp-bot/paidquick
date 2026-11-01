@@ -13,6 +13,7 @@ import {
   REFERRAL_YEARLY_REWARD_CENTS,
   REFERRED_TRIAL_DAYS,
 } from '@/lib/business/referrals-rules';
+import { SOCIAL_KIT_ITEMS } from '@/lib/business/social-kit';
 import { getSessionUser } from '@/lib/require-auth';
 import { seoMetadata } from '@/lib/seo';
 
@@ -37,7 +38,7 @@ const steps = [
   },
   {
     title: 'Share it',
-    body: 'Send it by text, WhatsApp or Facebook to other contractors, cleaners, landscapers and freelancers.',
+    body: 'Post our ready-made reels and pictures on Instagram, TikTok or Facebook, or send your link by text or WhatsApp.',
   },
   {
     title: 'Get paid',
@@ -46,6 +47,29 @@ const steps = [
 ];
 
 const examples = [10, 50, 100];
+
+const kitReels = SOCIAL_KIT_ITEMS.filter((item) => item.kind === 'reel').length;
+const kitPosts = SOCIAL_KIT_ITEMS.filter((item) => item.kind === 'post').length;
+
+const kitPreview = [
+  {
+    src: '/social-kit/reel-1-en-preview.jpg',
+    alt: 'Reel: Still waiting on that $450 payment?',
+    reel: true,
+  },
+  { src: '/social-kit/post-3-en.jpg', alt: 'Post: PaidQuick Pro for $5 a month', reel: false },
+  {
+    src: '/social-kit/reel-2-es-preview.jpg',
+    alt: 'Reel en español: Cómo facturo desde mi camioneta en 60 segundos',
+    reel: true,
+  },
+];
+
+const kitSteps = [
+  'Tap Copy caption. Your link is already in it.',
+  'Tap Download, or Share on your phone.',
+  'Post it and paste the caption. Done.',
+];
 
 export default async function ReferPage() {
   const user = await getSessionUser().catch(() => null);
@@ -97,6 +121,44 @@ export default async function ReferPage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="mt-14" aria-labelledby="refer-kit">
+          <h2 id="refer-kit" className="font-display text-2xl text-foreground">
+            Ready-to-post reels and pictures, done for you
+          </h2>
+          <p className="mt-3 leading-7 text-muted-foreground">
+            You don’t have to make anything. Inside Refer &amp; Earn you get {kitReels} short reels
+            and {kitPosts} pictures for Instagram, TikTok, Facebook and WhatsApp, in English and
+            Spanish. Every caption already has your personal link in it.
+          </p>
+          <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+            {kitPreview.map((item) => (
+              <div
+                key={item.src}
+                className={`overflow-hidden rounded-xl border border-border bg-card ${item.reel ? 'aspect-[9/16]' : 'aspect-square self-start'}`}
+              >
+                {/* biome-ignore lint/performance/noImgElement: static preview of a kit image. */}
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+          <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+            {kitSteps.map((step, index) => (
+              <li key={step} className="flex gap-3 rounded-xl bg-muted p-4 text-sm leading-6">
+                <span className="font-bold text-primary">{index + 1}</span>
+                <span className="text-foreground">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Captions include “I earn a referral reward / #ad”, as the program rules require.
+          </p>
         </section>
 
         <section className="mt-14" aria-labelledby="refer-examples">
