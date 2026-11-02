@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CANONICAL_ORIGIN,
-  canonicalUrl,
-  hostedInvoicePath,
-} from '@/lib/business/canonical-url';
+import { CANONICAL_ORIGIN, canonicalUrl, hostedInvoicePath } from '@/lib/business/canonical-url';
 
 describe('hosted invoice URL paths', () => {
   it('builds a canonical path for a normal base64url token', () => {
     const token = 'xuS1AOLeJLEfLMv71fL_PDgZ5EUgfW_jUIbJU5pBfa8';
 
-    expect(canonicalUrl(hostedInvoicePath(token))).toBe(
-      `${CANONICAL_ORIGIN}/invoice/${token}`,
-    );
+    expect(canonicalUrl(hostedInvoicePath(token))).toBe(`${CANONICAL_ORIGIN}/invoice/${token}`);
   });
 
   it('encodes reserved characters as one opaque path segment', () => {
@@ -32,9 +26,7 @@ describe('hosted invoice URL paths', () => {
   });
 
   it('uses the same encoded segment for the token-scoped PDF route', () => {
-    expect(hostedInvoicePath('legacy/token', 'pdf')).toBe(
-      'api/invoices/legacy%2Ftoken/pdf',
-    );
+    expect(hostedInvoicePath('legacy/token', 'pdf')).toBe('api/invoices/legacy%2Ftoken/pdf');
   });
 
   it('rejects an empty token instead of creating a broad link', () => {

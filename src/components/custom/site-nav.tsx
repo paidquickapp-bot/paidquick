@@ -35,7 +35,10 @@ function hasOwnNavigation(pathname: string) {
     pathname === '/admin' ||
     pathname.startsWith('/admin/') ||
     pathname === '/dashboard' ||
-    pathname.startsWith('/dashboard/')
+    pathname.startsWith('/dashboard/') ||
+    // The phone app's start screen draws its own header.
+    pathname === '/app' ||
+    pathname.startsWith('/app/')
   );
 }
 

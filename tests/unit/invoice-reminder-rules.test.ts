@@ -41,13 +41,36 @@ describe('invoice reminder rules', () => {
       'before_due_3',
       'due',
     ]);
-    expect(isReminderEnabled({ ...enabled, overdueSevenDaysEnabled: false }, 'overdue_7')).toBe(false);
+    expect(isReminderEnabled({ ...enabled, overdueSevenDaysEnabled: false }, 'overdue_7')).toBe(
+      false,
+    );
   });
 
   it('uses a saved owner timezone across the daylight-saving calendar boundary', () => {
-    expect(dueReminderKinds('2026-03-06', enabled, new Date('2026-03-09T03:59:59.999Z'), 'America/New_York')).not.toContain('overdue_3');
-    expect(dueReminderKinds('2026-03-06', enabled, new Date('2026-03-09T04:00:00.000Z'), 'America/New_York')).toContain('overdue_3');
-    expect(dueReminderKinds('2026-03-06', enabled, new Date('2026-03-09T04:00:00.000Z'), 'America/Los_Angeles')).not.toContain('overdue_3');
+    expect(
+      dueReminderKinds(
+        '2026-03-06',
+        enabled,
+        new Date('2026-03-09T03:59:59.999Z'),
+        'America/New_York',
+      ),
+    ).not.toContain('overdue_3');
+    expect(
+      dueReminderKinds(
+        '2026-03-06',
+        enabled,
+        new Date('2026-03-09T04:00:00.000Z'),
+        'America/New_York',
+      ),
+    ).toContain('overdue_3');
+    expect(
+      dueReminderKinds(
+        '2026-03-06',
+        enabled,
+        new Date('2026-03-09T04:00:00.000Z'),
+        'America/Los_Angeles',
+      ),
+    ).not.toContain('overdue_3');
   });
 
   it('applies each occurrence setting independently and pauses the complete schedule', () => {
@@ -59,7 +82,11 @@ describe('invoice reminder rules', () => {
       'overdueFourteenDaysEnabled',
     ] as const) {
       expect(
-        dueReminderKinds('2027-01-02', { ...enabled, [key]: false }, new Date('2027-01-16T00:00:00Z')),
+        dueReminderKinds(
+          '2027-01-02',
+          { ...enabled, [key]: false },
+          new Date('2027-01-16T00:00:00Z'),
+        ),
       ).not.toContain(
         {
           threeDaysBeforeEnabled: 'before_due_3',
@@ -70,7 +97,13 @@ describe('invoice reminder rules', () => {
         }[key],
       );
     }
-    expect(dueReminderKinds('2027-01-02', { ...enabled, paused: true }, new Date('2027-01-16T00:00:00Z'))).toEqual([]);
+    expect(
+      dueReminderKinds(
+        '2027-01-02',
+        { ...enabled, paused: true },
+        new Date('2027-01-16T00:00:00Z'),
+      ),
+    ).toEqual([]);
   });
 
   it('substitutes supported placeholders without interpreting unknown values', () => {
@@ -84,19 +117,49 @@ describe('invoice reminder rules', () => {
 
   it('stops reminders for paid, paused, incomplete, and disabled invoices', () => {
     expect(
-      reminderIsEligible({ sentAt: new Date(), totalCents: 1000, paidCents: 1000, paused: false, enabled: true }),
+      reminderIsEligible({
+        sentAt: new Date(),
+        totalCents: 1000,
+        paidCents: 1000,
+        paused: false,
+        enabled: true,
+      }),
     ).toBe(false);
     expect(
-      reminderIsEligible({ sentAt: new Date(), totalCents: 1000, paidCents: 200, paused: true, enabled: true }),
+      reminderIsEligible({
+        sentAt: new Date(),
+        totalCents: 1000,
+        paidCents: 200,
+        paused: true,
+        enabled: true,
+      }),
     ).toBe(false);
     expect(
-      reminderIsEligible({ sentAt: null, totalCents: 1000, paidCents: 0, paused: false, enabled: true }),
+      reminderIsEligible({
+        sentAt: null,
+        totalCents: 1000,
+        paidCents: 0,
+        paused: false,
+        enabled: true,
+      }),
     ).toBe(false);
     expect(
-      reminderIsEligible({ sentAt: new Date(), totalCents: 1000, paidCents: 200, paused: false, enabled: false }),
+      reminderIsEligible({
+        sentAt: new Date(),
+        totalCents: 1000,
+        paidCents: 200,
+        paused: false,
+        enabled: false,
+      }),
     ).toBe(false);
     expect(
-      reminderIsEligible({ sentAt: new Date(), totalCents: 1000, paidCents: 200, paused: false, enabled: true }),
+      reminderIsEligible({
+        sentAt: new Date(),
+        totalCents: 1000,
+        paidCents: 200,
+        paused: false,
+        enabled: true,
+      }),
     ).toBe(true);
   });
 });

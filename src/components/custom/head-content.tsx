@@ -3,6 +3,7 @@
 // next/script with the passed `nonce` (CSP-safe). Edit freely.
 
 import { MetaPixel } from './meta-pixel';
+import { NativeAppBridge } from './native-app-bridge';
 import { TikTokPixel } from './tiktok-pixel';
 
 export function HeadContent({ nonce }: { nonce?: string }) {
@@ -16,6 +17,7 @@ export function HeadContent({ nonce }: { nonce?: string }) {
       <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       <TikTokPixel nonce={nonce} />
       <MetaPixel nonce={nonce} />
+      <NativeAppBridge />
     </>
   );
 }

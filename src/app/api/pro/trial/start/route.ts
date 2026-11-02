@@ -3,6 +3,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
+import { getBillingStatus } from '@/lib/business/billing-status';
 import { isQaProBusiness } from '@/lib/business/pro-access';
 import { getProTrial, startProTrialForUser } from '@/lib/business/pro-trial';
 import {
@@ -12,7 +13,6 @@ import {
 import { proStatusResponseSchema } from '@/lib/contracts/pro';
 import { trialSignalValuesSchema } from '@/lib/contracts/pro-trial';
 import { requireAuth, type SessionUser } from '@/lib/require-auth';
-import { getSubscriptionStatus } from '@/lib/stripe-billing/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const billing = await getSubscriptionStatus({ email: user.email });
+    const billing = await getBillingStatus({ email: user.email });
     if (billing.active) {
       return NextResponse.json(
         proStatusResponseSchema.parse({

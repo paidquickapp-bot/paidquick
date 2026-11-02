@@ -18,10 +18,13 @@ const draft = {
 };
 
 describe('invoice attribution', () => {
-  it.each(['classic', 'modern', 'minimal'] as const)('appears in the %s free template', (template) => {
-    const result = buildInvoiceDocument(draft, template);
-    expect(result.documentSpec.footer).toContain(PAIDQUICK_ATTRIBUTION);
-  });
+  it.each(['classic', 'modern', 'minimal'] as const)(
+    'appears in the %s free template',
+    (template) => {
+      const result = buildInvoiceDocument(draft, template);
+      expect(result.documentSpec.footer).toContain(PAIDQUICK_ATTRIBUTION);
+    },
+  );
 
   it('is removed only when the trusted Pro setting is enabled', () => {
     const result = buildInvoiceDocument(draft, 'classic', {

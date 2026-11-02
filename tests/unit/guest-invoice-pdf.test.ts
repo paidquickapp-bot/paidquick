@@ -6,8 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   GuestInvoicePdfContentError,
   renderGuestInvoicePdf,
-  validateGuestInvoicePdfContent,
   validateGuestInvoicePdf,
+  validateGuestInvoicePdfContent,
 } from '@/lib/business/guest-invoice-pdf';
 import type { DocumentSpec } from '@/lib/pdf/schema';
 
@@ -57,9 +57,7 @@ describe('guest invoice PDF integrity', () => {
   });
 
   it('rejects empty and malformed PDF renderer output', async () => {
-    await expect(validateGuestInvoicePdf(new Uint8Array())).rejects.toThrow(
-      'invalid document',
-    );
+    await expect(validateGuestInvoicePdf(new Uint8Array())).rejects.toThrow('invalid document');
 
     await expect(validateGuestInvoicePdf(Buffer.from('%PDF-'))).rejects.toThrow();
   });

@@ -134,11 +134,13 @@ describe('invoice reminder delivery orchestration', () => {
       source: 'saved_client',
       snapshotEmail: invoice.clientEmail,
     });
-    mocks.upsertDelivery.mockImplementation(async ({ where }: { where: { invoiceId_kind: { kind: string } } }) => {
-      const kind = where.invoiceId_kind.kind;
-      if (!deliveryRows.has(kind)) deliveryRows.set(kind, { sentAt: null, lockUntil: null });
-      return deliveryRows.get(kind);
-    });
+    mocks.upsertDelivery.mockImplementation(
+      async ({ where }: { where: { invoiceId_kind: { kind: string } } }) => {
+        const kind = where.invoiceId_kind.kind;
+        if (!deliveryRows.has(kind)) deliveryRows.set(kind, { sentAt: null, lockUntil: null });
+        return deliveryRows.get(kind);
+      },
+    );
     mocks.updateManyDelivery.mockImplementation(
       async ({ where, data }: { where: { kind: string }; data: { lockUntil: Date } }) => {
         const row = deliveryRows.get(where.kind);
@@ -154,7 +156,13 @@ describe('invoice reminder delivery orchestration', () => {
       },
     );
     mocks.updateDelivery.mockImplementation(
-      async ({ where, data }: { where: { invoiceId_kind: { kind: string } }; data: { sentAt?: Date; lockUntil?: Date | null } }) => {
+      async ({
+        where,
+        data,
+      }: {
+        where: { invoiceId_kind: { kind: string } };
+        data: { sentAt?: Date; lockUntil?: Date | null };
+      }) => {
         const row = deliveryRows.get(where.invoiceId_kind.kind);
         if (row) Object.assign(row, data);
         return row;
@@ -174,7 +182,9 @@ describe('invoice reminder delivery orchestration', () => {
 
     expect(first.sent).toBe(5);
     expect(mocks.sendAcceptedEmail).toHaveBeenCalledTimes(5);
-    expect(new Set([...deliveryRows].filter(([, row]) => row.sentAt).map(([kind]) => kind)).size).toBe(5);
+    expect(
+      new Set([...deliveryRows].filter(([, row]) => row.sentAt).map(([kind]) => kind)).size,
+    ).toBe(5);
 
     const second = await sendInvoiceReminders(now);
     expect(second.sent).toBe(0);
@@ -229,8 +239,7 @@ describe('invoice reminder delivery orchestration', () => {
       expect.objectContaining({
         amountCents: 7500,
         hostedUrl: 'https://www.paidquickapp.com/invoice/token-1',
-        optOutUrl:
-          'https://www.paidquickapp.com/api/invoice-reminders/opt-out?token=token-1',
+        optOutUrl: 'https://www.paidquickapp.com/api/invoice-reminders/opt-out?token=token-1',
       }),
     );
   });
@@ -250,7 +259,9 @@ describe('invoice reminder delivery orchestration', () => {
   });
 
   it('fails the occurrence rather than using a stale snapshot when its saved client is unavailable', async () => {
-    mocks.resolveRecipient.mockRejectedValueOnce(new Error('The selected saved client is unavailable.'));
+    mocks.resolveRecipient.mockRejectedValueOnce(
+      new Error('The selected saved client is unavailable.'),
+    );
 
     const result = await sendInvoiceReminders(now);
 

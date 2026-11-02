@@ -98,9 +98,7 @@ describe('Pro payment destination settings route', () => {
   });
 
   it('clears PayPal without losing Cash App and rejects unsupported or overlong values before persistence', async () => {
-    const cleared = await PUT(
-      request('PUT', { ...emptySettings, paypal: '   ', cashApp: '$ada' }),
-    );
+    const cleared = await PUT(request('PUT', { ...emptySettings, paypal: '   ', cashApp: '$ada' }));
     expect(cleared.status).toBe(200);
     expect(routeMocks.upsert).toHaveBeenCalledTimes(1);
     expect(routeMocks.upsert.mock.calls[0]?.[0]).toMatchObject({
@@ -111,8 +109,7 @@ describe('Pro payment destination settings route', () => {
     expect(invalid.status).toBe(400);
     expect(await invalid.json()).toEqual({
       errors: {
-        cashApp:
-          'Enter a Cash App cashtag (for example, $yourname) or an HTTPS cash.app link.',
+        cashApp: 'Enter a Cash App cashtag (for example, $yourname) or an HTTPS cash.app link.',
       },
     });
     expect(routeMocks.upsert).toHaveBeenCalledTimes(1);

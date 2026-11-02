@@ -11,7 +11,11 @@ const plan = new Map([
   ['shared@example.test', 'free' as const],
 ]);
 
-function guest(id: string, email: string, overrides: Partial<Parameters<typeof buildCampaignRecipientDrafts>[0]['guests'][number]> = {}) {
+function guest(
+  id: string,
+  email: string,
+  overrides: Partial<Parameters<typeof buildCampaignRecipientDrafts>[0]['guests'][number]> = {},
+) {
   return {
     id,
     email,
@@ -64,8 +68,12 @@ describe('Pro upgrade campaign eligibility', () => {
       eligible: false,
       exclusionReason: 'No affirmative marketing consent is recorded.',
     });
-    expect(recipients.find((item) => item.email === 'pro@example.test')?.exclusionReason).toContain('paying Pro');
-    expect(recipients.find((item) => item.email === 'trial@example.test')?.exclusionReason).toContain('Pro trial');
+    expect(recipients.find((item) => item.email === 'pro@example.test')?.exclusionReason).toContain(
+      'paying Pro',
+    );
+    expect(
+      recipients.find((item) => item.email === 'trial@example.test')?.exclusionReason,
+    ).toContain('Pro trial');
     expect(recipients.find((item) => item.email === 'limit@example.test')).toMatchObject({
       eligible: false,
       consentState: 'unsubscribed',

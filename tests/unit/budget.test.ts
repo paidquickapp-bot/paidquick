@@ -1,13 +1,13 @@
 // @polsia:user-owned — budget calculation and normalization coverage.
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_BUDGET_STORAGE_LENGTH,
-  parseBudgetStorage,
   calculateRemainingCents,
   createSampleBudgetPlan,
   formatBudgetCents,
+  MAX_BUDGET_STORAGE_LENGTH,
   mergeImportedIncomeEntries,
   normalizeBudgetPlan,
+  parseBudgetStorage,
   serializeBudgetPlan,
   sumBudgetEntries,
 } from '@/lib/business/budget';
@@ -52,19 +52,26 @@ describe('PaidQuick budget calculations', () => {
 
   it('handles zero and negative remaining balances', () => {
     expect(calculateRemainingCents({ income: [], bills: [] })).toBe(0);
-    expect(calculateRemainingCents({ income: [{ id: 'i', label: 'Pay', amountCents: 5000 }], bills: [{ id: 'b', label: 'Bills', amountCents: 6500 }] })).toBe(-1500);
+    expect(
+      calculateRemainingCents({
+        income: [{ id: 'i', label: 'Pay', amountCents: 5000 }],
+        bills: [{ id: 'b', label: 'Bills', amountCents: 6500 }],
+      }),
+    ).toBe(-1500);
     expect(formatBudgetCents(-1500)).toBe('-$15.00');
   });
 
   it('keeps valid entries and safely drops malformed persisted entries', () => {
-    expect(normalizeBudgetPlan({
-      income: [
-        { id: 'ok', label: '  Client work  ', amountCents: 12500 },
-        { id: 'bad-amount', label: 'Broken', amountCents: -1 },
-        { label: 'Missing id', amountCents: 200 },
-      ],
-      bills: 'not-an-array',
-    })).toEqual({
+    expect(
+      normalizeBudgetPlan({
+        income: [
+          { id: 'ok', label: '  Client work  ', amountCents: 12500 },
+          { id: 'bad-amount', label: 'Broken', amountCents: -1 },
+          { label: 'Missing id', amountCents: 200 },
+        ],
+        bills: 'not-an-array',
+      }),
+    ).toEqual({
       income: [{ id: 'ok', label: 'Client work', amountCents: 12500 }],
       bills: [],
     });

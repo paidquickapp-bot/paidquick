@@ -17,10 +17,30 @@ describe('recurring invoice rules', () => {
   });
 
   it('calculates each interval kind and due-date offset', () => {
-    expect(calculateNextIssueDate('2026-01-01', normalizeInterval({ kind: 'weekly', value: 1, unit: 'weeks' }))).toBe('2026-01-08');
-    expect(calculateNextIssueDate('2026-01-01', normalizeInterval({ kind: 'custom', value: 10, unit: 'days' }))).toBe('2026-01-11');
-    expect(calculateNextIssueDate('2026-01-01', normalizeInterval({ kind: 'custom', value: 2, unit: 'weeks' }))).toBe('2026-01-15');
-    expect(calculateNextIssueDate('2026-01-01', normalizeInterval({ kind: 'custom', value: 2, unit: 'months' }))).toBe('2026-03-01');
+    expect(
+      calculateNextIssueDate(
+        '2026-01-01',
+        normalizeInterval({ kind: 'weekly', value: 1, unit: 'weeks' }),
+      ),
+    ).toBe('2026-01-08');
+    expect(
+      calculateNextIssueDate(
+        '2026-01-01',
+        normalizeInterval({ kind: 'custom', value: 10, unit: 'days' }),
+      ),
+    ).toBe('2026-01-11');
+    expect(
+      calculateNextIssueDate(
+        '2026-01-01',
+        normalizeInterval({ kind: 'custom', value: 2, unit: 'weeks' }),
+      ),
+    ).toBe('2026-01-15');
+    expect(
+      calculateNextIssueDate(
+        '2026-01-01',
+        normalizeInterval({ kind: 'custom', value: 2, unit: 'months' }),
+      ),
+    ).toBe('2026-03-01');
     expect(dueDateOffset('2026-01-01', '2026-01-15')).toBe(14);
     expect(calculateDueDate('2026-01-01', 14)).toBe('2026-01-15');
   });

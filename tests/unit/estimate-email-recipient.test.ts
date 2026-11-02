@@ -18,7 +18,9 @@ vi.mock('@/lib/db', () => ({
     savedClient: { findFirst: vi.fn(), findMany: mocks.findSavedClients },
   },
 }));
-vi.mock('@/lib/business/canonical-url', () => ({ canonicalUrl: (path: string) => `https://paidquick.test${path}` }));
+vi.mock('@/lib/business/canonical-url', () => ({
+  canonicalUrl: (path: string) => `https://paidquick.test${path}`,
+}));
 vi.mock('@/lib/email/delivery', () => ({ sendAcceptedEmail: mocks.sendEmail }));
 vi.mock('@/lib/email/templates', () => ({ estimateEmail: mocks.estimateEmail }));
 
@@ -56,7 +58,11 @@ describe('estimate email recipient', () => {
       ...input.data,
     }));
     mocks.sendEmail.mockResolvedValue({ id: 'accepted-1' });
-    mocks.estimateEmail.mockReturnValue({ subject: 'Estimate', html: '<p>Estimate</p>', text: 'Estimate' });
+    mocks.estimateEmail.mockReturnValue({
+      subject: 'Estimate',
+      html: '<p>Estimate</p>',
+      text: 'Estimate',
+    });
   });
 
   it('updates an older snapshot and sends the approval link to the current saved email', async () => {

@@ -51,9 +51,9 @@ describe('invoice branding route', () => {
       logoDataUrl: null,
       hidePaidQuickFooter: true,
     });
-    expect(buildInvoiceDocument(previewDraft, 'modern', settings).documentSpec.footer).not.toContain(
-      'Made with PaidQuick',
-    );
+    expect(
+      buildInvoiceDocument(previewDraft, 'modern', settings).documentSpec.footer,
+    ).not.toContain('Made with PaidQuick');
   });
 
   it('preserves an explicitly disabled Pro branding setting', async () => {

@@ -17,7 +17,11 @@ describe('owner lead alert delivery', () => {
     mocks.sendEmail.mockReset();
     mocks.ownerLeadAlertEmail.mockReset();
     mocks.sendEmail.mockResolvedValue({ id: 'owner-alert-1' });
-    mocks.ownerLeadAlertEmail.mockReturnValue({ subject: 'Owner alert', html: '<p>alert</p>', text: 'alert' });
+    mocks.ownerLeadAlertEmail.mockReturnValue({
+      subject: 'Owner alert',
+      html: '<p>alert</p>',
+      text: 'alert',
+    });
   });
 
   it('sends only to the configured owner address', async () => {
@@ -28,7 +32,11 @@ describe('owner lead alert delivery', () => {
       marketingOptIn: false,
       marketingOptedOutAt: null,
     });
-    expect(mocks.sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: 'william.wallace4@me.com' }));
-    expect(mocks.sendEmail).not.toHaveBeenCalledWith(expect.objectContaining({ to: 'lead@example.test' }));
+    expect(mocks.sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'william.wallace4@me.com' }),
+    );
+    expect(mocks.sendEmail).not.toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'lead@example.test' }),
+    );
   });
 });

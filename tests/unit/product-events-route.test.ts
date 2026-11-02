@@ -62,10 +62,7 @@ describe('first-party product event route', () => {
 
     expect(response.status).toBe(200);
     expect(sequence).toEqual(['session', 'event']);
-    expect(routeMocks.recordProductEvent).toHaveBeenCalledWith(
-      { event: 'preview' },
-      'user-1',
-    );
+    expect(routeMocks.recordProductEvent).toHaveBeenCalledWith({ event: 'preview' }, 'user-1');
   });
 
   it('persists anonymous invoice creation without creating an account record', async () => {
@@ -74,10 +71,7 @@ describe('first-party product event route', () => {
     const response = await POST(request({ event: 'preview' }));
 
     expect(response.status).toBe(200);
-    expect(routeMocks.recordProductEvent).toHaveBeenCalledWith(
-      { event: 'preview' },
-      undefined,
-    );
+    expect(routeMocks.recordProductEvent).toHaveBeenCalledWith({ event: 'preview' }, undefined);
     expect(routeMocks.recordProductEvent).toHaveBeenCalledOnce();
   });
 

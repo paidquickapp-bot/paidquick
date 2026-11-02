@@ -29,10 +29,10 @@ import {
   resolveQaRecipient,
 } from '@/lib/business/qa-email';
 import {
+  type EmailDeliveryDependencies,
   isEmailDeliveryAccepted,
   sendAcceptedEmail,
   sendLoggedEmail,
-  type EmailDeliveryDependencies,
 } from '@/lib/email/delivery';
 
 const labels = [

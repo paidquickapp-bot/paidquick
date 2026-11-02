@@ -3,11 +3,11 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
+import { getBillingStatus } from '@/lib/business/billing-status';
 import { isHolidayAnnualAccessActive } from '@/lib/business/pro';
 import { getProTrial } from '@/lib/business/pro-trial';
 import { prisma } from '@/lib/db';
 import { requireAuth, type SessionUser } from '@/lib/require-auth';
-import { getSubscriptionStatus } from '@/lib/stripe-billing/client';
 
 export async function isQaProBusiness(userId: string): Promise<boolean> {
   const qaAccount = await prisma.qaUserAccount.findUnique({ where: { userId } });
@@ -45,7 +45,7 @@ export async function hasProEntitlement(
 
   if (trial) {
     try {
-      const status = await getSubscriptionStatus({ email: user.email });
+      const status = await getBillingStatus({ email: user.email });
       return status.active;
     } catch {
       // An expired local trial is paused when billing status is unavailable.
@@ -53,7 +53,7 @@ export async function hasProEntitlement(
     }
   }
 
-  const status = await getSubscriptionStatus({ email: user.email });
+  const status = await getBillingStatus({ email: user.email });
   return status.active;
 }
 

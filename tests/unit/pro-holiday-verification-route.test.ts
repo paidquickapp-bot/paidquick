@@ -20,6 +20,9 @@ vi.mock('@/lib/business/product-events', () => ({
   getVisitorIdFromHeaders: vi.fn(() => undefined),
   recordProLifecycleEvent: vi.fn(),
 }));
+vi.mock('@/lib/business/store-subscriptions', () => ({
+  getStoreSubscriptionStatus: async () => null,
+}));
 vi.mock('@/lib/stripe-billing/client', () => ({
   getSubscriptionStatus: mocks.getSubscriptionStatus,
   verifyCheckoutSession: mocks.verifyCheckoutSession,

@@ -30,12 +30,10 @@ describe('admin product event report exclusions', () => {
   beforeEach(() => {
     process.env.POLSIA_OWNER_EMAIL = 'owner@example.test';
     mocks.productEventFindMany.mockReset();
-    mocks.exclusionFindMany
+    mocks.exclusionFindMany.mockReset().mockResolvedValue([{ email: 'privacy@example.test' }]);
+    mocks.qaAccountFindMany
       .mockReset()
-      .mockResolvedValue([{ email: 'privacy@example.test' }]);
-    mocks.qaAccountFindMany.mockReset().mockResolvedValue([
-      { userId: 'qa-user', email: 'qa@example.test' },
-    ]);
+      .mockResolvedValue([{ userId: 'qa-user', email: 'qa@example.test' }]);
     mocks.userFindMany.mockReset().mockResolvedValue([
       { id: 'owner-user', email: 'owner@example.test' },
       { id: 'customer-user', email: 'customer@example.test' },
@@ -46,9 +44,21 @@ describe('admin product event report exclusions', () => {
       { id: 'guest-email-identity', email: 'privacy@example.test' },
     ]);
     mocks.guestSessionFindMany.mockReset().mockResolvedValue([
-      { email: 'earlier-guest@example.test', guestIdentityId: 'guest-owner-identity', visitorId: 'visitor-owner-123' },
-      { email: 'qa@example.test', guestIdentityId: 'guest-qa-identity', visitorId: 'visitor-qa-123' },
-      { email: 'earlier-guest@example.test', guestIdentityId: 'guest-email-identity', visitorId: 'visitor-email-linked-123' },
+      {
+        email: 'earlier-guest@example.test',
+        guestIdentityId: 'guest-owner-identity',
+        visitorId: 'visitor-owner-123',
+      },
+      {
+        email: 'qa@example.test',
+        guestIdentityId: 'guest-qa-identity',
+        visitorId: 'visitor-qa-123',
+      },
+      {
+        email: 'earlier-guest@example.test',
+        guestIdentityId: 'guest-email-identity',
+        visitorId: 'visitor-email-linked-123',
+      },
       { email: 'customer@example.test', guestIdentityId: null, visitorId: 'visitor-owner-123' },
       { email: 'customer@example.test', guestIdentityId: null, visitorId: 'visitor-clean-123' },
     ]);
@@ -117,12 +127,10 @@ describe('admin product event report exclusions', () => {
         occurredAt: new Date('2026-10-25T08:04:00.000Z'),
       },
     ];
-    mocks.productEventFindMany
-      .mockResolvedValueOnce(sourceEvents)
-      .mockResolvedValueOnce([
-        { userId: 'owner-user', visitorId: 'visitor-owner-123' },
-        { userId: 'qa-user', visitorId: 'visitor-qa-123' },
-      ]);
+    mocks.productEventFindMany.mockResolvedValueOnce(sourceEvents).mockResolvedValueOnce([
+      { userId: 'owner-user', visitorId: 'visitor-owner-123' },
+      { userId: 'qa-user', visitorId: 'visitor-qa-123' },
+    ]);
 
     const report = await getProductEventReport(
       { start: '2026-10-25', end: '2026-10-25' },

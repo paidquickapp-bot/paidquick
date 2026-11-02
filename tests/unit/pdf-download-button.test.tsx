@@ -88,11 +88,12 @@ describe('PDF download feedback', () => {
     const onError = vi.fn();
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        new Response(JSON.stringify({ error: 'pdf_generation_failed' }), {
-          headers: { 'content-type': 'application/json' },
-          status: 200,
-        }),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ error: 'pdf_generation_failed' }), {
+            headers: { 'content-type': 'application/json' },
+            status: 200,
+          }),
       ),
     );
     await act(async () => {

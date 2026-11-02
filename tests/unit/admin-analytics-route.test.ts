@@ -82,9 +82,7 @@ describe('admin analytics route', () => {
     routeMocks.getSession.mockResolvedValue({ user: { role: 'admin' } });
 
     const response = await GET(
-      new Request(
-        'https://paidquick.test/api/admin/analytics?start=2026-10-01&end=2026-10-02',
-      ),
+      new Request('https://paidquick.test/api/admin/analytics?start=2026-10-01&end=2026-10-02'),
     );
 
     expect(response.status).toBe(200);

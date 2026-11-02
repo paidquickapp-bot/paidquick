@@ -3,6 +3,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
+import { getBillingStatus } from '@/lib/business/billing-status';
 import { isHolidayAnnualAccessActive } from '@/lib/business/pro';
 import { isOwnerAccount, isQaProBusiness } from '@/lib/business/pro-access';
 import { getProTrial, hasPreviousProTrial } from '@/lib/business/pro-trial';
@@ -15,12 +16,11 @@ import {
 import { proStatusResponseSchema } from '@/lib/contracts/pro';
 import { prisma } from '@/lib/db';
 import { requireAuth, type SessionUser } from '@/lib/require-auth';
-import { getSubscriptionStatus } from '@/lib/stripe-billing/client';
 
 export const dynamic = 'force-dynamic';
 
 function accessResponse(
-  status: Awaited<ReturnType<typeof getSubscriptionStatus>>,
+  status: Awaited<ReturnType<typeof getBillingStatus>>,
   trialEligible: boolean,
   trialEndsAt?: string | null,
 ) {
@@ -115,7 +115,7 @@ export async function GET(request: Request) {
         select: { id: true },
       }),
     );
-    const status = await getSubscriptionStatus({ email: user.email }).catch(() => null);
+    const status = await getBillingStatus({ email: user.email }).catch(() => null);
     if (status) {
       try {
         const visitorId = getVisitorIdFromHeaders(request.headers);

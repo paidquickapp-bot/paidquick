@@ -38,7 +38,11 @@ describe('PaidQuick consent and owner alerts', () => {
     mocks.sessionUpdateMany.mockResolvedValue({ count: 1 });
     mocks.sendOwnerLeadAlert.mockResolvedValue(undefined);
     mocks.sendEmail.mockResolvedValue({ id: 'owner-alert-1' });
-    mocks.ownerLeadAlertEmail.mockReturnValue({ subject: 'Owner alert', html: '<p>alert</p>', text: 'alert' });
+    mocks.ownerLeadAlertEmail.mockReturnValue({
+      subject: 'Owner alert',
+      html: '<p>alert</p>',
+      text: 'alert',
+    });
   });
 
   it('stores checked and unchecked account consent and alerts only the owner workflow', async () => {
@@ -48,10 +52,16 @@ describe('PaidQuick consent and owner alerts', () => {
       createdAt: new Date('2026-10-19T10:00:00.000Z'),
     };
 
-    await recordAccountSignupConsentAndAlert(user, new Headers({ 'x-paidquick-marketing-opt-in': 'true' }));
+    await recordAccountSignupConsentAndAlert(
+      user,
+      new Headers({ 'x-paidquick-marketing-opt-in': 'true' }),
+    );
     expect(mocks.consentUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
-        create: expect.objectContaining({ marketingOptIn: true, marketingOptedInAt: expect.any(Date) }),
+        create: expect.objectContaining({
+          marketingOptIn: true,
+          marketingOptedInAt: expect.any(Date),
+        }),
       }),
     );
     expect(mocks.sendOwnerLeadAlert).toHaveBeenCalledWith(
@@ -59,7 +69,10 @@ describe('PaidQuick consent and owner alerts', () => {
     );
 
     mocks.consentUpsert.mockClear();
-    await recordAccountSignupConsentAndAlert(user, new Headers({ 'x-paidquick-marketing-opt-in': 'false' }));
+    await recordAccountSignupConsentAndAlert(
+      user,
+      new Headers({ 'x-paidquick-marketing-opt-in': 'false' }),
+    );
     expect(mocks.consentUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
         update: expect.objectContaining({ marketingOptIn: false, marketingOptedInAt: null }),
@@ -89,5 +102,4 @@ describe('PaidQuick consent and owner alerts', () => {
       }),
     );
   });
-
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { runEstimateDraftSave } from '@/lib/business/estimate-draft-flow';
 import { buildEstimateDocument } from '@/lib/business/estimate';
+import { runEstimateDraftSave } from '@/lib/business/estimate-draft-flow';
 import {
   buildInvoiceDocument,
   calculateInvoiceTotals,
@@ -84,9 +84,7 @@ describe('invoice editor estimate drafts', () => {
     'uses estimate-only document wording for the %s template while preserving payment terms',
     (template) => {
       const estimate = buildEstimateDocument(draft, template);
-      const numberRow = estimate.documentSpec.meta?.find(
-        (row) => row.label === 'Estimate number',
-      );
+      const numberRow = estimate.documentSpec.meta?.find((row) => row.label === 'Estimate number');
       const invoiceNumberRow = estimate.documentSpec.meta?.find(
         (row) => row.label === 'Invoice number',
       );

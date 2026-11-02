@@ -33,9 +33,9 @@ vi.mock('@/lib/business/product-events', () => ({
 }));
 
 import { GET } from '@/app/api/guest-invoice/pdf/route';
-import { guestInvoicePdfUrl } from '@/lib/business/guest-invoice-pdf-delivery';
 import { guestInvoiceDeliveryEmail } from '@/lib/business/guest-invoice-email';
-import { sendLoggedEmail, type QaEmailCapture } from '@/lib/email/delivery';
+import { guestInvoicePdfUrl } from '@/lib/business/guest-invoice-pdf-delivery';
+import { type QaEmailCapture, sendLoggedEmail } from '@/lib/email/delivery';
 
 const token = 'synthetic-qa-token-123456789012345678';
 const documentSpec = {
@@ -92,7 +92,10 @@ describe('guest invoice PDF email link delivery', () => {
     mocks.findFirst.mockResolvedValue(session);
 
     const capturedEmails: QaEmailCapture[] = [];
-    const email = guestInvoiceDeliveryEmail({ fileName: session.fileName, pdfUrl: guestInvoicePdfUrl(token) });
+    const email = guestInvoiceDeliveryEmail({
+      fileName: session.fileName,
+      pdfUrl: guestInvoicePdfUrl(token),
+    });
     expect(email.subject).toBe('Your PaidQuick invoice PDF is ready');
     expect(email.text).toContain(guestInvoicePdfUrl(token));
 

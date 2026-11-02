@@ -91,9 +91,7 @@ describe('budget save telemetry', () => {
     expect(routeMocks.recordProductEvent).not.toHaveBeenCalled();
 
     routeMocks.upsert.mockRejectedValueOnce(new Error('budget write failed'));
-    const failedResponse = await PUT(
-      request({ 'x-paidquick-budget-action': 'explicit-save' }),
-    );
+    const failedResponse = await PUT(request({ 'x-paidquick-budget-action': 'explicit-save' }));
     expect(failedResponse.status).toBe(500);
     expect(routeMocks.recordProductEvent).not.toHaveBeenCalled();
   });

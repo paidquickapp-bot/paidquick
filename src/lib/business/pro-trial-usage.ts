@@ -2,6 +2,7 @@
 
 import 'server-only';
 
+import { getBillingStatus } from '@/lib/business/billing-status';
 import { getHostedInvoiceFinancials } from '@/lib/business/hosted-invoice-financials';
 import {
   DEFAULT_REMINDER_BODY,
@@ -17,7 +18,6 @@ import {
 } from '@/lib/contracts/pro-trial';
 import { prisma } from '@/lib/db';
 import { documentSpecSchema } from '@/lib/pdf/schema';
-import { getSubscriptionStatus } from '@/lib/stripe-billing/client';
 
 export const TRIAL_SEND_LIMIT = 10;
 export const TRIAL_REMINDER_LIMIT = 20;
@@ -59,7 +59,7 @@ export interface TrialAccountState {
 
 async function billingState(email: string): Promise<{ paid: boolean; known: boolean }> {
   try {
-    const status = await getSubscriptionStatus({ email });
+    const status = await getBillingStatus({ email });
     return { paid: status.active, known: true };
   } catch {
     return { paid: false, known: false };

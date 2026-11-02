@@ -3,8 +3,8 @@ import {
   localizeDocumentSpec,
   localizedPaymentMethodLabel,
 } from '@/lib/business/document-language';
-import { estimateEmail, invoiceEmail, invoiceReminderEmail } from '@/lib/email/templates';
 import { normalizeDocumentLanguage } from '@/lib/contracts/document-language';
+import { estimateEmail, invoiceEmail, invoiceReminderEmail } from '@/lib/email/templates';
 
 describe('document-scoped language', () => {
   it('defaults unknown saved language values to English', () => {
@@ -45,8 +45,11 @@ describe('document-scoped language', () => {
     expect(document.notes).toContain('Método de pago: Venmo');
     expect(document.notes).toContain('Incluye la factura INV-8 en la nota del pago.');
     expect(document.footer).toContain('PaidQuick no procesa ni retiene pagos.');
-    expect(['Venmo', 'Cash App', 'PayPal', 'Zelle'].map((label) => localizedPaymentMethodLabel(label, 'es')))
-      .toEqual(['Venmo', 'Cash App', 'PayPal', 'Zelle']);
+    expect(
+      ['Venmo', 'Cash App', 'PayPal', 'Zelle'].map((label) =>
+        localizedPaymentMethodLabel(label, 'es'),
+      ),
+    ).toEqual(['Venmo', 'Cash App', 'PayPal', 'Zelle']);
   });
 
   it('localizes invoice, estimate, and reminder emails while retaining U.S. formats and links', () => {
@@ -88,7 +91,8 @@ describe('document-scoped language', () => {
       hostedUrl: 'https://www.paidquickapp.com/invoice/qa-invoice-token',
       optOutUrl: 'https://www.paidquickapp.com/reminders/opt-out',
       subjectTemplate: 'Reminder: invoice INV-QA-1 is due 2026-03-09',
-      bodyTemplate: 'This is a friendly reminder about invoice INV-QA-1 for $125.00, due 2026-03-09.',
+      bodyTemplate:
+        'This is a friendly reminder about invoice INV-QA-1 for $125.00, due 2026-03-09.',
       language: 'es',
     });
 
@@ -97,7 +101,9 @@ describe('document-scoped language', () => {
     expect(invoice.text).toContain('03/09/2026');
     expect(invoice.text).toContain('PaidQuick no procesa ni retiene pagos.');
     expect(invoice.text).toContain('Venmo: @qa');
-    expect(invoice.text).toContain('Ver factura: https://www.paidquickapp.com/invoice/qa-invoice-token');
+    expect(invoice.text).toContain(
+      'Ver factura: https://www.paidquickapp.com/invoice/qa-invoice-token',
+    );
     expect(estimate.text).toContain('cotización EST-QA-1');
     expect(estimate.text).toContain('aprobarla');
     expect(estimate.text).toContain('https://www.paidquickapp.com/estimate/qa-estimate-token');

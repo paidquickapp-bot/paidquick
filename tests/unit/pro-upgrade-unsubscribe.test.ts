@@ -33,7 +33,9 @@ describe('guest invoice unsubscribe', () => {
   });
 
   it('opts out every matching guest session so later deduplicated campaigns suppress the email', async () => {
-    const response = await GET(new Request('https://paidquick.test/api/guest-invoice/unsubscribe?token=session-1.token'));
+    const response = await GET(
+      new Request('https://paidquick.test/api/guest-invoice/unsubscribe?token=session-1.token'),
+    );
 
     expect(response.status).toBe(200);
     expect(mocks.updateMany).toHaveBeenCalledWith({

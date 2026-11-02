@@ -99,23 +99,29 @@ describe('configured home page', () => {
     expect(container.querySelector('h1')?.textContent).toBe(
       'Start with a free invoice. Upgrade when clients are ready to pay.',
     );
-    expect([...container.querySelectorAll('section[data-section-id]')].map((section) => section.id)).toEqual(
-      landingConfig.sections.map((section) => section.id),
-    );
+    expect(
+      [...container.querySelectorAll('section[data-section-id]')].map((section) => section.id),
+    ).toEqual(landingConfig.sections.map((section) => section.id));
     expect(container.querySelector('#pay-now h2')?.textContent).toBe(
       'Your client taps Pay. You get paid directly.',
     );
-    expect(container.querySelector('img[src="/landing/paidquick-invoice-hero-crop.png"]')).not.toBeNull();
+    expect(
+      container.querySelector('img[src="/landing/paidquick-invoice-hero-crop.png"]'),
+    ).not.toBeNull();
     expect(
       container.querySelectorAll('img[src="/landing/paidquick-hosted-invoice-pay-now-crop.png"]'),
     ).not.toHaveLength(0);
-    expect(container.querySelector('img[src="/landing/paidquick-dashboard-crop.png"]')).not.toBeNull();
+    expect(
+      container.querySelector('img[src="/landing/paidquick-dashboard-crop.png"]'),
+    ).not.toBeNull();
     expect(container.textContent).toContain('Create invoice');
     expect(container.textContent).toContain('Send / export');
     expect(container.textContent).toContain('Client taps Pay Now');
     expect(container.textContent).toContain('Payment reported');
     expect(container.textContent).not.toContain('Not compared in this snapshot');
-    expect(container.querySelectorAll('[aria-label^="Open full-size image:"]').length).toBeGreaterThanOrEqual(5);
+    expect(
+      container.querySelectorAll('[aria-label^="Open full-size image:"]').length,
+    ).toBeGreaterThanOrEqual(5);
     expect(container.querySelector('a[href="/pro?plan=monthly"]')).not.toBeNull();
     expect(container.textContent).toContain('Clients pay you in one tap from the invoice');
     expect(container.textContent).not.toContain(

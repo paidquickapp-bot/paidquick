@@ -23,10 +23,7 @@ vi.mock('@/lib/stripe-billing/client', () => ({
   getSubscriptionStatus: mocks.getSubscriptionStatus,
 }));
 
-import {
-  hasProEntitlement,
-  isQaProBusiness,
-} from '@/lib/business/pro-access';
+import { hasProEntitlement, isQaProBusiness } from '@/lib/business/pro-access';
 
 const user = { id: 'user-1', email: 'owner@example.test' };
 

@@ -3,6 +3,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
+import { getBillingStatus } from '@/lib/business/billing-status';
 import {
   isHolidayAnnualAccessActive,
   isProYearlyPrepaidCheckoutName,
@@ -17,11 +18,11 @@ import {
 } from '@/lib/business/product-events';
 import { proSessionIdSchema, proVerifyResponseSchema } from '@/lib/contracts/pro';
 import { requireAuth, type SessionUser } from '@/lib/require-auth';
-import { getSubscriptionStatus, verifyCheckoutSession } from '@/lib/stripe-billing/client';
+import { verifyCheckoutSession } from '@/lib/stripe-billing/client';
 
 export const dynamic = 'force-dynamic';
 
-function accessResponse(status: Awaited<ReturnType<typeof getSubscriptionStatus>>) {
+function accessResponse(status: Awaited<ReturnType<typeof getBillingStatus>>) {
   return {
     active: status.active,
     ...(status.status !== undefined ? { status: status.status } : {}),
@@ -108,7 +109,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const status = await getSubscriptionStatus({ email: user.email });
+    const status = await getBillingStatus({ email: user.email });
     try {
       const visitorId = getVisitorIdFromHeaders(request.headers);
       const userAgent = request.headers.get('user-agent');

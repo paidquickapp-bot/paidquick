@@ -2,6 +2,7 @@
 
 import 'server-only';
 
+import { getBillingStatus } from '@/lib/business/billing-status';
 import { invoiceUsageIdentityForUser } from '@/lib/business/invoice-pdf-usage';
 import { marketingConsentState } from '@/lib/business/owner-lead-alert';
 import { getReportExclusionContext } from '@/lib/business/report-exclusions';
@@ -17,12 +18,11 @@ import {
   signupReportSchema,
 } from '@/lib/contracts/signup-report';
 import { prisma } from '@/lib/db';
-import { getSubscriptionStatus } from '@/lib/stripe-billing/client';
 import { resolveReportDateRange } from './report-range';
 
 const ACCOUNT_PAGE_SIZE = 20;
 
-type SubscriptionLookup = Awaited<ReturnType<typeof getSubscriptionStatus>>;
+type SubscriptionLookup = Awaited<ReturnType<typeof getBillingStatus>>;
 
 function startOfUtcDay(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -46,7 +46,7 @@ async function lookupPlans(users: readonly { id: string; email: string }[]) {
   const entries = await Promise.all(
     users.map(async (user) => {
       try {
-        const status = await getSubscriptionStatus({ email: user.email });
+        const status = await getBillingStatus({ email: user.email });
         return [user.id, signupBillingDetails(status)] as const;
       } catch (error) {
         return [user.id, failedSignupBillingLookup(error)] as const;

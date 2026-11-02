@@ -42,7 +42,11 @@ vi.mock('@/lib/pdf/schema', () => ({
   documentSpecSchema: {
     safeParse: vi.fn(() => ({
       success: true,
-      data: { title: 'Invoice', totalCents: 100000, meta: [{ label: 'Due date', value: '2026-11-01' }] },
+      data: {
+        title: 'Invoice',
+        totalCents: 100000,
+        meta: [{ label: 'Due date', value: '2026-11-01' }],
+      },
     })),
   },
 }));

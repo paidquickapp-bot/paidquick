@@ -20,8 +20,8 @@ vi.mock('@/lib/business/marketing-contact-export', () => ({
 }));
 
 import { GET as getInvoiceUsage } from '@/app/api/admin/invoice-usage/route';
-import { GET as getSignupReport } from '@/app/api/admin/signup-report/route';
 import { GET as getMarketingContacts } from '@/app/api/admin/marketing-contacts/route';
+import { GET as getSignupReport } from '@/app/api/admin/signup-report/route';
 
 describe('admin report authorization', () => {
   beforeEach(() => {

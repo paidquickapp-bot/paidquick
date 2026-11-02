@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
-  resolveEstimateSenderName,
-  withEstimateSenderName,
   canAcceptEstimate,
   canConvertEstimate,
   canRejectEstimate,
   matchesDepositAmount,
   normalizeEstimateDocument,
   resolveEstimateDecision,
+  resolveEstimateSenderName,
   validateDeposit,
   withEstimateReference,
+  withEstimateSenderName,
 } from '@/lib/business/estimate';
 import { buildInvoiceDocument } from '@/lib/business/invoice';
 import type { DocumentSpec } from '@/lib/pdf/schema';

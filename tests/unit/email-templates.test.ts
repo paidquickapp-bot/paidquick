@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  guestInvoiceConfirmationEmail,
+  guestInvoiceDeliveryEmail,
+} from '@/lib/business/guest-invoice-email';
+import {
   estimateEmail,
   invoiceEmail,
   invoiceReminderEmail,
@@ -7,10 +11,6 @@ import {
   verificationEmail,
   welcomeEmail,
 } from '@/lib/email/templates';
-import {
-  guestInvoiceConfirmationEmail,
-  guestInvoiceDeliveryEmail,
-} from '@/lib/business/guest-invoice-email';
 
 describe('PaidQuick email templates', () => {
   it('communicates the 24-hour guest PDF confirmation window and recovery path', () => {
@@ -21,7 +21,9 @@ describe('PaidQuick email templates', () => {
     expect(email.html).toContain('This confirmation link expires in 24 hours');
     expect(email.html).toContain('recovery button on the confirmation page');
     expect(email.text).toContain('This confirmation link expires in 24 hours');
-    expect(email.text).toContain('Confirm email and send PDF: https://www.paidquickapp.com/api/guest-invoice/confirm?token=one&request=two');
+    expect(email.text).toContain(
+      'Confirm email and send PDF: https://www.paidquickapp.com/api/guest-invoice/confirm?token=one&request=two',
+    );
   });
 
   it('keeps guest invoice confirmation URLs canonical and intact in both email formats', () => {
@@ -138,9 +140,7 @@ describe('PaidQuick email templates', () => {
     });
 
     expect(email.subject).toBe('Ada sent estimate EST-1042');
-    expect(email.html).toContain(
-      'href="https://www.paidquickapp.com/estimate/opaque-token"',
-    );
+    expect(email.html).toContain('href="https://www.paidquickapp.com/estimate/opaque-token"');
     expect(email.text).toContain(
       'Review estimate: https://www.paidquickapp.com/estimate/opaque-token',
     );
@@ -194,9 +194,7 @@ describe('PaidQuick email templates', () => {
     expect(email.html).toContain(
       'href="https://www.paidquickapp.com/invoice/opaque-token#payment-method-bankTransfer"',
     );
-    expect(email.html).not.toContain(
-      'href="Account ending 1234; use INV-1043 as the reference."',
-    );
+    expect(email.html).not.toContain('href="Account ending 1234; use INV-1043 as the reference."');
     expect(email.html).not.toContain('This disabled method should not be shown.');
     expect(email.text).toContain(
       'Stripe Payment Link: https://buy.example.test/invoice?amount=125.00&ref=INV-1043',
@@ -213,9 +211,7 @@ describe('PaidQuick email templates', () => {
     expect(email.text).toContain(
       'Review the invoice using the secure hosted link below. Pay through the sender’s chosen provider or instructions, then use “I’ve paid” on the hosted invoice so the sender can confirm it. PaidQuick does not process or verify external payments.',
     );
-    expect(email.text).toContain(
-      'View invoice: https://www.paidquickapp.com/invoice/opaque-token',
-    );
+    expect(email.text).toContain('View invoice: https://www.paidquickapp.com/invoice/opaque-token');
     expect(email.text).toContain(
       'Download PDF: https://www.paidquickapp.com/api/invoices/opaque-token/pdf',
     );
@@ -248,9 +244,7 @@ describe('PaidQuick email templates', () => {
     expect(email.html).toContain('Net 15');
     expect(email.html).toContain('Use invoice INV-001 in the payment note.');
     expect(email.html).toContain('href="https://cash.app/$wallis35/434"');
-    expect(email.text).toContain(
-      'Pay $434 with Cash App: https://cash.app/$wallis35/434',
-    );
+    expect(email.text).toContain('Pay $434 with Cash App: https://cash.app/$wallis35/434');
     expect(email.text).toContain('Net 15');
     expect(email.text).toContain('Use invoice INV-001 in the payment note.');
     expect(email.html).not.toContain('#payment-method-cashApp');

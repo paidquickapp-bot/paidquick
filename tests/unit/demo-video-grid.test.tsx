@@ -1,6 +1,7 @@
 // @polsia:user-owned — focused coverage for the shared homepage demo player.
-import { act } from 'react';
+
 import type { ReactNode } from 'react';
+import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DemoVideoGrid } from '@/components/custom/landing/demo-video-grid';
@@ -28,9 +29,12 @@ vi.mock('lucide-react', () => {
   };
 });
 vi.mock('next/image', () => ({
-  default: ({ fill: _fill, priority: _priority, unoptimized: _unoptimized, ...props }: Record<string, unknown>) => (
-    <img {...props} />
-  ),
+  default: ({
+    fill: _fill,
+    priority: _priority,
+    unoptimized: _unoptimized,
+    ...props
+  }: Record<string, unknown>) => <img {...props} />,
 }));
 
 vi.mock('@/components/ui/dialog', async () => {
@@ -45,9 +49,14 @@ vi.mock('@/components/ui/dialog', async () => {
     onOpenChange?: (open: boolean) => void;
     children: ReactNode;
   }) => (
-    <Context.Provider value={() => onOpenChange?.(false)}>{open ? children : null}</Context.Provider>
+    <Context.Provider value={() => onOpenChange?.(false)}>
+      {open ? children : null}
+    </Context.Provider>
   );
-  const DialogContent = ({ children, ...props }: { children: ReactNode } & Record<string, unknown>) => {
+  const DialogContent = ({
+    children,
+    ...props
+  }: { children: ReactNode } & Record<string, unknown>) => {
     const close = React.useContext(Context);
     React.useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
@@ -65,12 +74,14 @@ vi.mock('@/components/ui/dialog', async () => {
       </div>
     );
   };
-  const DialogDescription = ({ children, ...props }: { children: ReactNode } & Record<string, unknown>) => (
-    <p {...props}>{children}</p>
-  );
-  const DialogTitle = ({ children, ...props }: { children: ReactNode } & Record<string, unknown>) => (
-    <h2 {...props}>{children}</h2>
-  );
+  const DialogDescription = ({
+    children,
+    ...props
+  }: { children: ReactNode } & Record<string, unknown>) => <p {...props}>{children}</p>;
+  const DialogTitle = ({
+    children,
+    ...props
+  }: { children: ReactNode } & Record<string, unknown>) => <h2 {...props}>{children}</h2>;
   return { Dialog, DialogContent, DialogDescription, DialogTitle };
 });
 
@@ -146,17 +157,23 @@ describe('homepage demo player', () => {
     expect(container.textContent).toContain('Keep the sent invoice and payment destinations');
 
     act(() => {
-      container.querySelector('button[aria-label="Pause demo"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      container
+        .querySelector('button[aria-label="Pause demo"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(container.querySelector('button[aria-label="Play demo"]')).not.toBeNull();
 
     act(() => {
-      container.querySelector('button[aria-label="Next demo step"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      container
+        .querySelector('button[aria-label="Next demo step"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(container.textContent).toContain('Your client opens the invoice');
 
     act(() => {
-      container.querySelector('button[aria-label="Replay demo"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      container
+        .querySelector('button[aria-label="Replay demo"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(container.textContent).toContain('Create the invoice and send');
     expect(container.querySelector('button[aria-label="Pause demo"]')).not.toBeNull();
@@ -174,9 +191,13 @@ describe('homepage demo player', () => {
     expect(container.querySelector('button[aria-label^="Open full screen"]')).not.toBeNull();
 
     act(() => {
-      container.querySelector('button[aria-label^="Open full screen"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      container
+        .querySelector('button[aria-label^="Open full screen"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('Your client opens the invoice');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Your client opens the invoice',
+    );
     expect(container.querySelectorAll('button[aria-label="Play demo"]')).toHaveLength(2);
 
     act(() => {
@@ -185,10 +206,14 @@ describe('homepage demo player', () => {
     expect(container.querySelector('[role="dialog"]')).toBeNull();
 
     act(() => {
-      container.querySelector('button[aria-label^="Open full screen"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      container
+        .querySelector('button[aria-label^="Open full screen"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     act(() => {
-      container.querySelector('[role="dialog"] button[aria-label="Close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      container
+        .querySelector('[role="dialog"] button[aria-label="Close"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(container.querySelector('[role="dialog"]')).toBeNull();
     act(() => root.unmount());

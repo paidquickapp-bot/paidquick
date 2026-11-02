@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { revokeMetaPixelConsent } from '@/lib/business/meta-pixel';
+import { isNativeApp } from '@/lib/business/native-app';
 import {
   initializeTikTokPixel,
   isTikTokEligiblePath,
@@ -133,7 +134,8 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
     setConsent(next);
   }
 
-  if (!hydrated || !eligible) return null;
+  // No privacy banner in the phone apps: ad pixels never load there.
+  if (!hydrated || !eligible || isNativeApp()) return null;
 
   return consent === 'unknown' ? (
     <aside

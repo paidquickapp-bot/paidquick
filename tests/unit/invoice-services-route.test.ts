@@ -26,8 +26,8 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 
-import { GET, POST } from '@/app/api/invoice-services/route';
 import { PATCH } from '@/app/api/invoice-services/[id]/route';
+import { GET, POST } from '@/app/api/invoice-services/route';
 
 const user = { id: 'user-1', email: 'user-1@example.test' };
 const saved = {

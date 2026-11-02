@@ -113,7 +113,10 @@ describe('invoice payment report rejection', () => {
   });
 
   it('does not reject a report that has already been confirmed', async () => {
-    transaction.invoicePaymentReport.findFirst.mockResolvedValue({ ...reported, status: 'confirmed' });
+    transaction.invoicePaymentReport.findFirst.mockResolvedValue({
+      ...reported,
+      status: 'confirmed',
+    });
 
     const response = await POST(request(), {
       params: Promise.resolve({ id: invoice.id, reportId: reported.id }),
@@ -124,7 +127,10 @@ describe('invoice payment report rejection', () => {
   });
 
   it('treats a repeated rejection as an idempotent review', async () => {
-    transaction.invoicePaymentReport.findFirst.mockResolvedValue({ ...reported, status: 'rejected' });
+    transaction.invoicePaymentReport.findFirst.mockResolvedValue({
+      ...reported,
+      status: 'rejected',
+    });
 
     const response = await POST(request(), {
       params: Promise.resolve({ id: invoice.id, reportId: reported.id }),

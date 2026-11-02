@@ -27,7 +27,9 @@ describe('invoice reminder customer opt-out', () => {
 
   it('records an invoice-scoped opt-out and returns a confirmation page', async () => {
     const response = await GET(
-      new Request('https://www.paidquickapp.com/api/invoice-reminders/opt-out?token=synthetic-token'),
+      new Request(
+        'https://www.paidquickapp.com/api/invoice-reminders/opt-out?token=synthetic-token',
+      ),
     );
 
     expect(response.status).toBe(200);

@@ -1,8 +1,8 @@
 // @polsia:user-owned
 
 import { describe, expect, it } from 'vitest';
-import { createCsvExportHandlers, defineCsvSource } from '@/modules/csv-export/server';
 import { stripReservedCsvColumns } from '@/lib/csv-export/visible-output.server';
+import { createCsvExportHandlers, defineCsvSource } from '@/modules/csv-export/server';
 
 type SyntheticRow = {
   id: string;

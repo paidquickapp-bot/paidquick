@@ -23,8 +23,8 @@ const transaction = {
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
   prisma: {
-    $transaction: vi.fn(
-      async (callback: (value: typeof transaction) => Promise<unknown>) => callback(transaction),
+    $transaction: vi.fn(async (callback: (value: typeof transaction) => Promise<unknown>) =>
+      callback(transaction),
     ),
     hostedInvoice: { findFirst: routeMocks.findInvoice },
   },

@@ -65,9 +65,12 @@ describe('invoice automatic reminder history API', () => {
   });
 
   it('returns the recorded successful send and timestamp in the invoice history payload', async () => {
-    const response = await GET(new Request('https://www.paidquickapp.com/api/invoices/synthetic/reminders'), {
-      params: Promise.resolve({ id: 'synthetic-invoice' }),
-    });
+    const response = await GET(
+      new Request('https://www.paidquickapp.com/api/invoices/synthetic/reminders'),
+      {
+        params: Promise.resolve({ id: 'synthetic-invoice' }),
+      },
+    );
     const body = await response.json();
 
     expect(response.status).toBe(200);

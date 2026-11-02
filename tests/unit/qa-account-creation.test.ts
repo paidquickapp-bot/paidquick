@@ -1,9 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import {
-  pendingQaUserAccount,
-  withPendingQaUserAccount,
-} from '@/lib/business/qa-account-creation';
+import { pendingQaUserAccount, withPendingQaUserAccount } from '@/lib/business/qa-account-creation';
 
 describe('pending QA account creation marker', () => {
   it('exposes an explicit label only while the server account creation callback runs', async () => {

@@ -21,8 +21,16 @@ import { getMarketingContactExport } from '@/lib/business/marketing-contact-expo
 describe('marketing contact export', () => {
   beforeEach(() => {
     mocks.userFindMany.mockResolvedValue([
-      { id: 'account-in', email: 'account-in@example.test', createdAt: new Date('2026-10-19T00:00:00.000Z') },
-      { id: 'account-out', email: 'account-out@example.test', createdAt: new Date('2026-10-19T00:00:00.000Z') },
+      {
+        id: 'account-in',
+        email: 'account-in@example.test',
+        createdAt: new Date('2026-10-19T00:00:00.000Z'),
+      },
+      {
+        id: 'account-out',
+        email: 'account-out@example.test',
+        createdAt: new Date('2026-10-19T00:00:00.000Z'),
+      },
     ]);
     mocks.consentFindMany.mockResolvedValue([{ userId: 'account-in' }]);
     const guestRows = [

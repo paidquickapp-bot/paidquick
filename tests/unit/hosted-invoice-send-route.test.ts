@@ -62,7 +62,9 @@ const invoice = {
 function request(method: 'GET' | 'POST', body?: unknown) {
   return new Request('https://paidquick.test/api/invoices/synthetic-invoice/send', {
     method,
-    ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    ...(body
+      ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
+      : {}),
   });
 }
 
@@ -126,10 +128,9 @@ describe('hosted invoice send route', () => {
       new TrialUsageError(TRIAL_EMAIL_VERIFICATION_MESSAGE, 'email_unverified', 403),
     );
 
-    const response = await POST(
-      request('POST', { confirmedRecipient: 'current@example.test' }),
-      { params: Promise.resolve({ id: invoice.id }) },
-    );
+    const response = await POST(request('POST', { confirmedRecipient: 'current@example.test' }), {
+      params: Promise.resolve({ id: invoice.id }),
+    });
 
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({

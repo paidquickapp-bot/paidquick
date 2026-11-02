@@ -73,7 +73,10 @@ describe('invoice PDF download telemetry', () => {
     routeMocks.holidayPurchaseFindUnique.mockResolvedValue(null);
     routeMocks.proTrialFindUnique.mockResolvedValue(null);
     routeMocks.qaAccountFindUnique.mockResolvedValue({ kind: 'pro_business' });
-    routeMocks.userFindUnique.mockResolvedValue({ email: 'owner@example.test', emailVerified: true });
+    routeMocks.userFindUnique.mockResolvedValue({
+      email: 'owner@example.test',
+      emailVerified: true,
+    });
     routeMocks.safeParse.mockReturnValue({ success: true, data: invoice.documentSpec });
     routeMocks.getHostedInvoiceFinancials.mockResolvedValue({ document: {} });
     routeMocks.renderDocumentPdf.mockResolvedValue(new Uint8Array([1, 2, 3]));

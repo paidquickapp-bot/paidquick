@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  guestInvoiceConfirmationEmail,
-} from '@/lib/business/guest-invoice-email';
 import { CANONICAL_ORIGIN } from '@/lib/business/canonical-url';
+import { guestInvoiceConfirmationEmail } from '@/lib/business/guest-invoice-email';
 
 describe('guest invoice confirmation email links', () => {
   it('preserves confirmation and recovery tokens in HTML and plain-text email links', () => {

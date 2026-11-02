@@ -20,13 +20,18 @@ const mocks = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
   prisma: {
-    hostedInvoice: { findUnique: mocks.findUnique, findFirst: mocks.findFirst, update: mocks.update },
+    hostedInvoice: {
+      findUnique: mocks.findUnique,
+      findFirst: mocks.findFirst,
+      update: mocks.update,
+    },
     savedClient: { findFirst: mocks.findSavedClient, findMany: mocks.findSavedClients },
   },
 }));
 vi.mock('@/lib/business/canonical-url', () => ({
   canonicalUrl: (path: string) => `https://paidquick.test${path}`,
-  hostedInvoicePath: (token: string, suffix?: string) => `/invoice/${token}${suffix ? `/${suffix}` : ''}`,
+  hostedInvoicePath: (token: string, suffix?: string) =>
+    `/invoice/${token}${suffix ? `/${suffix}` : ''}`,
 }));
 vi.mock('@/lib/business/client-portal', () => ({ ensureClientPortal: mocks.ensurePortal }));
 vi.mock('@/lib/business/hosted-invoice-financials', () => ({
@@ -148,7 +153,12 @@ describe('hosted invoice delivery', () => {
 
   it('uses the current saved client email for an older hosted invoice after confirmation', async () => {
     mocks.findSavedClients.mockResolvedValue([
-      { id: 'saved-client-1', name: 'Client Co.', company: null, email: 'william@investwisepartners.com' },
+      {
+        id: 'saved-client-1',
+        name: 'Client Co.',
+        company: null,
+        email: 'william@investwisepartners.com',
+      },
     ]);
     mocks.getFinancials.mockResolvedValue(
       financials('Pay using $wallis35 and include INV-004.', {

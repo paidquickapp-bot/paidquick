@@ -113,7 +113,9 @@ describe('online invoice payment settlement telemetry', () => {
     reconciliationMocks.findSavedClients.mockResolvedValue([]);
     reconciliationMocks.aggregate.mockResolvedValue({ _sum: { amountCents: 0 } });
     reconciliationMocks.updatePayment.mockResolvedValue(settledPayment);
-    reconciliationMocks.ensureClientPortal.mockResolvedValue({ portalUrl: 'https://paidquick.test/portal' });
+    reconciliationMocks.ensureClientPortal.mockResolvedValue({
+      portalUrl: 'https://paidquick.test/portal',
+    });
     reconciliationMocks.recordInvoicePaidEvent.mockResolvedValue(undefined);
     reconciliationMocks.sendAcceptedEmail.mockResolvedValue({ id: 'email-1' });
   });
@@ -131,7 +133,10 @@ describe('online invoice payment settlement telemetry', () => {
       sequence.push('event');
     });
 
-    const result = await applyPaymentSuccess({ sessionId: 'checkout-session-1', grossAmountUsd: 100 });
+    const result = await applyPaymentSuccess({
+      sessionId: 'checkout-session-1',
+      grossAmountUsd: 100,
+    });
 
     expect(result).toEqual({ paymentId: pendingPayment.id, status: 'succeeded' });
     expect(sequence).toEqual(['ledger', 'event']);
@@ -154,7 +159,9 @@ describe('online invoice payment settlement telemetry', () => {
   });
 
   it('reconciles an already-settled payment through the same idempotent event boundary', async () => {
-    reconciliationMocks.findPayment.mockResolvedValueOnce(settledPayment).mockResolvedValueOnce(settledPayment);
+    reconciliationMocks.findPayment
+      .mockResolvedValueOnce(settledPayment)
+      .mockResolvedValueOnce(settledPayment);
 
     await expect(
       applyPaymentSuccess({ sessionId: 'checkout-session-1', grossAmountUsd: 100 }),
@@ -170,17 +177,20 @@ describe('online invoice payment settlement telemetry', () => {
 
   it('sends the customer payment receipt to the current saved client email', async () => {
     reconciliationMocks.findSavedClients.mockResolvedValue([
-      { id: 'saved-client-1', name: 'Client', company: null, email: 'william@investwisepartners.com' },
+      {
+        id: 'saved-client-1',
+        name: 'Client',
+        company: null,
+        email: 'william@investwisepartners.com',
+      },
     ]);
-    reconciliationMocks.findPayment
-      .mockResolvedValueOnce(pendingPayment)
-      .mockResolvedValueOnce({
-        ...pendingPayment,
-        status: 'succeeded',
-        succeededAt: new Date('2026-10-14T12:00:00.000Z'),
-        clientReceiptSentAt: null,
-        freelancerNotificationSentAt: null,
-      });
+    reconciliationMocks.findPayment.mockResolvedValueOnce(pendingPayment).mockResolvedValueOnce({
+      ...pendingPayment,
+      status: 'succeeded',
+      succeededAt: new Date('2026-10-14T12:00:00.000Z'),
+      clientReceiptSentAt: null,
+      freelancerNotificationSentAt: null,
+    });
 
     await applyPaymentSuccess({ sessionId: 'checkout-session-1', grossAmountUsd: 100 });
 

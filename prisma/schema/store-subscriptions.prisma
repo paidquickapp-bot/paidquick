@@ -1,0 +1,30 @@
+// @polsia:user-owned — PaidQuick Pro bought inside the iPhone/Android apps (Apple App Store or
+// Google Play), kept in sync by RevenueCat. One row per user: the latest known state.
+model StoreSubscription {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  /// app_store | play_store
+  store         String
+  productId     String
+  active        Boolean
+  willRenew     Boolean   @default(true)
+  expiresAt     DateTime?
+  /// PRODUCTION | SANDBOX (Apple review and test purchases are SANDBOX)
+  environment   String    @default("PRODUCTION")
+  lastEventType String?
+  syncedAt      DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+/// RevenueCat webhook deliveries, kept so a retried delivery is handled once.
+model StoreSubscriptionEvent {
+  id         String   @id
+  userId     String?
+  type       String
+  store      String?
+  productId  String?
+  receivedAt DateTime @default(now())
+
+  @@index([userId])
+}

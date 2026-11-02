@@ -10,9 +10,7 @@ import {
 
 describe('first-party campaign attribution', () => {
   it('recognizes TikTok UTM source and click identifiers on any route', () => {
-    const attribution = attributionFromSearch(
-      '?utm_source=TikTok&ttclid=syntheticClick789',
-    );
+    const attribution = attributionFromSearch('?utm_source=TikTok&ttclid=syntheticClick789');
 
     expect(verifiedCampaignAttribution(attribution)).toMatchObject({
       source: 'tiktok',

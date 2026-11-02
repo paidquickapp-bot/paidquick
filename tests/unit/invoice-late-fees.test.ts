@@ -28,14 +28,24 @@ describe('invoice late fees', () => {
 
   it('excludes disabled, draft, paid, future, and invalid-date invoices', () => {
     const now = new Date('2026-10-20T00:00:00.000Z');
-    expect(projectLateFee({ ...base, policy: { lateFeeEnabled: false }, now }).lateFeeCents).toBe(0);
+    expect(projectLateFee({ ...base, policy: { lateFeeEnabled: false }, now }).lateFeeCents).toBe(
+      0,
+    );
     expect(projectLateFee({ ...base, sentAt: null, now }).lateFeeCents).toBe(0);
     expect(projectLateFee({ ...base, paidCents: 1999, now }).lateFeeCents).toBe(0);
     expect(
-      projectLateFee({ ...base, document: { ...document, meta: [{ label: 'Due date', value: 'bad' }] }, now }).lateFeeCents,
+      projectLateFee({
+        ...base,
+        document: { ...document, meta: [{ label: 'Due date', value: 'bad' }] },
+        now,
+      }).lateFeeCents,
     ).toBe(0);
     expect(
-      projectLateFee({ ...base, document: { ...document, meta: [{ label: 'Due date', value: '2026-10-30' }] }, now }).lateFeeCents,
+      projectLateFee({
+        ...base,
+        document: { ...document, meta: [{ label: 'Due date', value: '2026-10-30' }] },
+        now,
+      }).lateFeeCents,
     ).toBe(0);
   });
 
@@ -45,6 +55,8 @@ describe('invoice late fees', () => {
     const second = projectLateFee({ ...base, document: first.document, now });
     expect(second.document.totalCents).toBe(first.document.totalCents);
     expect(second.lateFeeCents).toBe(first.lateFeeCents);
-    expect(second.document.lineItems?.filter((line) => line.description.startsWith('Late fee')).length).toBe(1);
+    expect(
+      second.document.lineItems?.filter((line) => line.description.startsWith('Late fee')).length,
+    ).toBe(1);
   });
 });

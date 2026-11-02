@@ -45,8 +45,8 @@ vi.mock('@/lib/business/owner-lead-alert', () => ({
   }) => (marketingOptedOutAt ? 'opted_out' : marketingOptIn ? 'opted_in' : 'not_opted_in'),
 }));
 
-import { getInvoiceUsageReport } from '@/lib/business/invoice-usage-report';
 import { invoiceUsageIdentityForEmail } from '@/lib/business/invoice-pdf-usage';
+import { getInvoiceUsageReport } from '@/lib/business/invoice-usage-report';
 import { getProductEventReport } from '@/lib/business/product-events';
 import { getSignupReport } from '@/lib/business/signup-report';
 
@@ -102,9 +102,30 @@ describe('admin report aggregations', () => {
       },
     ]);
     mocks.downloadFindMany.mockResolvedValue([
-      { identityKey: 'user:user-1', userId: 'user-1', guestInvoiceSessionId: null, status: 'succeeded', reservedAt: new Date('2026-10-17T10:00:00.000Z'), completedAt: new Date('2026-10-17T10:00:00.000Z') },
-      { identityKey: 'user:user-1', userId: 'user-1', guestInvoiceSessionId: null, status: 'succeeded', reservedAt: new Date('2026-10-19T11:45:00.000Z'), completedAt: new Date('2026-10-19T11:45:00.000Z') },
-      { identityKey: invoiceUsageIdentityForEmail('guest@example.test'), userId: null, guestInvoiceSessionId: null, status: 'succeeded', reservedAt: new Date('2026-10-18T16:30:00.000Z'), completedAt: new Date('2026-10-18T16:30:00.000Z') },
+      {
+        identityKey: 'user:user-1',
+        userId: 'user-1',
+        guestInvoiceSessionId: null,
+        status: 'succeeded',
+        reservedAt: new Date('2026-10-17T10:00:00.000Z'),
+        completedAt: new Date('2026-10-17T10:00:00.000Z'),
+      },
+      {
+        identityKey: 'user:user-1',
+        userId: 'user-1',
+        guestInvoiceSessionId: null,
+        status: 'succeeded',
+        reservedAt: new Date('2026-10-19T11:45:00.000Z'),
+        completedAt: new Date('2026-10-19T11:45:00.000Z'),
+      },
+      {
+        identityKey: invoiceUsageIdentityForEmail('guest@example.test'),
+        userId: null,
+        guestInvoiceSessionId: null,
+        status: 'succeeded',
+        reservedAt: new Date('2026-10-18T16:30:00.000Z'),
+        completedAt: new Date('2026-10-18T16:30:00.000Z'),
+      },
     ]);
 
     const report = await getInvoiceUsageReport(now);
@@ -162,9 +183,9 @@ describe('admin report aggregations', () => {
       billingPlan: 'Pro Monthly',
       billingStatusReason: null,
     });
-    expect(report.accounts.items.find((account) => account.id === 'failed')?.billingStatusReason).toBe(
-      'Billing lookup failed: billing lookup failed',
-    );
+    expect(
+      report.accounts.items.find((account) => account.id === 'failed')?.billingStatusReason,
+    ).toBe('Billing lookup failed: billing lookup failed');
   });
 
   it('excludes marked QA accounts, .invalid signups, and all guest leads from report totals', async () => {
@@ -233,25 +254,25 @@ describe('admin report aggregations', () => {
               },
             ]
           : [
-      {
-        id: 'owner-session',
-        email: 'owner@example.test',
-        guestIdentityId: 'owner-identity',
-        visitorId: null,
-      },
-      {
-        id: 'qa-session',
-        email: 'qa@example.test',
-        guestIdentityId: 'qa-identity',
-        visitorId: null,
-      },
-      {
-        id: 'customer-session',
-        email: 'customer@example.test',
-        guestIdentityId: 'customer-identity',
-        visitorId: null,
-      },
-              ],
+              {
+                id: 'owner-session',
+                email: 'owner@example.test',
+                guestIdentityId: 'owner-identity',
+                visitorId: null,
+              },
+              {
+                id: 'qa-session',
+                email: 'qa@example.test',
+                guestIdentityId: 'qa-identity',
+                visitorId: null,
+              },
+              {
+                id: 'customer-session',
+                email: 'customer@example.test',
+                guestIdentityId: 'customer-identity',
+                visitorId: null,
+              },
+            ],
       ),
     );
     mocks.productEventFindMany

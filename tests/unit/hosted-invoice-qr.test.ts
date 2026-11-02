@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HOSTED_INVOICE_QR_LABEL,
   buildHostedInvoiceQr,
+  HOSTED_INVOICE_QR_LABEL,
   hostedInvoiceQrSchema,
 } from '@/lib/business/hosted-invoice-qr';
 

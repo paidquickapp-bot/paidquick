@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PaidQuick</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    box-sizing: border-box; background: #fff; color: #0b1b33;
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; }
+  .badge { width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 18px; background: #d9532b;
+    color: #fff; font-weight: 800; font-size: 44px; line-height: 72px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { margin: 0 0 24px; color: #5b6b82; }
+  p.es { margin-top: -16px; font-size: 15px; }
+  button { appearance: none; border: 0; border-radius: 999px; background: #d9532b; color: #fff;
+    font: inherit; font-weight: 600; padding: 14px 28px; min-width: 200px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="badge" aria-hidden="true">P</div>
+  <h1>You're offline</h1>
+  <p>PaidQuick needs an internet connection. Check your Wi-Fi or data and try again.</p>
+  <p class="es">Sin conexión. Revisa tu Wi-Fi o datos e inténtalo de nuevo.</p>
+  <button type="button" onclick="location.replace('https://www.paidquickapp.com/app')">Try again</button>
+</main>
+</body>
+</html>

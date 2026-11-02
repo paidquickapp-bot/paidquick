@@ -2,6 +2,8 @@
 
 'use client';
 
+import { isNativeApp } from '@/lib/business/native-app';
+
 export const TIKTOK_PIXEL_ID = 'DBBCDNJC77U73JC3S9A0';
 export const TIKTOK_CONSENT_STORAGE_KEY = 'paidquick:tiktok-consent';
 export const TRACKING_CONSENT_CHANGED_EVENT = 'paidquick:tracking-consent-changed';
@@ -83,6 +85,8 @@ function readStoredValue(): TikTokConsent {
 
 export function readTikTokConsent(): TikTokConsent {
   if (typeof window === 'undefined') return 'unknown';
+  // The phone apps never load ad pixels (TikTok, Meta or Google): treated as declined.
+  if (isNativeApp()) return 'refused';
   return readStoredValue();
 }
 

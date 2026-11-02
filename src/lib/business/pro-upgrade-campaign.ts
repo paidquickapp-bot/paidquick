@@ -2,6 +2,7 @@
 import 'server-only';
 
 import type { Prisma } from '@prisma/client';
+import { getBillingStatus } from '@/lib/business/billing-status';
 import { canonicalUrl } from '@/lib/business/canonical-url';
 import { proUpgradeCampaignEmail } from '@/lib/business/guest-invoice-email';
 import { guestInvoiceUnsubscribeToken } from '@/lib/business/guest-invoice-follow-up';
@@ -26,9 +27,8 @@ import {
   isEmailDeliveryAccepted,
   sendLoggedEmail,
 } from '@/lib/email/delivery';
-import { getSubscriptionStatus } from '@/lib/stripe-billing/client';
 
-type SubscriptionLookup = Awaited<ReturnType<typeof getSubscriptionStatus>>;
+type SubscriptionLookup = Awaited<ReturnType<typeof getBillingStatus>>;
 
 function planFromSubscription(status: SubscriptionLookup): CampaignPlan {
   if (status.error) return 'unavailable';
@@ -69,7 +69,7 @@ async function currentDrafts(now: Date): Promise<{
   const planEntries = await Promise.all(
     [...emails].map(async (email) => {
       try {
-        return [email, planFromSubscription(await getSubscriptionStatus({ email }))] as const;
+        return [email, planFromSubscription(await getBillingStatus({ email }))] as const;
       } catch {
         return [email, 'unavailable' as const] as const;
       }

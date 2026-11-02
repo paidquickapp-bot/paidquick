@@ -1,6 +1,7 @@
 // @polsia:user-owned — client-safe request flow for PaidQuick Pro checkout.
 
 import { apiFetch } from '@/lib/api-client';
+import { nativeAppPlatform } from '@/lib/business/native-app';
 import type { ProPlanKey } from '@/lib/business/pro';
 import {
   type ProAccess,
@@ -21,6 +22,11 @@ async function checkoutWithAccess(
 ) {
   if (access.active && access.plan !== 'trial' && !continuePrepaidYear) {
     return { kind: 'active' } as const;
+  }
+  // In the iPhone/Android apps, Pro is bought through Apple / Google Play on the app's own
+  // subscription screen, never Stripe.
+  if (nativeAppPlatform()) {
+    return { kind: 'checkout', url: `/app/pro?plan=${plan}` } as const;
   }
 
   const checkout = await apiFetch('/api/pro/checkout', {
@@ -52,5 +58,8 @@ export async function startProTrialOrCheckout(plan: ProPlanKey, continuePrepaidY
     schema: trialStartResponseSchema,
   });
   if (trial.trialFlagged) return { kind: 'flagged' } as const;
+  // In the apps the free trial just starts; the store purchase sheet is only shown when the
+  // person chooses to subscribe.
+  if (nativeAppPlatform()) return { kind: 'active' } as const;
   return startProCheckout(plan);
 }

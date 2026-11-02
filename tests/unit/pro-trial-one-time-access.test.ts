@@ -30,9 +30,13 @@ describe('one-time Holiday annual account state', () => {
   beforeEach(() => {
     mocks.findHolidayPurchase.mockReset().mockResolvedValue(null);
     mocks.findQaAccount.mockReset().mockResolvedValue(null);
-    mocks.findUser.mockReset().mockResolvedValue({ email: 'buyer@example.test', emailVerified: true });
+    mocks.findUser
+      .mockReset()
+      .mockResolvedValue({ email: 'buyer@example.test', emailVerified: true });
     mocks.getProTrial.mockReset().mockResolvedValue(null);
-    mocks.getSubscriptionStatus.mockReset().mockResolvedValue({ active: false, status: 'not_found' });
+    mocks.getSubscriptionStatus
+      .mockReset()
+      .mockResolvedValue({ active: false, status: 'not_found' });
     mocks.updateTrial.mockReset().mockResolvedValue({ count: 1 });
   });
 

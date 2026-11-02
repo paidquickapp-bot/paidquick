@@ -38,7 +38,7 @@ describe('PaidQuick canonical URL redirects', () => {
         redirect.destination === 'https://www.paidquickapp.com/:path*' &&
         redirect.has?.some(
           (condition) => condition.type === 'host' && condition.value === 'paidquickapp.com',
-      ),
+        ),
     );
     const lastLanderIndex = redirects?.reduce(
       (lastIndex, redirect, index) => (redirect.source === '/lander' ? index : lastIndex),

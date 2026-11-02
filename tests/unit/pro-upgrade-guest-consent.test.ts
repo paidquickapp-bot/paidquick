@@ -23,10 +23,16 @@ vi.mock('@/lib/business/invoice-pdf-usage', () => ({
   getInvoicePdfUsage: mocks.getUsage,
   invoiceUsageIdentityForEmail: vi.fn(() => 'email-hash'),
 }));
-vi.mock('@/lib/business/product-events', () => ({ recordInvoiceEmailSubmittedEvent: mocks.recordEvent }));
+vi.mock('@/lib/business/product-events', () => ({
+  recordInvoiceEmailSubmittedEvent: mocks.recordEvent,
+}));
 vi.mock('@/lib/email/send', () => ({ sendEmail: mocks.sendEmail }));
 vi.mock('@/lib/business/guest-invoice-email', () => ({
-  guestInvoiceConfirmationEmail: vi.fn(() => ({ subject: 'Confirm', html: '<p>confirm</p>', text: 'confirm' })),
+  guestInvoiceConfirmationEmail: vi.fn(() => ({
+    subject: 'Confirm',
+    html: '<p>confirm</p>',
+    text: 'confirm',
+  })),
 }));
 
 import { POST } from '@/app/api/guest-invoice/challenge/route';
@@ -57,7 +63,12 @@ function request(marketingOptIn: boolean): Request {
   return new Request('https://paidquick.test/api/guest-invoice/challenge', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email: session.email, documentSpec: session.documentSpec, fileName: session.fileName, marketingOptIn }),
+    body: JSON.stringify({
+      email: session.email,
+      documentSpec: session.documentSpec,
+      fileName: session.fileName,
+      marketingOptIn,
+    }),
   });
 }
 

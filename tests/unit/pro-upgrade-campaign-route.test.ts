@@ -49,7 +49,9 @@ describe('private Pro upgrade campaign route', () => {
   });
 
   it('blocks unauthenticated and non-admin preview reads', async () => {
-    mocks.getSession.mockResolvedValueOnce(null).mockResolvedValueOnce({ user: { id: 'u1', role: 'user' } });
+    mocks.getSession
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ user: { id: 'u1', role: 'user' } });
 
     expect((await getCampaignPreview()).status).toBe(401);
     expect((await getCampaignPreview()).status).toBe(403);
@@ -70,11 +72,18 @@ describe('private Pro upgrade campaign route', () => {
   it('requires an explicit reviewed send payload before authorizing delivery', async () => {
     mocks.getSession.mockResolvedValue({ user: { id: 'admin-1', role: 'admin' } });
 
-    expect((await postCampaignAction(request({ campaignId: 'campaign-1', reviewed: false }))).status).toBe(400);
+    expect(
+      (await postCampaignAction(request({ campaignId: 'campaign-1', reviewed: false }))).status,
+    ).toBe(400);
     expect(mocks.sendCampaign).not.toHaveBeenCalled();
 
-    const response = await postCampaignAction(request({ campaignId: 'campaign-1', reviewed: true }));
+    const response = await postCampaignAction(
+      request({ campaignId: 'campaign-1', reviewed: true }),
+    );
     expect(response.status).toBe(200);
-    expect(mocks.sendCampaign).toHaveBeenCalledWith({ campaignId: 'campaign-1', adminUserId: 'admin-1' });
+    expect(mocks.sendCampaign).toHaveBeenCalledWith({
+      campaignId: 'campaign-1',
+      adminUserId: 'admin-1',
+    });
   });
 });

@@ -26,7 +26,9 @@ describe('consent-gated Meta Pixel adapter', () => {
     Object.defineProperty(window, 'sessionStorage', { configurable: true, value: makeStorage() });
     window.localStorage.setItem(META_CONSENT_STORAGE_KEY, 'accepted');
     window.history.replaceState({}, '', '/invoice');
-    document.head.querySelectorAll('script[data-paidquick-meta]').forEach((script) => script.remove());
+    document.head
+      .querySelectorAll('script[data-paidquick-meta]')
+      .forEach((script) => script.remove());
     Reflect.deleteProperty(window, 'fbq');
     Reflect.deleteProperty(window, '_fbq');
 

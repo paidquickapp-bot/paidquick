@@ -21,8 +21,8 @@ const transaction = {
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
   prisma: {
-    $transaction: vi.fn(
-      async (callback: (value: typeof transaction) => Promise<unknown>) => callback(transaction),
+    $transaction: vi.fn(async (callback: (value: typeof transaction) => Promise<unknown>) =>
+      callback(transaction),
     ),
     hostedInvoice: { findFirst: routeMocks.findInvoice },
   },
@@ -76,9 +76,12 @@ const responseReport = {
 };
 
 function request() {
-  return new Request('https://paidquick.test/api/invoices/invoice-1/payments/reports/report-1/confirm', {
-    method: 'POST',
-  });
+  return new Request(
+    'https://paidquick.test/api/invoices/invoice-1/payments/reports/report-1/confirm',
+    {
+      method: 'POST',
+    },
+  );
 }
 
 describe('invoice payment report confirmation telemetry', () => {
