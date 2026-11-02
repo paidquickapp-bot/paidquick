@@ -6,6 +6,7 @@ export const AD_LANDING_FORM_ID = 'make-invoice';
 const attributionKeys = [
   'fbclid',
   'ttclid',
+  'gclid',
   'utm_source',
   'utm_medium',
   'utm_campaign',

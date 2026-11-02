@@ -88,7 +88,7 @@ export function ProductPagesPanel({ pages }: { pages: ProductPageReport }) {
 
       <Panel
         title="Where visitors came from"
-        description="From the tracking tags on the link (Facebook and Instagram add fbclid, TikTok adds ttclid, ads add utm_source). Group posts opened in the Facebook app usually count as Facebook. Everything else, including Google searches and typed-in visits, shows as Direct / unknown."
+        description="From the tracking tags on the link (Facebook and Instagram add fbclid, TikTok adds ttclid, Google Ads adds gclid, other ads add utm_source). Group posts opened in the Facebook app usually count as Facebook. Everything else, including Google searches and typed-in visits, shows as Direct / unknown."
       >
         {pages.sources.length === 0 ? (
           <p className="text-sm text-muted-foreground">No page views in this range.</p>

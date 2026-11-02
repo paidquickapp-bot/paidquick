@@ -13,6 +13,8 @@ export type CampaignAttribution = {
   utmTerm?: string;
   ttclid?: string;
   fbclid?: string;
+  /** Google Ads click id (auto-tagging). Recorded, not used for TikTok/Meta verification. */
+  gclid?: string;
 };
 
 export type VerifiedCampaignAttribution = CampaignAttribution & {
@@ -56,6 +58,7 @@ export function attributionFromSearch(search: string): CampaignAttribution | und
   const utmTerm = cleanValue(params.get('utm_term'), 128);
   const ttclid = cleanValue(params.get('ttclid'), 256);
   const fbclid = cleanValue(params.get('fbclid'), 256);
+  const gclid = cleanValue(params.get('gclid'), 256);
   const attribution: CampaignAttribution = {
     ...(utmSource ? { utmSource } : {}),
     ...(utmMedium ? { utmMedium } : {}),
@@ -64,6 +67,7 @@ export function attributionFromSearch(search: string): CampaignAttribution | und
     ...(utmTerm ? { utmTerm } : {}),
     ...(ttclid ? { ttclid } : {}),
     ...(fbclid ? { fbclid } : {}),
+    ...(gclid ? { gclid } : {}),
   };
   return Object.keys(attribution).length > 0 ? attribution : undefined;
 }
@@ -91,6 +95,7 @@ export function attributionFromCookieHeader(cookieHeader: string): CampaignAttri
       typeof record.utmTerm === 'string' ? cleanValue(record.utmTerm, 128) : undefined;
     const ttclid = typeof record.ttclid === 'string' ? cleanValue(record.ttclid, 256) : undefined;
     const fbclid = typeof record.fbclid === 'string' ? cleanValue(record.fbclid, 256) : undefined;
+    const gclid = typeof record.gclid === 'string' ? cleanValue(record.gclid, 256) : undefined;
     const attribution: CampaignAttribution = {
       ...(utmSource ? { utmSource } : {}),
       ...(utmMedium ? { utmMedium } : {}),
@@ -99,6 +104,7 @@ export function attributionFromCookieHeader(cookieHeader: string): CampaignAttri
       ...(utmTerm ? { utmTerm } : {}),
       ...(ttclid ? { ttclid } : {}),
       ...(fbclid ? { fbclid } : {}),
+      ...(gclid ? { gclid } : {}),
     };
     return Object.values(attribution).some(Boolean) ? attribution : undefined;
   } catch {
@@ -124,6 +130,7 @@ export function campaignAttributionMetadata(
     ['utm_term', attribution?.utmTerm],
     ['ttclid', attribution?.ttclid],
     ['fbclid', attribution?.fbclid],
+    ['gclid', attribution?.gclid],
   ];
   for (const [key, value] of values) {
     if (value) metadata[key] = value;

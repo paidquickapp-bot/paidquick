@@ -145,10 +145,12 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
       <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-1 text-[0.72rem] sm:gap-3 sm:px-4 sm:py-1.5 sm:text-sm">
         <p
           className="min-w-0 flex-1 truncate"
-          title="Optional TikTok and Meta measurement stays off unless you allow it."
+          title="Optional TikTok, Meta and Google Ads measurement stays off unless you allow it."
         >
           <span className="sm:hidden">Allow optional ad measurement?</span>
-          <span className="hidden sm:inline">Allow optional TikTok/Meta ad measurement?</span>
+          <span className="hidden sm:inline">
+            Allow optional TikTok/Meta/Google ad measurement?
+          </span>
         </p>
         <button
           type="button"
@@ -162,7 +164,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
         <button
           type="button"
           className="shrink-0 rounded-full bg-primary px-3 py-1 font-semibold sm:px-3.5 sm:py-1.5 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="OK, allow optional TikTok and Meta measurement"
+          aria-label="OK, allow optional TikTok, Meta and Google Ads measurement"
           onClick={() => chooseConsent('accepted')}
         >
           OK
@@ -174,7 +176,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
           className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-2 text-xs"
         >
           <span className="text-muted-foreground">
-            Optional TikTok and Meta measurement stays off unless you allow it.
+            Optional TikTok, Meta and Google Ads measurement stays off unless you allow it.
           </span>
           <button
             type="button"

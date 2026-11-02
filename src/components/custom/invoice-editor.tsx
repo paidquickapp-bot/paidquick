@@ -124,6 +124,7 @@ function initialDraft(): InvoiceDraft {
 }
 
 const MORE_OPTIONS_STORAGE_KEY = 'paidquick.invoice-more-options-open';
+const TRADE_PREFILL_STORAGE_KEY = 'paidquick:trade-prefill';
 
 /** Fields that live under "More options"; a validation error there opens the section. */
 const MORE_OPTIONS_ERROR_KEYS = [
@@ -422,6 +423,52 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     if (new URLSearchParams(window.location.search).get('lang') === 'es') {
       setDocumentLanguage('es');
     }
+  }, [hasHydrated]);
+
+  // /invoice?trade=lawn-care (homepage trade buttons, trade template pages) opens the editor with
+  // that trade's typical line items, unless the visitor already has their own items in progress.
+  const tradeParamApplied = useRef(false);
+  useEffect(() => {
+    if (!hasHydrated || tradeParamApplied.current) return;
+    tradeParamApplied.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const option = tradeStarterOption(params.get('trade') ?? '');
+    if (!option) return;
+    const language = params.get('lang') === 'es' ? 'es' : 'en';
+    void import('@/lib/business/trade-starter-kits')
+      .then(({ buildTradeStarterLines }) => {
+        const lines = buildTradeStarterLines(option.slug, language);
+        if (lines.length === 0) return;
+        const signature = (items: readonly { description: string; rate: string }[]) =>
+          items.map((item) => `${item.description.trim()}|${item.rate.trim()}`).join('\n');
+        let lastPrefill: string | null = null;
+        try {
+          lastPrefill = window.sessionStorage.getItem(TRADE_PREFILL_STORAGE_KEY);
+        } catch {
+          // Storage can be unavailable; then only a blank draft is prefilled.
+        }
+        setDraft((current) => {
+          const hasItems = current.lineItems.some(
+            (item) => item.description.trim() || item.rate.trim(),
+          );
+          // Replace a blank draft, or one still exactly as an earlier trade link filled it.
+          if (hasItems && signature(current.lineItems) !== lastPrefill) return current;
+          const lineItems = lines.map((line) => {
+            const id = `line-${nextLineId.current}`;
+            nextLineId.current += 1;
+            return { id, ...line };
+          });
+          try {
+            window.sessionStorage.setItem(TRADE_PREFILL_STORAGE_KEY, signature(lineItems));
+          } catch {
+            // Best effort.
+          }
+          return { ...current, lineItems };
+        });
+      })
+      .catch(() => {
+        // The trade shortcut is a convenience; the blank editor still works.
+      });
   }, [hasHydrated]);
 
   useEffect(() => {

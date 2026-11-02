@@ -19,6 +19,22 @@ export const TRADE_STARTER_OPTIONS: readonly TradeStarterOption[] = [
   { slug: 'plumbing', en: 'Plumbing', es: 'Plomería' },
   { slug: 'hvac', en: 'HVAC', es: 'Aire acondicionado (HVAC)' },
   { slug: 'roofing', en: 'Roofing', es: 'Techos' },
+  { slug: 'electrician', en: 'Electrician', es: 'Electricista' },
+  { slug: 'general-contractor', en: 'General contractor', es: 'Contratista general' },
+  { slug: 'tree-service', en: 'Tree service', es: 'Servicio de \u00e1rboles' },
+  { slug: 'flooring', en: 'Flooring', es: 'Instalaci\u00f3n de pisos' },
+  { slug: 'moving', en: 'Moving', es: 'Mudanzas' },
+  { slug: 'pest-control', en: 'Pest control', es: 'Control de plagas' },
+  { slug: 'carpentry', en: 'Carpentry', es: 'Carpinter\u00eda' },
+  { slug: 'fencing', en: 'Fencing', es: 'Cercas' },
+  { slug: 'drywall', en: 'Drywall', es: 'Drywall' },
+  {
+    slug: 'appliance-repair',
+    en: 'Appliance repair',
+    es: 'Reparaci\u00f3n de electrodom\u00e9sticos',
+  },
+  { slug: 'photography', en: 'Photography', es: 'Fotograf\u00eda' },
+  { slug: 'dog-grooming', en: 'Dog grooming', es: 'Peluquer\u00eda canina' },
 ];
 
 export function tradeStarterOption(slug: string): TradeStarterOption | undefined {

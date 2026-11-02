@@ -2,6 +2,12 @@
 
 'use client';
 
+import {
+  initializeGoogleAds,
+  revokeGoogleAdsConsent,
+  trackGoogleAdsPageView,
+  trackGoogleAdsSignup,
+} from '@/lib/business/google-ads';
 import { isTikTokEligiblePath, readTikTokConsent } from '@/lib/business/tiktok-pixel';
 
 export const META_PIXEL_ID = '2106812539953646';
@@ -99,10 +105,13 @@ export function initializeMetaPixel(nonce?: string): boolean {
     document.head.appendChild(script);
   }
   queue('consent', 'grant');
+  // The Google Ads tag shares the Meta pixel's consent, QA and page checks.
+  initializeGoogleAds(nonce);
   return true;
 }
 
 export function revokeMetaPixelConsent(): void {
+  revokeGoogleAdsConsent();
   if (typeof window === 'undefined' || !scriptRequested || !window.fbq) return;
   window.fbq('consent', 'revoke');
 }
@@ -147,5 +156,7 @@ export function trackMetaEvent(
   } else {
     queue('track', event, params);
   }
+  if (event === 'PageView') trackGoogleAdsPageView();
+  if (event === 'CompleteRegistration') trackGoogleAdsSignup(eventId);
   return true;
 }

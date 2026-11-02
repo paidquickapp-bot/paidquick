@@ -57,6 +57,18 @@ const templateImages: Record<(typeof INVOICE_TEMPLATES)[number]['id'], string> =
   contractor: '/assets/invoices/invoice-contractor.webp',
 };
 
+/** One-tap starts: opens the free editor with that trade's typical line items filled in. */
+const heroTrades = [
+  ['lawn-care', 'Lawn care'],
+  ['cleaning', 'Cleaning'],
+  ['handyman', 'Handyman'],
+  ['pressure-washing', 'Pressure washing'],
+  ['painting', 'Painting'],
+  ['plumbing', 'Plumbing'],
+  ['electrician', 'Electrician'],
+  ['hvac', 'HVAC'],
+] as const;
+
 const steps = [
   {
     title: 'Send the estimate',
@@ -263,9 +275,69 @@ function HomeHero() {
             <li>Payments go straight to you</li>
             <li>English &amp; Español</li>
           </ul>
+          <nav className={styles.tradeStarts} aria-labelledby="hero-trades-label">
+            <p id="hero-trades-label" className={styles.tradeStartsLabel}>
+              Or start with your trade:
+            </p>
+            <ul className={styles.tradeChips}>
+              {heroTrades.map(([slug, label]) => (
+                <li key={slug}>
+                  <Link
+                    href={`/invoice?trade=${slug}`}
+                    prefetch={false}
+                    className={styles.tradeChip}
+                    data-paidquick-funnel="hero-trade-start"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/invoice-templates" prefetch={false} className={styles.tradeChipMore}>
+                  All trades
+                  <ArrowRight aria-hidden="true" size={14} />
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </Reveal>
         <Reveal className={styles.heroVisual} trigger="load" delay={0.08} as="div">
           <InvoiceFan />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function VideoSection() {
+  return (
+    <section className={`${styles.section} ${styles.videoSection}`} aria-labelledby="video-title">
+      <div className={`${styles.container} ${styles.videoGrid}`}>
+        <Reveal className={styles.videoFrame} as="div">
+          {/* biome-ignore lint/a11y/useMediaCaption: captions are burned into the video frames. */}
+          <video
+            className={styles.video}
+            controls
+            playsInline
+            preload="none"
+            poster="/videos/paidquick-truck-poster.jpg"
+            aria-label="19-second video: a contractor sends an invoice from his truck and gets paid by Venmo"
+          >
+            <source src="/videos/paidquick-truck.mp4" type="video/mp4" />
+          </video>
+        </Reveal>
+        <Reveal className={styles.videoCopy} delay={0.06} as="div">
+          <p className={styles.eyebrow}>See it in 19 seconds</p>
+          <h2 id="video-title" className={styles.sectionTitle}>
+            Invoice from the truck. <em>Get paid today.</em>
+          </h2>
+          <p className={styles.sectionLead}>
+            Finish the job, send the invoice from your phone before you pack up, and your client
+            pays you straight to Venmo, Cash App, PayPal or Zelle. No paperwork at night.
+          </p>
+          <div className={styles.heroActions}>
+            <Cta href="/invoice">Make a free invoice now</Cta>
+          </div>
         </Reveal>
       </div>
     </section>
@@ -801,6 +873,7 @@ export function PaidQuickHome() {
       <PaidQuickHomeHeader />
       <main>
         <HomeHero />
+        <VideoSection />
         <TestimonialsSection id="customer-stories" countSlot={<PublicInvoiceCountBadge />} />
         <TrustStrip />
         <TemplateGallery />

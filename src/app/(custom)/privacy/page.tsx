@@ -18,7 +18,7 @@ const sections = [
   ['tools', '3. Free tools'],
   ['accounts', '4. Accounts and verification'],
   ['payments', '5. Payments'],
-  ['tiktok', '6. TikTok and Meta browser pixels'],
+  ['tiktok', '6. TikTok, Meta and Google Ads browser tags'],
   ['providers', '7. Service providers and security'],
   ['retention', '8. Retention and deletion'],
   ['rights', '9. Your rights'],
@@ -134,28 +134,30 @@ export default function PrivacyPage() {
 
           <section id="tiktok" className="scroll-mt-24">
             <h2 className="font-display text-2xl text-foreground">
-              6. TikTok and Meta browser pixels
+              6. TikTok, Meta and Google Ads browser tags
             </h2>
             <p className="mt-4">
-              With your permission, PaidQuick uses the TikTok and Meta browser pixels to measure
-              advertising and product-funnel performance. They are non-essential tools: the pixels
-              are not loaded and do not send browser events until you choose “Allow TikTok and Meta
-              measurement.” Choosing “Decline optional tracking” keeps them off. The Meta pixel is
-              associated with the “PaidQuick Website” dataset (ID 2106812539953646).
+              With your permission, PaidQuick uses the TikTok and Meta browser pixels and the Google
+              Ads tag to measure advertising and product-funnel performance. They are non-essential
+              tools: they are not loaded and do not send browser events until you choose to allow
+              optional ad measurement. Choosing “Decline optional tracking” keeps them off. The Meta
+              pixel is associated with the “PaidQuick Website” dataset (ID 2106812539953646). The
+              Google Ads tag only measures visits and account signups that came from PaidQuick ads;
+              ad personalization is left off.
             </p>
             <p className="mt-4">
-              When enabled, TikTok and Meta may receive browser and device information needed for
-              their pixels, such as your IP address, browser/device identifiers and characteristics,
-              page URL, referrer, and interactions with PaidQuick pages and buttons. We use those
-              signals for advertising measurement and to understand which parts of the public funnel
-              are used. Pixel events do not include your email address, name, account password, or
-              invoice contents.
+              When enabled, TikTok, Meta and Google may receive browser and device information
+              needed for their pixels, such as your IP address, browser/device identifiers and
+              characteristics, page URL, referrer, and interactions with PaidQuick pages and
+              buttons. We use those signals for advertising measurement and to understand which
+              parts of the public funnel are used. Pixel events do not include your email address,
+              name, account password, or invoice contents.
             </p>
             <p className="mt-4">
               You can refuse or later reopen the “Privacy choices” control to change this choice.
-              You can also use your browser’s storage and privacy controls and TikTok’s and Meta’s
-              own privacy and advertising controls. First-party PaidQuick product telemetry is
-              separate from these optional browser pixels and continues to support basic product
+              You can also use your browser’s storage and privacy controls and TikTok’s, Meta’s and
+              Google’s own privacy and advertising controls. First-party PaidQuick product telemetry
+              is separate from these optional browser pixels and continues to support basic product
               operations when tracking is declined or unavailable.
             </p>
           </section>

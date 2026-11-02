@@ -42,11 +42,17 @@ export const appCapabilities: AppCapabilities = {
  * e.g. { frameSrc: ['https://js.stripe.com'], connectSrc: ['https://*.supabase.co'] }
  */
 export const cspExtraSources: CspExtraSources = {
-  frameSrc: [],
+  // Google Ads tag (gtag.js) conversion measurement.
+  frameSrc: ['https://td.doubleclick.net', 'https://www.googletagmanager.com'],
   connectSrc: [
     'https://analytics.tiktok.com',
     'https://connect.facebook.net',
     'https://www.facebook.com',
+    'https://www.googletagmanager.com',
+    'https://www.google.com',
+    'https://googleads.g.doubleclick.net',
+    'https://www.googleadservices.com',
+    'https://td.doubleclick.net',
   ],
   mediaSrc: [],
   fontSrc: [],

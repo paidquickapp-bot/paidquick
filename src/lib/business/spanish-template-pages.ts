@@ -18,7 +18,19 @@ export type SpanishTradeSlug =
   | 'plomeria'
   | 'retiro-de-basura'
   | 'limpieza-de-piscinas'
-  | 'detallado-de-autos';
+  | 'detallado-de-autos'
+  | 'electricista'
+  | 'contratista-general'
+  | 'servicio-de-arboles'
+  | 'pisos'
+  | 'mudanzas'
+  | 'control-de-plagas'
+  | 'carpinteria'
+  | 'cercas'
+  | 'drywall'
+  | 'reparacion-de-electrodomesticos'
+  | 'fotografia'
+  | 'peluqueria-canina';
 
 export type SpanishInvoiceTemplatePage = {
   slug: SpanishTradeSlug;
@@ -520,6 +532,560 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     relatedTrades: ['limpieza', 'retiro-de-basura'],
     priceContext:
       'Ejemplos ilustrativos de Florida. El tamaño del vehículo, su estado, el traslado y los servicios elegidos afectan el precio real; usa tus propios precios acordados.',
+  },
+  electricista: {
+    slug: 'electricista',
+    enSlug: 'electrician',
+    trade: 'Electricista',
+    title: 'Plantilla de factura de electricista gratis | PaidQuick',
+    description:
+      'Haz una factura de servicio el\u00e9ctrico con los detalles del trabajo, rangos de precio de ejemplo en Florida, condiciones de pago y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de electricista debe decirle al cliente en qu\u00e9 circuitos, l\u00e1mparas o aparatos trabajaste y qu\u00e9 qued\u00f3 hecho. Pon la direcci\u00f3n del servicio y la fecha de la visita arriba, y separa la visita, la mano de obra aprobada, las l\u00e1mparas o aparatos y los materiales como cable, breakers o cajas. Si el trabajo incluy\u00f3 un permiso o una inspecci\u00f3n, ponlo en su propia l\u00ednea.',
+    details: [
+      'Para una reparaci\u00f3n, describe el problema y el trabajo hecho en palabras sencillas, por ejemplo "cambio de breaker de 20A que se disparaba en la cocina". Para una instalaci\u00f3n, nombra la l\u00e1mpara o el aparato y el cuarto para que el cliente relacione cada l\u00ednea con el trabajo.',
+      'Incluye el nombre de tu negocio, tu n\u00famero de licencia si tu estado lo exige en las facturas, el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el subtotal, el impuesto que aplique y el total. No pongas como hecho un trabajo que el cliente rechaz\u00f3.',
+    ],
+    lineItems: [
+      {
+        label: 'Visita de servicio y diagn\u00f3stico',
+        example: 'Rango de ejemplo: 1 visita \u00d7 $85\u2013$175',
+      },
+      {
+        label: 'Cambio de tomacorriente o interruptor',
+        example: 'Rango de ejemplo: 1 aparato \u00d7 $75\u2013$200',
+      },
+      {
+        label: 'Instalaci\u00f3n de l\u00e1mpara o ventilador de techo',
+        example: 'Rango de ejemplo: 1 l\u00e1mpara \u00d7 $125\u2013$350',
+      },
+      {
+        label: 'Cambio de breaker con piezas',
+        example: 'Rango de ejemplo: 1 breaker \u00d7 $150\u2013$350',
+      },
+    ],
+    terms: `Indica si el pago vence al terminar el trabajo o en una fecha acordada con el cliente. En trabajos grandes, anota el depósito ya pagado y el saldo pendiente. ${OWN_METHODS} Mantén la fecha de vencimiento igual a la de tu cotización escrita.`,
+    faq: [
+      {
+        question:
+          '\u00bfLos permisos deben ir en una l\u00ednea aparte en la factura del electricista?',
+        answer:
+          'S\u00ed. Una l\u00ednea separada para el permiso o la inspecci\u00f3n deja claro qu\u00e9 parte del total fue para el permiso y qu\u00e9 parte fue tu mano de obra y materiales.',
+      },
+      {
+        question:
+          '\u00bfQu\u00e9 tan detallada debe ser la descripci\u00f3n del trabajo el\u00e9ctrico?',
+        answer:
+          'Nombra el cuarto, el circuito, la l\u00e1mpara o el aparato y lo que hiciste, para que el cliente relacione cada l\u00ednea con el trabajo que vio.',
+      },
+    ],
+    relatedTrades: ['aire-acondicionado', 'handyman'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El acceso, los materiales, los permisos y la zona de servicio cambian el precio real; usa los precios que acordaste con tu cliente.',
+  },
+  'contratista-general': {
+    slug: 'contratista-general',
+    enSlug: 'general-contractor',
+    trade: 'Contratista general',
+    title: 'Plantilla de factura de contratista general gratis | PaidQuick',
+    description:
+      'Cobra remodelaciones y reparaciones con una factura de contratista: etapas, materiales, subcontratistas, dep\u00f3sitos y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de contratista general funciona mejor cuando sigue las etapas del trabajo. Nombra el proyecto y la direcci\u00f3n, y cobra cada etapa terminada o pago de avance en su propia l\u00ednea: demolici\u00f3n, estructura, instalaciones, acabados, materiales y trabajo subcontratado. Muestra el dep\u00f3sito ya recibido y el saldo pendiente para que el cliente siempre sepa c\u00f3mo va el proyecto.',
+    details: [
+      'Para cobros por avance, di qu\u00e9 etapa o porcentaje del contrato cubre esta factura y qu\u00e9 falta. Menciona la cotizaci\u00f3n firmada o las \u00f3rdenes de cambio para que cada costo agregado tenga una aprobaci\u00f3n.',
+      'Anota los materiales que compraste aparte de la mano de obra, y nombra los oficios subcontratados como electricidad o plomer\u00eda. Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el subtotal, el impuesto que aplique, el cr\u00e9dito del dep\u00f3sito y el saldo pendiente.',
+    ],
+    lineItems: [
+      {
+        label: 'Demolici\u00f3n y retiro de escombros',
+        example: 'Rango de ejemplo: 1 etapa \u00d7 $1,200\u2013$3,500',
+      },
+      {
+        label: 'Mano de obra de estructura y drywall',
+        example: 'Rango de ejemplo: 1 etapa \u00d7 $2,500\u2013$8,000',
+      },
+      {
+        label: 'Materiales (seg\u00fan recibos)',
+        example: 'Rango de ejemplo: 1 l\u00ednea de materiales \u00d7 $800\u2013$5,000',
+      },
+      {
+        label: 'Orden de cambio aprobada',
+        example: 'Rango de ejemplo: 1 cambio \u00d7 $250\u2013$2,500',
+      },
+    ],
+    terms: `Usa las condiciones de tu contrato: depósito al firmar, pagos de avance por etapa y pago final al terminar. Muestra cada pago ya recibido y el saldo pendiente. ${OWN_METHODS} Los saldos grandes pueden necesitar un método con límites más altos.`,
+    faq: [
+      {
+        question: '\u00bfC\u00f3mo muestro un dep\u00f3sito en una factura de contratista?',
+        answer:
+          'Pon el monto completo de la etapa o del contrato, luego una l\u00ednea o nota con el dep\u00f3sito ya recibido, y muestra el saldo pendiente despu\u00e9s del dep\u00f3sito.',
+      },
+      {
+        question: '\u00bfLas \u00f3rdenes de cambio van en la factura?',
+        answer:
+          'S\u00ed. Pon cada orden de cambio aprobada en su propia l\u00ednea con una descripci\u00f3n corta para que el cliente la relacione con lo que firm\u00f3.',
+      },
+    ],
+    relatedTrades: ['handyman', 'techos'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El tama\u00f1o del proyecto, los materiales, los permisos y los subcontratistas cambian mucho el precio; usa los precios de tu cotizaci\u00f3n firmada.',
+  },
+  'servicio-de-arboles': {
+    slug: 'servicio-de-arboles',
+    enSlug: 'tree-service',
+    trade: 'Servicio de \u00e1rboles',
+    title: 'Plantilla de factura de servicio de \u00e1rboles gratis | PaidQuick',
+    description:
+      'Haz una factura de poda, remoci\u00f3n de \u00e1rboles, molienda de tocones y retiro de ramas con rangos de ejemplo, condiciones de pago y una herramienta gratis.',
+    intro:
+      'Una factura de servicio de \u00e1rboles debe identificar cada \u00e1rbol o zona que trabajaste y lo que hiciste. Anota la direcci\u00f3n y la fecha del trabajo, y pon por separado la poda, la remoci\u00f3n, la molienda de tocones y el retiro de ramas. Describir el \u00e1rbol (por ejemplo "roble, patio de atr\u00e1s, unos 40 pies") ayuda al cliente a confirmar el trabajo sin llamarte.',
+    details: [
+      'Si se necesit\u00f3 equipo como cami\u00f3n canasta o gr\u00faa, ponlo en su propia l\u00ednea solo si era parte del precio acordado. Anota si fue trabajo de emergencia por tormenta y cualquier permiso que pidi\u00f3 la ciudad.',
+      'Incluye el nombre y el contacto de tu negocio, el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el subtotal, el impuesto que aplique y el total. Menciona tu seguro o certificaci\u00f3n solo si es verdad y est\u00e1 vigente.',
+    ],
+    lineItems: [
+      {
+        label: 'Poda de \u00e1rbol (mediano)',
+        example: 'Rango de ejemplo: 1 \u00e1rbol \u00d7 $250\u2013$700',
+      },
+      {
+        label: 'Remoci\u00f3n de \u00e1rbol (mediano)',
+        example: 'Rango de ejemplo: 1 \u00e1rbol \u00d7 $500\u2013$1,500',
+      },
+      {
+        label: 'Molienda de toc\u00f3n',
+        example: 'Rango de ejemplo: 1 toc\u00f3n \u00d7 $100\u2013$300',
+      },
+      {
+        label: 'Retiro de ramas y escombros',
+        example: 'Rango de ejemplo: 1 carga \u00d7 $75\u2013$250',
+      },
+    ],
+    terms: `Indica si el pago vence al terminar o en otra fecha acordada. En remociones grandes, muestra el depósito ya pagado. ${OWN_METHODS} Pon la fecha de vencimiento real en la factura.`,
+    faq: [
+      {
+        question: '\u00bfCada \u00e1rbol debe ir en su propia l\u00ednea?',
+        answer:
+          'En remociones y podas grandes, s\u00ed. Una l\u00ednea por \u00e1rbol o zona hace f\u00e1cil revisar el total y evita discusiones sobre lo que se incluy\u00f3.',
+      },
+      {
+        question: '\u00bfPuedo cobrar el retiro de ramas?',
+        answer:
+          'S\u00ed, si era parte del precio acordado. Ponlo aparte para que el cliente vea que estaba incluido y no es una sorpresa.',
+      },
+    ],
+    relatedTrades: ['jardineria', 'cuidado-de-cesped'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El tama\u00f1o del \u00e1rbol, la ubicaci\u00f3n, el acceso y el equipo cambian el precio real; usa tus precios cotizados.',
+  },
+  pisos: {
+    slug: 'pisos',
+    enSlug: 'flooring',
+    trade: 'Instalaci\u00f3n de pisos',
+    title: 'Plantilla de factura de instalaci\u00f3n de pisos gratis | PaidQuick',
+    description:
+      'Factura instalaciones de pisos con pies cuadrados, materiales, retiro y preparaci\u00f3n, rangos de ejemplo en Florida y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de pisos es m\u00e1s clara cuando se basa en los pies cuadrados. Nombra los cuartos y el tipo de piso, y pon por separado el retiro del piso viejo, la preparaci\u00f3n del subsuelo, la mano de obra por pie cuadrado, los materiales y los remates o transiciones. El cliente puede revisar la cuenta cuando ve el \u00e1rea y el precio.',
+    details: [
+      'Di qui\u00e9n compr\u00f3 el piso. Si el cliente compr\u00f3 el material, cobra solo tu mano de obra y suministros; si t\u00fa lo compraste, anota el producto y la cantidad. Anota mover muebles o la disposici\u00f3n del piso viejo solo si estaba en la cotizaci\u00f3n.',
+      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el subtotal, el impuesto que aplique, el dep\u00f3sito recibido y el saldo pendiente. Usa los mismos pies cuadrados de la cotizaci\u00f3n o explica la diferencia.',
+    ],
+    lineItems: [
+      { label: 'Retiro del piso viejo', example: 'Ejemplo: 400 pies\u00b2 \u00d7 $1.75 = $700.00' },
+      {
+        label: 'Mano de obra de instalaci\u00f3n de LVP',
+        example: 'Ejemplo: 400 pies\u00b2 \u00d7 $3.00 = $1,200.00',
+      },
+      {
+        label: 'Nivelaci\u00f3n y preparaci\u00f3n del subsuelo',
+        example: 'Rango de ejemplo: 1 trabajo \u00d7 $150\u2013$600',
+      },
+      {
+        label: 'Z\u00f3calos y remates de transici\u00f3n',
+        example: 'Rango de ejemplo: 1 trabajo \u00d7 $150\u2013$500',
+      },
+    ],
+    terms: `Usa las condiciones de depósito y pago final de tu cotización, y muestra el depósito ya recibido. Indica cuándo vence el saldo. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfLa factura de pisos debe mostrar los pies cuadrados?',
+        answer:
+          'S\u00ed. Mostrar los pies cuadrados y el precio por pie cuadrado le permite al cliente revisar el total r\u00e1pido.',
+      },
+      {
+        question: '\u00bfY si el cliente compr\u00f3 el piso?',
+        answer:
+          'Anota que el cliente puso el material y cobra solo tu mano de obra, la preparaci\u00f3n y los suministros que pusiste t\u00fa.',
+      },
+    ],
+    relatedTrades: ['pintura', 'contratista-general'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El tipo de material, la forma del cuarto, el estado del subsuelo y la zona cambian el precio real; usa tus precios acordados.',
+  },
+  mudanzas: {
+    slug: 'mudanzas',
+    enSlug: 'moving',
+    trade: 'Mudanzas',
+    title: 'Plantilla de factura de mudanzas gratis | PaidQuick',
+    description:
+      'Haz una factura de mudanza con horas del equipo, cami\u00f3n, empaque y millaje, rangos de ejemplo, condiciones de pago y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de mudanza debe mostrar c\u00f3mo se calcul\u00f3 el precio. Anota las direcciones de recogida y entrega, la fecha, el n\u00famero de ayudantes y las horas, y separa el cami\u00f3n, los materiales de empaque, los cargos por escaleras o distancia larga, y el viaje o millaje. Cuando el cliente ve las horas y la tarifa, el total es f\u00e1cil de aceptar.',
+    details: [
+      'En mudanzas por hora, escribe la hora de inicio y fin o el total de horas cobradas. En mudanzas de precio fijo, describe lo que inclu\u00eda el precio, como el n\u00famero de cuartos o muebles grandes, para explicar f\u00e1cilmente los extras.',
+      'Incluye el nombre y el contacto de tu negocio, el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el dep\u00f3sito recibido, el subtotal y el total. Anota los art\u00edculos que el cliente pidi\u00f3 no mover.',
+    ],
+    lineItems: [
+      {
+        label: 'Equipo de 2 personas, mano de obra',
+        example: 'Ejemplo: 4 horas \u00d7 $120.00 = $480.00',
+      },
+      {
+        label: 'Cami\u00f3n y gasolina',
+        example: 'Rango de ejemplo: 1 cami\u00f3n \u00d7 $100\u2013$250',
+      },
+      {
+        label: 'Materiales de empaque',
+        example: 'Rango de ejemplo: 1 l\u00ednea de materiales \u00d7 $40\u2013$200',
+      },
+      {
+        label: 'Cargo por escaleras o distancia larga',
+        example: 'Rango de ejemplo: 1 cargo \u00d7 $50\u2013$150',
+      },
+    ],
+    terms: `Las mudanzas normalmente se pagan al terminar. Indica la fecha de vencimiento y muestra el depósito de reserva ya recibido. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfC\u00f3mo facturo una mudanza por hora?',
+        answer:
+          'Anota cu\u00e1ntos ayudantes, las horas trabajadas y la tarifa por hora, y luego agrega el cami\u00f3n, los materiales y los cargos acordados en l\u00edneas separadas.',
+      },
+      {
+        question: '\u00bfEl dep\u00f3sito de reserva debe aparecer en la factura?',
+        answer:
+          'S\u00ed. Muestra el dep\u00f3sito como ya pagado para que el cliente vea exactamente cu\u00e1nto le falta.',
+      },
+    ],
+    relatedTrades: ['retiro-de-basura', 'limpieza'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. La distancia, el n\u00famero de ayudantes, el tama\u00f1o de la casa y el acceso cambian el precio real; usa tus precios cotizados.',
+  },
+  'control-de-plagas': {
+    slug: 'control-de-plagas',
+    enSlug: 'pest-control',
+    trade: 'Control de plagas',
+    title: 'Plantilla de factura de control de plagas gratis | PaidQuick',
+    description:
+      'Cobra tratamientos de control de plagas y planes recurrentes con una factura clara, rangos de ejemplo, condiciones de pago y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de control de plagas debe decir qu\u00e9 se trat\u00f3 y cu\u00e1ndo. Anota la direcci\u00f3n, la fecha del tratamiento y el tipo de servicio, como tratamiento trimestral general, inspecci\u00f3n de termitas o exclusi\u00f3n de roedores. En planes recurrentes, indica el periodo de servicio que cubre la factura.',
+    details: [
+      'Separa el tratamiento inicial de las visitas de seguimiento y los extras de una sola vez. Si anotas las zonas tratadas, hazlo simple y exacto, por ejemplo "z\u00f3calos interiores, per\u00edmetro exterior, garaje".',
+      'Incluye el nombre de tu negocio, el n\u00famero de licencia si tu estado lo exige, el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el subtotal, el impuesto que aplique y el total.',
+    ],
+    lineItems: [
+      {
+        label: 'Tratamiento inicial general de plagas',
+        example: 'Rango de ejemplo: 1 servicio \u00d7 $125\u2013$250',
+      },
+      {
+        label: 'Visita de servicio trimestral',
+        example: 'Rango de ejemplo: 1 visita \u00d7 $85\u2013$150',
+      },
+      {
+        label: 'Inspecci\u00f3n de termitas',
+        example: 'Rango de ejemplo: 1 inspecci\u00f3n \u00d7 $75\u2013$150',
+      },
+      {
+        label: 'Exclusi\u00f3n de roedores y trampas',
+        example: 'Rango de ejemplo: 1 trabajo \u00d7 $200\u2013$600',
+      },
+    ],
+    terms: `Para tratamientos de una vez, indica si el pago vence al terminar o en una fecha fija. En planes recurrentes, repite el plan, el periodo de servicio y la fecha de vencimiento en cada factura. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfC\u00f3mo facturo un plan recurrente de control de plagas?',
+        answer:
+          'Nombra el plan, la visita o el periodo que cubre y el precio, y usa el mismo formato cada vez para que el cliente lo reconozca.',
+      },
+      {
+        question: '\u00bfLas visitas de seguimiento van en l\u00edneas separadas?',
+        answer:
+          'S\u00ed, cuando se cobran aparte. Si ya est\u00e1n incluidas en el precio, agrega una nota que lo diga.',
+      },
+    ],
+    relatedTrades: ['cuidado-de-cesped', 'limpieza'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El tama\u00f1o de la casa, el tipo de plaga y el plan de tratamiento cambian el precio real; usa tus precios acordados.',
+  },
+  carpinteria: {
+    slug: 'carpinteria',
+    enSlug: 'carpentry',
+    trade: 'Carpinter\u00eda',
+    title: 'Plantilla de factura de carpinter\u00eda gratis | PaidQuick',
+    description:
+      'Haz una factura de carpinter\u00eda para molduras, gabinetes, decks y reparaciones con mano de obra, materiales, rangos de ejemplo y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de carpinter\u00eda debe describir lo que construiste o reparaste y d\u00f3nde. Anota la direcci\u00f3n y las fechas, y separa la mano de obra, la madera y herrajes, el acabado y el retiro de escombros. Para trabajos a la medida, una descripci\u00f3n corta como "repisas empotradas, sala, 8 pies" ayuda al cliente a relacionar la factura con el trabajo.',
+    details: [
+      'Cobra la mano de obra por hora o por trabajo, como lo acordaste en la cotizaci\u00f3n. Pon los materiales en su propia l\u00ednea y di si el precio incluye tinte, pintura o acabado.',
+      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el dep\u00f3sito recibido, el subtotal, el impuesto que aplique y el saldo pendiente.',
+    ],
+    lineItems: [
+      {
+        label: 'Instalaci\u00f3n de molduras y z\u00f3calos',
+        example: 'Ejemplo: 100 pies lineales \u00d7 $5.00 = $500.00',
+      },
+      {
+        label: 'Mano de obra de carpinter\u00eda',
+        example: 'Ejemplo: 8 horas \u00d7 $75.00 = $600.00',
+      },
+      {
+        label: 'Madera y herrajes',
+        example: 'Rango de ejemplo: 1 l\u00ednea de materiales \u00d7 $150\u2013$900',
+      },
+      {
+        label: 'Instalar y ajustar puerta',
+        example: 'Rango de ejemplo: 1 puerta \u00d7 $125\u2013$300',
+      },
+    ],
+    terms: `Usa las condiciones de depósito y pago final de tu cotización, y muestra el depósito ya pagado. Indica cuándo vence el saldo. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfLos materiales de carpinter\u00eda se cobran aparte?',
+        answer:
+          'S\u00ed. Poner la madera y los herrajes aparte de la mano de obra deja claro cu\u00e1nto pag\u00f3 el cliente en materiales y cu\u00e1nto por tu tiempo.',
+      },
+      {
+        question: '\u00bfPuedo cobrar un trabajo a la medida en una sola l\u00ednea?',
+        answer:
+          'Puedes, pero una descripci\u00f3n corta de lo que construiste y d\u00f3nde hace que el cliente apruebe la factura mucho m\u00e1s f\u00e1cil.',
+      },
+    ],
+    relatedTrades: ['handyman', 'pisos'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. Los materiales, el dise\u00f1o y el tama\u00f1o del trabajo cambian el precio real; usa tus precios cotizados.',
+  },
+  cercas: {
+    slug: 'cercas',
+    enSlug: 'fencing',
+    trade: 'Instalaci\u00f3n de cercas',
+    title: 'Plantilla de factura de instalaci\u00f3n de cercas gratis | PaidQuick',
+    description:
+      'Factura instalaciones y reparaciones de cercas con pies lineales, portones, retiro y materiales, rangos de ejemplo en Florida y una herramienta gratis.',
+    intro:
+      'Una factura de cercas es m\u00e1s f\u00e1cil de revisar cuando usa pies lineales. Nombra la propiedad y el tipo de cerca, y pon por separado la instalaci\u00f3n por pie, los portones, el retiro de la cerca vieja y los materiales o concreto. Anota la altura y el material, por ejemplo "madera de privacidad de 6 pies" o "aluminio de 4 pies".',
+    details: [
+      'Si el trabajo incluy\u00f3 un permiso o la aprobaci\u00f3n de la asociaci\u00f3n (HOA), pon el costo del permiso aparte. Para reparaciones, describe la secci\u00f3n reparada y cu\u00e1ntos postes o paneles cambiaste.',
+      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el dep\u00f3sito recibido, el subtotal, el impuesto que aplique y el saldo pendiente.',
+    ],
+    lineItems: [
+      {
+        label: 'Cerca de privacidad de madera de 6 pies, instalada',
+        example: 'Ejemplo: 150 pies lineales \u00d7 $35.00 = $5,250.00',
+      },
+      {
+        label: 'Port\u00f3n peatonal con herrajes',
+        example: 'Rango de ejemplo: 1 port\u00f3n \u00d7 $250\u2013$600',
+      },
+      {
+        label: 'Retiro de cerca vieja y escombros',
+        example: 'Ejemplo: 150 pies lineales \u00d7 $5.00 = $750.00',
+      },
+      { label: 'Cambio de poste', example: 'Rango de ejemplo: 1 poste \u00d7 $75\u2013$175' },
+    ],
+    terms: `Los trabajos de cercas muchas veces piden un depósito antes de pedir los materiales. Muestra el depósito ya recibido y el saldo que vence al terminar. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfLa factura de cercas debe mostrar pies lineales?',
+        answer:
+          'S\u00ed. Los pies lineales por la tarifa es como se calcula la mayor\u00eda de las cercas, as\u00ed que mostrar ambos le permite al cliente revisar el total.',
+      },
+      {
+        question: '\u00bfLos portones van en l\u00edneas separadas?',
+        answer:
+          'S\u00ed. Un port\u00f3n normalmente cuesta m\u00e1s que una secci\u00f3n de cerca, as\u00ed que una l\u00ednea aparte mantiene el total f\u00e1cil de entender.',
+      },
+    ],
+    relatedTrades: ['jardineria', 'contratista-general'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El material, la altura, el terreno y los permisos cambian el precio real; usa tus precios cotizados.',
+  },
+  drywall: {
+    slug: 'drywall',
+    enSlug: 'drywall',
+    trade: 'Drywall',
+    title: 'Plantilla de factura de drywall gratis | PaidQuick',
+    description:
+      'Cobra instalaci\u00f3n, acabado y parches de drywall con una factura clara, rangos de ejemplo, condiciones de pago y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de drywall debe mostrar el \u00e1rea y el nivel de acabado. Nombra los cuartos, y pon por separado la instalaci\u00f3n, la cinta y el acabado, la textura y los parches. En trabajo nuevo, los pies cuadrados o las l\u00e1minas hacen f\u00e1cil revisar el total; en reparaciones, describe cada parche y su tama\u00f1o.',
+    details: [
+      'Di si el primer o la pintura est\u00e1n incluidos o los har\u00e1 otro oficio. Si quitaste drywall da\u00f1ado, pon la demolici\u00f3n y el retiro aparte cuando estaban en la cotizaci\u00f3n.',
+      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el dep\u00f3sito recibido, el subtotal, el impuesto que aplique y el saldo pendiente.',
+    ],
+    lineItems: [
+      {
+        label: 'Instalar drywall (mano de obra)',
+        example: 'Ejemplo: 500 pies\u00b2 \u00d7 $1.00 = $500.00',
+      },
+      {
+        label: 'Cinta, masilla y acabado',
+        example: 'Ejemplo: 500 pies\u00b2 \u00d7 $1.25 = $625.00',
+      },
+      { label: 'Parche peque\u00f1o', example: 'Rango de ejemplo: 1 parche \u00d7 $100\u2013$250' },
+      { label: 'Igualar textura', example: 'Rango de ejemplo: 1 cuarto \u00d7 $150\u2013$450' },
+    ],
+    terms: `Indica si el pago vence al terminar o en otra fecha acordada con el cliente, y muestra el depósito ya recibido. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfC\u00f3mo facturo reparaciones de drywall?',
+        answer:
+          'Anota cada reparaci\u00f3n con su ubicaci\u00f3n y tama\u00f1o aproximado, por ejemplo "parche en el techo del pasillo, unos 2 x 2 pies", y su precio.',
+      },
+      {
+        question: '\u00bfLa pintura va en la factura de drywall?',
+        answer:
+          'Solo si t\u00fa pintaste. Si no, agrega una nota que diga que las paredes quedaron listas para pintar.',
+      },
+    ],
+    relatedTrades: ['pintura', 'handyman'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El \u00e1rea, el nivel de acabado y el acceso cambian el precio real; usa tus precios acordados.',
+  },
+  'reparacion-de-electrodomesticos': {
+    slug: 'reparacion-de-electrodomesticos',
+    enSlug: 'appliance-repair',
+    trade: 'Reparaci\u00f3n de electrodom\u00e9sticos',
+    title: 'Plantilla de factura de reparaci\u00f3n de electrodom\u00e9sticos gratis | PaidQuick',
+    description:
+      'Haz una factura de reparaci\u00f3n de electrodom\u00e9sticos con diagn\u00f3stico, mano de obra y piezas, rangos de ejemplo en Florida y una herramienta gratis.',
+    intro:
+      'Una factura de reparaci\u00f3n de electrodom\u00e9sticos debe identificar el aparato y lo que se arregl\u00f3. Incluye la marca y el tipo, por ejemplo "lavadora Whirlpool de carga superior", el problema reportado y la reparaci\u00f3n hecha. Separa el cargo de diagn\u00f3stico, la mano de obra y cada pieza de reemplazo para que el cliente vea a d\u00f3nde fue su dinero.',
+    details: [
+      'Si el cargo de diagn\u00f3stico se descuenta de la reparaci\u00f3n, muestra el cr\u00e9dito en su propia l\u00ednea. Si el cliente no quiso la reparaci\u00f3n, cobra solo la visita de diagn\u00f3stico.',
+      'Incluye el n\u00famero de factura, la fecha de la visita, la fecha de vencimiento, el subtotal, el impuesto que aplique y el total. La garant\u00eda de las piezas debe ser igual a la que de verdad ofreces.',
+    ],
+    lineItems: [
+      {
+        label: 'Visita de diagn\u00f3stico',
+        example: 'Rango de ejemplo: 1 visita \u00d7 $75\u2013$150',
+      },
+      {
+        label: 'Mano de obra de reparaci\u00f3n',
+        example: 'Rango de ejemplo: 1 reparaci\u00f3n \u00d7 $100\u2013$250',
+      },
+      { label: 'Pieza de reemplazo', example: 'Rango de ejemplo: 1 pieza \u00d7 $40\u2013$300' },
+      {
+        label: 'Cr\u00e9dito del cargo de diagn\u00f3stico',
+        example: 'Rango de ejemplo: 1 cr\u00e9dito \u00d7 $75\u2013$150',
+      },
+    ],
+    terms: `Las reparaciones normalmente se pagan al terminar. Indica la fecha de vencimiento. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfEl diagn\u00f3stico debe ir separado de la reparaci\u00f3n?',
+        answer:
+          'S\u00ed. Una l\u00ednea aparte deja claro cu\u00e1nto cost\u00f3 la visita, y una l\u00ednea de cr\u00e9dito muestra cu\u00e1ndo se descont\u00f3 de la reparaci\u00f3n.',
+      },
+      {
+        question: '\u00bfQu\u00e9 datos del aparato van en la factura?',
+        answer:
+          'La marca, el tipo de aparato y el problema que arreglaste. El n\u00famero de modelo ayuda si lo tienes.',
+      },
+    ],
+    relatedTrades: ['aire-acondicionado', 'electricista'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. El tipo de aparato, la marca y el precio de las piezas cambian el costo real; usa tus precios cotizados.',
+  },
+  fotografia: {
+    slug: 'fotografia',
+    enSlug: 'photography',
+    trade: 'Fotograf\u00eda',
+    title: 'Plantilla de factura de fotograf\u00eda gratis | PaidQuick',
+    description:
+      'Factura sesiones de fotos, eventos, edici\u00f3n e impresiones con una factura de fotograf\u00eda clara, rangos de ejemplo, dep\u00f3sitos y una herramienta gratis.',
+    intro:
+      'Una factura de fotograf\u00eda debe decir qu\u00e9 est\u00e1 pagando el cliente: la sesi\u00f3n o el evento, las horas de cobertura, el n\u00famero de fotos editadas y cualquier impresi\u00f3n o \u00e1lbum. Anota la fecha y el lugar de la sesi\u00f3n, y muestra el anticipo de reserva ya pagado para que el saldo pendiente quede claro.',
+    details: [
+      'Pon los extras como horas adicionales, edici\u00f3n urgente, viaje o segundo fot\u00f3grafo en l\u00edneas separadas. Si importa la fecha de entrega de la galer\u00eda, agr\u00e9gala en las notas.',
+      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el anticipo recibido, el subtotal, el impuesto que aplique y el saldo pendiente.',
+    ],
+    lineItems: [
+      {
+        label: 'Sesi\u00f3n de retrato (1 hora)',
+        example: 'Rango de ejemplo: 1 sesi\u00f3n \u00d7 $150\u2013$400',
+      },
+      { label: 'Cobertura de evento', example: 'Ejemplo: 4 horas \u00d7 $175.00 = $700.00' },
+      {
+        label: 'Fotos digitales editadas',
+        example: 'Rango de ejemplo: 1 galer\u00eda \u00d7 $100\u2013$400',
+      },
+      { label: 'Cargo de viaje', example: 'Rango de ejemplo: 1 viaje \u00d7 $25\u2013$100' },
+    ],
+    terms: `Muchos fotógrafos piden un anticipo para reservar la fecha y cobran el saldo antes o el día de la sesión. Muestra el anticipo como ya pagado e indica cuándo vence el saldo. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfC\u00f3mo muestro el anticipo de reserva?',
+        answer:
+          'Pon el precio completo del paquete, luego el anticipo ya pagado y el saldo pendiente.',
+      },
+      {
+        question: '\u00bfEl n\u00famero de fotos editadas va en la factura?',
+        answer:
+          'S\u00ed. Decir cu\u00e1ntas fotos editadas incluye evita confusiones cuando entregas la galer\u00eda.',
+      },
+    ],
+    relatedTrades: ['detallado-de-autos', 'limpieza'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. La duraci\u00f3n de la sesi\u00f3n, la edici\u00f3n y el viaje cambian el precio real; usa los precios de tus paquetes.',
+  },
+  'peluqueria-canina': {
+    slug: 'peluqueria-canina',
+    enSlug: 'dog-grooming',
+    trade: 'Peluquer\u00eda canina',
+    title: 'Plantilla de factura de peluquer\u00eda canina gratis | PaidQuick',
+    description:
+      'Haz una factura de peluquer\u00eda canina para ba\u00f1os, cortes completos, u\u00f1as y extras, con rangos de ejemplo y la herramienta gratis de PaidQuick.',
+    intro:
+      'Una factura de peluquer\u00eda canina debe nombrar a la mascota y los servicios. Anota el nombre y el tama\u00f1o del perro, la fecha de la cita y cada servicio, como ba\u00f1o y cepillado, corte completo, corte de u\u00f1as o limpieza de dientes. Si eres peluquero m\u00f3vil, pon el cargo de visita aparte.',
+    details: [
+      'Anota los cargos extra, como desenredado o tratamiento contra pulgas, solo cuando el due\u00f1o los aprob\u00f3. Pon el nombre del perro en cada l\u00ednea o en el encabezado para que los due\u00f1os con varias mascotas distingan las facturas.',
+      'Incluye el nombre y el contacto de tu negocio, el n\u00famero de factura, la fecha de la cita, la fecha de vencimiento, el subtotal, el impuesto que aplique y el total.',
+    ],
+    lineItems: [
+      {
+        label: 'Corte completo (perro mediano)',
+        example: 'Rango de ejemplo: 1 corte \u00d7 $60\u2013$110',
+      },
+      {
+        label: 'Ba\u00f1o y cepillado',
+        example: 'Rango de ejemplo: 1 ba\u00f1o \u00d7 $35\u2013$70',
+      },
+      { label: 'Corte de u\u00f1as', example: 'Rango de ejemplo: 1 servicio \u00d7 $15\u2013$30' },
+      {
+        label: 'Cargo de visita m\u00f3vil',
+        example: 'Rango de ejemplo: 1 visita \u00d7 $15\u2013$40',
+      },
+    ],
+    terms: `La peluquería normalmente se paga al recoger a la mascota o al terminar la cita. Indica la fecha de vencimiento. ${OWN_METHODS}`,
+    faq: [
+      {
+        question: '\u00bfEl nombre del perro debe ir en la factura?',
+        answer:
+          'S\u00ed. Ayuda a los due\u00f1os con m\u00e1s de una mascota y hace m\u00e1s f\u00e1cil buscar en tus registros.',
+      },
+      {
+        question: '\u00bfC\u00f3mo cobro servicios extra como el desenredado?',
+        answer:
+          'Agrega cada extra aprobado en su propia l\u00ednea con su precio para que el due\u00f1o vea exactamente qu\u00e9 se agreg\u00f3.',
+      },
+    ],
+    relatedTrades: ['limpieza', 'detallado-de-autos'],
+    priceContext:
+      'Ejemplos ilustrativos de Florida. La raza, el tama\u00f1o, el estado del pelo y el viaje cambian el precio real; usa tu propia lista de precios.',
   },
 };
 

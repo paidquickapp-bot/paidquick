@@ -84,7 +84,7 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" className="h-12 rounded-full px-6 text-base font-semibold">
-                <Link href="/invoice?lang=es">Hacer mi factura gratis</Link>
+                <Link href={`/invoice?lang=es&trade=${page.enSlug}`}>Hacer mi factura gratis</Link>
               </Button>
               <Button
                 asChild
@@ -258,7 +258,9 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
               <Link href="/es/plantillas">Ver todas las plantillas</Link>
             </Button>
             <Button asChild>
-              <Link href="/invoice?lang=es">Abrir la herramienta gratis de facturas</Link>
+              <Link href={`/invoice?lang=es&trade=${page.enSlug}`}>
+                Abrir la herramienta gratis de facturas
+              </Link>
             </Button>
           </div>
           <p className="mt-8 text-sm text-muted-foreground">

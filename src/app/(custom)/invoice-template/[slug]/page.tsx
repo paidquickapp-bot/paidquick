@@ -78,7 +78,7 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link href="/invoice">Create your free invoice</Link>
+                <Link href={`/invoice?trade=${page.slug}`}>Create your free invoice</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href="/signup?plan=monthly">Start the 7-day free trial</Link>
@@ -223,7 +223,7 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
             <Link href="/invoice-templates">Browse every invoice trade template</Link>
           </Button>
           <Button asChild variant="outline" className="mt-8">
-            <Link href="/invoice">Open the free invoice maker</Link>
+            <Link href={`/invoice?trade=${page.slug}`}>Open the free invoice maker</Link>
           </Button>
         </section>
       </article>

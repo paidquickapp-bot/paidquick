@@ -12,7 +12,19 @@ export type InvoiceTemplateSlug =
   | 'plumbing'
   | 'junk-removal'
   | 'pool-cleaning'
-  | 'mobile-detailing';
+  | 'mobile-detailing'
+  | 'electrician'
+  | 'general-contractor'
+  | 'tree-service'
+  | 'flooring'
+  | 'moving'
+  | 'pest-control'
+  | 'carpentry'
+  | 'fencing'
+  | 'drywall'
+  | 'appliance-repair'
+  | 'photography'
+  | 'dog-grooming';
 
 export type InvoiceTemplatePage = {
   slug: InvoiceTemplateSlug;
@@ -467,6 +479,510 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     relatedTrades: ['cleaning', 'junk-removal'],
     priceContext:
       'Illustrative Florida examples only. Vehicle size, condition, travel, and service selection affect actual pricing; replace these sample ranges with your own agreed prices.',
+  },
+  electrician: {
+    slug: 'electrician',
+    trade: 'Electrician',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Electrician Invoice Template | PaidQuick',
+    description:
+      'Create an electrical service invoice with work details, Florida sample price ranges, payment terms, and the free PaidQuick invoice maker.',
+    intro:
+      'An electrician invoice should tell the customer which circuits, fixtures, or devices you worked on and what was completed. Put the service address and visit date near the top, then separate the service call, approved labor, fixtures or devices, and materials such as wire, breakers, or boxes. If a permit or inspection was part of the job, list it on its own line.',
+    details: [
+      'For a repair, describe the reported problem and the work completed in plain language, such as "replaced tripping 20A breaker in kitchen." For an install, name the fixture or device and the room so the customer can match each line to the job.',
+      'Include your business name, license number if your state requires it on invoices, the invoice number, issue and due dates, subtotal, applicable tax, and total. Do not list work the customer declined as completed.',
+    ],
+    lineItems: [
+      {
+        label: 'Service call and troubleshooting',
+        example: 'Example range: 1 visit \u00d7 $85\u2013$175',
+      },
+      {
+        label: 'Outlet or switch replacement',
+        example: 'Example range: 1 device \u00d7 $75\u2013$200',
+      },
+      {
+        label: 'Light fixture or ceiling fan install',
+        example: 'Example range: 1 fixture \u00d7 $125\u2013$350',
+      },
+      {
+        label: 'Breaker replacement with parts',
+        example: 'Example range: 1 breaker \u00d7 $150\u2013$350',
+      },
+    ],
+    terms:
+      'State whether payment is due when the work is complete or on a date agreed with the customer. For larger jobs, list any deposit already paid and the remaining balance. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method, and keep the due date consistent with your written estimate.',
+    faq: [
+      {
+        question: 'Should an electrician invoice list permit fees separately?',
+        answer:
+          'Yes. A separate permit or inspection line makes it clear which part of the total went to the permit and which part was your labor and materials.',
+      },
+      {
+        question: 'How detailed should electrical work descriptions be?',
+        answer:
+          'Name the room, circuit, fixture, or device and what you did, so the customer can connect every line to work they saw.',
+      },
+    ],
+    relatedTrades: ['hvac', 'handyman'],
+    priceContext:
+      'Illustrative Florida examples only. Access, materials, permit requirements, and service area change actual prices; use the prices you agreed with your customer.',
+  },
+  'general-contractor': {
+    slug: 'general-contractor',
+    trade: 'General contractor',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free General Contractor Invoice Template | PaidQuick',
+    description:
+      'Bill remodels and repairs with a general contractor invoice: phases, materials, subcontractor work, deposits, and the free PaidQuick invoice maker.',
+    intro:
+      'A general contractor invoice works best when it follows the phases of the job. Name the project and address, then bill each completed phase or progress payment on its own line: demolition, framing, rough-ins, finishes, materials, and subcontracted work. Show the deposit already received and the balance due so the client always knows where the project stands.',
+    details: [
+      'For progress billing, say which phase or percentage of the contract this invoice covers and what is still ahead. Attach or reference the signed estimate or change orders so every added cost has an approval behind it.',
+      'List materials you purchased separately from labor, and name subcontracted trades such as electrical or plumbing. Include the invoice number, issue and due dates, subtotal, applicable tax, deposit credit, and balance due.',
+    ],
+    lineItems: [
+      {
+        label: 'Demolition and haul-away',
+        example: 'Example range: 1 phase \u00d7 $1,200\u2013$3,500',
+      },
+      {
+        label: 'Framing and drywall labor',
+        example: 'Example range: 1 phase \u00d7 $2,500\u2013$8,000',
+      },
+      {
+        label: 'Materials (per receipts)',
+        example: 'Example range: 1 materials line \u00d7 $800\u2013$5,000',
+      },
+      {
+        label: 'Approved change order',
+        example: 'Example range: 1 change \u00d7 $250\u2013$2,500',
+      },
+    ],
+    terms:
+      'Match the terms in your contract: deposit at signing, progress payments by phase, and final payment at completion. Show every payment already received and the remaining balance. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept them; large balances may need a method with higher limits.',
+    faq: [
+      {
+        question: 'How do I show a deposit on a contractor invoice?',
+        answer:
+          'List the full phase or contract amount, then a separate line or note for the deposit already received, and show the balance due after the deposit.',
+      },
+      {
+        question: 'Should change orders go on the invoice?',
+        answer:
+          'Yes. Put each approved change order on its own line with a short description so the client can match it to what they signed.',
+      },
+    ],
+    relatedTrades: ['handyman', 'roofing'],
+    priceContext:
+      'Illustrative Florida examples only. Project size, materials, permits, and subcontractor costs vary widely; use the prices in your signed estimate.',
+  },
+  'tree-service': {
+    slug: 'tree-service',
+    trade: 'Tree service',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Tree Service Invoice Template | PaidQuick',
+    description:
+      'Make a tree service invoice for trimming, removal, stump grinding, and haul-away with sample ranges, payment terms, and a free invoice maker.',
+    intro:
+      'A tree service invoice should identify each tree or area you worked on and what you did. Note the property address and job date, then list trimming, removal, stump grinding, and debris haul-away separately. Describing the tree (for example "oak, back yard, about 40 ft") helps the customer confirm the work without a phone call.',
+    details: [
+      'If equipment such as a bucket truck or crane was needed, show it as its own line only when it was part of the agreed price. Note storm or emergency work, and any permit the city required, so the record makes sense later.',
+      'Include your business name and contact details, invoice number, issue and due dates, subtotal, applicable tax, and total. Mention insurance or certification only if it is accurate and current.',
+    ],
+    lineItems: [
+      {
+        label: 'Tree trimming (medium tree)',
+        example: 'Example range: 1 tree \u00d7 $250\u2013$700',
+      },
+      {
+        label: 'Tree removal (medium tree)',
+        example: 'Example range: 1 tree \u00d7 $500\u2013$1,500',
+      },
+      { label: 'Stump grinding', example: 'Example range: 1 stump \u00d7 $100\u2013$300' },
+      { label: 'Debris haul-away', example: 'Example range: 1 load \u00d7 $75\u2013$250' },
+    ],
+    terms:
+      'State whether payment is due when the job is finished or on a later date you agreed. For large removals, show any deposit already paid. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method, and put the actual due date on the invoice.',
+    faq: [
+      {
+        question: 'Should each tree be its own line on the invoice?',
+        answer:
+          'For removals and big trims, yes. One line per tree or area makes the total easy to check and avoids disputes about what was included.',
+      },
+      {
+        question: 'Can I add a charge for haul-away?',
+        answer:
+          'Yes, if it was part of the agreed price. List it separately so the customer can see it was included and not a surprise.',
+      },
+    ],
+    relatedTrades: ['landscaping', 'lawn-care'],
+    priceContext:
+      'Illustrative Florida examples only. Tree size, location, access, and equipment needs change actual prices; use your quoted prices.',
+  },
+  flooring: {
+    slug: 'flooring',
+    trade: 'Flooring',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Flooring Invoice Template | PaidQuick',
+    description:
+      'Invoice flooring installs with square footage, materials, removal, and prep lines, Florida sample ranges, and the free PaidQuick invoice maker.',
+    intro:
+      'A flooring invoice is clearest when it is built on square footage. Name the rooms and the flooring type, then list removal of the old floor, subfloor prep, installation labor per square foot, materials, and trim or transitions on separate lines. Customers can check the math when the area and rate are both shown.',
+    details: [
+      'Say who supplied the flooring. If the customer bought the material, bill only your labor and supplies; if you supplied it, list the product and quantity. Note furniture moving or disposal fees only if they were part of the estimate.',
+      'Include the invoice number, issue and due dates, subtotal, applicable tax, deposit received, and balance due. Keep the square footage consistent with your estimate or explain any difference.',
+    ],
+    lineItems: [
+      { label: 'Old flooring removal', example: 'Example: 400 sq ft \u00d7 $1.75 = $700.00' },
+      { label: 'LVP installation labor', example: 'Example: 400 sq ft \u00d7 $3.00 = $1,200.00' },
+      {
+        label: 'Subfloor leveling and prep',
+        example: 'Example range: 1 job \u00d7 $150\u2013$600',
+      },
+      {
+        label: 'Baseboard and transition trim',
+        example: 'Example range: 1 job \u00d7 $150\u2013$500',
+      },
+    ],
+    terms:
+      'Match the deposit and final payment terms in your estimate, and show any deposit already received. State when the balance is due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'Should a flooring invoice show square footage?',
+        answer:
+          'Yes. Showing the square footage and the rate per square foot lets the customer verify the total quickly.',
+      },
+      {
+        question: 'What if the customer supplied the flooring?',
+        answer:
+          'Note that the customer supplied the material and bill only your installation labor, prep, and any supplies you provided.',
+      },
+    ],
+    relatedTrades: ['painting', 'general-contractor'],
+    priceContext:
+      'Illustrative Florida examples only. Material type, room layout, subfloor condition, and service area change actual prices; use your agreed rates.',
+  },
+  moving: {
+    slug: 'moving',
+    trade: 'Moving',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Moving Invoice Template | PaidQuick',
+    description:
+      'Create a moving invoice with crew hours, truck, packing, and mileage lines, sample ranges, payment terms, and the free PaidQuick invoice maker.',
+    intro:
+      'A moving invoice should show how the price was built. List the pickup and drop-off addresses, the move date, crew size, and hours, then separate the truck, packing materials, stairs or long-carry fees, and travel or mileage. When the customer can see the hours and the rate, the total is easy to accept.',
+    details: [
+      'For hourly moves, write the start and finish times or the total billed hours. For flat-rate moves, describe what the price included, such as the number of rooms or large items, so extras are easy to explain.',
+      'Include your business name and contact details, invoice number, issue and due dates, deposit received, subtotal, and total. Note any items the customer asked you not to move.',
+    ],
+    lineItems: [
+      { label: '2-person crew, labor', example: 'Example: 4 hours \u00d7 $120.00 = $480.00' },
+      { label: 'Truck and fuel', example: 'Example range: 1 truck \u00d7 $100\u2013$250' },
+      {
+        label: 'Packing materials',
+        example: 'Example range: 1 materials line \u00d7 $40\u2013$200',
+      },
+      { label: 'Stairs or long-carry fee', example: 'Example range: 1 fee \u00d7 $50\u2013$150' },
+    ],
+    terms:
+      'Moves are usually paid when the job is finished. State the due date and show any booking deposit already received. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'How do I invoice an hourly move?',
+        answer:
+          'List the crew size, the hours worked, and the hourly rate, then add the truck, materials, and any agreed fees as separate lines.',
+      },
+      {
+        question: 'Should the booking deposit appear on the invoice?',
+        answer:
+          'Yes. Show the deposit as already paid so the customer sees exactly what is left to pay.',
+      },
+    ],
+    relatedTrades: ['junk-removal', 'cleaning'],
+    priceContext:
+      'Illustrative Florida examples only. Distance, crew size, home size, and access change actual prices; use your quoted prices.',
+  },
+  'pest-control': {
+    slug: 'pest-control',
+    trade: 'Pest control',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Pest Control Invoice Template | PaidQuick',
+    description:
+      'Bill pest control treatments and recurring service plans with a clear invoice, sample ranges, payment terms, and the free PaidQuick invoice maker.',
+    intro:
+      'A pest control invoice should say what was treated and when. List the service address, treatment date, and the type of service, such as a quarterly general pest treatment, termite inspection, or rodent exclusion. For recurring plans, state the service period the invoice covers.',
+    details: [
+      'Separate the initial treatment from follow-up visits and any one-time add-ons. If you note the areas treated, keep it simple and accurate, such as "interior baseboards, exterior perimeter, garage."',
+      'Include your business name, any license number your state requires, invoice number, issue and due dates, subtotal, applicable tax, and total.',
+    ],
+    lineItems: [
+      {
+        label: 'Initial general pest treatment',
+        example: 'Example range: 1 service \u00d7 $125\u2013$250',
+      },
+      { label: 'Quarterly service visit', example: 'Example range: 1 visit \u00d7 $85\u2013$150' },
+      { label: 'Termite inspection', example: 'Example range: 1 inspection \u00d7 $75\u2013$150' },
+      {
+        label: 'Rodent exclusion and traps',
+        example: 'Example range: 1 job \u00d7 $200\u2013$600',
+      },
+    ],
+    terms:
+      'For one-time treatments, state whether payment is due on completion or by a set date. For recurring plans, repeat the plan, the service period, and the due date on every invoice. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'How do I invoice a recurring pest control plan?',
+        answer:
+          'Name the plan, the visit or service period covered, and the price, and use the same layout each time so the customer recognizes it.',
+      },
+      {
+        question: 'Should follow-up visits be separate lines?',
+        answer:
+          'Yes, when they are billed separately. If follow-ups are included in the price, add a note that says so.',
+      },
+    ],
+    relatedTrades: ['lawn-care', 'cleaning'],
+    priceContext:
+      'Illustrative Florida examples only. Home size, pest type, and treatment plan change actual prices; use your agreed prices.',
+  },
+  carpentry: {
+    slug: 'carpentry',
+    trade: 'Carpentry',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Carpentry Invoice Template | PaidQuick',
+    description:
+      'Make a carpentry invoice for trim, cabinets, decks, and repairs with labor, materials, sample ranges, and the free PaidQuick invoice maker.',
+    intro:
+      'A carpentry invoice should describe what you built or repaired and where. List the address and dates, then separate labor, lumber and hardware, finishing, and any haul-away. For custom work, a short description of the piece, such as "built-in shelving, living room, 8 ft," helps the client match the invoice to the job.',
+    details: [
+      'Bill labor by the hour or by the job, as you agreed in the estimate. Keep materials on their own line, and say whether the price includes stain, paint, or finish.',
+      'Include the invoice number, issue and due dates, deposit received, subtotal, applicable tax, and balance due.',
+    ],
+    lineItems: [
+      {
+        label: 'Trim and baseboard install',
+        example: 'Example: 100 linear ft \u00d7 $5.00 = $500.00',
+      },
+      { label: 'Carpentry labor', example: 'Example: 8 hours \u00d7 $75.00 = $600.00' },
+      {
+        label: 'Lumber and hardware',
+        example: 'Example range: 1 materials line \u00d7 $150\u2013$900',
+      },
+      { label: 'Door hang and adjust', example: 'Example range: 1 door \u00d7 $125\u2013$300' },
+    ],
+    terms:
+      'Match the deposit and final payment terms in your estimate, and show any deposit already paid. State when the balance is due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'Should carpentry materials be billed separately?',
+        answer:
+          'Yes. Listing lumber and hardware separately from labor makes it clear what the client paid for materials and what they paid for your time.',
+      },
+      {
+        question: 'Can I bill custom work as one line?',
+        answer:
+          'You can, but a short description of what was built and where makes a single-line invoice much easier for the client to approve.',
+      },
+    ],
+    relatedTrades: ['handyman', 'flooring'],
+    priceContext:
+      'Illustrative Florida examples only. Materials, design, and job size change actual prices; use your quoted prices.',
+  },
+  fencing: {
+    slug: 'fencing',
+    trade: 'Fencing',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Fence Installation Invoice Template | PaidQuick',
+    description:
+      'Invoice fence installs and repairs with linear footage, gates, removal, and materials, Florida sample ranges, and a free invoice maker.',
+    intro:
+      'A fence invoice is easiest to check when it uses linear feet. Name the property and fence type, then list installation by the foot, gates, removal of the old fence, and materials or concrete on separate lines. Note the fence height and material, such as "6 ft wood privacy" or "4 ft aluminum."',
+    details: [
+      'If a permit or HOA approval was part of the job, list the permit fee separately. For repairs, describe the section repaired and the number of posts or panels replaced.',
+      'Include the invoice number, issue and due dates, deposit received, subtotal, applicable tax, and balance due.',
+    ],
+    lineItems: [
+      {
+        label: '6 ft wood privacy fence, installed',
+        example: 'Example: 150 linear ft \u00d7 $35.00 = $5,250.00',
+      },
+      { label: 'Walk gate with hardware', example: 'Example range: 1 gate \u00d7 $250\u2013$600' },
+      {
+        label: 'Old fence removal and haul-away',
+        example: 'Example: 150 linear ft \u00d7 $5.00 = $750.00',
+      },
+      { label: 'Post replacement', example: 'Example range: 1 post \u00d7 $75\u2013$175' },
+    ],
+    terms:
+      'Fence jobs often take a deposit before materials are ordered. Show the deposit already received and the balance due at completion. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'Should a fence invoice show linear feet?',
+        answer:
+          'Yes. Linear feet times the rate is how most fence prices are built, so showing both lets the client check the total.',
+      },
+      {
+        question: 'Do gates go on separate lines?',
+        answer:
+          'Yes. Gates usually cost more than a fence section, so a separate line keeps the total easy to follow.',
+      },
+    ],
+    relatedTrades: ['landscaping', 'general-contractor'],
+    priceContext:
+      'Illustrative Florida examples only. Material, height, terrain, and permits change actual prices; use your quoted prices.',
+  },
+  drywall: {
+    slug: 'drywall',
+    trade: 'Drywall',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Drywall Invoice Template | PaidQuick',
+    description:
+      'Bill drywall hanging, finishing, and patch repairs with a clear invoice, sample ranges, payment terms, and the free PaidQuick invoice maker.',
+    intro:
+      'A drywall invoice should show the area and the level of finish. Name the rooms, then list hanging, taping and finishing, texture, and patch repairs on separate lines. For new work, square footage or sheet count makes the total easy to check; for repairs, describe each patch and its size.',
+    details: [
+      'Say whether priming or painting is included or left for another trade. If you removed damaged drywall, list demolition and disposal separately when they were part of the estimate.',
+      'Include the invoice number, issue and due dates, deposit received, subtotal, applicable tax, and balance due.',
+    ],
+    lineItems: [
+      { label: 'Hang drywall (labor)', example: 'Example: 500 sq ft \u00d7 $1.00 = $500.00' },
+      { label: 'Tape, mud and finish', example: 'Example: 500 sq ft \u00d7 $1.25 = $625.00' },
+      { label: 'Small patch repair', example: 'Example range: 1 patch \u00d7 $100\u2013$250' },
+      { label: 'Texture match', example: 'Example range: 1 room \u00d7 $150\u2013$450' },
+    ],
+    terms:
+      'State whether payment is due on completion or by a later date agreed with the client, and show any deposit already received. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'How do I invoice drywall repairs?',
+        answer:
+          'List each repair with its location and rough size, such as "ceiling patch, hallway, about 2 x 2 ft," and its price.',
+      },
+      {
+        question: 'Should painting be on a drywall invoice?',
+        answer:
+          'Only if you did the painting. Otherwise, add a note that the walls are finished and ready for paint.',
+      },
+    ],
+    relatedTrades: ['painting', 'handyman'],
+    priceContext:
+      'Illustrative Florida examples only. Area, finish level, and access change actual prices; use your agreed prices.',
+  },
+  'appliance-repair': {
+    slug: 'appliance-repair',
+    trade: 'Appliance repair',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Appliance Repair Invoice Template | PaidQuick',
+    description:
+      'Create an appliance repair invoice with diagnostic, labor, and parts lines, Florida sample ranges, payment terms, and a free invoice maker.',
+    intro:
+      'An appliance repair invoice should identify the appliance and what was fixed. Include the brand and type, such as "Whirlpool top-load washer," the problem reported, and the repair completed. Separate the diagnostic fee, repair labor, and each replacement part so the customer can see where the money went.',
+    details: [
+      'If the diagnostic fee is credited toward the repair, show the credit as its own line. If the customer declined the repair, bill only the diagnostic visit.',
+      'Include the invoice number, visit date, due date, subtotal, applicable tax, and total. Keep any parts warranty language consistent with what you actually offer.',
+    ],
+    lineItems: [
+      { label: 'Diagnostic visit', example: 'Example range: 1 visit \u00d7 $75\u2013$150' },
+      { label: 'Repair labor', example: 'Example range: 1 repair \u00d7 $100\u2013$250' },
+      { label: 'Replacement part', example: 'Example range: 1 part \u00d7 $40\u2013$300' },
+      { label: 'Diagnostic fee credit', example: 'Example range: 1 credit \u00d7 $75\u2013$150' },
+    ],
+    terms:
+      'Appliance repairs are usually paid when the work is done. State the due date and add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'Should the diagnostic fee be separate from the repair?',
+        answer:
+          'Yes. A separate line makes it clear what the visit cost, and a credit line shows when it was applied to the repair.',
+      },
+      {
+        question: 'What appliance details go on the invoice?',
+        answer:
+          'The brand, the type of appliance, and the problem fixed. A model number is helpful if you have it.',
+      },
+    ],
+    relatedTrades: ['hvac', 'electrician'],
+    priceContext:
+      'Illustrative Florida examples only. Appliance type, brand, and part prices change actual costs; use your quoted prices.',
+  },
+  photography: {
+    slug: 'photography',
+    trade: 'Photography',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Photography Invoice Template | PaidQuick',
+    description:
+      'Invoice photo sessions, events, edits, and prints with a clear photography invoice, sample ranges, deposits, and a free invoice maker.',
+    intro:
+      'A photography invoice should say what the client is paying for: the session or event, the hours of coverage, the number of edited images, and any prints or albums. Name the shoot date and location, and show the booking retainer already paid so the remaining balance is clear.',
+    details: [
+      'List extras such as additional hours, rush editing, travel, or a second shooter as separate lines. If the delivery date of the gallery matters, add it to the notes.',
+      'Include the invoice number, issue and due dates, retainer received, subtotal, applicable tax, and balance due.',
+    ],
+    lineItems: [
+      {
+        label: 'Portrait session (1 hour)',
+        example: 'Example range: 1 session \u00d7 $150\u2013$400',
+      },
+      { label: 'Event coverage', example: 'Example: 4 hours \u00d7 $175.00 = $700.00' },
+      { label: 'Edited digital images', example: 'Example range: 1 gallery \u00d7 $100\u2013$400' },
+      { label: 'Travel fee', example: 'Example range: 1 trip \u00d7 $25\u2013$100' },
+    ],
+    terms:
+      'Many photographers take a retainer to book the date and collect the balance before or at the shoot. Show the retainer as already paid and state when the balance is due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: 'How do I show a booking retainer?',
+        answer:
+          'List the full package price, then show the retainer already paid and the balance due.',
+      },
+      {
+        question: 'Should the number of edited photos be on the invoice?',
+        answer:
+          'Yes. Stating how many edited images are included avoids confusion when the gallery is delivered.',
+      },
+    ],
+    relatedTrades: ['mobile-detailing', 'cleaning'],
+    priceContext:
+      'Illustrative Florida examples only. Session length, editing, and travel change actual prices; use your package prices.',
+  },
+  'dog-grooming': {
+    slug: 'dog-grooming',
+    trade: 'Dog grooming',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Free Dog Grooming Invoice Template | PaidQuick',
+    description:
+      'Make a dog grooming invoice for baths, full grooms, nail trims, and add-ons, with sample ranges and the free PaidQuick invoice maker.',
+    intro:
+      "A dog grooming invoice should name the pet and the services. List the dog's name and size, the appointment date, and each service, such as bath and brush, full groom, nail trim, or teeth brushing. For mobile grooming, show the trip fee separately.",
+    details: [
+      "Note extra charges, such as de-matting or flea treatment, only when the owner approved them. Keep the dog's name on every line or in the header so owners with several pets can tell the invoices apart.",
+      'Include your business name and contact details, invoice number, appointment date, due date, subtotal, applicable tax, and total.',
+    ],
+    lineItems: [
+      { label: 'Full groom (medium dog)', example: 'Example range: 1 groom \u00d7 $60\u2013$110' },
+      { label: 'Bath and brush', example: 'Example range: 1 bath \u00d7 $35\u2013$70' },
+      { label: 'Nail trim', example: 'Example range: 1 service \u00d7 $15\u2013$30' },
+      { label: 'Mobile trip fee', example: 'Example range: 1 trip \u00d7 $15\u2013$40' },
+    ],
+    terms:
+      'Grooming is usually paid at pickup or when the appointment ends. State the due date and add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+    faq: [
+      {
+        question: "Should the dog's name be on the invoice?",
+        answer:
+          'Yes. It helps owners with more than one pet and makes your records easier to search.',
+      },
+      {
+        question: 'How do I bill extra services like de-matting?',
+        answer:
+          'Add each approved extra as its own line with its price so the owner sees exactly what was added.',
+      },
+    ],
+    relatedTrades: ['cleaning', 'mobile-detailing'],
+    priceContext:
+      'Illustrative Florida examples only. Breed, size, coat condition, and travel change actual prices; use your own price list.',
   },
 };
 

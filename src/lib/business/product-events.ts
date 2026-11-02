@@ -63,6 +63,7 @@ function verifiedAttributionMetadata(
     'utm_term',
     'ttclid',
     'fbclid',
+    'gclid',
   ]) {
     if (typeof record[key] === 'string') values[key] = record[key] as string;
   }

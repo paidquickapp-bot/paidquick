@@ -184,6 +184,7 @@ export function trafficSource(metadata: unknown): string {
   ) {
     return 'Facebook / Instagram';
   }
+  if (typeof record.gclid === 'string') return 'Google Ads';
   if (/google/.test(utm)) return 'Google';
   if (utm) return `Other (${utm.slice(0, 30)})`;
   return 'Direct / unknown';
