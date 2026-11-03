@@ -3,7 +3,10 @@
 import 'server-only';
 
 import { logApiFailure } from '@/lib/business/api-reliability';
-import { campaignAttributionMetadata } from '@/lib/business/campaign-attribution';
+import {
+  campaignAttributionMetadata,
+  inAppBrowserSource,
+} from '@/lib/business/campaign-attribution';
 import {
   getCampaignAttributionFromHeaders,
   getVisitorIdFromHeaders,
@@ -51,6 +54,8 @@ export async function POST(request: Request) {
     const trustedAttribution = campaignAttributionMetadata(
       getCampaignAttributionFromHeaders(request.headers),
     );
+    const appSource = inAppBrowserSource(request.headers.get('user-agent'));
+    if (appSource) browserMetadata.referrer = appSource;
     const metadata = { ...browserMetadata, ...trustedAttribution };
     const trustedEvent = {
       ...event,

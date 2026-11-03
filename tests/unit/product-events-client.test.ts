@@ -30,7 +30,7 @@ function createStorage(): Storage {
 
 vi.mock('@/lib/api-client', () => ({ apiFetch }));
 
-import { trackPageView } from '@/lib/business/product-events-client';
+import { trackPageView, trackVisitorSessionStarted } from '@/lib/business/product-events-client';
 
 describe('browser product-event attribution', () => {
   beforeEach(() => {
@@ -85,6 +85,33 @@ describe('browser product-event attribution', () => {
     const body = JSON.parse(apiFetch.mock.calls[0]?.[1].body as string) as {
       metadata: Record<string, string>;
     };
-    expect(body.metadata).toEqual({ landing_path: '/tiktok' });
+    expect(body.metadata).toEqual({ landing_path: '/tiktok', referrer: 'newsletter.example' });
+    expect(body.metadata).not.toHaveProperty('source');
+  });
+
+  it('sends the page view right after the session start, without waiting for a focus change', async () => {
+    window.history.replaceState({}, '', '/budget');
+    let uuid = 0;
+    vi.spyOn(crypto, 'randomUUID').mockImplementation(
+      () =>
+        `00000000-0000-4000-8000-${String((uuid += 1)).padStart(12, '0')}` as `${string}-${string}-${string}-${string}-${string}`,
+    );
+    let release: (() => void) | undefined;
+    apiFetch.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve({ accepted: true, event: 'visitor_session_started' });
+        }),
+    );
+
+    trackVisitorSessionStarted();
+    trackPageView();
+    release?.();
+    await vi.waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
+
+    const events = apiFetch.mock.calls.map(
+      (call) => (JSON.parse(call[1].body as string) as { event: string }).event,
+    );
+    expect(events).toEqual(['visitor_session_started', 'page_view']);
   });
 });

@@ -156,3 +156,18 @@ export function captureCampaignAttribution(search: string): void {
     // Attribution is best effort and must never block a landing page.
   }
 }
+
+/**
+ * Which social app's in-app browser opened the page. Organic taps (TikTok bio or video link,
+ * Facebook group post, Instagram) usually arrive with no click id and no referrer, so the
+ * app's user-agent marker is the only signal they came from that app.
+ */
+export function inAppBrowserSource(userAgent: string | null | undefined): string | undefined {
+  if (!userAgent) return undefined;
+  if (/musical_ly|bytedancewebview|trill_|tiktok/i.test(userAgent)) return 'app:tiktok';
+  if (/instagram/i.test(userAgent)) return 'app:instagram';
+  if (/fban|fbav|fb_iab|fbios|messenger/i.test(userAgent)) return 'app:facebook';
+  if (/snapchat/i.test(userAgent)) return 'app:snapchat';
+  if (/\bline\//i.test(userAgent)) return 'app:line';
+  return undefined;
+}

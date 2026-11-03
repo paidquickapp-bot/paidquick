@@ -202,25 +202,33 @@ export async function flushPendingProductEvents(): Promise<void> {
   if (typeof window === 'undefined' || flushInProgress) return;
   flushInProgress = true;
   try {
-    const due = readOutbox()
-      .filter((event) => event.retryAt <= Date.now())
-      .slice(0, MAX_EVENTS_PER_FLUSH);
-    for (const event of due) {
-      try {
-        await apiFetch('/api/product-events', {
-          method: 'POST',
-          body: JSON.stringify(requestBody(event)),
-          schema: productEventAcceptedSchema,
-        });
-        writeOutbox(readOutbox().filter((item) => item.id !== event.id));
-      } catch {
-        const attempts = event.attempts + 1;
-        const retryAt = Date.now() + Math.min(300_000, 1_000 * 2 ** Math.min(attempts - 1, 8));
-        writeOutbox(
-          readOutbox().map((item) =>
-            item.id === event.id ? { ...item, attempts, retryAt } : item,
-          ),
-        );
+    // Events queued while this flush was running (page_view right after visitor_session_started)
+    // used to wait for a focus/visibility change, so a visitor who bounced was never counted.
+    // Keep draining until nothing is due, capped so a failing endpoint cannot spin.
+    const attempted = new Set<string>();
+    for (let round = 0; round < 5; round += 1) {
+      const due = readOutbox()
+        .filter((event) => event.retryAt <= Date.now() && !attempted.has(event.id))
+        .slice(0, MAX_EVENTS_PER_FLUSH);
+      if (due.length === 0) break;
+      for (const event of due) {
+        attempted.add(event.id);
+        try {
+          await apiFetch('/api/product-events', {
+            method: 'POST',
+            body: JSON.stringify(requestBody(event)),
+            schema: productEventAcceptedSchema,
+          });
+          writeOutbox(readOutbox().filter((item) => item.id !== event.id));
+        } catch {
+          const attempts = event.attempts + 1;
+          const retryAt = Date.now() + Math.min(300_000, 1_000 * 2 ** Math.min(attempts - 1, 8));
+          writeOutbox(
+            readOutbox().map((item) =>
+              item.id === event.id ? { ...item, attempts, retryAt } : item,
+            ),
+          );
+        }
       }
     }
   } finally {
@@ -256,10 +264,24 @@ export function trackVisitorSessionStarted(): void {
   void trackProductEvent('visitor_session_started', dedupeHint ? { dedupeHint } : {});
 }
 
+/** Host of an external referring site (tiktok.com, facebook.com…), never the full URL. */
+function referrerHost(): string | undefined {
+  try {
+    if (!document.referrer) return undefined;
+    const host = new URL(document.referrer).hostname.toLowerCase();
+    if (!host || host === window.location.hostname.toLowerCase()) return undefined;
+    return host.slice(0, 128);
+  } catch {
+    return undefined;
+  }
+}
+
 export function trackPageView(): void {
   try {
     const url = new URL(window.location.href);
     const metadata: Record<string, string> = { landing_path: url.pathname.slice(0, 256) };
+    const referrer = referrerHost();
+    if (referrer) metadata.referrer = referrer;
     const sessionId = getSessionId();
     void trackProductEvent('page_view', {
       ...(sessionId ? { dedupeHint: `${sessionId}:${pathDedupeValue(url.pathname)}` } : {}),

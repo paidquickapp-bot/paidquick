@@ -138,7 +138,9 @@ function buildFunnel(events: readonly EventForReport[]): ProductFunnelStep[] {
   return stages.map(({ stage, label, eventName }) => {
     const identities = new Set<string>();
     for (const event of events) {
-      const isVisit = stage === 'visit' && event.eventName === 'page_view';
+      const isVisit =
+        stage === 'visit' &&
+        (event.eventName === 'page_view' || event.eventName === 'visitor_session_started');
       if (!isVisit && event.eventName !== eventName) continue;
       const identity = funnelIdentity(event);
       if (identity) identities.add(identity);
@@ -187,6 +189,20 @@ export function trafficSource(metadata: unknown): string {
   if (typeof record.gclid === 'string') return 'Google Ads';
   if (/google/.test(utm)) return 'Google';
   if (utm) return `Other (${utm.slice(0, 30)})`;
+  // No click id or utm tag: fall back to the in-app browser marker or the referring site.
+  const referrer = typeof record.referrer === 'string' ? record.referrer.toLowerCase() : '';
+  if (referrer === 'app:tiktok' || /(^|\.)tiktok\.com$/.test(referrer)) return 'TikTok (no ad tag)';
+  if (
+    referrer === 'app:facebook' ||
+    referrer === 'app:instagram' ||
+    /(^|\.)(facebook|instagram)\.com$|^(l|lm|m)\.facebook\.com$/.test(referrer)
+  ) {
+    return 'Facebook / Instagram (no ad tag)';
+  }
+  if (/(^|\.)google\./.test(referrer)) return 'Google search';
+  if (/(^|\.)bing\.com$|(^|\.)duckduckgo\.com$|(^|\.)yahoo\./.test(referrer)) return 'Other search';
+  if (referrer.startsWith('app:')) return `App (${referrer.slice(4, 30)})`;
+  if (referrer) return `Website (${referrer.slice(0, 40)})`;
   return 'Direct / unknown';
 }
 
@@ -198,6 +214,17 @@ function buildPageReport(events: readonly EventForReport[]): ProductPageReport {
   const sources = new Map<string, { all: Bucket; es: Bucket }>();
 
   for (const event of events) {
+    // Session starts carry the same trusted campaign/app metadata, so a visitor whose page_view
+    // never arrived (older browsers bounced before it was sent) still counts toward its source.
+    if (event.eventName === 'visitor_session_started') {
+      const identity = funnelIdentity(event);
+      if (!identity) continue;
+      const sourceName = trafficSource(event.metadata);
+      const source = sources.get(sourceName) ?? { all: bucket(), es: bucket() };
+      source.all.visitors.add(identity);
+      sources.set(sourceName, source);
+      continue;
+    }
     if (event.eventName !== 'page_view') continue;
     const path = normalizeLandingPath(metadataRecord(event.metadata).landing_path);
     if (!path) continue;

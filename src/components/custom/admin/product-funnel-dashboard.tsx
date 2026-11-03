@@ -223,7 +223,7 @@ export function ProductFunnelDashboard() {
             <MetricCard
               label="Distinct visitors"
               value={distinctVisitors.toLocaleString('en-US')}
-              detail="Unique visitor IDs, with account IDs as fallback, across page_view events in this range."
+              detail="Unique visitor IDs, with account IDs as fallback, that started a session or viewed a page in this range."
             />
             <MetricCard
               label="page_view event rows"
@@ -239,7 +239,7 @@ export function ProductFunnelDashboard() {
                 value={step.count.toLocaleString('en-US')}
                 detail={
                   step.stage === 'visit'
-                    ? 'unique visitor/account identities with one or more recorded page_view events; daily rows show the event count'
+                    ? 'unique visitor/account identities that started a session or viewed a page; daily rows show the event count'
                     : step.stage === 'invoice_started'
                       ? 'distinct linked visitors or accounts with a first edit'
                       : step.stage === 'preview'
