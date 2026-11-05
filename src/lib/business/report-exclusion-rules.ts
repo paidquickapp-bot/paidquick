@@ -81,9 +81,15 @@ export function reportEventIsExcluded(
   },
   context: ReportExclusionContext,
 ): boolean {
+  // Free-invoice email steps carry the guest request id as the last part of their dedupe key
+  // (email_submitted:<id>, email_verified:<id> or older email_verified:<visitor>:<id>, pdf_delivered:<id>).
+  const guestStep =
+    event.eventName === 'pdf_delivered' ||
+    event.eventName === 'email_submitted' ||
+    (event.eventName === 'email_verified' && !event.userId);
   const guestSessionId =
-    event.eventName === 'pdf_delivered' && event.dedupeKey?.startsWith('pdf_delivered:')
-      ? event.dedupeKey.slice('pdf_delivered:'.length)
+    guestStep && event.dedupeKey?.startsWith(`${event.eventName}:`)
+      ? (event.dedupeKey.split(':').pop() ?? null)
       : null;
   return Boolean(
     (event.userId && context.userIds.has(event.userId)) ||

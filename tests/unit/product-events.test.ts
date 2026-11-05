@@ -670,12 +670,13 @@ describe('PaidQuick product events', () => {
       'email_verified',
       'pdf_delivered',
       'signup',
+      'account_verified',
       'trial_started',
       'pro',
     ]);
-    expect(report.funnel.map((step) => step.count)).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+    expect(report.funnel.map((step) => step.count)).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1]);
     expect(report.daily[1]?.counts.trial_converted).toBe(0);
-    expect(productEventReportSchema.parse(report).funnel).toHaveLength(10);
+    expect(productEventReportSchema.parse(report).funnel).toHaveLength(11);
   });
 
   it('keeps omitted funnel stages at zero and never infers paid conversions', () => {
@@ -703,9 +704,10 @@ describe('PaidQuick product events', () => {
       { stage: 'preview', label: 'Saw invoice form', count: 0 },
       { stage: 'pdf_downloaded', label: 'PDF downloaded', count: 0 },
       { stage: 'email_entered', label: 'Email entered', count: 0 },
-      { stage: 'email_verified', label: 'Email verified', count: 0 },
+      { stage: 'email_verified', label: 'Invoice email verified', count: 0 },
       { stage: 'pdf_delivered', label: 'PDF delivered', count: 0 },
       { stage: 'signup', label: 'Signup', count: 1 },
+      { stage: 'account_verified', label: 'Account email verified', count: 0 },
       { stage: 'trial_started', label: 'Trial started', count: 0 },
       { stage: 'pro', label: 'Pro', count: 0 },
     ]);

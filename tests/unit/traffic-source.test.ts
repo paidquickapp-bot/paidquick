@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { inAppBrowserSource } from '@/lib/business/campaign-attribution';
 import { buildProductEventReport, trafficSource } from '@/lib/business/product-events-report';
+import { reportEventIsExcluded } from '@/lib/business/report-exclusion-rules';
 
 describe('in-app browser detection', () => {
   it('recognizes TikTok, Instagram and Facebook in-app browsers', () => {
@@ -30,6 +31,12 @@ describe('trafficSource fallbacks', () => {
     expect(trafficSource({ referrer: 'l.facebook.com' })).toBe('Facebook / Instagram (no ad tag)');
     expect(trafficSource({ referrer: 'www.google.com' })).toBe('Google search');
     expect(trafficSource({})).toBe('Direct / unknown');
+    expect(trafficSource({ referrer: 'http://m.facebook.com/' })).toBe(
+      'Facebook / Instagram (no ad tag)',
+    );
+    expect(trafficSource({ referrer: 'https://www.tiktok.com/' })).toBe('TikTok (no ad tag)');
+    expect(trafficSource({ referrer: 'https://www.paidquickapp.com/' })).toBe('Direct / unknown');
+    expect(trafficSource({ referrer: 'https://www.reddit.com/' })).toBe('Website (reddit.com)');
   });
 });
 
@@ -66,5 +73,63 @@ describe('visitors from session starts', () => {
     expect(tiktok).toMatchObject({ visitors: 1, views: 0 });
     const direct = report.pages?.sources.find((row) => row.source === 'Direct / unknown');
     expect(direct).toMatchObject({ visitors: 1, views: 1 });
+  });
+});
+
+describe('email verified split', () => {
+  it('counts free-invoice and account email verification separately', () => {
+    const at = new Date('2026-11-03T15:00:00.000Z');
+    const report = buildProductEventReport(
+      [
+        { eventName: 'email_verified', visitorId: null, userId: 'user-1', occurredAt: at },
+        { eventName: 'email_verified', visitorId: null, userId: 'user-2', occurredAt: at },
+        {
+          eventName: 'email_verified',
+          visitorId: 'visitor-guest',
+          userId: null,
+          dedupeKey: 'email_verified:visitor-guest:request-1',
+          occurredAt: at,
+        },
+      ],
+      { start: '2026-11-03', end: '2026-11-03' },
+    );
+    const count = (stage: string) => report.funnel.find((step) => step.stage === stage)?.count;
+    expect(count('email_verified')).toBe(1);
+    expect(count('account_verified')).toBe(2);
+  });
+});
+
+describe('guest test-email exclusion', () => {
+  it('excludes every free-invoice email step of an excluded guest request', () => {
+    const context = {
+      emails: new Set<string>(),
+      userIds: new Set<string>(),
+      visitorIds: new Set<string>(),
+      guestSessionIds: new Set(['request-1']),
+    };
+    const event = (eventName: string, dedupeKey: string) => ({
+      eventName,
+      dedupeKey,
+      userId: null,
+      visitorId: 'visitor-unlinked',
+    });
+    expect(
+      reportEventIsExcluded(event('email_submitted', 'email_submitted:request-1'), context),
+    ).toBe(true);
+    expect(
+      reportEventIsExcluded(event('email_verified', 'email_verified:request-1'), context),
+    ).toBe(true);
+    expect(
+      reportEventIsExcluded(
+        event('email_verified', 'email_verified:visitor-unlinked:request-1'),
+        context,
+      ),
+    ).toBe(true);
+    expect(reportEventIsExcluded(event('pdf_delivered', 'pdf_delivered:request-1'), context)).toBe(
+      true,
+    );
+    expect(
+      reportEventIsExcluded(event('email_verified', 'email_verified:request-2'), context),
+    ).toBe(false);
   });
 });

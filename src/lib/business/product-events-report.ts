@@ -87,7 +87,14 @@ export function buildProductEventDedupeKey(
     return `visitor_session_started:${input.visitorId}:${input.dedupeHint}`;
   }
 
-  if ((input.event === 'email_submitted' || input.event === 'pdf_delivered') && input.dedupeHint) {
+  // Free-invoice email steps are keyed by the guest request so test emails can be excluded later.
+  if (
+    (input.event === 'email_submitted' ||
+      input.event === 'email_verified' ||
+      input.event === 'pdf_delivered') &&
+    input.dedupeHint &&
+    !userId
+  ) {
     return `${input.event}:${input.dedupeHint}`;
   }
 
@@ -107,7 +114,7 @@ function funnelIdentity(event: EventForReport): string | null {
   if (event.visitorId) return `visitor:${event.visitorId}`;
   if (event.userId) return `user:${event.userId}`;
 
-  for (const eventName of ['email_submitted', 'pdf_delivered'] as const) {
+  for (const eventName of ['email_submitted', 'email_verified', 'pdf_delivered'] as const) {
     const prefix = `${eventName}:`;
     if (event.eventName === eventName && event.dedupeKey?.startsWith(prefix)) {
       return `request:${event.dedupeKey.slice(prefix.length)}`;
@@ -128,9 +135,10 @@ function buildFunnel(events: readonly EventForReport[]): ProductFunnelStep[] {
     { stage: 'preview', label: 'Saw invoice form', eventName: 'preview' },
     { stage: 'pdf_downloaded', label: 'PDF downloaded', eventName: 'pdf_downloaded' },
     { stage: 'email_entered', label: 'Email entered', eventName: 'email_entered' },
-    { stage: 'email_verified', label: 'Email verified', eventName: 'email_verified' },
+    { stage: 'email_verified', label: 'Invoice email verified', eventName: 'email_verified' },
     { stage: 'pdf_delivered', label: 'PDF delivered', eventName: 'pdf_delivered' },
     { stage: 'signup', label: 'Signup', eventName: 'signup' },
+    { stage: 'account_verified', label: 'Account email verified', eventName: 'email_verified' },
     { stage: 'trial_started', label: 'Trial started', eventName: 'trial_started' },
     { stage: 'pro', label: 'Pro', eventName: 'pro' },
   ];
@@ -142,6 +150,9 @@ function buildFunnel(events: readonly EventForReport[]): ProductFunnelStep[] {
         stage === 'visit' &&
         (event.eventName === 'page_view' || event.eventName === 'visitor_session_started');
       if (!isVisit && event.eventName !== eventName) continue;
+      // email_verified splits by flow: free-invoice requests have no account, signups do.
+      if (stage === 'email_verified' && event.userId) continue;
+      if (stage === 'account_verified' && !event.userId) continue;
       const identity = funnelIdentity(event);
       if (identity) identities.add(identity);
     }
@@ -172,6 +183,18 @@ export function pageLanguage(path: string): 'en' | 'es' {
   return path === '/es' || path.startsWith('/es/') ? 'es' : 'en';
 }
 
+/** Older events stored the full referring URL; newer ones store just the host or app:<name>. */
+function referrerHostOrApp(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const raw = value.trim().toLowerCase();
+  if (!raw || raw.startsWith('app:')) return raw;
+  try {
+    return new URL(raw.includes('://') ? raw : `https://${raw}`).hostname.replace(/^www\./, '');
+  } catch {
+    return raw;
+  }
+}
+
 /** Where a visit came from, from the trusted campaign metadata on the page_view. */
 export function trafficSource(metadata: unknown): string {
   const record = metadataRecord(metadata);
@@ -190,7 +213,7 @@ export function trafficSource(metadata: unknown): string {
   if (/google/.test(utm)) return 'Google';
   if (utm) return `Other (${utm.slice(0, 30)})`;
   // No click id or utm tag: fall back to the in-app browser marker or the referring site.
-  const referrer = typeof record.referrer === 'string' ? record.referrer.toLowerCase() : '';
+  const referrer = referrerHostOrApp(record.referrer);
   if (referrer === 'app:tiktok' || /(^|\.)tiktok\.com$/.test(referrer)) return 'TikTok (no ad tag)';
   if (
     referrer === 'app:facebook' ||
@@ -202,6 +225,7 @@ export function trafficSource(metadata: unknown): string {
   if (/(^|\.)google\./.test(referrer)) return 'Google search';
   if (/(^|\.)bing\.com$|(^|\.)duckduckgo\.com$|(^|\.)yahoo\./.test(referrer)) return 'Other search';
   if (referrer.startsWith('app:')) return `App (${referrer.slice(4, 30)})`;
+  if (referrer === 'paidquickapp.com') return 'Direct / unknown';
   if (referrer) return `Website (${referrer.slice(0, 40)})`;
   return 'Direct / unknown';
 }
