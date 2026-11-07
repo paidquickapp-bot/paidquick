@@ -159,6 +159,12 @@ export const userNextConfig: NextConfig = {
         has: [{ type: 'host', value: 'paidquickapp.com' }],
       },
       {
+        // People type /faq; the questions live on the Help page.
+        source: '/:faq(faq|faqs|FAQ)',
+        destination: '/help#troubleshooting-title',
+        permanent: true,
+      },
+      {
         // Keep the destination query-free so Next preserves the incoming query
         // string for arbitrary bare-domain paths.
         source: '/:path*',
