@@ -6,7 +6,12 @@ vi.mock('@/lib/auth-client', () => ({
 }));
 vi.mock('@/lib/api-client', () => ({ apiFetch: vi.fn() }));
 
-import { describeMissingInfo } from '@/components/custom/invoice-editor';
+import {
+  describeMissingInfo,
+  missingInfoList,
+  missingInfoReason,
+  missingInfoShortList,
+} from '@/components/custom/invoice-editor';
 import { uiCopy } from '@/lib/i18n/ui-copy';
 
 describe('describeMissingInfo', () => {
@@ -29,5 +34,20 @@ describe('describeMissingInfo', () => {
       'Add the invoice details under More options.',
     );
     expect(describeMissingInfo({}, uiCopy('en').editor)).toBeNull();
+  });
+
+  it('gives the short list for the phone Download bar and contact-free reason codes', () => {
+    const errors = { clientName: 'x', 'lineItems.0.rate': 'y' };
+    expect(missingInfoList(errors, uiCopy('en').editor)).toBe('your client name and a price');
+    expect(uiCopy('es').editor.readyHint(missingInfoList(errors, uiCopy('es').editor) ?? '')).toBe(
+      'Para descargar, agrega el nombre de tu cliente y un precio.',
+    );
+    expect(missingInfoList({}, uiCopy('en').editor)).toBeNull();
+    expect(missingInfoReason(errors)).toBe('client,price');
+    expect(missingInfoShortList(errors, uiCopy('es').editor)).toBe('Cliente · Precio');
+    expect(missingInfoShortList({}, uiCopy('en').editor)).toBeNull();
+    expect(missingInfoReason({ dueDate: 'z', 'lineItems.0.description': 'd' })).toBe(
+      'description,details',
+    );
   });
 });

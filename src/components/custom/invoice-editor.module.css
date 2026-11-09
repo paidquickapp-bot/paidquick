@@ -1326,6 +1326,22 @@
   padding: 0.6rem 0.8rem;
 }
 
+/* "(required)" next to the three fields Download needs. */
+.requiredMark {
+  color: var(--muted-foreground);
+  font-size: 0.78em;
+  font-weight: 500;
+}
+
+/* Neutral hint next to Download while required fields are still empty. */
+.readyHint {
+  color: var(--muted-foreground);
+  flex-basis: 100%;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin: 0.75rem 0 0;
+}
+
 /* Phone-only sticky Download bar (shown while the real button is off screen). */
 .stickyDownload {
   display: none;
@@ -1378,6 +1394,20 @@
     gap: 0.45rem;
     min-height: 2.875rem;
     padding: 0 1.1rem;
+  }
+  .stickyNeeded strong {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow: hidden;
+  }
+  .stickyDownloadPending {
+    background: var(--muted);
+    color: var(--foreground);
+    flex-shrink: 0;
   }
   .stickyDownloadButton svg {
     height: 1.1rem;

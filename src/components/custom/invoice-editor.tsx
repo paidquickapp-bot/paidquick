@@ -200,10 +200,10 @@ interface InvoiceEditorProps {
 
 type EditorCopy = ReturnType<typeof uiCopy>['editor'];
 
-/** "Add your client name, an item description and a price." from the current errors. */
-export function describeMissingInfo(
+/** "your client name, an item description and a price" from the current errors (null if none). */
+export function missingInfoList(
   errors: InvoiceValidationErrors,
-  t: Pick<EditorCopy, 'missingParts' | 'missingInfo' | 'missingAnd'>,
+  t: Pick<EditorCopy, 'missingParts' | 'missingAnd'>,
 ): string | null {
   const keys = Object.keys(errors).filter((key) => errors[key as keyof typeof errors]);
   if (keys.length === 0) return null;
@@ -224,11 +224,44 @@ export function describeMissingInfo(
     parts.push(t.missingParts.details);
   }
   if (parts.length === 0) parts.push(t.missingParts.details);
-  const list =
-    parts.length === 1
-      ? (parts[0] ?? '')
-      : `${parts.slice(0, -1).join(', ')} ${t.missingAnd} ${parts[parts.length - 1]}`;
-  return t.missingInfo(list);
+  return parts.length === 1
+    ? (parts[0] ?? '')
+    : `${parts.slice(0, -1).join(', ')} ${t.missingAnd} ${parts[parts.length - 1]}`;
+}
+
+/** "Add your client name, an item description and a price." from the current errors. */
+export function describeMissingInfo(
+  errors: InvoiceValidationErrors,
+  t: Pick<EditorCopy, 'missingParts' | 'missingInfo' | 'missingAnd'>,
+): string | null {
+  const list = missingInfoList(errors, t);
+  return list === null ? null : t.missingInfo(list);
+}
+
+/** Compact list for the phone Download bar: "Client name · Price". */
+export function missingInfoShortList(
+  errors: InvoiceValidationErrors,
+  t: Pick<EditorCopy, 'stickyParts'>,
+): string | null {
+  const codes = Object.keys(errors).some((key) => errors[key as keyof typeof errors])
+    ? missingInfoReason(errors).split(',')
+    : [];
+  if (codes.length === 0) return null;
+  return codes.map((code) => t.stickyParts[code as keyof EditorCopy['stickyParts']]).join(' · ');
+}
+
+/** Short, contact-free reason codes for the download_blocked event (e.g. "client,price"). */
+export function missingInfoReason(errors: InvoiceValidationErrors): string {
+  const keys = Object.keys(errors).filter((key) => errors[key as keyof typeof errors]);
+  const codes: string[] = [];
+  if (keys.includes('clientName')) codes.push('client');
+  if (keys.some((key) => key === 'lineItems' || key.endsWith('.description')))
+    codes.push('description');
+  if (keys.some((key) => key.endsWith('.quantity'))) codes.push('quantity');
+  if (keys.some((key) => key.endsWith('.rate'))) codes.push('price');
+  if (keys.some((key) => !key.startsWith('lineItems') && key !== 'clientName'))
+    codes.push('details');
+  return codes.join(',') || 'details';
 }
 
 export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
@@ -286,6 +319,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [missingInfoShown, setMissingInfoShown] = useState(false);
   const [focusErrorTick, setFocusErrorTick] = useState(0);
   const downloadBlockedTracked = useRef(false);
+  const downloadSourceRef = useRef<'main' | 'sticky'>('main');
   const formPanelRef = useRef<HTMLElement>(null);
   // Phone sticky Download bar: shown while the real Download button is off screen.
   const downloadRowRef = useRef<HTMLDivElement>(null);
@@ -1059,7 +1093,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       setFocusErrorTick((tick) => tick + 1);
       if (editorMode === 'invoice' && !downloadBlockedTracked.current) {
         downloadBlockedTracked.current = true;
-        void trackProductEvent('download_blocked', { dedupeHint: 'download-blocked' });
+        void trackProductEvent('download_blocked', {
+          dedupeHint: 'download-blocked',
+          metadata: { reason: missingInfoReason(nextErrors), surface: downloadSourceRef.current },
+        });
       }
     }
     return valid;
@@ -1169,6 +1206,13 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         };
 
   const missingInfoMessage = missingInfoShown ? describeMissingInfo(errors, t) : null;
+  // Live checklist for the phone Download bar and the hint above Download (no errors shown yet).
+  const liveErrors = useMemo(
+    () => validateInvoice(draft, effectiveOptions),
+    [draft, effectiveOptions],
+  );
+  const liveMissingList = missingInfoList(liveErrors, t);
+  const liveMissingShort = missingInfoShortList(liveErrors, t);
 
   return (
     <div className={`${styles.page} ${compactStart ? styles.campaignCompact : ''}`}>
@@ -1277,7 +1321,9 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         <div className={styles.section}>
           <h3>{t.billTo}</h3>
           <div className={styles.field}>
-            <label htmlFor="clientName">{t.clientName}</label>
+            <label htmlFor="clientName">
+              {t.clientName} <span className={styles.requiredMark}>({t.requiredMark})</span>
+            </label>
             <input
               id="clientName"
               value={draft.clientName}
@@ -1315,16 +1361,21 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             <output className={styles.serviceStatus}>{t.servicesUnavailable}</output>
           ) : null}
           <div className={styles.lineHeader} aria-hidden="true">
-            <span>{t.description}</span>
+            <span>
+              {t.description} <span className={styles.requiredMark}>({t.requiredMark})</span>
+            </span>
             <span>{t.quantity}</span>
-            <span>{t.price}</span>
+            <span>
+              {t.price} <span className={styles.requiredMark}>({t.requiredMark})</span>
+            </span>
             <span />
           </div>
           {draft.lineItems.map((item, index) => (
             <div className={styles.lineRow} key={item.id}>
               <div className={styles.field}>
                 <label className={styles.lineFieldLabel} htmlFor={`${item.id}-description`}>
-                  {t.itemDescription(index + 1)}
+                  {t.itemDescription(index + 1)}{' '}
+                  <span className={styles.requiredMark}>({t.requiredMark})</span>
                 </label>
                 <input
                   id={`${item.id}-description`}
@@ -1412,7 +1463,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               </div>
               <div className={styles.field}>
                 <label className={styles.lineFieldLabel} htmlFor={`${item.id}-rate`}>
-                  {t.itemPrice(index + 1, invoiceOptions.currency)}
+                  {t.itemPrice(index + 1, invoiceOptions.currency)}{' '}
+                  <span className={styles.requiredMark}>({t.requiredMark})</span>
                 </label>
                 <input
                   id={`${item.id}-rate`}
@@ -1421,7 +1473,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   onChange={(event) => updateLine(item.id, 'rate', event.target.value)}
                   aria-invalid={Boolean(errors[`lineItems.${index}.rate`])}
                   aria-describedby={`${item.id}-rate-error`}
-                  placeholder="0.00"
+                  placeholder={t.pricePlaceholder}
                 />
                 <FieldError
                   id={`${item.id}-rate-error`}
@@ -1995,6 +2047,9 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               {missingInfoMessage}
             </p>
           ) : null}
+          {!missingInfoMessage && liveMissingList && editorMode === 'invoice' ? (
+            <p className={styles.readyHint}>{t.readyHint(liveMissingList)}</p>
+          ) : null}
           {editorMode === 'invoice' && !sessionPending ? (
             <p className={styles.planNote}>{activePro ? t.planPro : t.planFree}</p>
           ) : null}
@@ -2019,16 +2074,25 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         ) : null}
         {stickyBarVisible ? (
           <div className={styles.stickyDownload}>
-            <div className={styles.stickyTotal}>
-              <span>{t.stickyTotal}</span>
-              <strong>{formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)}</strong>
-            </div>
+            {liveMissingList ? (
+              <div className={`${styles.stickyTotal} ${styles.stickyNeeded}`} aria-live="polite">
+                <span>{t.stickyStillNeeded}</span>
+                <strong>{liveMissingShort}</strong>
+              </div>
+            ) : (
+              <div className={styles.stickyTotal}>
+                <span>{t.stickyTotal}</span>
+                <strong>{formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)}</strong>
+              </div>
+            )}
             <button
               type="button"
-              className={styles.stickyDownloadButton}
+              className={`${styles.stickyDownloadButton} ${liveMissingList ? styles.stickyDownloadPending : ''}`}
               onClick={() => {
                 // Same flow as the real button (validation, guest limits, tracking).
+                downloadSourceRef.current = 'sticky';
                 downloadRowRef.current?.querySelector<HTMLButtonElement>('button')?.click();
+                downloadSourceRef.current = 'main';
               }}
             >
               <Download aria-hidden="true" />
