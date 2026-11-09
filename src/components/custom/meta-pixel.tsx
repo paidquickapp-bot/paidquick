@@ -6,11 +6,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '@/lib/auth-client';
 import {
+  initializeGoogleAdsWithoutConsent,
   initializeMetaPixel,
   isMetaPageViewEligiblePath,
   setMetaPixelSessionState,
+  trackGoogleAdsPageViewWithoutConsent,
   trackMetaEvent,
 } from '@/lib/business/meta-pixel';
+import { isNativeApp } from '@/lib/business/native-app';
 import {
   readTikTokConsent,
   type TikTokConsent,
@@ -61,6 +64,34 @@ export function MetaPixel({ nonce }: { nonce?: string }) {
     if (!hydrated || isPending || qaSession || !eligibleBootstrap || consent !== 'accepted') return;
     initializeMetaPixel(nonce);
   }, [consent, eligibleBootstrap, hydrated, isPending, nonce, qaSession]);
+
+  // Google Ads Consent Mode v2: cookieless tag + page views before the visitor chooses.
+  const googlePageTracked = useRef<string | null>(null);
+  useEffect(() => {
+    if (
+      !hydrated ||
+      isPending ||
+      qaSession ||
+      !eligibleBootstrap ||
+      consent !== 'unknown' ||
+      isNativeApp()
+    ) {
+      return;
+    }
+    initializeGoogleAdsWithoutConsent(nonce);
+    if (eligiblePageView && googlePageTracked.current !== pathname) {
+      if (trackGoogleAdsPageViewWithoutConsent()) googlePageTracked.current = pathname;
+    }
+  }, [
+    consent,
+    eligibleBootstrap,
+    eligiblePageView,
+    hydrated,
+    isPending,
+    nonce,
+    pathname,
+    qaSession,
+  ]);
 
   useEffect(() => {
     if (

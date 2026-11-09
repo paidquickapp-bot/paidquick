@@ -4,6 +4,8 @@
 
 import {
   initializeGoogleAds,
+  isGoogleAdsTagLoaded,
+  loadGoogleAdsTag,
   revokeGoogleAdsConsent,
   trackGoogleAdsPageView,
   trackGoogleAdsSignup,
@@ -89,6 +91,37 @@ function trackingAllowed(): boolean {
   );
 }
 
+/**
+ * Google Ads in Consent Mode v2: on eligible public pages, for non-QA visitors who have not
+ * refused tracking, load the tag with consent denied (cookieless pings only). Accepting the
+ * banner later upgrades it through initializeMetaPixel -> initializeGoogleAds.
+ */
+function googleAdsCookielessAllowed(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    sessionChecked &&
+    !qaSession &&
+    readTikTokConsent() !== 'refused' &&
+    isMetaEventEligiblePath(window.location.pathname)
+  );
+}
+
+export function initializeGoogleAdsWithoutConsent(nonce?: string): boolean {
+  if (!googleAdsCookielessAllowed()) return false;
+  loadGoogleAdsTag(nonce ?? scriptNonce, readTikTokConsent() === 'accepted');
+  return true;
+}
+
+/** Cookieless Google Ads page view for visitors who have not accepted (or refused) yet. */
+export function trackGoogleAdsPageViewWithoutConsent(): boolean {
+  if (!googleAdsCookielessAllowed() || !isMetaPageViewEligiblePath(window.location.pathname)) {
+    return false;
+  }
+  if (!isGoogleAdsTagLoaded()) initializeGoogleAdsWithoutConsent();
+  trackGoogleAdsPageView();
+  return true;
+}
+
 export function initializeMetaPixel(nonce?: string): boolean {
   if (typeof window === 'undefined' || !trackingAllowed()) return false;
 
@@ -137,11 +170,19 @@ export function trackMetaEvent(
   params: MetaEventParams = {},
   eventId?: string,
 ): boolean {
-  if (
-    typeof window === 'undefined' ||
-    !trackingAllowed() ||
-    (event === 'PageView' && !isMetaPageViewEligiblePath(window.location.pathname))
-  ) {
+  if (typeof window === 'undefined') return false;
+  if (!trackingAllowed()) {
+    // Consent Mode v2: a sign-up still reaches Google as a cookieless conversion (no ad cookies)
+    // when the visitor has neither accepted nor refused. Meta and TikTok stay off.
+    if (event === 'CompleteRegistration' && googleAdsCookielessAllowed()) {
+      if (eventId && eventWasSent(eventId)) return false;
+      if (!isGoogleAdsTagLoaded()) initializeGoogleAdsWithoutConsent();
+      trackGoogleAdsSignup(eventId);
+      if (eventId) markEventSent(eventId);
+    }
+    return false;
+  }
+  if (event === 'PageView' && !isMetaPageViewEligiblePath(window.location.pathname)) {
     return false;
   }
 

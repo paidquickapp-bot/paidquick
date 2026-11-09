@@ -139,11 +139,14 @@ export default function PrivacyPage() {
             <p className="mt-4">
               With your permission, PaidQuick uses the TikTok and Meta browser pixels and the Google
               Ads tag to measure advertising and product-funnel performance. They are non-essential
-              tools: they are not loaded and do not send browser events until you choose to allow
-              optional ad measurement. Choosing “Decline optional tracking” keeps them off. The Meta
-              pixel is associated with the “PaidQuick Website” dataset (ID 2106812539953646). The
-              Google Ads tag only measures visits and account signups that came from PaidQuick ads;
-              ad personalization is left off.
+              tools. The TikTok and Meta pixels are not loaded and do not send browser events until
+              you choose to allow optional ad measurement. The Google Ads tag uses Google Consent
+              Mode: until you choose, it loads with every consent setting denied and sends only
+              basic cookieless signals (no advertising cookies, no personalization) so ad visits and
+              signups can be counted in aggregate. Choosing “Decline optional tracking” turns all
+              three off. The Meta pixel is associated with the “PaidQuick Website” dataset (ID
+              2106812539953646). The Google Ads tag only measures visits and account signups that
+              came from PaidQuick ads; ad personalization is always left off.
             </p>
             <p className="mt-4">
               When enabled, TikTok, Meta and Google may receive browser and device information

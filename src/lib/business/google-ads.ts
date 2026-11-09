@@ -1,7 +1,9 @@
-// @polsia:user-owned — consent-gated Google Ads tag (gtag.js) and the Sign-up conversion.
+// @polsia:user-owned — Google Ads tag (gtag.js) in Consent Mode v2 and the Sign-up conversion.
 //
-// Loaded only after the visitor accepts tracking cookies, on the same pages as the Meta pixel
-// (meta-pixel.ts calls in here), so the two never disagree about consent or QA sessions.
+// The tag loads on the same public pages as the Meta pixel for visitors who have not refused
+// tracking. Until the visitor accepts, every Google consent signal stays DENIED, so Google only
+// receives cookieless pings (no ad cookies, no personalization). Accepting the banner grants
+// ad_storage and ad_user_data; ad personalization and analytics storage always stay denied.
 
 'use client';
 
@@ -19,6 +21,7 @@ declare global {
 }
 
 let scriptRequested = false;
+let consentGranted = false;
 
 function getGtag(): Gtag {
   if (window.gtag) return window.gtag;
@@ -31,16 +34,33 @@ function getGtag(): Gtag {
   return window.gtag;
 }
 
-/** Loads gtag.js once. Callers must already have checked consent and eligibility. */
-export function initializeGoogleAds(nonce?: string): void {
+const DENIED_CONSENT = {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+} as const;
+
+/**
+ * Loads gtag.js once in Consent Mode v2. `granted` = the visitor accepted optional ad measurement.
+ * Callers must already have checked the page, QA session and that the visitor did not refuse.
+ */
+export function loadGoogleAdsTag(nonce: string | undefined, granted: boolean): void {
   if (typeof window === 'undefined') return;
   const gtag = getGtag();
-  gtag('consent', 'update', {
-    ad_storage: 'granted',
-    ad_user_data: 'granted',
-    ad_personalization: 'denied',
-    analytics_storage: 'denied',
-  });
+  if (!scriptRequested) {
+    // The default must be queued before 'js'/'config' so the first hit already carries it.
+    gtag('consent', 'default', { ...DENIED_CONSENT, wait_for_update: 500 });
+  }
+  if (granted && !consentGranted) {
+    consentGranted = true;
+    gtag('consent', 'update', {
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+    });
+  }
   if (scriptRequested) return;
   scriptRequested = true;
   gtag('js', new Date());
@@ -54,9 +74,19 @@ export function initializeGoogleAds(nonce?: string): void {
   document.head.appendChild(script);
 }
 
+/** Called once the visitor has accepted optional ad measurement. */
+export function initializeGoogleAds(nonce?: string): void {
+  loadGoogleAdsTag(nonce, true);
+}
+
+export function isGoogleAdsTagLoaded(): boolean {
+  return scriptRequested;
+}
+
 export function revokeGoogleAdsConsent(): void {
+  consentGranted = false;
   if (typeof window === 'undefined' || !window.gtag) return;
-  window.gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied' });
+  window.gtag('consent', 'update', DENIED_CONSENT);
 }
 
 export function trackGoogleAdsPageView(): void {

@@ -147,7 +147,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
       <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-1 text-[0.72rem] sm:gap-3 sm:px-4 sm:py-1.5 sm:text-sm">
         <p
           className="min-w-0 flex-1 truncate"
-          title="Optional TikTok, Meta and Google Ads measurement stays off unless you allow it."
+          title="Optional TikTok and Meta measurement stays off unless you allow it. Google Ads only gets basic cookieless signals until you choose."
         >
           <span className="sm:hidden">Allow optional ad measurement?</span>
           <span className="hidden sm:inline">
@@ -178,7 +178,8 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
           className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-2 text-xs"
         >
           <span className="text-muted-foreground">
-            Optional TikTok, Meta and Google Ads measurement stays off unless you allow it.
+            Optional TikTok and Meta measurement stays off unless you allow it. Until you choose,
+            Google Ads only receives basic cookieless signals; declining turns it off.
           </span>
           <button
             type="button"
