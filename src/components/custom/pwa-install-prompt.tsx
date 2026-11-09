@@ -5,6 +5,7 @@
 import { Download, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { isNativeApp } from '@/lib/business/native-app';
 import {
   isInstallPromptEligible,
   isPromptDismissed,
@@ -114,6 +115,7 @@ export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
   };
 
   if (
+    isNativeApp() ||
     !isInstallPromptEligible({ signedIn: Boolean(session?.user), hasDownloadedInvoice }) ||
     isStandalone ||
     isDismissed ||

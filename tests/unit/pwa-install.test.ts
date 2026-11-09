@@ -34,7 +34,7 @@ describe('PWA install state', () => {
   });
 
   it('suppresses install UI over dashboard and auth flows', () => {
-    expect(shouldSuppressInstallPrompt('/dashboard')).toBe(true);
+    expect(shouldSuppressInstallPrompt('/dashboard')).toBe(false);
     expect(shouldSuppressInstallPrompt('/dashboard/payments')).toBe(true);
     expect(shouldSuppressInstallPrompt('/login')).toBe(true);
     expect(shouldSuppressInstallPrompt('/invoice')).toBe(false);

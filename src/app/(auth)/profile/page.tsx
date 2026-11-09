@@ -3,7 +3,9 @@
 
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { DeleteAccountCard } from '@/components/custom/delete-account-card';
 import { EmailVerification } from '@/components/custom/email-verification';
+import { HomeScreenCard } from '@/components/custom/home-screen-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -100,6 +102,10 @@ export default function ProfilePage() {
             </Button>
           </CardContent>
         </Card>
+
+        <HomeScreenCard />
+
+        <DeleteAccountCard />
 
         <div className="mt-6 flex justify-end">
           <Button

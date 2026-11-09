@@ -48,12 +48,16 @@ export function isPromptDismissed(
   return now < timestamp + cooldownMs;
 }
 
+/**
+ * Where the install prompt never shows. The main dashboard (/dashboard) is allowed: that is where
+ * signed-in users spend their time, so it is the best place to offer the home-screen icon.
+ * Dashboard sub-pages stay quiet so the prompt never covers work in progress.
+ */
 export function shouldSuppressInstallPrompt(pathname: string | null | undefined) {
   if (!pathname) return true;
   return (
     pathname === '/admin' ||
     pathname.startsWith('/admin/') ||
-    pathname === '/dashboard' ||
     pathname.startsWith('/dashboard/') ||
     pathname === '/login' ||
     pathname === '/signup' ||
