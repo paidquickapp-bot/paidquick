@@ -16,6 +16,7 @@ export function ArticleShell({
   contents,
   ctaTitle,
   ctaBody,
+  ctaHref = '/invoice',
   children,
 }: {
   eyebrow: string;
@@ -27,6 +28,8 @@ export function ArticleShell({
   contents: { label: string; id: string }[];
   ctaTitle: string;
   ctaBody: string;
+  /** CTA link; defaults to the free invoice. Pass a UTM-tagged /invoice link per article. */
+  ctaHref?: string;
   children: ReactNode;
 }) {
   return (
@@ -74,7 +77,7 @@ export function ArticleShell({
               {ctaBody}
             </p>
             <Link
-              href="/invoice"
+              href={ctaHref}
               className="mt-7 inline-flex rounded-full bg-background px-6 py-3 font-semibold text-foreground transition-colors hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
             >
               Create your free invoice

@@ -32,6 +32,14 @@ const contractorInvoiceArticlePath = '/blog/contractor-invoice-essentials';
 
 const newArticles = [
   {
+    kind: 'Payment guide',
+    title: 'Zelle vs Venmo vs Cash App vs PayPal: What Each One Costs a Small Business',
+    description:
+      'The fee you pay to receive a client payment with each option, a worked $250 example, and what to put on your invoice.',
+    path: '/blog/zelle-vs-venmo-vs-cash-app-vs-paypal-fees',
+    cta: 'Compare the fees',
+  },
+  {
     kind: 'Lawn care guide',
     title: 'How Much to Charge for Lawn Mowing (and How to Invoice It)',
     description:
