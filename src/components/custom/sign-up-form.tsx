@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { apiFetch } from '@/lib/api-client';
 import { signUp } from '@/lib/auth-client';
 import { captureCampaignAttribution } from '@/lib/business/campaign-attribution';
+import { isGoogleAdsTagLoaded } from '@/lib/business/google-ads';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
 import { isProPlanKey, PRO_MONTHLY_PRICE_USD } from '@/lib/business/pro';
 import { trackSignupEvent } from '@/lib/business/product-events-client';
@@ -21,7 +22,7 @@ import {
 } from '@/lib/contracts/pro-trial';
 
 // Ad pixels send asynchronously; give a just-queued conversion a moment before a full-page
-// navigation so it is not cancelled. Only waits when consent allowed an event to be queued.
+// navigation so it is not cancelled. Only waits when an event was actually queued.
 const PIXEL_FLUSH_MS = 400;
 function waitForPixels(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, PIXEL_FLUSH_MS));
@@ -119,7 +120,9 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
     const metaRegistration = trackMetaEvent('CompleteRegistration', {
       content_name: 'paidquick_account_signup',
     });
-    const registrationTracked = tiktokRegistration || metaRegistration;
+    // A cookieless Google Ads Sign-up conversion (Consent Mode v2, visitor has not chosen yet)
+    // is queued even when Meta/TikTok report false, so wait for it too before navigating away.
+    const registrationTracked = tiktokRegistration || metaRegistration || isGoogleAdsTagLoaded();
     if (isTrialSignup && plan) {
       try {
         const trial = await apiFetch('/api/pro/trial/start', {
