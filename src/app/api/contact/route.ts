@@ -1,19 +1,19 @@
 // @polsia:user-owned
 //
 // POST /api/contact — plain REST route handler that writes a ContactMessage and
-// then surfaces it in the founder's Polsia dashboard, so a submission is actually
-// READ by someone — and can be answered.
+// then emails it to the owner (CONTACT_NOTIFY_EMAIL) with Reply-To set to the
+// visitor, so a submission is actually READ by someone and can be answered.
+// Every message is also listed in Admin > Contact messages.
 // Lives under /api, which proxy.ts's matcher excludes (no CSP/nonce, not proxied).
 // PUBLIC — no auth check.
 //
-// Requires the `email` module (@/lib/email/submissions + send + templates).
+// Requires the `email` module (@/lib/email/send + templates).
 
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { contactSchema } from '@/lib/contact/schema';
 import { prisma } from '@/lib/db';
 import { sendLoggedEmail } from '@/lib/email/delivery';
-import { recordSubmission } from '@/lib/email/submissions';
 import { notificationEmail } from '@/lib/email/templates';
 import { env } from '@/lib/env';
 
@@ -45,74 +45,54 @@ export async function POST(req: Request) {
     );
   }
 
-  let saved: { id: string };
   try {
     const contact = {
       name: result.data.name,
       email: result.data.email,
       message: result.data.message,
     };
-    saved = await prisma.contactMessage.create({ data: contact });
+    await prisma.contactMessage.create({ data: contact });
   } catch {
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
   }
 
-  await notifyCompany(result.data, saved.id);
+  await notifyOwner(result.data);
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }
 
+/** Inbox that receives website contact messages (set in DigitalOcean app settings). */
+function contactNotifyAddress(): string | undefined {
+  return (
+    process.env.CONTACT_NOTIFY_EMAIL?.trim() || process.env.EMAIL_REPLY_TO?.trim() || undefined
+  );
+}
+
 /**
- * Surface the message to the founder. The row above is already committed and is
- * the source of truth, so this whole function is best-effort by design: a
- * rate-limited or failing call must never turn a captured message into an error
- * for the visitor.
- *
- * Two paths, in order:
- *
- *  1. `recordSubmission` — the good one. Records the message in the Polsia
- *     dashboard as a message FROM the visitor, so it lands in the dashboard's
- *     contact-form view and the founder can REPLY to the person who wrote it.
- *  2. The email fallback, used only when step 1 recorded nothing (`recorded:
- *     false` = company not ramped, or a deployment older than the endpoint) or
- *     threw. Mails the company's own inbox (`{slug}@polsia.app`). The founder
- *     still hears about the message, but cannot reply from the dashboard: the
- *     proxy sets no custom Reply-To, so the mail arrives From the company
- *     itself. That is why the sender's address goes in the BODY.
- *
- * Never a made-up brand address (`contact@brand.com`) or a placeholder — both go
- * nowhere.
+ * Email the message to the owner. The row above is already committed and is the
+ * source of truth (Admin > Contact messages lists it), so this is best-effort: a
+ * failing send must never turn a captured message into an error for the visitor.
+ * Reply-To is the visitor, so "Reply" in the inbox answers them directly.
  */
-async function notifyCompany(
-  input: { name: string; email: string; message: string },
-  submissionId: string,
-) {
-  try {
-    const { recorded } = await recordSubmission({
-      source: 'contact_form',
-      email: input.email,
-      name: input.name,
-      message: input.message,
-      // The row id — dedupes a retried submission on the platform side.
-      idempotencyKey: submissionId,
-    });
-    if (recorded) return;
-  } catch {
-    // Anomaly (validation, cap, transport). Fall through to the email fallback
-    // rather than lose the notification.
-  }
-
-  // Absent when the company has no inbox address yet — nothing to fall back to.
-  const to = env.POLSIA_COMPANY_EMAIL;
+async function notifyOwner(input: { name: string; email: string; message: string }) {
+  const to = contactNotifyAddress();
   if (!to) return;
+  const shortName = input.name.length > 60 ? `${input.name.slice(0, 57)}...` : input.name;
 
   try {
+    const appUrl = new URL(env.BETTER_AUTH_URL || 'https://www.paidquickapp.com').origin;
     await sendLoggedEmail({
       to,
+      replyTo: input.email,
       ...notificationEmail({
-        subject: `New contact message from ${input.name}`,
+        subject: `New website message from ${shortName}`,
         title: 'New contact message',
-        lines: [`From: ${input.name} <${input.email}>`, input.message],
+        lines: [
+          `From: ${input.name} <${input.email}>`,
+          input.message,
+          'Reply to this email to answer them directly.',
+        ],
+        cta: { label: 'Open Contact messages', url: `${appUrl}/admin/contact-messages` },
       }),
     });
   } catch {

@@ -10,6 +10,8 @@ export interface SendEmailInput {
   html: string;
   text?: string;
   replyToEmailId?: string;
+  /** Overrides the default Reply-To (EMAIL_REPLY_TO), e.g. the visitor on a contact message. */
+  replyTo?: string;
 }
 
 export interface SendEmailResult {
@@ -39,7 +41,8 @@ export async function sendEmail(
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-  const replyTo = process.env.EMAIL_REPLY_TO?.trim() || env.POLSIA_COMPANY_EMAIL?.trim();
+  const replyTo =
+    input.replyTo?.trim() || process.env.EMAIL_REPLY_TO?.trim() || env.POLSIA_COMPANY_EMAIL?.trim();
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     signal: options?.signal

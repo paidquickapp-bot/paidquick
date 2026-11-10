@@ -41,6 +41,13 @@
   border-radius: 8px;
 }
 
+/* If the actions ever crowd the brand, shorten the wordmark instead of drawing it under them. */
+.brand span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .links {
   display: flex;
   grid-column: 2;
@@ -107,6 +114,15 @@
 
   .actions {
     grid-column: 2;
+  }
+}
+
+/* Phones: the language link, account buttons, theme toggle and menu don't all fit beside the
+ * wordmark (the language link ended up under "PaidQuick" at 390px). The theme toggle is the
+ * least needed, so it hides here; the site still follows the phone's light/dark setting. */
+@media (max-width: 479px) {
+  .actions > button[aria-label="Toggle theme"] {
+    display: none;
   }
 }
 
