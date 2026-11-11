@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import { PaidQuickHome } from '@/components/custom/paidquick-home';
 import { homeLanguageAlternates, seoMetadata } from '@/lib/seo';
 
-const homeTitle = 'PaidQuick – Estimates, Deposits & Invoices for Freelancers';
+const homeTitle = 'PaidQuick – Free Invoices & Estimates for Contractors and Service Pros';
 const homeDescription =
-  'Create clear estimates, request deposits, and send invoices for your freelance work with PaidQuick.';
+  'Free invoices for contractors, cleaners, painters and handymen. Collect deposits, add Venmo, Cash App, PayPal or Zelle, in English or Spanish. No signup.';
 
 export const dynamic = 'force-dynamic';
 
