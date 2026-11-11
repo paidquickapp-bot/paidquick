@@ -486,7 +486,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* contain, not cover: in full screen on a wide monitor, cover cropped the vertical video */
+  object-fit: contain;
 }
 
 .videoCopy {

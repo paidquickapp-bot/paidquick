@@ -140,7 +140,7 @@ export default function SpanishLandingPage() {
           <div className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-[16px] bg-foreground shadow-[var(--pq-shadow-lg)] [aspect-ratio:9/16] lg:max-w-none">
             {/* biome-ignore lint/a11y/useMediaCaption: los subtítulos están grabados en el video. */}
             <video
-              className="block h-full w-full object-cover"
+              className="block h-full w-full object-contain"
               controls
               playsInline
               preload="none"
