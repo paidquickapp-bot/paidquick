@@ -261,8 +261,8 @@ function HomeHero() {
             Invoices that look as good as <em>your work.</em>
           </h1>
           <p className={styles.heroLead}>
-            Make a polished invoice on your phone in minutes. Clients pay you directly with Venmo,
-            Cash App, PayPal or Zelle.
+            Get a deposit before the job and get paid in one tap after it, by Venmo, Cash App,
+            PayPal or Zelle. Free invoices in English or Spanish; Pro is just $5/month.
           </p>
           <div className={styles.heroActions}>
             <Cta href="/invoice">Make a free invoice — no signup</Cta>
@@ -320,14 +320,14 @@ function VideoSection() {
             controls
             playsInline
             preload="none"
-            poster="/videos/paidquick-home-en-poster.jpg"
-            aria-label="50-second video: William, PaidQuick's founder, walks through one example painting job, from a $600 deposit request to a $1,850 invoice with before-and-after photos"
+            poster="/videos/paidquick-home-en-poster.jpg?v=4"
+            aria-label="45-second video: William, PaidQuick's founder, walks through one example painting job, from a $600 deposit request to a $1,850 invoice with before-and-after photos"
           >
-            <source src="/videos/paidquick-home-en.mp4" type="video/mp4" />
+            <source src="/videos/paidquick-home-en.mp4?v=4" type="video/mp4" />
           </video>
         </Reveal>
         <Reveal className={styles.videoCopy} delay={0.06} as="div">
-          <p className={styles.eyebrow}>See it in 50 seconds</p>
+          <p className={styles.eyebrow}>See it in 45 seconds</p>
           <h2 id="video-title" className={styles.sectionTitle}>
             Show the work. <em>Send the invoice.</em>
           </h2>

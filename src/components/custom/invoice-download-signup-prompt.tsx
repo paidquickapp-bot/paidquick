@@ -3,11 +3,21 @@
 
 import { ArrowRight, UserPlus, X, Zap } from 'lucide-react';
 import Link from 'next/link';
+import posthog from 'posthog-js';
 import { useEffect, useState } from 'react';
 import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import styles from './invoice-download-signup-prompt.module.css';
+
+/** PostHog funnel step: fires only once PostHog has loaded (it is consent-gated). */
+function captureSignupPromptEvent(event: string, properties?: Record<string, string>): void {
+  try {
+    if (posthog.__loaded) posthog.capture(event, properties);
+  } catch {
+    // Analytics must never affect the download flow.
+  }
+}
 
 const DISMISSAL_STORAGE_KEY = 'paidquick:invoice-download-signup-dismissed-at';
 const DISMISSAL_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
@@ -38,7 +48,14 @@ export function InvoiceUpgradeOffers({ compact = false }: { compact?: boolean })
         </p>
         <p className={styles.offerBody}>{copy.saveBody}</p>
         <Button asChild size="sm" variant="outline" className={styles.offerButton}>
-          <Link href={INVOICE_SIGNUP_HREF}>{copy.saveCta}</Link>
+          <Link
+            href={INVOICE_SIGNUP_HREF}
+            onClick={() =>
+              captureSignupPromptEvent('signup_prompt_clicked', { offer: 'free_account' })
+            }
+          >
+            {copy.saveCta}
+          </Link>
         </Button>
       </div>
       <div className={`${styles.offer} ${styles.offerPro}`}>
@@ -48,7 +65,13 @@ export function InvoiceUpgradeOffers({ compact = false }: { compact?: boolean })
         </p>
         <p className={styles.offerBody}>{copy.proBody}</p>
         <Button asChild size="sm" className={styles.offerButton}>
-          <Link href={INVOICE_TRIAL_SIGNUP_HREF} data-paidquick-funnel="free-trial-cta">
+          <Link
+            href={INVOICE_TRIAL_SIGNUP_HREF}
+            data-paidquick-funnel="free-trial-cta"
+            onClick={() =>
+              captureSignupPromptEvent('signup_prompt_clicked', { offer: 'pro_trial' })
+            }
+          >
             {copy.proCta}
             <ArrowRight aria-hidden="true" />
           </Link>
@@ -82,7 +105,12 @@ export function InvoiceDownloadSignupPrompt({ downloaded }: { downloaded: boolea
     setDismissed(true);
   }
 
-  if (!downloaded || isPending || session?.user || dismissed) return null;
+  const visible = downloaded && !isPending && !session?.user && !dismissed;
+  useEffect(() => {
+    if (visible) captureSignupPromptEvent('signup_prompt_shown');
+  }, [visible]);
+
+  if (!visible) return null;
 
   return (
     <section className={styles.prompt} aria-label={copy.aria}>

@@ -21,7 +21,10 @@ export type TradeLandingSlug =
   | 'handyman'
   | 'painting'
   | 'landscaping'
-  | 'contractors';
+  | 'contractors'
+  | 'mobile-detailing'
+  | 'moving'
+  | 'hvac';
 
 export type SpanishTradeLandingSlug =
   | 'cuidado-de-cesped'
@@ -30,7 +33,10 @@ export type SpanishTradeLandingSlug =
   | 'handyman'
   | 'pintura'
   | 'jardineria'
-  | 'contratistas';
+  | 'contratistas'
+  | 'detallado-de-autos'
+  | 'mudanzas'
+  | 'aire-acondicionado';
 
 export type TradeLandingLink = { label: string; href: string };
 
@@ -541,6 +547,198 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       },
     ],
   },
+  'mobile-detailing': {
+    slug: 'mobile-detailing',
+    twinSlug: 'detallado-de-autos',
+    trade: 'Mobile detailing',
+    h1: 'Free Mobile Detailing Invoice App',
+    metaTitle: 'Free Mobile Detailing Invoice App: Bill in the Driveway | PaidQuick',
+    metaDescription:
+      'Invoice detailing jobs from the driveway. List packages and add-ons, add your Venmo, Cash App or Zelle, and send a free PDF before you drive off. No signup.',
+    intro: [
+      "Mobile detailing happens in a customer's driveway or office parking lot, and they usually walk out to look at the car the minute you finish. That walk-around is when they are happiest and most ready to pay.",
+      'PaidQuick lets you write the invoice on your phone while the last panel dries: the package, each add-on on its own line, the vehicle, and your Venmo, Cash App, PayPal or Zelle details on the PDF. It is free and you do not need an account.',
+    ],
+    situations: [
+      {
+        title: 'Packages plus add-ons',
+        body: 'Put the package on one line and every extra (pet hair, odor treatment, headlight restoration, engine bay) on its own line. Add-ons hidden inside one total are the first thing a customer questions.',
+      },
+      {
+        title: 'More than one vehicle',
+        body: 'Detailing two cars at the same house? List each vehicle with its year, make or color so the customer can see what was done to which car.',
+      },
+      {
+        title: 'Condition surcharges',
+        body: 'If a car needed extra time because of heavy dirt, sand or pet hair, say so on the invoice and, ideally, mention it before you start. A surprise fee is how a five-star job turns into a slow payment.',
+      },
+    ],
+    lineItems: enLineItems('mobile-detailing'),
+    lineItemsNote: EN_SAMPLE_NOTE,
+    paymentTip:
+      'Tell the customer how you take payment when they book, then send the invoice during the walk-around. Most people pay by Venmo, Cash App or Zelle on the spot when your exact handle is printed on the invoice in front of them.',
+    proIntro:
+      'For ceramic coatings and full paint correction, ask for a deposit before you book the day. Pro sends an estimate the customer approves, collects the deposit, and reminds them if the balance is late.',
+    proFeatures: [
+      'Estimates the customer can approve, with an optional deposit',
+      'An online invoice link with tap-to-pay buttons for your payment apps',
+      'Automatic payment reminders, so you are not the one chasing',
+      'Payment tracking so you can see who still owes',
+    ],
+    faq: [
+      {
+        question: 'Can I send a detailing invoice before I leave the customer?',
+        answer:
+          'Yes. The free invoice tool works in your phone browser. Fill it in, download the PDF and text or email it while you are still there.',
+      },
+      {
+        question: 'Should add-ons be on separate lines?',
+        answer:
+          'Yes. Separate lines for each add-on make the total easy to check and show the customer exactly what the extra work was.',
+      },
+      {
+        question: 'Do I need to sign up to make a detailing invoice?',
+        answer:
+          'No. The invoice tool is free with no signup. An account is only needed for Pro features such as deposits and reminders.',
+      },
+    ],
+    template: {
+      label: 'Mobile detailing invoice template',
+      href: '/invoice-template/mobile-detailing',
+    },
+    more: [
+      {
+        label: 'How to ask for a deposit before you start',
+        href: '/blog/how-to-ask-a-client-for-a-deposit',
+      },
+    ],
+  },
+  moving: {
+    slug: 'moving',
+    twinSlug: 'mudanzas',
+    trade: 'Moving',
+    h1: 'Free Moving Invoice App for Small Movers',
+    metaTitle: 'Free Moving Invoice App for Small Movers and Haulers | PaidQuick',
+    metaDescription:
+      'Free invoices for small movers. Bill hours, crew, truck and materials, add Venmo, Cash App or Zelle, and send a PDF when the last box is in. No signup.',
+    intro: [
+      'Moving jobs are long days that end with a tired customer and a truck that has to be somewhere else. If the invoice is not ready when the last box goes in, payment often waits until next week.',
+      'With PaidQuick you can build the invoice on your phone as the job goes: crew hours, truck time, stairs or long carries, boxes and wrap, and your payment app details at the bottom. It is free and needs no signup.',
+    ],
+    situations: [
+      {
+        title: 'Hourly jobs',
+        body: 'Write the start and finish times and the crew size on the invoice. A customer who can see 3 movers from 8:00 to 1:30 does not need to argue about the total.',
+      },
+      {
+        title: 'Extras that come up on the day',
+        body: 'Stairs, a piano, an extra stop or materials used belong on their own lines. Agree on them before you do them, then list them exactly as agreed.',
+      },
+      {
+        title: 'Deposits to hold the date',
+        body: 'Booked dates are your inventory. Take a deposit to hold the day and show it as a credit on the final invoice so the balance is clear.',
+      },
+    ],
+    lineItems: enLineItems('moving'),
+    lineItemsNote: EN_SAMPLE_NOTE,
+    paymentTip:
+      'Settle how you get paid when you book, and send the invoice before the truck leaves. Ask the customer to pay while you are still there and check your app before you drive off.',
+    proIntro:
+      'Pro is built for the deposit part of moving: send an estimate, have the customer approve it and pay a deposit to hold the date, then bill the balance on moving day.',
+    proFeatures: [
+      'Estimates the customer can approve, with an optional deposit',
+      'An online invoice link with tap-to-pay buttons for your payment apps',
+      'Automatic payment reminders for balances that are late',
+      'Payment tracking so you can see who still owes',
+    ],
+    faq: [
+      {
+        question: 'How should I invoice an hourly move?',
+        answer:
+          'List the crew size, the start and finish times and the hourly rate, then any extras on separate lines. That makes the total easy to check.',
+      },
+      {
+        question: 'Can I take a deposit to hold a moving date?',
+        answer:
+          'With Pro you can send an estimate that asks for a deposit. On the free plan, send a separate invoice for the deposit and show it as a credit on the final invoice.',
+      },
+      {
+        question: 'Is PaidQuick a licensing or insurance tool for movers?',
+        answer:
+          'No. It is a simple invoice tool. Licensing, insurance and valuation rules depend on your state; check them with the right agency.',
+      },
+    ],
+    template: { label: 'Moving invoice template', href: '/invoice-template/moving' },
+    more: [
+      {
+        label: 'How to ask for a deposit before you start',
+        href: '/blog/how-to-ask-a-client-for-a-deposit',
+      },
+    ],
+  },
+  hvac: {
+    slug: 'hvac',
+    twinSlug: 'aire-acondicionado',
+    trade: 'HVAC',
+    h1: 'Free HVAC Invoice App for Small Shops',
+    metaTitle: 'Free HVAC Invoice App: Service Calls, Parts and Labor | PaidQuick',
+    metaDescription:
+      'Free HVAC invoices for service calls and repairs. Separate the trip charge, parts and labor, add Venmo, Cash App or Zelle, and send a PDF. No signup.',
+    intro: [
+      'An HVAC service call usually has three parts the homeowner wants to understand: what it cost for you to show up, what you replaced, and how long it took. When those are mixed into one number, the questions start.',
+      'PaidQuick lets a one-truck HVAC shop write a clear invoice from the job: the service call or diagnostic fee, each part, labor, and your Venmo, Cash App, PayPal or Zelle details on the PDF. It is free and needs no signup.',
+    ],
+    situations: [
+      {
+        title: 'Service call and diagnostic fees',
+        body: 'Put the trip or diagnostic charge on its own line, and say whether it is credited toward the repair if they go ahead. Customers accept a fee they were told about.',
+      },
+      {
+        title: 'Parts and labor',
+        body: 'List each part (capacitor, contactor, refrigerant) separately from labor. It shows the customer what was replaced and helps you later if the same unit fails again.',
+      },
+      {
+        title: 'Maintenance plans and repeat visits',
+        body: 'For seasonal tune-ups, note the visit and the system serviced. A clear history makes the next visit an easy yes.',
+      },
+    ],
+    lineItems: enLineItems('hvac'),
+    lineItemsNote: EN_SAMPLE_NOTE,
+    paymentTip:
+      'Homeowners are most ready to pay when the air is blowing cold again. Send the invoice before you leave the driveway, with your payment app details printed on it.',
+    proIntro:
+      'For replacements and larger repairs, Pro lets you send an estimate the homeowner approves, collect a deposit before you order equipment, and remind them if the balance is late.',
+    proFeatures: [
+      'Estimates the customer can approve, with an optional deposit',
+      'Tap-to-pay buttons on an online invoice link the customer opens on their phone',
+      'Card payments through your own Stripe account',
+      'Automatic reminders for customers who pay later',
+    ],
+    faq: [
+      {
+        question: 'Should the diagnostic fee be on its own line?',
+        answer:
+          'Yes. A separate line, with a note if it is credited toward the repair, avoids most questions about the total.',
+      },
+      {
+        question: 'Can I collect a deposit before ordering a new unit?',
+        answer:
+          'With Pro you can send an estimate that asks for a deposit. On the free plan, send a separate deposit invoice and show it as a credit on the final invoice.',
+      },
+      {
+        question: 'Is PaidQuick field-service software?',
+        answer:
+          'No. It is a simple invoice and estimate tool for small shops. If you need dispatching or inventory, use a field-service system.',
+      },
+    ],
+    template: { label: 'HVAC invoice template', href: '/invoice-template/hvac' },
+    more: [
+      {
+        label: 'How to ask for a deposit before you start',
+        href: '/blog/how-to-ask-a-client-for-a-deposit',
+      },
+    ],
+  },
 };
 
 export const spanishTradeLandingPages: Record<SpanishTradeLandingSlug, TradeLandingPage> = {
@@ -995,6 +1193,189 @@ export const spanishTradeLandingPages: Record<SpanishTradeLandingSlug, TradeLand
           'No. Es una herramienta sencilla de facturas para contratistas pequeños. Si necesitas costos por obra, nómina o trámites de gravámenes, usa un sistema especializado o un profesional.',
       },
     ],
+    more: [{ label: 'Plantillas de factura por oficio', href: '/es/plantillas' }],
+  },
+  'detallado-de-autos': {
+    slug: 'detallado-de-autos',
+    twinSlug: 'mobile-detailing',
+    trade: 'Detallado de autos',
+    h1: 'App gratis de facturas para detallado de autos',
+    metaTitle: 'Facturas gratis para detallado móvil de autos | PaidQuick',
+    metaDescription:
+      'Factura tus trabajos de detallado en la entrada del cliente. Paquetes y extras por línea, tu Venmo, Cash App o Zelle, y un PDF gratis. Sin registro.',
+    intro: [
+      'El detallado móvil se hace en la casa o el trabajo del cliente, y casi siempre sale a revisar el carro apenas terminas. Ese momento es cuando está más contento y más listo para pagar.',
+      'Con PaidQuick haces la factura en tu teléfono mientras se seca el último panel: el paquete, cada extra en su propia línea, el vehículo y tus datos de Venmo, Cash App, PayPal o Zelle en el PDF. Es gratis y no necesitas cuenta.',
+    ],
+    situations: [
+      {
+        title: 'Paquete más extras',
+        body: 'Pon el paquete en una línea y cada extra (pelo de mascota, olores, faros, motor) en otra. Los extras escondidos en un solo total son lo primero que el cliente pregunta.',
+      },
+      {
+        title: 'Varios vehículos',
+        body: 'Si detallas dos carros en la misma casa, anota cada uno con año, marca o color para que se vea qué se hizo a cada uno.',
+      },
+      {
+        title: 'Cargos por condición',
+        body: 'Si un carro tomó más tiempo por tierra, arena o pelo de mascota, dilo en la factura y, mejor aún, avísalo antes de empezar.',
+      },
+    ],
+    lineItems: esLineItems('detallado-de-autos'),
+    lineItemsNote: ES_SAMPLE_NOTE,
+    paymentTip:
+      'Dile al cliente cómo cobras cuando reserva y envía la factura mientras revisan el carro juntos. Con tu usuario exacto de Venmo, Cash App o Zelle en la factura, casi todos pagan en ese momento.',
+    proIntro:
+      'Para recubrimientos cerámicos o corrección de pintura, pide un depósito antes de apartar el día. Con Pro envías una cotización que el cliente aprueba, cobras el depósito y le recuerda si se atrasa con el saldo.',
+    proFeatures: [
+      'Cotizaciones que el cliente aprueba, con depósito opcional',
+      'Un enlace de factura con botones para pagar con tus apps',
+      'Recordatorios de pago automáticos, para que no tengas que perseguir a nadie',
+      'Seguimiento de pagos para ver quién todavía te debe',
+    ],
+    faq: [
+      {
+        question: '¿Puedo enviar la factura antes de irme?',
+        answer:
+          'Sí. La herramienta gratis funciona en el navegador de tu teléfono. Llénala, descarga el PDF y envíalo por mensaje o correo ahí mismo.',
+      },
+      {
+        question: '¿Los extras van en líneas separadas?',
+        answer:
+          'Sí. Una línea por extra hace que el total sea fácil de revisar y muestra exactamente qué trabajo adicional hiciste.',
+      },
+      {
+        question: '¿Necesito registrarme?',
+        answer:
+          'No. Las facturas son gratis y sin registro. Solo necesitas cuenta para funciones Pro como depósitos y recordatorios.',
+      },
+    ],
+    template: {
+      label: 'Plantilla de factura para detallado de autos',
+      href: '/es/plantilla-factura/detallado-de-autos',
+    },
+    more: [{ label: 'Plantillas de factura por oficio', href: '/es/plantillas' }],
+  },
+  mudanzas: {
+    slug: 'mudanzas',
+    twinSlug: 'moving',
+    trade: 'Mudanzas',
+    h1: 'App gratis de facturas para mudanzas',
+    metaTitle: 'Facturas gratis para mudanzas y fletes pequeños | PaidQuick',
+    metaDescription:
+      'Facturas gratis para mudanzas: horas, ayudantes, camión y materiales, con tu Venmo, Cash App o Zelle y un PDF al terminar. Sin registro.',
+    intro: [
+      'Una mudanza es un día largo que termina con un cliente cansado y un camión que tiene que irse. Si la factura no está lista cuando entra la última caja, el pago muchas veces espera hasta la otra semana.',
+      'Con PaidQuick armas la factura en tu teléfono durante el trabajo: horas del equipo, tiempo del camión, escaleras, cajas y plástico, y tus datos de pago al final. Es gratis y sin registro.',
+    ],
+    situations: [
+      {
+        title: 'Trabajos por hora',
+        body: 'Escribe la hora de inicio, la de fin y cuántos ayudantes fueron. Si el cliente ve 3 personas de 8:00 a 1:30, no hay discusión sobre el total.',
+      },
+      {
+        title: 'Extras del día',
+        body: 'Escaleras, un piano, una parada extra o materiales usados van en su propia línea. Acuérdalos antes de hacerlos y anótalos tal como los acordaron.',
+      },
+      {
+        title: 'Depósito para apartar la fecha',
+        body: 'Tus fechas son tu inventario. Cobra un depósito para apartar el día y réstalo en la factura final para que el saldo quede claro.',
+      },
+    ],
+    lineItems: esLineItems('mudanzas'),
+    lineItemsNote: ES_SAMPLE_NOTE,
+    paymentTip:
+      'Acuerda cómo te van a pagar cuando reservan y envía la factura antes de que salga el camión. Pide que paguen mientras sigues ahí y revisa tu app antes de irte.',
+    proIntro:
+      'Pro está hecho para el depósito: envías una cotización, el cliente la aprueba y paga un depósito para apartar la fecha, y el día de la mudanza cobras el saldo.',
+    proFeatures: [
+      'Cotizaciones que el cliente aprueba, con depósito opcional',
+      'Un enlace de factura con botones para pagar con tus apps',
+      'Recordatorios de pago automáticos para saldos atrasados',
+      'Seguimiento de pagos para ver quién todavía te debe',
+    ],
+    faq: [
+      {
+        question: '¿Cómo facturo una mudanza por hora?',
+        answer:
+          'Anota cuántos ayudantes, la hora de inicio y fin y la tarifa por hora, y los extras en líneas aparte. Así el total es fácil de revisar.',
+      },
+      {
+        question: '¿Puedo cobrar un depósito para apartar la fecha?',
+        answer:
+          'Con Pro puedes enviar una cotización que pide depósito. En el plan gratis, envía una factura aparte por el depósito y réstalo en la factura final.',
+      },
+      {
+        question: '¿PaidQuick sirve para licencias o seguros de mudanza?',
+        answer:
+          'No. Es una herramienta sencilla de facturas. Las reglas de licencias y seguros dependen de tu estado; consúltalas con la agencia correspondiente.',
+      },
+    ],
+    template: {
+      label: 'Plantilla de factura para mudanzas',
+      href: '/es/plantilla-factura/mudanzas',
+    },
+    more: [{ label: 'Plantillas de factura por oficio', href: '/es/plantillas' }],
+  },
+  'aire-acondicionado': {
+    slug: 'aire-acondicionado',
+    twinSlug: 'hvac',
+    trade: 'Aire acondicionado',
+    h1: 'App gratis de facturas para aire acondicionado (HVAC)',
+    metaTitle: 'Facturas gratis para técnicos de aire acondicionado | PaidQuick',
+    metaDescription:
+      'Facturas gratis para técnicos de aire acondicionado: visita, piezas y mano de obra por separado, con tu Venmo, Cash App o Zelle. Sin registro.',
+    intro: [
+      'Una visita de aire acondicionado tiene tres partes que el cliente quiere entender: cuánto cuesta que vayas, qué piezas cambiaste y cuánto tiempo trabajaste. Cuando todo va en un solo número, empiezan las preguntas.',
+      'Con PaidQuick un técnico independiente hace una factura clara: la visita o diagnóstico, cada pieza, la mano de obra y tus datos de Venmo, Cash App, PayPal o Zelle en el PDF. Es gratis y sin registro.',
+    ],
+    situations: [
+      {
+        title: 'Cargo por visita o diagnóstico',
+        body: 'Pon el cargo por visita en su propia línea y aclara si se descuenta de la reparación. El cliente acepta un cargo que le explicaste antes.',
+      },
+      {
+        title: 'Piezas y mano de obra',
+        body: 'Anota cada pieza (capacitor, contactor, refrigerante) aparte de la mano de obra. Así el cliente ve qué se cambió y tú tienes el historial si el equipo vuelve a fallar.',
+      },
+      {
+        title: 'Mantenimiento y visitas repetidas',
+        body: 'En los mantenimientos de temporada, anota la visita y el equipo revisado. Un historial claro hace que la próxima visita sea un sí fácil.',
+      },
+    ],
+    lineItems: esLineItems('aire-acondicionado'),
+    lineItemsNote: ES_SAMPLE_NOTE,
+    paymentTip:
+      'El cliente está más dispuesto a pagar cuando ya sale el aire frío. Envía la factura antes de irte, con tus datos de pago impresos.',
+    proIntro:
+      'Para cambios de equipo y reparaciones grandes, con Pro envías una cotización que el cliente aprueba, cobras un depósito antes de pedir el equipo y le recuerda si se atrasa con el saldo.',
+    proFeatures: [
+      'Cotizaciones que el cliente aprueba, con depósito opcional',
+      'Botones para pagar en un enlace de factura que el cliente abre en su teléfono',
+      'Pagos con tarjeta a través de tu propia cuenta de Stripe',
+      'Recordatorios automáticos para clientes que pagan después',
+    ],
+    faq: [
+      {
+        question: '¿El cargo por diagnóstico va en una línea aparte?',
+        answer:
+          'Sí. Una línea aparte, con una nota si se descuenta de la reparación, evita casi todas las preguntas sobre el total.',
+      },
+      {
+        question: '¿Puedo cobrar un depósito antes de pedir un equipo nuevo?',
+        answer:
+          'Con Pro puedes enviar una cotización que pide depósito. En el plan gratis, envía una factura aparte por el depósito y réstalo en la factura final.',
+      },
+      {
+        question: '¿PaidQuick es un sistema para empresas de servicio?',
+        answer:
+          'No. Es una herramienta sencilla de facturas y cotizaciones para técnicos pequeños. Si necesitas despacho o inventario, usa un sistema especializado.',
+      },
+    ],
+    template: {
+      label: 'Plantilla de factura para aire acondicionado',
+      href: '/es/plantilla-factura/aire-acondicionado',
+    },
     more: [{ label: 'Plantillas de factura por oficio', href: '/es/plantillas' }],
   },
 };

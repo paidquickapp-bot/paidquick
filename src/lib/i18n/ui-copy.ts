@@ -276,7 +276,7 @@ const en = {
     saveCta: 'Create free account',
     proTitle: 'Want them to pay you in one tap?',
     proBody:
-      'With Pro you send a link instead of a PDF. Your client taps Venmo, Cash App, PayPal or Zelle and pays you directly.',
+      'With Pro you send a link instead of a PDF. Your client taps Venmo, Cash App, PayPal or Zelle and pays you directly, and Pro sends them a reminder if they forget.',
     proCta: `Try Pro free for ${TRIAL_DAYS} days`,
     proNote: `No card needed. Then ${MONTHLY}/month, or ${YEARLY}/year paid once.`,
     dismiss: 'Dismiss these offers',
@@ -689,7 +689,7 @@ const es: UiCopy = {
     saveCta: 'Crear cuenta gratis',
     proTitle: '¿Quieres que te paguen con un solo toque?',
     proBody:
-      'Con Pro envías un enlace en vez de un PDF. Tu cliente toca Venmo, Cash App, PayPal o Zelle y te paga directamente.',
+      'Con Pro envías un enlace en vez de un PDF. Tu cliente toca Venmo, Cash App, PayPal o Zelle y te paga directamente, y Pro le envía un recordatorio si se le olvida.',
     proCta: `Prueba Pro gratis por ${TRIAL_DAYS} días`,
     proNote: `Sin tarjeta. Después, ${MONTHLY} al mes, o ${YEARLY} al año en un solo pago.`,
     dismiss: 'Cerrar estas ofertas',

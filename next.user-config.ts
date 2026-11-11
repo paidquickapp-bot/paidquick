@@ -53,6 +53,9 @@ export const cspExtraSources: CspExtraSources = {
     'https://googleads.g.doubleclick.net',
     'https://www.googleadservices.com',
     'https://td.doubleclick.net',
+    // PostHog product analytics (US cloud).
+    'https://us.i.posthog.com',
+    'https://us-assets.i.posthog.com',
   ],
   mediaSrc: [],
   fontSrc: [],
