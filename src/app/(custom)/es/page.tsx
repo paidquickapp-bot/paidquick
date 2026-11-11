@@ -143,7 +143,7 @@ export default function SpanishLandingPage() {
           </div>
           <div className="order-first flex flex-col items-start gap-4 lg:order-none">
             <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              Míralo en 55 segundos
+              Míralo en un minuto
             </p>
             <h2
               id="es-video"
