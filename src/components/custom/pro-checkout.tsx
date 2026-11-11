@@ -38,6 +38,7 @@ const howItWorks = [
 
 const suppliedFeatures = [
   'One-tap Pay Now buttons for Venmo, Cash App, PayPal, and Zelle',
+  'Card payments through your own Stripe account (Stripe processes the card; PaidQuick never holds your money)',
   'Clear payment instructions for Venmo, Cash App, PayPal, and Zelle',
   'Hosted invoice links and emails you can send from PaidQuick',
   'A QR code that opens each hosted invoice',

@@ -33,6 +33,14 @@ const contractorInvoiceArticlePath = '/blog/contractor-invoice-essentials';
 const newArticles = [
   {
     kind: 'Payment guide',
+    title: 'How to Show a Deposit on an Invoice (and the Balance Still Owed)',
+    description:
+      'Show the full price, the deposit already paid and the balance due on one clear invoice, with a worked $340 example.',
+    path: '/blog/how-to-show-a-deposit-on-an-invoice',
+    cta: 'See the example invoice',
+  },
+  {
+    kind: 'Payment guide',
     title: 'Zelle vs Venmo vs Cash App vs PayPal: What Each One Costs a Small Business',
     description:
       'The fee you pay to receive a client payment with each option, a worked $250 example, and what to put on your invoice.',

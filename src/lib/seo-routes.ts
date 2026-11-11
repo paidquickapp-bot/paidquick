@@ -50,6 +50,7 @@ const blogPosts = [
   '/blog/how-to-ask-a-client-for-a-deposit',
   '/blog/get-paid-with-zelle-venmo-cash-app',
   '/blog/zelle-vs-venmo-vs-cash-app-vs-paypal-fees',
+  '/blog/how-to-show-a-deposit-on-an-invoice',
 ];
 
 export async function seoRoutes(): Promise<SeoRoute[]> {

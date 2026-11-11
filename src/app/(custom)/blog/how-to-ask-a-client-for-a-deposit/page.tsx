@@ -141,9 +141,14 @@ export default function DepositGuidePage() {
       <ArticleSection id="final-invoice" title="Credit it on the final invoice">
         <p>
           On the final invoice, list the full job as usual, then add a line like{' '}
-          <strong>"Less deposit received"</strong> with the deposit as a negative amount. The total
-          at the bottom is what is still owed. The client can see the full price, what they already
-          paid, and what is left, without doing any math.
+          <strong>"Deposit received"</strong> with the date, the payment method and the amount. The
+          balance due at the bottom is what is still owed. The client can see the full price, what
+          they already paid, and what is left, without doing any math. For a worked example and the
+          exact steps, read{' '}
+          <Link href="/blog/how-to-show-a-deposit-on-an-invoice" className={articleLinkClass}>
+            how to show a deposit on an invoice
+          </Link>
+          .
         </p>
         <p>
           For trade-specific examples, see the pages for{' '}
