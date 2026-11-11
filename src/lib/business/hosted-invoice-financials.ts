@@ -9,6 +9,8 @@ import { getInvoicePaymentData } from '@/lib/business/invoice-payment-data';
 import { buildInvoicePaymentDocument } from '@/lib/business/invoice-payment-document';
 import type { PaymentRequest } from '@/lib/contracts/hosted-invoice';
 import { brandedDocumentSpecSchema } from '@/lib/contracts/hosted-invoice';
+import { invoiceLogoDataUrlSchema } from '@/lib/contracts/invoice-branding';
+import { prisma } from '@/lib/db';
 import { withLayoutFinancials } from '@/lib/pdf/invoice-layout';
 
 export function normalizePaymentRequest(
@@ -30,6 +32,8 @@ export function requestedPaymentAmount(
 
 type HostedInvoiceFinancialInput = {
   id: string;
+  /** Owner of the invoice; used to show the logo saved in Settings on older invoices. */
+  userId?: string | null;
   senderName?: string | null;
   invoiceNumber: string;
   documentSpec: unknown;
@@ -70,13 +74,43 @@ function canonicalizeInvoiceDocument(
   return { ...document, meta };
 }
 
+type BrandedInvoiceDocument = ReturnType<typeof brandedDocumentSpecSchema.parse>;
+
+/**
+ * Invoices keep the logo they were created with. When an invoice has none (it was made
+ * before the owner saved a logo in Settings, or from an estimate), show the logo the
+ * owner saves in Settings now, on both the invoice link and its PDF. Best-effort: a
+ * lookup problem never blocks the invoice.
+ */
+async function withOwnerSettingsLogo(
+  document: BrandedInvoiceDocument,
+  userId: string | null | undefined,
+): Promise<BrandedInvoiceDocument> {
+  if (!userId || document.logoDataUrl || document.layout?.logoDataUrl) return document;
+  try {
+    const branding = await prisma.invoiceBrandingSettings.findUnique({
+      where: { userId },
+      select: { logoDataUrl: true },
+    });
+    const logo = invoiceLogoDataUrlSchema.safeParse(branding?.logoDataUrl);
+    if (!logo.success) return document;
+    return {
+      ...document,
+      logoDataUrl: logo.data,
+      ...(document.layout ? { layout: { ...document.layout, logoDataUrl: logo.data } } : {}),
+    };
+  } catch {
+    return document;
+  }
+}
+
 export async function getHostedInvoiceFinancials(
   invoice: HostedInvoiceFinancialInput,
   now = new Date(),
 ) {
-  const baseDocument = canonicalizeInvoiceDocument(
-    brandedDocumentSpecSchema.parse(invoice.documentSpec),
-    invoice,
+  const baseDocument = await withOwnerSettingsLogo(
+    canonicalizeInvoiceDocument(brandedDocumentSpecSchema.parse(invoice.documentSpec), invoice),
+    invoice.userId,
   );
   const baseRequest = normalizePaymentRequest(
     invoice.paymentRequestKind,

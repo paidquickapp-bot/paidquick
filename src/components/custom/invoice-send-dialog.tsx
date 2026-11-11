@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { EmailVerification } from '@/components/custom/email-verification';
 import { ShareLinkActions } from '@/components/custom/share-link-actions';
-import { useUiCopy } from '@/components/custom/ui-language';
+import { useUiCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -97,12 +97,19 @@ export function InvoiceSendDialog({
   onInvoiceCreated,
 }: InvoiceSendDialogProps) {
   const { data: session } = useSession();
-  const shareCopy = useUiCopy().share;
+  const uiCopy = useUiCopy();
+  const shareCopy = uiCopy.share;
+  const t = uiCopy.sendInvoice;
+  const { language: uiLanguage } = useUiLanguage();
+  // Server messages are English; the Spanish UI shows its own wording instead.
+  const serverText = (error: unknown, fallback: string) =>
+    uiLanguage === 'es' ? fallback : (errorMessage(error) ?? fallback);
   const [open, setOpen] = useState(false);
   const [clientEmail, setClientEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [state, setState] = useState<DeliveryState>('idle');
   const [message, setMessage] = useState<string | null>(null);
+  const [messageAction, setMessageAction] = useState<'sign-in' | 'pro' | null>(null);
   const [verificationRequired, setVerificationRequired] = useState(false);
   const [createdInvoice, setCreatedInvoice] = useState<ReturnType<
     typeof hostedInvoiceCreateResponseSchema.parse
@@ -123,6 +130,7 @@ export function InvoiceSendDialog({
     setEmailError(null);
     setState('idle');
     setMessage(null);
+    setMessageAction(null);
     setVerificationRequired(false);
     setCreatedInvoice(null);
     setSentInvoice(null);
@@ -136,18 +144,19 @@ export function InvoiceSendDialog({
 
   async function sendInvoice() {
     if (!onValidate()) {
-      setMessage('Check the invoice details before sending.');
+      setMessage(t.checkDetails);
       return;
     }
 
     const parsedEmail = hostedInvoiceCreateRequestSchema.shape.clientEmail.safeParse(clientEmail);
     if (!parsedEmail.success) {
-      setEmailError('Enter a valid client email.');
+      setEmailError(t.invalidEmail);
       return;
     }
 
     setEmailError(null);
     setMessage(null);
+    setMessageAction(null);
     setState('working');
 
     try {
@@ -177,7 +186,7 @@ export function InvoiceSendDialog({
         if (invoice.clientEmail !== parsedEmail.data) {
           setClientEmail(invoice.clientEmail);
           setState('error');
-          setMessage('The saved client email changed. Review the updated recipient, then retry.');
+          setMessage(t.emailChanged);
           return;
         }
       }
@@ -220,22 +229,22 @@ export function InvoiceSendDialog({
           setCreatedInvoice((current) =>
             current ? { ...current, clientEmail: recipient } : current,
           );
-          setMessage('The saved client email changed. Review the updated recipient, then retry.');
+          setMessage(t.emailChanged);
           return;
         }
       }
       if (status === 401) {
-        setMessage('Sign in to a PaidQuick account before sending an invoice.');
+        setMessage(t.signInRequired);
+        setMessageAction('sign-in');
       } else if (status === 403) {
-        setMessage('Active PaidQuick Pro access is required to send invoices.');
+        setMessage(t.proRequired);
+        setMessageAction('pro');
       } else if (status === 422) {
-        setMessage(
-          errorMessage(error) ?? 'Replace unresolved payment placeholders before sending.',
-        );
+        setMessage(serverText(error, t.placeholders));
       } else if (status === 502 || createdInvoice) {
-        setMessage('The email could not be delivered. Your hosted invoice is saved; retry below.');
+        setMessage(t.deliveryFailed);
       } else {
-        setMessage(errorMessage(error) ?? 'We could not send this invoice. Please try again.');
+        setMessage(serverText(error, t.genericError));
       }
     }
   }
@@ -248,16 +257,14 @@ export function InvoiceSendDialog({
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="lg">
           <Mail aria-hidden="true" />
-          Email invoice
+          {t.trigger}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{state === 'sent' ? 'Invoice sent' : 'Email this invoice'}</DialogTitle>
+          <DialogTitle>{state === 'sent' ? t.titleSent : t.title}</DialogTitle>
           <DialogDescription>
-            {state === 'sent'
-              ? 'Your client can view the hosted invoice and download its PDF.'
-              : 'PaidQuick Pro sends a professional email with a private hosted invoice link and PDF download.'}
+            {state === 'sent' ? t.descriptionSent : t.description}
           </DialogDescription>
         </DialogHeader>
 
@@ -266,12 +273,12 @@ export function InvoiceSendDialog({
             <div className="flex gap-3 rounded-lg border border-primary/25 bg-primary/5 p-4 text-sm">
               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
               <p>
-                Sent to <strong>{sentInvoice.clientEmail}</strong>.
+                {t.sentTo} <strong>{sentInvoice.clientEmail}</strong>.
               </p>
             </div>
             <Button asChild variant="outline" className="w-full">
               <a href={sentInvoice.hostedUrl} target="_blank" rel="noreferrer">
-                Open hosted invoice
+                {t.openHosted}
                 <ExternalLink aria-hidden="true" />
               </a>
             </Button>
@@ -296,12 +303,12 @@ export function InvoiceSendDialog({
             </div>
             {sentInvoice.portalUrl ? (
               <div className="grid gap-2 rounded-lg border bg-muted/40 p-3">
-                <p className="text-sm font-medium">Client invoice portal</p>
+                <p className="text-sm font-medium">{t.portalTitle}</p>
                 <p className="break-all text-xs text-muted-foreground">{sentInvoice.portalUrl}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild type="button" size="sm">
                     <a href={sentInvoice.portalUrl} target="_blank" rel="noreferrer">
-                      Open portal
+                      {t.openPortal}
                       <ExternalLink aria-hidden="true" />
                     </a>
                   </Button>
@@ -316,7 +323,8 @@ export function InvoiceSendDialog({
                       });
                     }}
                   >
-                    <Copy aria-hidden="true" /> {portalCopied ? 'Copied' : 'Copy link'}
+                    <Copy aria-hidden="true" />{' '}
+                    {portalCopied ? shareCopy.copied : shareCopy.copyLink}
                   </Button>
                 </div>
               </div>
@@ -326,7 +334,7 @@ export function InvoiceSendDialog({
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
               <label htmlFor="invoice-recipient-email" className="text-sm font-medium">
-                Client email
+                {t.clientEmail}
               </label>
               <Input
                 id="invoice-recipient-email"
@@ -353,9 +361,9 @@ export function InvoiceSendDialog({
                 </p>
               ) : null}
               <p className="text-sm text-muted-foreground" aria-live="polite">
-                Recipient before sending:{' '}
+                {t.recipientBefore}{' '}
                 <strong className="break-all text-foreground">
-                  {createdInvoice?.clientEmail || clientEmail || 'Enter a client email'}
+                  {createdInvoice?.clientEmail || clientEmail || t.enterEmail}
                 </strong>
               </p>
             </div>
@@ -380,14 +388,14 @@ export function InvoiceSendDialog({
                 role="alert"
               >
                 <p>{message}</p>
-                {message.includes('Sign in') ? (
+                {messageAction === 'sign-in' ? (
                   <Button asChild variant="outline" size="sm" className="w-fit">
-                    <Link href="/login?callbackURL=%2Finvoice">Sign in</Link>
+                    <Link href="/login?callbackURL=%2Finvoice">{t.signIn}</Link>
                   </Button>
                 ) : null}
-                {message.includes('Pro access') ? (
+                {messageAction === 'pro' ? (
                   <Button asChild variant="outline" size="sm" className="w-fit">
-                    <Link href="/pro">See PaidQuick Pro</Link>
+                    <Link href="/pro">{t.seePro}</Link>
                   </Button>
                 ) : null}
               </div>
@@ -399,7 +407,7 @@ export function InvoiceSendDialog({
           <DialogFooter className="gap-2 sm:flex-row">
             <DialogClose asChild>
               <Button type="button" variant="ghost" disabled={isWorking}>
-                Cancel
+                {t.cancel}
               </Button>
             </DialogClose>
             <Button type="button" onClick={() => void sendInvoice()} disabled={isWorking}>
@@ -411,19 +419,13 @@ export function InvoiceSendDialog({
               ) : (
                 <Send aria-hidden="true" />
               )}
-              {isWorking
-                ? retrying
-                  ? 'Retrying email…'
-                  : 'Preparing invoice…'
-                : retrying
-                  ? 'Retry email'
-                  : 'Send invoice'}
+              {isWorking ? (retrying ? t.retrying : t.preparing) : retrying ? t.retry : t.send}
             </Button>
           </DialogFooter>
         ) : (
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button">Done</Button>
+              <Button type="button">{t.done}</Button>
             </DialogClose>
           </DialogFooter>
         )}

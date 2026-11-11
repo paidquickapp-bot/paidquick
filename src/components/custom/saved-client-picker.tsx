@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useUiCopy } from '@/components/custom/ui-language';
 import { apiFetch } from '@/lib/api-client';
 import { type SavedClientItem, savedClientListSchema } from '@/lib/contracts/saved-client';
 
@@ -22,6 +23,7 @@ export function SavedClientPicker({
   onSelect: (client: SavedClientItem | null) => void;
   enabled?: boolean;
 }) {
+  const copy = useUiCopy().savedClient;
   const [clients, setClients] = useState<SavedClientItem[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -59,7 +61,7 @@ export function SavedClientPicker({
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="text-sm font-medium">
-        Saved client
+        {copy.label}
       </label>
       <select
         id={id}
@@ -71,17 +73,15 @@ export function SavedClientPicker({
         className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
         disabled={!loaded}
       >
-        <option value="">Enter a recipient manually</option>
+        <option value="">{copy.manual}</option>
         {clients.map((client) => (
           <option key={client.id} value={client.id} disabled={!client.email?.trim()}>
             {client.company ? `${client.name} · ${client.company}` : client.name}
-            {client.email ? ` · ${client.email}` : ' · Add an email first'}
+            {client.email ? ` · ${client.email}` : ` · ${copy.addEmailFirst}`}
           </option>
         ))}
       </select>
-      <p className="text-xs text-muted-foreground">
-        Selecting a saved client uses its current email when the document is saved and sent.
-      </p>
+      <p className="text-xs text-muted-foreground">{copy.help}</p>
     </div>
   );
 }
