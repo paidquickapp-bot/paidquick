@@ -320,24 +320,24 @@ function VideoSection() {
             controls
             playsInline
             preload="none"
-            poster="/videos/paidquick-home-en-poster.jpg"
-            aria-label="45-second video: William, PaidQuick's founder, walks through one example painting job, from a $600 deposit request to a $1,850 invoice with before-and-after photos"
+            poster="/videos/paidquick-home-en-poster.jpg?v=3"
+            aria-label="43-second video: William, PaidQuick's founder, shown as an AI avatar, makes a free invoice, then follows one example painting job from a $600 deposit to the $1,250 still owed, with an automatic payment reminder"
           >
-            <source src="/videos/paidquick-home-en.mp4?v=2" type="video/mp4" />
+            <source src="/videos/paidquick-home-en.mp4?v=3" type="video/mp4" />
           </video>
         </Reveal>
         <Reveal className={styles.videoCopy} delay={0.06} as="div">
-          <p className={styles.eyebrow}>See it in 45 seconds</p>
+          <p className={styles.eyebrow}>See it in 43 seconds</p>
           <h2 id="video-title" className={styles.sectionTitle}>
             Show the work. <em>Send the invoice.</em>
           </h2>
           <p className={styles.sectionLead}>
-            Follow one painting job from estimate to invoice: ask for a $600 deposit, confirm it
-            when it arrives, add before-and-after photos, and send the $1,850 invoice in English or
-            Spanish. Your client pays you directly by Venmo, Cash App, PayPal or Zelle.
+            Start with a free invoice, no signup. Then follow one painting job: ask for a $600
+            deposit, confirm it when it arrives, and let Pro remind your client about what is still
+            owed. Your client pays you directly by Venmo, Cash App, PayPal or Zelle.
           </p>
           <p className={styles.sectionLead} style={{ fontSize: '0.8125rem' }}>
-            Example job, photos and amounts. Photos, logo, estimates and deposits are on Pro.
+            Example job and amounts. Estimates, deposits and reminders are on Pro.
           </p>
           <div className={styles.heroActions}>
             <Cta href="/invoice">Make a free invoice now</Cta>
