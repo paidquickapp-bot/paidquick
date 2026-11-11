@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  localizedPaymentInstructionText,
   localizeDocumentSpec,
+  localizedPaymentInstructionText,
   localizedPaymentMethodLabel,
 } from '@/lib/business/document-language';
 import { normalizeDocumentLanguage } from '@/lib/contracts/document-language';

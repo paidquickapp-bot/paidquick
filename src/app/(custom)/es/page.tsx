@@ -134,6 +134,50 @@ export default function SpanishLandingPage() {
         </section>
 
         <section
+          aria-labelledby="es-video"
+          className="grid items-center gap-8 rounded-[20px] border bg-card p-6 shadow-[var(--pq-shadow-sm)] sm:p-10 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-12"
+        >
+          <div className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-[16px] bg-foreground shadow-[var(--pq-shadow-lg)] [aspect-ratio:9/16] lg:max-w-none">
+            {/* biome-ignore lint/a11y/useMediaCaption: los subtítulos están grabados en el video. */}
+            <video
+              className="block h-full w-full object-cover"
+              controls
+              playsInline
+              preload="none"
+              poster="/videos/paidquick-home-es-poster.jpg"
+              aria-label="Video de 60 segundos: William, fundador de PaidQuick, muestra un trabajo de pintura de ejemplo, desde un depósito de $600 hasta una factura de $1,850 con fotos de antes y después"
+            >
+              <source src="/videos/paidquick-home-es.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div className="order-first flex flex-col items-start gap-4 lg:order-none">
+            <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              Míralo en 60 segundos
+            </p>
+            <h2
+              id="es-video"
+              className="font-serif text-3xl font-[450] leading-[1.1] tracking-[-0.02em] text-balance sm:text-4xl"
+            >
+              Muestra tu trabajo. <span className="text-primary">Manda la factura.</span>
+            </h2>
+            <p className="max-w-[60ch] text-[0.9375rem] leading-7 text-muted-foreground sm:text-base">
+              Un trabajo de pintura de principio a fin: pide un depósito de $600, confírmalo cuando
+              llegue, agrega fotos de antes y después y manda la factura de $1,850 en español. Si tu
+              cliente prefiere inglés, la cambias con un toque. Tu cliente te paga directo por
+              Venmo, Cash App, PayPal o Zelle.
+            </p>
+            <p className="text-[0.8125rem] text-muted-foreground">
+              Trabajo, fotos y montos de ejemplo. Fotos, logo, cotizaciones y depósitos son de Pro.
+            </p>
+            <Button asChild size="lg" className={primaryButton}>
+              <Link href="/invoice?lang=es">
+                Haz tu factura gratis <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </section>
+
+        <section
           aria-labelledby="es-pro"
           className="flex flex-col gap-6 rounded-[20px] border border-foreground bg-card p-6 shadow-[0_0_0_1px_var(--foreground),var(--pq-shadow-lg)] sm:p-10"
         >

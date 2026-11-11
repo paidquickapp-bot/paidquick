@@ -320,20 +320,24 @@ function VideoSection() {
             controls
             playsInline
             preload="none"
-            poster="/videos/paidquick-truck-poster.jpg"
-            aria-label="19-second video: a contractor sends an invoice from his truck and gets paid by Venmo"
+            poster="/videos/paidquick-home-en-poster.jpg"
+            aria-label="50-second video: William, PaidQuick's founder, walks through one example painting job, from a $600 deposit request to a $1,850 invoice with before-and-after photos"
           >
-            <source src="/videos/paidquick-truck.mp4" type="video/mp4" />
+            <source src="/videos/paidquick-home-en.mp4" type="video/mp4" />
           </video>
         </Reveal>
         <Reveal className={styles.videoCopy} delay={0.06} as="div">
-          <p className={styles.eyebrow}>See it in 19 seconds</p>
+          <p className={styles.eyebrow}>See it in 50 seconds</p>
           <h2 id="video-title" className={styles.sectionTitle}>
-            Invoice from the truck. <em>Get paid today.</em>
+            Show the work. <em>Send the invoice.</em>
           </h2>
           <p className={styles.sectionLead}>
-            Finish the job, send the invoice from your phone before you pack up, and your client
-            pays you straight to Venmo, Cash App, PayPal or Zelle. No paperwork at night.
+            Follow one painting job from estimate to invoice: ask for a $600 deposit, confirm it
+            when it arrives, add before-and-after photos, and send the $1,850 invoice in English or
+            Spanish. Your client pays you directly by Venmo, Cash App, PayPal or Zelle.
+          </p>
+          <p className={styles.sectionLead} style={{ fontSize: '0.8125rem' }}>
+            Example job, photos and amounts. Photos, logo, estimates and deposits are on Pro.
           </p>
           <div className={styles.heroActions}>
             <Cta href="/invoice">Make a free invoice now</Cta>
