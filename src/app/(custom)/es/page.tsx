@@ -149,17 +149,22 @@ export default function SpanishLandingPage() {
               id="es-video"
               className="font-serif text-3xl font-[450] leading-[1.1] tracking-[-0.02em] text-balance sm:text-4xl"
             >
-              Muestra tu trabajo. <span className="text-primary">Cobra más rápido.</span>
+              Muestra tu trabajo. <span className="text-primary">Lleva el control del dinero.</span>
             </h2>
             <p className="max-w-[60ch] text-[0.9375rem] leading-7 text-muted-foreground sm:text-base">
-              Un trabajo de pintura para Rivera Painting Co.: haz una factura gratis en tu teléfono
-              sin registrarte, manda una cotización con un depósito de $600 y mira los pasos del
-              pago. María te paga directo por Venmo, te avisa y tú lo confirmas cuando llega. Pro
-              puede mandar los recordatorios, y la factura cambia a inglés con un toque.
+              Un trabajo de pintura de ejemplo para Rivera Painting Co. Haz una factura profesional
+              gratis en tu teléfono, sin registrarte, y pon tu Venmo, Cash App, PayPal o Zelle. Con
+              Pro, manda una cotización que pide un depósito de $600: María te paga directo por
+              Venmo, te avisa con “Ya pagué” y tú lo confirmas cuando llega el dinero. PaidQuick te
+              muestra los $1,250 que faltan y puede mandar los recordatorios por ti. Con un toque,
+              las etiquetas de la factura cambian a inglés; tus descripciones se quedan tal como las
+              escribiste.
             </p>
             <p className="text-[0.8125rem] text-muted-foreground">
-              Cliente y montos de ejemplo. Cotizaciones, depósitos y recordatorios automáticos son
-              de Pro. PaidQuick nunca toca tu dinero.
+              Cliente y montos de ejemplo. Gratis: facturas, PDF, datos de pago y etiquetas en
+              español o inglés. Pro: cotizaciones, depósitos, avisos de pago y recordatorios
+              automáticos (prueba gratis de 7 días, sin tarjeta; luego $5 al mes o $39 al año).
+              PaidQuick nunca toca tu dinero.
             </p>
           </div>
         </section>

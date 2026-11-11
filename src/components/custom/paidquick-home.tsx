@@ -320,17 +320,21 @@ function VideoSection() {
         <Reveal className={styles.videoCopy} delay={0.06} as="div">
           <p className={styles.eyebrow}>See it in 45 seconds</p>
           <h2 id="video-title" className={styles.sectionTitle}>
-            Show the work. <em>Get paid faster.</em>
+            Show the work. <em>Keep track of the money.</em>
           </h2>
           <p className={styles.sectionLead}>
-            Follow one painting job for Rivera Painting Co.: make a free invoice on your phone with
-            no signup, send an estimate with a $600 deposit, and watch the payment steps. Maria pays
-            you directly by Venmo, reports it, and you confirm it when it arrives. Pro can send the
-            reminders, and the invoice switches to Spanish in one tap.
+            One example painting job for Rivera Painting Co. Make a professional invoice on your
+            phone for free, with no signup, and add your Venmo, Cash App, PayPal or Zelle. With Pro,
+            send an estimate that asks for a $600 deposit: Maria pays you directly by Venmo, taps
+            “I’ve paid,” and you confirm it when the money arrives. PaidQuick then shows the $1,250
+            still owed and can send the reminders for you. One tap switches the invoice labels to
+            Spanish; your own descriptions stay exactly as you typed them.
           </p>
           <p className={styles.sectionLead} style={{ fontSize: '0.8125rem' }}>
-            Example customer and amounts. Estimates, deposits and automatic reminders are on Pro.
-            PaidQuick never holds your money.
+            Example customer and amounts. Free: invoices, PDF download, payment details and English
+            or Spanish labels. Pro: estimates, deposits, payment reports and automatic reminders
+            (7-day free trial, no card, then $5/month or $39/year). PaidQuick never holds your
+            money.
           </p>
         </Reveal>
       </div>

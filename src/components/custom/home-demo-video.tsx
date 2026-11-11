@@ -8,7 +8,7 @@ import styles from './home-demo-video.module.css';
 
 type DemoLanguage = 'en' | 'es';
 
-const VIDEO_VERSION = '6';
+const VIDEO_VERSION = '7';
 
 const demoVideos: Record<
   DemoLanguage,
