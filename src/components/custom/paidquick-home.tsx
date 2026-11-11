@@ -261,8 +261,8 @@ function HomeHero() {
             Invoices that look as good as <em>your work.</em>
           </h1>
           <p className={styles.heroLead}>
-            Make a polished invoice on your phone in minutes. Clients pay you directly with Venmo,
-            Cash App, PayPal or Zelle.
+            Get a deposit before the job and get paid in one tap after it, by Venmo, Cash App,
+            PayPal or Zelle. Free invoices in English or Spanish; Pro is just $5/month.
           </p>
           <div className={styles.heroActions}>
             <Cta href="/invoice">Make a free invoice — no signup</Cta>
