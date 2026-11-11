@@ -321,13 +321,13 @@ function VideoSection() {
             playsInline
             preload="none"
             poster="/videos/paidquick-home-en-poster.jpg"
-            aria-label="50-second video: William, PaidQuick's founder, walks through one example painting job, from a $600 deposit request to a $1,850 invoice with before-and-after photos"
+            aria-label="45-second video: William, PaidQuick's founder, walks through one example painting job, from a $600 deposit request to a $1,850 invoice with before-and-after photos"
           >
-            <source src="/videos/paidquick-home-en.mp4" type="video/mp4" />
+            <source src="/videos/paidquick-home-en.mp4?v=2" type="video/mp4" />
           </video>
         </Reveal>
         <Reveal className={styles.videoCopy} delay={0.06} as="div">
-          <p className={styles.eyebrow}>See it in 50 seconds</p>
+          <p className={styles.eyebrow}>See it in 45 seconds</p>
           <h2 id="video-title" className={styles.sectionTitle}>
             Show the work. <em>Send the invoice.</em>
           </h2>

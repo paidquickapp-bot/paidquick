@@ -145,14 +145,14 @@ export default function SpanishLandingPage() {
               playsInline
               preload="none"
               poster="/videos/paidquick-home-es-poster.jpg"
-              aria-label="Video de 60 segundos: William, fundador de PaidQuick, muestra un trabajo de pintura de ejemplo, desde un depósito de $600 hasta una factura de $1,850 con fotos de antes y después"
+              aria-label="Video de 55 segundos: William, fundador de PaidQuick, muestra un trabajo de pintura de ejemplo, desde un depósito de $600 hasta una factura de $1,850 con fotos de antes y después"
             >
-              <source src="/videos/paidquick-home-es.mp4" type="video/mp4" />
+              <source src="/videos/paidquick-home-es.mp4?v=2" type="video/mp4" />
             </video>
           </div>
           <div className="order-first flex flex-col items-start gap-4 lg:order-none">
             <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              Míralo en 60 segundos
+              Míralo en 55 segundos
             </p>
             <h2
               id="es-video"
