@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  localizedPaymentInstructionText,
   localizeDocumentSpec,
   localizedPaymentMethodLabel,
 } from '@/lib/business/document-language';
@@ -110,5 +111,20 @@ describe('document-scoped language', () => {
     expect(reminder.subject).toContain('03/09/2026');
     expect(reminder.text).toContain('03/09/2026');
     expect(reminder.text).toContain('PaidQuick no procesa ni retiene pagos.');
+  });
+});
+
+describe('Spanish payment option lines', () => {
+  it('translates the payment method label at the start of a note line', () => {
+    expect(localizedPaymentInstructionText('Check: payable to Rivera Painting', 'es')).toBe(
+      'Cheque: payable to Rivera Painting',
+    );
+    expect(localizedPaymentInstructionText('Bank transfer: see invoice', 'es')).toBe(
+      'Transferencia bancaria: see invoice',
+    );
+    expect(localizedPaymentInstructionText('Venmo: @rivera', 'es')).toBe('Venmo: @rivera');
+    expect(localizedPaymentInstructionText('Check: payable to Rivera Painting', 'en')).toBe(
+      'Check: payable to Rivera Painting',
+    );
   });
 });

@@ -129,6 +129,9 @@ function spanishNoteLine(value: string): string {
   if (value.startsWith('Send payment directly to: ')) {
     return value.replace(/^Send payment directly to:/, 'Envía el pago directamente a:');
   }
+  // Payment option lines such as "Check: payable to Rivera Painting" or "Bank transfer: ...".
+  const methodLine = /^(Check|Bank transfer|Stripe Payment Link|Square Payment Link): (.*)$/.exec(value);
+  if (methodLine) return `${localizedPaymentMethodLabel(methodLine[1], 'es')}: ${methodLine[2]}`;
   const invoiceReference = /^Include invoice (.+) in the payment note\.$/.exec(value);
   if (invoiceReference) return `Incluye la factura ${invoiceReference[1]} en la nota del pago.`;
   return value;
