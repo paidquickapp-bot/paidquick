@@ -148,7 +148,8 @@ export const authConfig: BetterAuthOptions = {
           // PostHog: the registration funnel's goal event. distinct_id = user.id, the same id the
           // browser identifies with, so it joins the visitor's earlier page views.
           if (!pendingQaAccount && !isPostHogExcludedEmail(user.email)) {
-            await capturePostHogServerEvent('signup_completed', user.id, {
+            // Not awaited: analytics must never slow down or block a registration.
+            void capturePostHogServerEvent('signup_completed', user.id, {
               ...campaignMetadata,
               ...(visitorId ? { polsia_visitor_id: visitorId } : {}),
             });
@@ -181,7 +182,7 @@ export const authConfig: BetterAuthOptions = {
         ...(visitorId || userAgent ? [{ userAgent }] : []),
       ).catch(() => undefined);
       if (!isPostHogExcludedEmail(user.email)) {
-        await capturePostHogServerEvent('email_verified', user.id);
+        void capturePostHogServerEvent('email_verified', user.id);
       }
     },
     sendVerificationEmail: async ({ user, url }) => {

@@ -3,6 +3,7 @@
 import { inflateSync } from 'node:zlib';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
+import { localizeDocumentSpec } from '@/lib/business/document-language';
 import {
   GuestInvoicePdfContentError,
   renderGuestInvoicePdf,
@@ -74,6 +75,24 @@ describe('guest invoice PDF integrity', () => {
       validateGuestInvoicePdfContent({
         ...invoice,
         meta: [{ label: 'Client', value: 'Limit Test Client 1' }],
+      }),
+    ).toThrow(GuestInvoicePdfContentError);
+  });
+
+  it('accepts a Spanish invoice (localized "Número de factura" label)', () => {
+    const spanish = localizeDocumentSpec(invoice, 'es', 'invoice');
+    expect(spanish.meta?.some((row) => row.label === 'Número de factura')).toBe(true);
+    expect(() => validateGuestInvoicePdfContent(spanish)).not.toThrow();
+    expect(() =>
+      validateGuestInvoicePdfContent({
+        ...invoice,
+        meta: [{ label: 'Numero de factura', value: 'INV-001' }],
+      }),
+    ).not.toThrow();
+    expect(() =>
+      validateGuestInvoicePdfContent({
+        ...invoice,
+        meta: [{ label: 'Número de factura', value: '  ' }],
       }),
     ).toThrow(GuestInvoicePdfContentError);
   });

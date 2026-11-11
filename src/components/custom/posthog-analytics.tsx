@@ -4,7 +4,7 @@
 //   - unknown  → cookieless: in-memory ids only, nothing stored on the device
 //   - accepted → normal persistence so returning visitors are recognised
 //   - refused  → never loads; opts out if it was already running
-// QA / impersonated sessions are never tracked. Signups themselves are captured server-side
+// QA, owner/admin and impersonated sessions are never tracked. Signups themselves are captured server-side
 // (see @/lib/business/posthog) so they count even when this script is blocked.
 
 'use client';
@@ -50,8 +50,12 @@ function PostHogTracker() {
   const lastUrl = useRef<string | null>(null);
   const identifiedId = useRef<string | null>(null);
 
+  // Admins (the owner) and impersonated sessions are never tracked, so our own browsing
+  // doesn't inflate visitor and funnel numbers.
   const excluded =
-    Boolean(session?.session?.impersonatedBy) || isPostHogExcludedEmail(session?.user.email);
+    Boolean(session?.session?.impersonatedBy) ||
+    session?.user?.role === 'admin' ||
+    isPostHogExcludedEmail(session?.user.email);
 
   useEffect(() => {
     setConsent(readTikTokConsent());

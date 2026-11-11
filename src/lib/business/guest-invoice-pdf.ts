@@ -15,9 +15,28 @@ export class GuestInvoicePdfContentError extends Error {
   }
 }
 
+// The editor localizes the document before sending it, so a Spanish invoice arrives with
+// "Número de factura" instead of "Invoice number". Accept every language's label (accents
+// optional) or Spanish free downloads are rejected.
+const DOCUMENT_NUMBER_LABELS: ReadonlySet<string> = new Set([
+  'invoice number',
+  'estimate number',
+  'numero de factura',
+  'numero de cotizacion',
+]);
+
+function normalizeMetaLabel(label: string): string {
+  return label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+}
+
 export function validateGuestInvoicePdfContent(document: DocumentSpec): void {
   const hasInvoiceNumber = document.meta?.some(
-    (row) => row.label.trim().toLowerCase() === 'invoice number' && row.value.trim().length > 0,
+    (row) =>
+      DOCUMENT_NUMBER_LABELS.has(normalizeMetaLabel(row.label)) && row.value.trim().length > 0,
   );
   const hasLineItems =
     Boolean(document.lineItems?.length) &&

@@ -490,6 +490,11 @@
   object-fit: contain;
 }
 
+.videoColumn {
+  width: 100%;
+  min-width: 0;
+}
+
 .videoCopy {
   display: grid;
   justify-items: start;

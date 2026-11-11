@@ -16,6 +16,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { HomeDemoVideo } from '@/components/custom/home-demo-video';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { Reveal } from '@/components/custom/motion-kit/reveal';
 import { PaidQuickHomeHeader } from '@/components/custom/paidquick-home-header';
@@ -313,35 +314,24 @@ function VideoSection() {
   return (
     <section className={`${styles.section} ${styles.videoSection}`} aria-labelledby="video-title">
       <div className={`${styles.container} ${styles.videoGrid}`}>
-        <Reveal className={styles.videoFrame} as="div">
-          {/* biome-ignore lint/a11y/useMediaCaption: captions are burned into the video frames. */}
-          <video
-            className={styles.video}
-            controls
-            playsInline
-            preload="none"
-            poster="/videos/paidquick-home-en-poster.jpg?v=4"
-            aria-label="45-second video: William, PaidQuick's founder, walks through one example painting job, from a $600 deposit request to a $1,850 invoice with before-and-after photos"
-          >
-            <source src="/videos/paidquick-home-en.mp4?v=4" type="video/mp4" />
-          </video>
+        <Reveal className={styles.videoColumn} as="div">
+          <HomeDemoVideo defaultLanguage="en" />
         </Reveal>
         <Reveal className={styles.videoCopy} delay={0.06} as="div">
           <p className={styles.eyebrow}>See it in 45 seconds</p>
           <h2 id="video-title" className={styles.sectionTitle}>
-            Show the work. <em>Send the invoice.</em>
+            Show the work. <em>Get paid faster.</em>
           </h2>
           <p className={styles.sectionLead}>
-            Follow one painting job from estimate to invoice: ask for a $600 deposit, confirm it
-            when it arrives, add before-and-after photos, and send the $1,850 invoice in English or
-            Spanish. Your client pays you directly by Venmo, Cash App, PayPal or Zelle.
+            Follow one painting job for Rivera Painting Co.: make a free invoice on your phone with
+            no signup, send an estimate with a $600 deposit, and watch the payment steps. Maria pays
+            you directly by Venmo, reports it, and you confirm it when it arrives. Pro can send the
+            reminders, and the invoice switches to Spanish in one tap.
           </p>
           <p className={styles.sectionLead} style={{ fontSize: '0.8125rem' }}>
-            Example job, photos and amounts. Photos, logo, estimates and deposits are on Pro.
+            Example customer and amounts. Estimates, deposits and automatic reminders are on Pro.
+            PaidQuick never holds your money.
           </p>
-          <div className={styles.heroActions}>
-            <Cta href="/invoice">Make a free invoice now</Cta>
-          </div>
         </Reveal>
       </div>
     </section>

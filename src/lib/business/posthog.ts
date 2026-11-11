@@ -5,13 +5,24 @@
 // account events (signup, email verification) so they are counted even when the browser
 // blocks analytics scripts.
 
+import {
+  DEFAULT_REPORT_EMAIL_EXCLUSIONS,
+  isReportExcludedEmail,
+} from '@/lib/business/report-exclusion-rules';
+
 export const POSTHOG_PROJECT_KEY = 'phc_n49aPXbdN4HYHCvQgFkVAebdUjwpP9omaVq8JrBKeLDa';
 export const POSTHOG_API_HOST = 'https://us.i.posthog.com';
 export const POSTHOG_ASSETS_HOST = 'https://us-assets.i.posthog.com';
 
-/** Accounts that must never reach analytics (QA, impersonation fixtures). */
+const POSTHOG_EXCLUDED_EMAILS: ReadonlySet<string> = new Set(DEFAULT_REPORT_EMAIL_EXCLUSIONS);
+
+/**
+ * Accounts that must never reach analytics: QA / impersonation fixtures (@example.invalid)
+ * and the owner's own logins (the same default list the Admin reports exclude).
+ */
 export function isPostHogExcludedEmail(email: string | null | undefined): boolean {
-  return (email ?? '').toLowerCase().endsWith('@example.invalid');
+  if (!email) return false;
+  return isReportExcludedEmail(email, POSTHOG_EXCLUDED_EMAILS);
 }
 
 type CaptureProperties = Record<string, string | number | boolean | null | undefined>;

@@ -1,0 +1,94 @@
+/* @polsia:user-owned — homepage demo video */
+.wrap {
+  display: grid;
+  gap: 0.875rem;
+  width: 100%;
+  max-width: 20rem;
+  margin-inline: auto;
+}
+
+.switch {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-radius: 999px;
+  background: var(--background, #fff);
+}
+
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.switchButton {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switchButton[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background, #fff);
+}
+
+.switchButton:focus-visible,
+.cta:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.frame {
+  overflow: hidden;
+  width: 100%;
+  border-radius: 1rem;
+  background: #101b34;
+  box-shadow: 0 18px 40px -18px rgb(16 27 52 / 45%);
+  aspect-ratio: 9 / 16;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* contain: in full screen on a wide monitor, cover would crop the vertical video */
+  object-fit: contain;
+  background: #101b34;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground, #fff);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta:hover {
+  filter: brightness(1.06);
+}
+
+.ctaIcon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
