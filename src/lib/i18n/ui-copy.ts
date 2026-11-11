@@ -33,6 +33,9 @@ const en = {
     kicker: 'PaidQuick / free tool',
     title: 'Free invoice maker. No signup.',
     body: 'Unlimited free invoices. Fill in the basics and download your PDF instantly.',
+    proKicker: 'PaidQuick Pro',
+    proTitle: 'Invoice maker - Pro',
+    proBody: 'You have Pro: your logo, all templates, job photos and email delivery are on.',
     templatesHeading: 'Need a trade-specific starting point?',
     templatesBody:
       'Browse invoice examples for service businesses, with sample line items and payment terms you can adapt.',
@@ -434,6 +437,10 @@ const es: UiCopy = {
     kicker: 'PaidQuick / herramienta gratis',
     title: 'Haz tu factura gratis. Sin registrarte.',
     body: 'Facturas gratis e ilimitadas. Llena lo básico y descarga tu PDF al instante.',
+    proKicker: 'PaidQuick Pro',
+    proTitle: 'Creador de facturas - Pro',
+    proBody:
+      'Tienes Pro: tu logotipo, todas las plantillas, fotos del trabajo y envío por correo están activos.',
     templatesHeading: '¿Quieres un ejemplo para tu oficio?',
     templatesBody:
       'Mira ejemplos de facturas y cotizaciones para contratistas, con artículos de muestra y condiciones de pago que puedes adaptar.',

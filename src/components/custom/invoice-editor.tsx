@@ -1539,7 +1539,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
         {activePro ? (
           <div className={styles.section}>
-            <h3>{t.jobAttachments}</h3>
+            <h3>
+              {t.jobAttachments}
+              {/* Photos are a Pro feature; label it so Pro screens aren't mistaken for free. */}
+              <span className={styles.proBadge}>{t.proBadge}</span>
+            </h3>
             <JobAttachmentsManager target={attachmentTarget} language={uiLanguage} />
           </div>
         ) : null}

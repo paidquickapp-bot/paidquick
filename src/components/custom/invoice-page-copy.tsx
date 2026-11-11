@@ -2,15 +2,46 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useUiCopy, useUiLanguage } from '@/components/custom/ui-language';
+import { apiFetch } from '@/lib/api-client';
+import { useSession } from '@/lib/auth-client';
+import { invoiceUsageResponseSchema } from '@/lib/contracts/invoice-usage';
+
+/** True once a signed-in visitor is confirmed to have active Pro (guests: always false). */
+function useActivePro(): boolean {
+  const { data: session } = useSession();
+  const signedIn = Boolean(session?.user);
+  const [activePro, setActivePro] = useState(false);
+  useEffect(() => {
+    if (!signedIn) {
+      setActivePro(false);
+      return;
+    }
+    let mounted = true;
+    void apiFetch('/api/invoice-usage', { schema: invoiceUsageResponseSchema })
+      .then((usage) => {
+        if (mounted) setActivePro(usage.activePro === true);
+      })
+      .catch(() => {
+        if (mounted) setActivePro(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [signedIn]);
+  return activePro;
+}
 
 export function InvoicePageIntro() {
   const copy = useUiCopy().invoicePage;
+  // Pro members see the Pro editor on this page, so the heading must not say "free".
+  const activePro = useActivePro();
   return (
     <section className="invoice-intro" aria-labelledby="invoice-title">
-      <p className="invoice-kicker">{copy.kicker}</p>
-      <h1 id="invoice-title">{copy.title}</h1>
-      <p>{copy.body}</p>
+      <p className="invoice-kicker">{activePro ? copy.proKicker : copy.kicker}</p>
+      <h1 id="invoice-title">{activePro ? copy.proTitle : copy.title}</h1>
+      <p>{activePro ? copy.proBody : copy.body}</p>
     </section>
   );
 }
