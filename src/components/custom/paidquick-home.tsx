@@ -318,7 +318,7 @@ function VideoSection() {
           <HomeDemoVideo defaultLanguage="en" />
         </Reveal>
         <Reveal className={styles.videoCopy} delay={0.06} as="div">
-          <p className={styles.eyebrow}>See it in 45 seconds</p>
+          <p className={styles.eyebrow}>See it in 50 seconds</p>
           <h2 id="video-title" className={styles.sectionTitle}>
             Show the work. <em>Keep track of the money.</em>
           </h2>
