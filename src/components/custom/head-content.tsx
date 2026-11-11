@@ -4,6 +4,7 @@
 
 import { MetaPixel } from './meta-pixel';
 import { NativeAppBridge } from './native-app-bridge';
+import { PostHogAnalytics } from './posthog-analytics';
 import { TikTokPixel } from './tiktok-pixel';
 
 export function HeadContent({ nonce }: { nonce?: string }) {
@@ -18,6 +19,7 @@ export function HeadContent({ nonce }: { nonce?: string }) {
       <TikTokPixel nonce={nonce} />
       <MetaPixel nonce={nonce} />
       <NativeAppBridge />
+      <PostHogAnalytics />
     </>
   );
 }

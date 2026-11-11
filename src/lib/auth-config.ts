@@ -27,6 +27,7 @@
 import type { BetterAuthOptions } from 'better-auth';
 import { recordAccountSignupConsentAndAlert } from '@/lib/business/account-marketing-consent';
 import { campaignAttributionMetadata } from '@/lib/business/campaign-attribution';
+import { capturePostHogServerEvent, isPostHogExcludedEmail } from '@/lib/business/posthog';
 import {
   getCampaignAttributionFromHeaders,
   getVisitorIdFromHeaders,
@@ -144,6 +145,14 @@ export const authConfig: BetterAuthOptions = {
             user.id,
             ...(visitorId || userAgent ? [{ userAgent }] : []),
           ).catch(() => undefined);
+          // PostHog: the registration funnel's goal event. distinct_id = user.id, the same id the
+          // browser identifies with, so it joins the visitor's earlier page views.
+          if (!pendingQaAccount && !isPostHogExcludedEmail(user.email)) {
+            await capturePostHogServerEvent('signup_completed', user.id, {
+              ...campaignMetadata,
+              ...(visitorId ? { polsia_visitor_id: visitorId } : {}),
+            });
+          }
           await recordAccountSignupConsentAndAlert(user, context?.headers).catch(() => undefined);
           await sendAcceptedEmail({
             to: user.email,
@@ -171,6 +180,9 @@ export const authConfig: BetterAuthOptions = {
         user.id,
         ...(visitorId || userAgent ? [{ userAgent }] : []),
       ).catch(() => undefined);
+      if (!isPostHogExcludedEmail(user.email)) {
+        await capturePostHogServerEvent('email_verified', user.id);
+      }
     },
     sendVerificationEmail: async ({ user, url }) => {
       try {
