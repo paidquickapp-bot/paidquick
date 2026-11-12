@@ -42,7 +42,9 @@ interface SignupPageProps {
 
 /** Only same-site dashboard paths are passed along (matches the sign-up form's check). */
 function safeDashboardNext(value: string | string[] | undefined): string | null {
-  return typeof value === 'string' && /^\/dashboard(?:\/[a-z-]+)?$/.test(value) ? value : null;
+  return typeof value === 'string' && /^\/(?:dashboard(?:\/[a-z-]+)?|invoice)$/.test(value)
+    ? value
+    : null;
 }
 
 function SignupCardContents({

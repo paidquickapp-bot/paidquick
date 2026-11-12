@@ -280,6 +280,14 @@ const en = {
     proCta: `Try Pro free for ${TRIAL_DAYS} days`,
     proNote: `No card needed. Then ${MONTHLY}/month, or ${YEARLY}/year paid once.`,
     dismiss: 'Dismiss these offers',
+    nextTitle: (invoiceNumber: string) =>
+      invoiceNumber.trim()
+        ? `Next: send invoice ${invoiceNumber.trim()} as a pay link`
+        : 'Next: send this invoice as a pay link',
+    nextBody: (clientName: string) =>
+      `Send this invoice as a pay link and PaidQuick sends an automatic reminder if it isn't paid. ${clientName.trim() || 'Your client'} taps Venmo, Cash App, PayPal or Zelle and pays you directly.`,
+    nextCta: 'Send it as a pay link',
+    nextNote: `Free for ${TRIAL_DAYS} days, no card. Then ${MONTHLY}/month or ${YEARLY}/year. Your invoice stays filled in.`,
   },
   startPage: {
     brandDescriptor: 'Free invoice maker',
@@ -693,6 +701,14 @@ const es: UiCopy = {
     proCta: `Prueba Pro gratis por ${TRIAL_DAYS} días`,
     proNote: `Sin tarjeta. Después, ${MONTHLY} al mes, o ${YEARLY} al año en un solo pago.`,
     dismiss: 'Cerrar estas ofertas',
+    nextTitle: (invoiceNumber: string) =>
+      invoiceNumber.trim()
+        ? `Siguiente: envía la factura ${invoiceNumber.trim()} como enlace de pago`
+        : 'Siguiente: envía esta factura como enlace de pago',
+    nextBody: (clientName: string) =>
+      `Envía esta factura como enlace de pago y PaidQuick manda un recordatorio automático si no la pagan. ${clientName.trim() || 'Tu cliente'} toca Venmo, Cash App, PayPal o Zelle y te paga directamente.`,
+    nextCta: 'Enviarla como enlace de pago',
+    nextNote: `Gratis por ${TRIAL_DAYS} días, sin tarjeta. Después, ${MONTHLY} al mes o ${YEARLY} al año. Tu factura se queda llena.`,
   },
   startPage: {
     brandDescriptor: 'Facturas gratis',

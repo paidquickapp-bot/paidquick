@@ -26,6 +26,7 @@ import { PublicInvoiceCountBadge } from '@/components/custom/public-invoice-coun
 import { JsonLd } from '@/components/custom/seo/structured-data';
 import { TapToPayDemo } from '@/components/custom/tap-to-pay-demo';
 import { TestimonialsSection } from '@/components/custom/testimonials-section';
+import { PrivacyChoicesLink } from '@/components/custom/tiktok-pixel';
 import { Button } from '@/components/ui/button';
 import { siteDescription, siteName } from '@/lib/brand';
 import { INVOICE_ACCENT_SWATCHES, INVOICE_TEMPLATES } from '@/lib/business/invoice-templates';
@@ -771,6 +772,7 @@ function HomeFooter() {
       </div>
       <div className={`${styles.container} ${styles.footerBase}`}>
         <span>PaidQuick never processes or holds client payments.</span>
+        <PrivacyChoicesLink className={styles.footerPrivacy} />
       </div>
     </footer>
   );

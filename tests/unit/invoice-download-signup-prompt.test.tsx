@@ -1,4 +1,4 @@
-// @polsia:user-owned — the two offers shown right after a guest's free PDF download.
+// @polsia:user-owned — the one next step shown right after a guest's free PDF download.
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,11 +36,15 @@ describe('InvoiceDownloadSignupPrompt', () => {
     vi.unstubAllGlobals();
   });
 
-  async function render(downloaded: boolean, language: 'en' | 'es' = 'en') {
+  async function render(
+    downloaded: boolean,
+    language: 'en' | 'es' = 'en',
+    invoice: { invoiceNumber?: string; clientName?: string } = {},
+  ) {
     await act(async () =>
       root.render(
         <UiLanguageProvider initialLanguage={language}>
-          <InvoiceDownloadSignupPrompt downloaded={downloaded} />
+          <InvoiceDownloadSignupPrompt downloaded={downloaded} {...invoice} />
         </UiLanguageProvider>,
       ),
     );
@@ -55,27 +59,35 @@ describe('InvoiceDownloadSignupPrompt', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('offers a free account and the Pro trial after a download', async () => {
-    await render(true);
-    expect(container.textContent).toContain('Your PDF is downloading.');
-    expect(container.textContent).toContain('Save this client for next time');
-    expect(container.textContent).toContain('Want them to pay you in one tap?');
-    expect(container.textContent).toContain('Venmo, Cash App, PayPal or Zelle');
-    expect(container.textContent).toContain('Try Pro free for 7 days');
-    expect(container.textContent).toContain('$5/month, or $39/year paid once');
-    expect(hrefs()).toEqual(['/signup?from=invoice', '/signup?plan=monthly&from=invoice']);
-    expect(
-      container
-        .querySelector('a[href="/signup?plan=monthly&from=invoice"]')
-        ?.getAttribute('data-paidquick-funnel'),
-    ).toBe('free-trial-cta');
+  it('offers one next step tied to the invoice: send it as a pay link (trial, back to /invoice)', async () => {
+    await render(true, 'en', { invoiceNumber: 'INV-1050', clientName: 'Maria Lopez' });
+    const text = container.textContent ?? '';
+    expect(text).toContain('Your PDF is downloading.');
+    expect(text).toContain('Next: send invoice INV-1050 as a pay link');
+    expect(text).toContain('automatic reminder if it isn');
+    expect(text).toContain('Maria Lopez taps Venmo, Cash App, PayPal or Zelle');
+    expect(text).toContain('Send it as a pay link');
+    expect(text).toContain('Free for 7 days, no card. Then $5/month or $39/year.');
+    expect(text).not.toContain('Create free account');
+    expect(hrefs()).toEqual(['/signup?plan=monthly&from=invoice&next=%2Finvoice']);
+    expect(container.querySelector('a')?.getAttribute('data-paidquick-funnel')).toBe(
+      'free-trial-cta',
+    );
   });
 
-  it('shows the offers in Spanish when the page language is Spanish', async () => {
-    await render(true, 'es');
-    expect(container.textContent).toContain('Guarda este cliente para la próxima vez');
-    expect(container.textContent).toContain('¿Quieres que te paguen con un solo toque?');
-    expect(container.textContent).toContain('Prueba Pro gratis por 7 días');
+  it('falls back to generic wording without an invoice number or client', async () => {
+    await render(true);
+    expect(container.textContent).toContain('Next: send this invoice as a pay link');
+    expect(container.textContent).toContain('Your client taps');
+  });
+
+  it('shows the next step in Spanish when the page language is Spanish', async () => {
+    await render(true, 'es', { invoiceNumber: 'INV-7', clientName: '' });
+    expect(container.textContent).toContain(
+      'Siguiente: envía la factura INV-7 como enlace de pago',
+    );
+    expect(container.textContent).toContain('recordatorio automático');
+    expect(container.textContent).toContain('Gratis por 7 días, sin tarjeta.');
   });
 
   it('is not shown to signed-in accounts and can be dismissed', async () => {

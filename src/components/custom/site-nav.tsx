@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import { AuthNav } from '@/components/custom/auth-nav';
 import { PaidQuickAppHeader } from '@/components/custom/paidquick-app-header';
 import { ThemeToggle } from '@/components/custom/theme-toggle';
+import { PrivacyChoicesLink } from '@/components/custom/tiktok-pixel';
 import { useSavedUiLanguage } from '@/components/custom/ui-language';
 import { useSession } from '@/lib/auth-client';
 import { writeUiLanguageCookie } from '@/lib/i18n/ui-language';
@@ -119,16 +120,94 @@ export function SiteNav() {
   );
 }
 
+type FooterLink = { label: string; href: string };
+
+/** Spanish footer for /es pages (and /invoice, /login, /signup when Spanish is saved). */
+export const SPANISH_FOOTER_GROUPS: readonly [string, readonly FooterLink[]][] = [
+  [
+    'Producto',
+    [
+      { label: 'Factura gratis', href: '/invoice?lang=es' },
+      { label: 'PaidQuick Pro', href: '/pro' },
+      { label: 'Comparar apps de facturación', href: '/compare' },
+      { label: 'English', href: '/' },
+    ],
+  ],
+  [
+    'Plantillas',
+    [
+      { label: 'Plantillas de factura por oficio', href: '/es/plantillas' },
+      { label: 'Cotización de pintura', href: '/es/plantilla-cotizacion/pintura' },
+      { label: 'Cotización de limpieza', href: '/es/plantilla-cotizacion/limpieza' },
+      { label: 'Cotización de césped', href: '/es/plantilla-cotizacion/cuidado-de-cesped' },
+      {
+        label: 'Cotización de lavado a presión',
+        href: '/es/plantilla-cotizacion/lavado-a-presion',
+      },
+    ],
+  ],
+  [
+    'Guías',
+    [
+      { label: '¿El cliente no te paga?', href: '/es/cliente-no-paga' },
+      { label: 'Blog (en inglés)', href: '/blog' },
+      { label: 'Ayuda (en inglés)', href: '/help' },
+    ],
+  ],
+  [
+    'Para tu oficio',
+    [
+      { label: 'Cuidado de césped', href: '/es/para/cuidado-de-cesped' },
+      { label: 'Limpieza', href: '/es/para/limpieza' },
+      { label: 'Pintura', href: '/es/para/pintura' },
+      { label: 'Lavado a presión', href: '/es/para/lavado-a-presion' },
+      { label: 'Handyman', href: '/es/para/handyman' },
+      { label: 'Todos los oficios', href: '/es/para' },
+    ],
+  ],
+  [
+    'Empresa',
+    [
+      { label: 'Acerca de PaidQuick', href: '/about' },
+      { label: 'Contacto', href: '/contact' },
+      { label: 'support@\u200Bpaidquickapp.com', href: 'mailto:support@paidquickapp.com' },
+      { label: 'Política de privacidad', href: '/privacy' },
+      { label: 'Términos del servicio', href: '/terms' },
+    ],
+  ],
+];
+
+const footerCopy = {
+  en: {
+    tagline: 'Estimates, invoices and a clearer view of your money.',
+    base: 'PaidQuick never processes or holds client payments.',
+    privacy: 'Privacy choices',
+    nav: 'Footer',
+    more: 'More links',
+  },
+  es: {
+    tagline: 'Cotizaciones, facturas y una vista más clara de tu dinero.',
+    base: 'PaidQuick nunca procesa ni guarda los pagos de tus clientes.',
+    privacy: 'Opciones de privacidad',
+    nav: 'Pie de página',
+    more: 'Más enlaces',
+  },
+} as const;
+
 export function SiteFooter() {
   const isAuthenticated = useIsAuthenticated();
   const pathname = usePathname();
+  const saved = useSavedUiLanguage();
   if (hasOwnNavigation(pathname)) return null;
 
   const footer = visibleItems('footer', isAuthenticated);
   if (pathname === '/' || pathname === '/start') return null;
   if (footer.length === 0) return null;
 
-  const ungrouped = footer.filter((item) => !item.footerGroup);
+  const spanish = isSpanishPath(pathname) || (followsUiLanguage(pathname) && saved === 'es');
+  const text = footerCopy[spanish ? 'es' : 'en'];
+
+  const ungrouped: FooterLink[] = spanish ? [] : footer.filter((item) => !item.footerGroup);
   const grouped = new Map<string, NavItem[]>();
   for (const item of footer) {
     if (!item.footerGroup) continue;
@@ -138,11 +217,13 @@ export function SiteFooter() {
   }
 
   const groupOrder = ['Product', 'Templates', 'Guides', 'Company'];
-  const groups = [...grouped].sort(
-    ([a], [b]) =>
-      (groupOrder.indexOf(a) + 1 || groupOrder.length + 1) -
-      (groupOrder.indexOf(b) + 1 || groupOrder.length + 1),
-  );
+  const groups: readonly (readonly [string, readonly FooterLink[]])[] = spanish
+    ? SPANISH_FOOTER_GROUPS
+    : [...grouped].sort(
+        ([a], [b]) =>
+          (groupOrder.indexOf(a) + 1 || groupOrder.length + 1) -
+          (groupOrder.indexOf(b) + 1 || groupOrder.length + 1),
+      );
 
   return (
     <footer className="site-footer border-t border-border">
@@ -155,18 +236,20 @@ export function SiteFooter() {
             <Image src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />
             PaidQuick
           </Link>
-          <p className="max-w-[26ch] text-sm leading-6 text-muted-foreground">
-            Estimates, invoices and a clearer view of your money.
-          </p>
+          <p className="max-w-[26ch] text-sm leading-6 text-muted-foreground">{text.tagline}</p>
         </div>
         <nav
-          aria-label="Footer"
+          aria-label={text.nav}
           className="grid grid-cols-2 gap-x-6 gap-y-8 text-sm sm:grid-cols-4"
         >
           {groups.map(([title, items]) => (
-            <section key={title} aria-labelledby={`footer-group-${title}`} className="min-w-0">
+            <section
+              key={title}
+              aria-labelledby={`footer-group-${title.replace(/[^a-z0-9]+/gi, '-')}`}
+              className="min-w-0"
+            >
               <h2
-                id={`footer-group-${title}`}
+                id={`footer-group-${title.replace(/[^a-z0-9]+/gi, '-')}`}
                 className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-foreground"
               >
                 {title}
@@ -186,7 +269,7 @@ export function SiteFooter() {
             </section>
           ))}
           {ungrouped.length > 0 ? (
-            <section aria-label="More links" className="min-w-0">
+            <section aria-label={text.more} className="min-w-0">
               <ul className="flex flex-col">
                 {ungrouped.map((item) => (
                   <li key={item.href}>
@@ -203,8 +286,12 @@ export function SiteFooter() {
           ) : null}
         </nav>
       </div>
-      <div className="mx-auto w-[min(calc(100%-2rem),70rem)] border-t border-border py-6 text-xs text-muted-foreground">
-        PaidQuick never processes or holds client payments.
+      <div className="mx-auto flex w-[min(calc(100%-2rem),70rem)] flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border py-6 text-xs text-muted-foreground">
+        <span>{text.base}</span>
+        <PrivacyChoicesLink
+          className="min-h-9 underline underline-offset-4 transition-colors hover:text-foreground"
+          label={text.privacy}
+        />
       </div>
     </footer>
   );

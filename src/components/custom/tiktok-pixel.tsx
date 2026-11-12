@@ -33,6 +33,31 @@ function pendingEventsFromUrl(): TikTokBrowserEventName[] {
     );
 }
 
+/** Fired by footer "Privacy choices" links; reopens the consent options. */
+export const OPEN_PRIVACY_CHOICES_EVENT = 'pq:open-privacy-choices';
+
+/**
+ * In-page "Privacy choices" link (footers). On phones this replaces the floating button,
+ * which covered the invoice form.
+ */
+export function PrivacyChoicesLink({
+  className,
+  label = 'Privacy choices',
+}: {
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_CHOICES_EVENT))}
+    >
+      {label}
+    </button>
+  );
+}
+
 export function TikTokPixel({ nonce }: { nonce?: string }) {
   const pathname = usePathname();
   const [consent, setConsent] = useState<TikTokConsent>('unknown');
@@ -46,6 +71,15 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
   useEffect(() => {
     setConsent(readTikTokConsent());
     setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    function reopen() {
+      setShowOptions(true);
+      setConsent('unknown');
+    }
+    window.addEventListener(OPEN_PRIVACY_CHOICES_EVENT, reopen);
+    return () => window.removeEventListener(OPEN_PRIVACY_CHOICES_EVENT, reopen);
   }, []);
 
   useEffect(() => {
@@ -198,7 +232,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
     <button
       type="button"
       style={{ bottom: 'calc(1rem + var(--pq-sticky-offset, 0px))' }}
-      className="fixed right-4 z-40 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-card-foreground shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="fixed right-4 z-40 hidden rounded-full border border-border bg-card px-3 py-2 text-xs font-medium sm:block text-card-foreground shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={() => {
         setShowOptions(true);
         setConsent('unknown');

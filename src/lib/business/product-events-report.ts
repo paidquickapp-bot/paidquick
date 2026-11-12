@@ -1,6 +1,7 @@
 // @polsia:user-owned — pure UTC aggregation for Phase 0 product telemetry.
 
 import {
+  type MainFunnelStep,
   PRODUCT_EVENT_NAMES,
   type ProductEventCounts,
   type ProductEventName,
@@ -29,6 +30,13 @@ const LIFECYCLE_EVENTS = new Set<ProductEventName>([
   'trial_converted',
   'email_verified',
   'pro',
+]);
+// Editor funnel steps count once per browser (or account) per UTC day, so a returning
+// visitor who starts another invoice on a later day is counted again.
+const DAILY_FUNNEL_EVENTS = new Set<ProductEventName>([
+  'invoice_started',
+  'preview',
+  'email_entered',
 ]);
 type ReportEventName = Exclude<ProductEventName, 'visitor_seen'>;
 
@@ -104,7 +112,9 @@ export function buildProductEventDedupeKey(
 
   if (input.dedupeHint) {
     const identity = userId ?? input.visitorId;
-    return identity ? `${input.event}:${identity}:${input.dedupeHint}` : null;
+    if (!identity) return null;
+    const key = `${input.event}:${identity}:${input.dedupeHint}`;
+    return DAILY_FUNNEL_EVENTS.has(input.event) ? `${key}:${utcDateKey(occurredAt)}` : key;
   }
 
   return null;
@@ -153,6 +163,51 @@ function buildFunnel(events: readonly EventForReport[]): ProductFunnelStep[] {
       // email_verified splits by flow: free-invoice requests have no account, signups do.
       if (stage === 'email_verified' && event.userId) continue;
       if (stage === 'account_verified' && !event.userId) continue;
+      const identity = funnelIdentity(event);
+      if (identity) identities.add(identity);
+    }
+    return { stage, label, count: identities.size };
+  });
+}
+
+/**
+ * The main funnel: distinct people (visitor ID, account ID as fallback) who reached each step in
+ * the range. QA, owner, report-excluded (spam) accounts and bots are removed before this runs.
+ * "Paid" = a Pro purchase or a trial that converted.
+ */
+export function buildMainFunnel(events: readonly EventForReport[]): MainFunnelStep[] {
+  const stages: readonly {
+    stage: MainFunnelStep['stage'];
+    label: string;
+    matches: (eventName: ProductEventName) => boolean;
+  }[] = [
+    {
+      stage: 'visit',
+      label: 'Visit',
+      matches: (name) => name === 'page_view' || name === 'visitor_session_started',
+    },
+    {
+      stage: 'invoice_started',
+      label: 'Invoice started',
+      matches: (name) => name === 'invoice_started',
+    },
+    {
+      stage: 'pdf_downloaded',
+      label: 'PDF downloaded',
+      matches: (name) => name === 'pdf_downloaded',
+    },
+    { stage: 'signup', label: 'Sign-up', matches: (name) => name === 'signup' },
+    { stage: 'trial_started', label: 'Trial', matches: (name) => name === 'trial_started' },
+    {
+      stage: 'paid',
+      label: 'Paid',
+      matches: (name) => name === 'pro' || name === 'trial_converted',
+    },
+  ];
+  return stages.map(({ stage, label, matches }) => {
+    const identities = new Set<string>();
+    for (const event of events) {
+      if (!matches(event.eventName)) continue;
       const identity = funnelIdentity(event);
       if (identity) identities.add(identity);
     }
@@ -330,6 +385,7 @@ export function buildProductEventReport(
     range: { from: utcDateKey(from), to: utcDateKey(to), timeZone: 'UTC' },
     daily: [...countsByDay].map(([date, counts]) => ({ date, counts })),
     funnel: buildFunnel(normalizedInRange),
+    mainFunnel: buildMainFunnel(normalizedInRange),
     pages: buildPageReport(normalizedInRange),
   };
 }

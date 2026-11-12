@@ -165,6 +165,22 @@ export const productFunnelStepSchema = z.object({
   count: z.number().int().nonnegative(),
 });
 
+/** The one funnel William tracks: visit -> invoice started -> PDF -> sign-up -> trial -> paid. */
+export const mainFunnelStageSchema = z.enum([
+  'visit',
+  'invoice_started',
+  'pdf_downloaded',
+  'signup',
+  'trial_started',
+  'paid',
+]);
+
+export const mainFunnelStepSchema = z.object({
+  stage: mainFunnelStageSchema,
+  label: z.string().min(1).max(40),
+  count: z.number().int().nonnegative(),
+});
+
 const pageStatSchema = z.object({
   views: z.number().int().nonnegative(),
   visitors: z.number().int().nonnegative(),
@@ -191,6 +207,7 @@ export const productEventReportSchema = z.object({
   }),
   daily: z.array(productEventDailySchema),
   funnel: z.array(productFunnelStepSchema).length(11),
+  mainFunnel: z.array(mainFunnelStepSchema).length(6).optional(),
   pages: productPageReportSchema.optional(),
 });
 
@@ -202,5 +219,6 @@ export type ProductEventAccepted = z.infer<typeof productEventAcceptedSchema>;
 export type ProductEventCounts = z.infer<typeof productEventCountsSchema>;
 export type ProductEventDaily = z.infer<typeof productEventDailySchema>;
 export type ProductFunnelStep = z.infer<typeof productFunnelStepSchema>;
+export type MainFunnelStep = z.infer<typeof mainFunnelStepSchema>;
 export type ProductEventReport = z.infer<typeof productEventReportSchema>;
 export type ProductPageReport = z.infer<typeof productPageReportSchema>;

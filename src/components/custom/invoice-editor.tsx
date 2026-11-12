@@ -2069,7 +2069,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             <p className={styles.planNote}>{t.inAppHint}</p>
           ) : null}
           {editorMode === 'invoice' ? (
-            <InvoiceDownloadSignupPrompt downloaded={downloadedOnce} />
+            <InvoiceDownloadSignupPrompt
+              downloaded={downloadedOnce}
+              invoiceNumber={draft.invoiceNumber}
+              clientName={draft.clientName}
+            />
           ) : null}
           {editorMode === 'invoice' ? (
             <FreeReminderMessages

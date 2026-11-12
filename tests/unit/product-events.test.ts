@@ -502,6 +502,48 @@ describe('PaidQuick product events', () => {
     ).toBe('pdf_delivered:request-123');
   });
 
+  it('counts editor funnel steps once per browser per UTC day', () => {
+    const nextDay = new Date('2026-10-07T01:00:00.000Z');
+    for (const [event, hint] of [
+      ['invoice_started', 'invoice-editor'],
+      ['preview', 'invoice-preview'],
+      ['email_entered', 'invoice-email-entered'],
+    ] as const) {
+      const first = buildProductEventDedupeKey(
+        { event, visitorId: 'visitor_123', dedupeHint: hint },
+        undefined,
+        now,
+      );
+      const sameDay = buildProductEventDedupeKey(
+        { event, visitorId: 'visitor_123', dedupeHint: hint },
+        undefined,
+        new Date('2026-10-06T23:59:00.000Z'),
+      );
+      const later = buildProductEventDedupeKey(
+        { event, visitorId: 'visitor_123', dedupeHint: hint },
+        undefined,
+        nextDay,
+      );
+      expect(first).toBe(`${event}:visitor_123:${hint}:2026-10-06`);
+      expect(sameDay).toBe(first);
+      expect(later).toBe(`${event}:visitor_123:${hint}:2026-10-07`);
+    }
+    expect(
+      buildProductEventDedupeKey(
+        { event: 'invoice_started', visitorId: 'visitor_123', dedupeHint: 'invoice-editor' },
+        'user-1',
+        now,
+      ),
+    ).toBe('invoice_started:user-1:invoice-editor:2026-10-06');
+    expect(
+      buildProductEventDedupeKey(
+        { event: 'invoice_started', dedupeHint: 'invoice-editor' },
+        undefined,
+        now,
+      ),
+    ).toBeNull();
+  });
+
   it('zero-fills UTC days and aggregates distinct funnel identities', () => {
     const report = buildProductEventReport(
       [

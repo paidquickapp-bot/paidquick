@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const language = await getUiLanguage(params?.lang);
   const copy = uiCopy(language).auth;
   const next =
-    typeof params?.next === 'string' && /^\/dashboard(?:\/[a-z-]+)?$/.test(params.next)
+    typeof params?.next === 'string' && /^\/(?:dashboard(?:\/[a-z-]+)?|invoice)$/.test(params.next)
       ? params.next
       : null;
   const signupParams = new URLSearchParams();

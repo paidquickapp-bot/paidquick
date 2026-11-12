@@ -93,7 +93,7 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
     // Only same-site dashboard paths are honored (e.g. /refer -> /dashboard/refer).
     const requestedNext = new URLSearchParams(window.location.search).get('next');
     const destination =
-      requestedNext && /^\/dashboard(?:\/[a-z-]+)?$/.test(requestedNext)
+      requestedNext && /^\/(?:dashboard(?:\/[a-z-]+)?|invoice)$/.test(requestedNext)
         ? requestedNext
         : '/dashboard';
     trackTikTokEvent('RegistrationStart', { content_name: 'paidquick_account' });
@@ -156,7 +156,8 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
             );
             if (tiktokTrial || metaTrial) await waitForPixels();
           }
-          window.location.assign('/dashboard');
+          // From the after-download offer (next=/invoice) the restored invoice is ready to send.
+          window.location.assign(destination);
           return;
         }
         window.location.assign('/pro?trial=start-failed');

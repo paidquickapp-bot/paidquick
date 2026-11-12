@@ -1294,6 +1294,27 @@
   border-top: 1px solid var(--hairline);
   color: var(--slate);
   font-size: 0.8125rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.footerPrivacy {
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.footerPrivacy:hover {
+  color: var(--ink, currentColor);
 }
 
 /* ---------- Responsive ---------- */

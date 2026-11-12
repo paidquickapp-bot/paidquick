@@ -231,6 +231,39 @@ export function ProductFunnelDashboard() {
               detail="Sum of daily page_view rows after the same date, QA, bot, and email-exclusion filters."
             />
           </MetricGrid>
+          {report.mainFunnel ? (
+            <Panel
+              title="Main funnel"
+              description={`Distinct people per step, UTC ${report.range.from} through ${report.range.to}. QA/test, owner, Report-excluded (spam) accounts and bots are left out. Each % is of the step before.`}
+            >
+              <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Main funnel">
+                {report.mainFunnel.map((step, index) => {
+                  const previous = index > 0 ? report.mainFunnel?.[index - 1]?.count : undefined;
+                  const rate =
+                    previous && previous > 0
+                      ? `${Math.round((step.count / previous) * 100)}%`
+                      : null;
+                  return (
+                    <li
+                      key={step.stage}
+                      className="rounded-xl border border-border bg-card px-3 py-2"
+                    >
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {index + 1}. {step.label}
+                      </p>
+                      <p className="text-2xl font-semibold tabular-nums">
+                        {step.count.toLocaleString('en-US')}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {index === 0 ? 'starting point' : rate ? `${rate} of step ${index}` : '—'}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ol>
+            </Panel>
+          ) : null}
+
           <MetricGrid label="Conversion funnel stages">
             {report.funnel.map((step) => (
               <MetricCard

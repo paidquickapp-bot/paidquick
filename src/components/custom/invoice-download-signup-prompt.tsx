@@ -26,6 +26,8 @@ const DISMISSAL_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 export const INVOICE_SIGNUP_HREF = '/signup?from=invoice';
 /** Offer (b): the no-card Pro trial (the signup page starts it for `plan=monthly`). */
 export const INVOICE_TRIAL_SIGNUP_HREF = '/signup?plan=monthly&from=invoice';
+/** After-download offer: start the no-card trial, then come straight back to this invoice. */
+export const INVOICE_PAY_LINK_TRIAL_HREF = '/signup?plan=monthly&from=invoice&next=%2Finvoice';
 
 export function isSignupPromptDismissed(value: string | null, now = Date.now()): boolean {
   if (!value) return false;
@@ -82,8 +84,19 @@ export function InvoiceUpgradeOffers({ compact = false }: { compact?: boolean })
   );
 }
 
-/** Shown under the download button after a guest's successful download. Never blocks the page. */
-export function InvoiceDownloadSignupPrompt({ downloaded }: { downloaded: boolean }) {
+/**
+ * Shown under the download button after a guest's successful download: ONE next step tied to
+ * the invoice they just made (send it as a pay link with automatic reminders). Never blocks.
+ */
+export function InvoiceDownloadSignupPrompt({
+  downloaded,
+  invoiceNumber = '',
+  clientName = '',
+}: {
+  downloaded: boolean;
+  invoiceNumber?: string;
+  clientName?: string;
+}) {
   const { data: session, isPending } = useSession();
   const copy = useUiCopy().signupPrompt;
   const [dismissed, setDismissed] = useState(true);
@@ -125,7 +138,26 @@ export function InvoiceDownloadSignupPrompt({ downloaded }: { downloaded: boolea
           <X aria-hidden="true" className="size-4" />
         </button>
       </div>
-      <InvoiceUpgradeOffers />
+      <div className={`${styles.offer} ${styles.offerPro}`}>
+        <p className={styles.offerTitle}>
+          <Zap aria-hidden="true" className={styles.offerIcon} />
+          {copy.nextTitle(invoiceNumber)}
+        </p>
+        <p className={styles.offerBody}>{copy.nextBody(clientName)}</p>
+        <Button asChild size="sm" className={styles.offerButton}>
+          <Link
+            href={INVOICE_PAY_LINK_TRIAL_HREF}
+            data-paidquick-funnel="free-trial-cta"
+            onClick={() =>
+              captureSignupPromptEvent('signup_prompt_clicked', { offer: 'pay_link_trial' })
+            }
+          >
+            {copy.nextCta}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+        <p className={styles.offerNote}>{copy.nextNote}</p>
+      </div>
     </section>
   );
 }
