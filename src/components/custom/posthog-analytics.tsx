@@ -26,6 +26,24 @@ import {
 
 let initialized = false;
 
+// Devices that have opened the admin area (the owner's own browsers) are marked once and never
+// tracked again, even on public pages, so our own browsing never counts as visitor traffic.
+const INTERNAL_DEVICE_KEY = 'paidquick:internal-device';
+function readInternalDevice(): boolean {
+  try {
+    return window.localStorage.getItem(INTERNAL_DEVICE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function markInternalDevice(): void {
+  try {
+    window.localStorage.setItem(INTERNAL_DEVICE_KEY, '1');
+  } catch {
+    // Storage blocked: the role check below still excludes signed-in admins.
+  }
+}
+
 function initPostHog(consent: TikTokConsent): void {
   if (initialized) return;
   initialized = true;
@@ -47,15 +65,24 @@ function PostHogTracker() {
   const searchParams = useSearchParams();
   const { data: session, isPending } = useSession();
   const [consent, setConsent] = useState<TikTokConsent | null>(null);
+  // State (not just the module flag) so the page-view effect re-runs once PostHog has started.
+  const [ready, setReady] = useState(initialized);
+  const [internalDevice, setInternalDevice] = useState(false);
   const lastUrl = useRef<string | null>(null);
   const identifiedId = useRef<string | null>(null);
 
   // Admins (the owner) and impersonated sessions are never tracked, so our own browsing
   // doesn't inflate visitor and funnel numbers.
   const excluded =
+    internalDevice ||
     Boolean(session?.session?.impersonatedBy) ||
     session?.user?.role === 'admin' ||
     isPostHogExcludedEmail(session?.user.email);
+
+  useEffect(() => {
+    if (pathname?.startsWith('/admin') || session?.user?.role === 'admin') markInternalDevice();
+    if (readInternalDevice()) setInternalDevice(true);
+  }, [pathname, session?.user?.role]);
 
   useEffect(() => {
     setConsent(readTikTokConsent());
@@ -76,6 +103,7 @@ function PostHogTracker() {
     }
     if (!initialized) {
       initPostHog(consent);
+      setReady(true);
     } else if (consent === 'accepted') {
       posthog.set_config({ persistence: 'localStorage+cookie' });
       if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
@@ -84,17 +112,17 @@ function PostHogTracker() {
 
   // Page views for every client-side navigation.
   useEffect(() => {
-    if (!initialized || consent === null || consent === 'refused' || excluded) return;
+    if (!ready || consent === null || consent === 'refused' || excluded) return;
     const query = searchParams?.toString();
     const url = `${window.location.origin}${pathname}${query ? `?${query}` : ''}`;
     if (lastUrl.current === url) return;
     lastUrl.current = url;
     posthog.capture('$pageview', { $current_url: url });
-  }, [consent, excluded, pathname, searchParams]);
+  }, [ready, consent, excluded, pathname, searchParams]);
 
   // Tie the anonymous visitor to the account (same id the server-side signup event uses).
   useEffect(() => {
-    if (!initialized || consent === null || consent === 'refused' || excluded) return;
+    if (!ready || consent === null || consent === 'refused' || excluded) return;
     const userId = session?.user.id;
     if (userId && identifiedId.current !== userId) {
       identifiedId.current = userId;
@@ -103,7 +131,7 @@ function PostHogTracker() {
       identifiedId.current = null;
       posthog.reset();
     }
-  }, [consent, excluded, isPending, session?.user.id]);
+  }, [ready, consent, excluded, isPending, session?.user.id]);
 
   return null;
 }
