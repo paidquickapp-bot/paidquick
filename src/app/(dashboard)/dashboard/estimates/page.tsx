@@ -1,7 +1,7 @@
 // @polsia:user-owned — Pro estimates page shell.
 import type { Metadata } from 'next';
+import { DashboardHowToLink } from '@/components/custom/dashboard/dashboard-how-to-link';
 import { EstimatesWorkspace } from '@/components/custom/estimates-workspace';
-import { HowToLink } from '@/components/custom/how-to-link';
 
 export const metadata: Metadata = {
   title: 'Estimates',
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function EstimatesPage() {
   return (
     <div className="grid gap-3">
-      <HowToLink className="justify-self-start" guide="estimates-deposits" />
+      <DashboardHowToLink className="justify-self-start" guide="estimates-deposits" />
       <EstimatesWorkspace />
     </div>
   );

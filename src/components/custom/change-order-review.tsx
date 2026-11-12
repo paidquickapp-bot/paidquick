@@ -1,0 +1,355 @@
+// @polsia:user-owned — public account-free change order review and decision island (EN/ES).
+'use client';
+
+import {
+  AlertCircle,
+  CheckCircle2,
+  FilePlus2,
+  LoaderCircle,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { apiFetch } from '@/lib/api-client';
+import { formatCustomerDisplayDate } from '@/lib/business/document-language';
+import {
+  type ChangeOrderPublicResponse,
+  changeOrderDecisionResponseSchema,
+  changeOrderPublicResponseSchema,
+} from '@/lib/contracts/change-order';
+import type { DocumentLanguage } from '@/lib/contracts/document-language';
+
+const COPY = {
+  en: {
+    loading: 'Loading change order…',
+    unavailable: 'Change order unavailable',
+    unavailableBody: 'This change order is unavailable or the link is incorrect.',
+    kicker: 'Change order',
+    context: (sender: string, estimate: string) =>
+      `${sender} is proposing a change to approved estimate ${estimate}.`,
+    from: 'From',
+    preparedFor: 'Prepared for',
+    why: 'Why the job changed',
+    changes: 'Changes',
+    removed: 'Removed',
+    originalTotal: (estimate: string) => `Original estimate ${estimate}`,
+    previousTotal: 'Current agreed total',
+    change: 'This change',
+    newTotal: 'New job total',
+    taxNote: (rate: number) => `Amounts include ${rate}% tax, as on the original estimate.`,
+    review: 'Your decision',
+    plain: (sender: string) =>
+      `Approving adds this work and price to your agreement with ${sender}. No account is needed.`,
+    approve: 'Approve change',
+    approving: 'Approving…',
+    reject: 'Decline',
+    rejecting: 'Declining…',
+    approved: 'You approved this change order',
+    rejected: 'You declined this change order',
+    closed: 'This change order is no longer open. Contact the business directly.',
+    recorded: 'Decision recorded',
+    approveSuccess: 'Change order approved',
+    rejectSuccess: 'Change order declined',
+    error: 'We could not save your decision. Please try again.',
+  },
+  es: {
+    loading: 'Cargando orden de cambio…',
+    unavailable: 'Orden de cambio no disponible',
+    unavailableBody: 'Esta orden de cambio no está disponible o el enlace es incorrecto.',
+    kicker: 'Orden de cambio',
+    context: (sender: string, estimate: string) =>
+      `${sender} propone un cambio a la cotización aprobada ${estimate}.`,
+    from: 'De',
+    preparedFor: 'Preparada para',
+    why: 'Por qué cambió el trabajo',
+    changes: 'Cambios',
+    removed: 'Se quita',
+    originalTotal: (estimate: string) => `Cotización original ${estimate}`,
+    previousTotal: 'Total acordado actual',
+    change: 'Este cambio',
+    newTotal: 'Nuevo total del trabajo',
+    taxNote: (rate: number) =>
+      `Los montos incluyen ${rate}% de impuesto, como en la cotización original.`,
+    review: 'Su decisión',
+    plain: (sender: string) =>
+      `Al aprobar, este trabajo y su precio se agregan a su acuerdo con ${sender}. No necesita crear una cuenta.`,
+    approve: 'Aprobar cambio',
+    approving: 'Aprobando…',
+    reject: 'Rechazar',
+    rejecting: 'Rechazando…',
+    approved: 'Usted aprobó esta orden de cambio',
+    rejected: 'Usted rechazó esta orden de cambio',
+    closed: 'Esta orden de cambio ya no está abierta. Comuníquese directamente con el negocio.',
+    recorded: 'Decisión registrada',
+    approveSuccess: 'Orden de cambio aprobada',
+    rejectSuccess: 'Orden de cambio rechazada',
+    error: 'No se pudo guardar su decisión. Inténtelo de nuevo.',
+  },
+} as const;
+
+function money(cents: number, signed = false): string {
+  const formatted = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
+    Math.abs(cents) / 100,
+  );
+  if (cents < 0) return `-${formatted}`;
+  return signed ? `+${formatted}` : formatted;
+}
+
+function dateLabel(value: string | null, language: DocumentLanguage): string {
+  if (!value) return '—';
+  if (language === 'es') return formatCustomerDisplayDate(value.slice(0, 10), 'es');
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(value));
+}
+
+function apiErrorMessage(error: unknown, fallback: string): string {
+  const cause = error instanceof Error ? error.cause : undefined;
+  if (cause && typeof cause === 'object' && 'error' in cause) return String(cause.error);
+  return fallback;
+}
+
+export function ChangeOrderReview({ token }: { token: string }) {
+  const [order, setOrder] = useState<ChangeOrderPublicResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
+  const language = order?.language ?? 'en';
+  const copy = COPY[language];
+
+  const load = useCallback(async () => {
+    const result = await apiFetch(`/api/change-order-links/${encodeURIComponent(token)}`, {
+      schema: changeOrderPublicResponseSchema,
+    });
+    setOrder(result);
+    return result;
+  }, [token]);
+
+  useEffect(() => {
+    void load()
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+  }, [load]);
+
+  useEffect(() => {
+    if (!order) return;
+    document.title = `${copy.kicker} ${order.number} · ${order.estimateNumber} | PaidQuick`;
+  }, [order, copy.kicker]);
+
+  async function decide(decision: 'approve' | 'reject') {
+    if (!order || order.status !== 'sent' || order.closed || busy) return;
+    setBusy(decision);
+    try {
+      await apiFetch(`/api/change-order-links/${encodeURIComponent(token)}/${decision}`, {
+        method: 'POST',
+        schema: changeOrderDecisionResponseSchema,
+      });
+      await load();
+      toast.success(decision === 'approve' ? copy.approveSuccess : copy.rejectSuccess);
+    } catch (decisionError) {
+      toast.error(apiErrorMessage(decisionError, copy.error));
+      await load().catch(() => undefined);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (loading)
+    return (
+      <main
+        className="flex min-h-dvh items-center justify-center px-4 text-sm text-muted-foreground"
+        aria-busy="true"
+      >
+        <LoaderCircle
+          className="mr-2 size-5 animate-spin motion-reduce:animate-none"
+          aria-hidden="true"
+        />
+        {copy.loading}
+      </main>
+    );
+  if (failed || !order)
+    return (
+      <main className="flex min-h-dvh items-center justify-center px-4">
+        <div className="grid max-w-md gap-3 text-center">
+          <AlertCircle className="mx-auto size-8 text-destructive" aria-hidden="true" />
+          <h1 className="text-2xl font-semibold">{copy.unavailable}</h1>
+          <p className="text-muted-foreground">{copy.unavailableBody}</p>
+        </div>
+      </main>
+    );
+
+  const open = order.status === 'sent' && !order.closed;
+
+  return (
+    <main className="min-h-dvh bg-muted/30 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto grid w-full max-w-3xl gap-6">
+        <header className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+          <p className="text-sm font-medium text-primary">{copy.kicker}</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            {order.number} · {order.estimateNumber}
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            {copy.context(order.senderName, order.estimateNumber)}
+          </p>
+        </header>
+
+        <article className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <div className="grid gap-5 border-b p-6 sm:grid-cols-2 sm:p-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                {copy.from}
+              </p>
+              <p className="mt-1 font-medium">{order.senderName}</p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                {copy.preparedFor}
+              </p>
+              <p className="mt-1 font-medium">{order.clientName}</p>
+            </div>
+          </div>
+          <div className="grid gap-6 p-6 sm:p-8">
+            {order.reason ? (
+              <div className="rounded-xl bg-muted/50 p-4">
+                <h2 className="font-medium">{copy.why}</h2>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
+                  {order.reason}
+                </p>
+              </div>
+            ) : null}
+            <div>
+              <div className="mb-4 flex items-center gap-2">
+                <FilePlus2 className="size-5 text-primary" aria-hidden="true" />
+                <h2 className="text-lg font-semibold">{copy.changes}</h2>
+              </div>
+              <div className="divide-y rounded-xl border">
+                {order.lines.map((line, index) => (
+                  <div
+                    className="flex min-w-0 items-start justify-between gap-4 p-4"
+                    key={`${index}-${line.description}`}
+                  >
+                    <div className="min-w-0">
+                      <p className="break-words font-medium">
+                        {line.rateCents < 0 ? `${copy.removed}: ` : ''}
+                        {line.description}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {line.quantity} × {money(line.rateCents)}
+                      </p>
+                    </div>
+                    <p className="shrink-0 font-medium">{money(line.amountCents, true)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <dl className="grid gap-2 border-t pt-5 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">
+                  {copy.originalTotal(order.estimateNumber)}
+                </dt>
+                <dd>{money(order.originalTotalCents)}</dd>
+              </div>
+              {order.previousTotalCents !== order.originalTotalCents ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{copy.previousTotal}</dt>
+                  <dd>{money(order.previousTotalCents)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">
+                  {copy.change} ({order.number})
+                </dt>
+                <dd className="font-medium">{money(order.changeTotalCents, true)}</dd>
+              </div>
+              <div className="mt-2 flex justify-between gap-4 border-t pt-3 text-lg font-semibold">
+                <dt>{copy.newTotal}</dt>
+                <dd>
+                  {money(
+                    order.status === 'rejected' ? order.previousTotalCents : order.newTotalCents,
+                  )}
+                </dd>
+              </div>
+              {order.taxRatePercent > 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  {copy.taxNote(order.taxRatePercent)}
+                </p>
+              ) : null}
+            </dl>
+          </div>
+        </article>
+
+        <section
+          className="grid gap-4 rounded-2xl border border-primary/20 bg-primary/[0.06] p-6 sm:p-8"
+          aria-labelledby="change-order-decision-heading"
+        >
+          <div className="flex gap-3">
+            <ShieldCheck className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+            <div>
+              <h2 id="change-order-decision-heading" className="text-xl font-semibold">
+                {copy.review}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {copy.plain(order.senderName)}
+              </p>
+            </div>
+          </div>
+          {open ? (
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => void decide('approve')}
+                disabled={Boolean(busy)}
+              >
+                {busy === 'approve' ? (
+                  <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <CheckCircle2 />
+                )}
+                {busy === 'approve' ? copy.approving : copy.approve}
+              </Button>
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                onClick={() => void decide('reject')}
+                disabled={Boolean(busy)}
+              >
+                {busy === 'reject' ? (
+                  <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <XCircle />
+                )}
+                {busy === 'reject' ? copy.rejecting : copy.reject}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-card p-4 text-sm">
+              {order.status === 'rejected' ? (
+                <XCircle className="mt-0.5 size-5 text-destructive" aria-hidden="true" />
+              ) : order.status === 'approved' ? (
+                <CheckCircle2 className="mt-0.5 size-5 text-primary" aria-hidden="true" />
+              ) : (
+                <AlertCircle className="mt-0.5 size-5 text-muted-foreground" aria-hidden="true" />
+              )}
+              <div>
+                <p className="font-medium">
+                  {order.status === 'approved'
+                    ? copy.approved
+                    : order.status === 'rejected'
+                      ? copy.rejected
+                      : copy.closed}
+                </p>
+                {order.decisionAt ? (
+                  <p className="mt-1 text-muted-foreground">
+                    {copy.recorded}: {dateLabel(order.decisionAt, language)}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

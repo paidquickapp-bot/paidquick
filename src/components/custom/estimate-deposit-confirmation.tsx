@@ -4,6 +4,7 @@
 import { CheckCircle2, LoaderCircle, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useDashboardCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api-client';
 import { estimateDepositReportResponseSchema } from '@/lib/contracts/estimate';
@@ -17,6 +18,8 @@ export function EstimateDepositConfirmation({
   reportId: string;
   onConfirmed: () => void;
 }) {
+  const dashboardCopy = useDashboardCopy();
+  const copy = dashboardCopy.deposit;
   const [busy, setBusy] = useState(false);
 
   async function review(action: 'confirm' | 'reject') {
@@ -26,16 +29,10 @@ export function EstimateDepositConfirmation({
         `/api/estimates/${encodeURIComponent(estimateId)}/deposit-reports/${encodeURIComponent(reportId)}/${action}`,
         { method: 'POST', schema: estimateDepositReportResponseSchema },
       );
-      toast.success(
-        action === 'confirm' ? 'Estimate deposit confirmed' : 'Deposit report rejected',
-      );
+      toast.success(action === 'confirm' ? copy.confirmedToast : copy.rejectedToast);
       onConfirmed();
     } catch {
-      toast.error(
-        action === 'confirm'
-          ? 'Could not confirm this estimate deposit'
-          : 'Could not reject this deposit report',
-      );
+      toast.error(action === 'confirm' ? copy.confirmFailed : copy.rejectFailed);
     } finally {
       setBusy(false);
     }
@@ -50,7 +47,7 @@ export function EstimateDepositConfirmation({
           ) : (
             <CheckCircle2 aria-hidden="true" />
           )}
-          {busy ? 'Saving…' : 'Confirm deposit'}
+          {busy ? dashboardCopy.common.saving : copy.confirm}
         </Button>
         <Button
           type="button"
@@ -64,12 +61,10 @@ export function EstimateDepositConfirmation({
           ) : (
             <XCircle aria-hidden="true" />
           )}
-          {busy ? 'Saving…' : 'Reject report'}
+          {busy ? dashboardCopy.common.saving : copy.rejectReport}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Recorded outside PaidQuick; it does not process, hold, or verify the funds.
-      </p>
+      <p className="text-xs text-muted-foreground">{copy.note}</p>
     </div>
   );
 }

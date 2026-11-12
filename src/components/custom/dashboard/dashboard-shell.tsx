@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { EmailVerification } from '@/components/custom/email-verification';
 import { PaidQuickAppHeader } from '@/components/custom/paidquick-app-header';
+import { UiLanguageSwitch, useDashboardCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { apiFetch } from '@/lib/api-client';
@@ -44,6 +45,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
     retrySession,
   } = useRetryableSession();
   const router = useRouter();
+  const dashboardCopy = useDashboardCopy();
+  const copy = dashboardCopy.shell;
   const isAdmin = hasRole(session?.user?.role, 'admin');
   const [accountState, setAccountState] = useState<TrialDashboardResponse | null>(null);
   const [accountStateUnavailable, setAccountStateUnavailable] = useState(false);
@@ -77,14 +80,14 @@ export function DashboardShell({ children }: DashboardShellProps) {
     try {
       await signOutAndRedirect('/');
     } catch {
-      toast.error('Could not sign out. Please try again.');
+      toast.error(copy.signOutFailed);
     }
   }
 
   if (isPending) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background px-gutter">
-        <p className="text-sm text-muted-foreground">Loading dashboard...</p>
+        <p className="text-sm text-muted-foreground">{copy.loading}</p>
       </main>
     );
   }
@@ -95,19 +98,13 @@ export function DashboardShell({ children }: DashboardShellProps) {
         <main className="flex min-h-dvh items-center justify-center bg-background px-gutter">
           <section className="flex w-full max-w-sm flex-col items-start gap-4" aria-live="polite">
             <div>
-              <h1 className="text-lg font-semibold text-foreground">
-                We couldn’t check your sign-in
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Your dashboard is still here. We’ll retry the session lookup automatically.
-              </p>
+              <h1 className="text-lg font-semibold text-foreground">{copy.sessionErrorTitle}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{copy.sessionErrorBody}</p>
             </div>
             <Button type="button" onClick={retrySession} disabled={isPending || isRefetching}>
-              {isPending || isRefetching ? 'Checking again…' : 'Retry session lookup'}
+              {isPending || isRefetching ? copy.checkingAgain : copy.retrySession}
             </Button>
-            {sessionError ? (
-              <span className="sr-only">Session lookup returned an error.</span>
-            ) : null}
+            {sessionError ? <span className="sr-only">{copy.sessionErrorSr}</span> : null}
           </section>
         </main>
       );
@@ -117,7 +114,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
     // not a stable screen.
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background px-gutter">
-        <p className="text-sm text-muted-foreground">Redirecting to sign in...</p>
+        <p className="text-sm text-muted-foreground">{copy.redirecting}</p>
       </main>
     );
   }
@@ -133,9 +130,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
               size="sm"
               className="h-10 w-10 rounded-full p-0 sm:h-9 sm:w-auto sm:px-3"
             >
-              <Link href="/admin" aria-label="Open administration" title="Administration">
+              <Link href="/admin" aria-label={copy.openAdministration} title={copy.administration}>
                 <ShieldCheck aria-hidden="true" />
-                <span className="sr-only sm:not-sr-only">Administration</span>
+                <span className="sr-only sm:not-sr-only">{copy.administration}</span>
               </Link>
             </Button>
           )}
@@ -145,11 +142,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
             size="sm"
             className="h-10 w-10 rounded-full p-0 sm:h-9 sm:w-auto sm:px-3"
             onClick={handleSignOut}
-            aria-label="Sign out"
-            title="Sign out"
+            aria-label={copy.signOut}
+            title={copy.signOut}
           >
             <LogOut aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Sign out</span>
+            <span className="sr-only sm:not-sr-only">{copy.signOut}</span>
           </Button>
         </PaidQuickAppHeader>
 
@@ -162,26 +159,29 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <div className="mb-6 flex min-w-0 flex-col gap-1 rounded-2xl border border-border/80 bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
-                  Your workspace
+                  {copy.yourWorkspace}
                 </p>
                 <p className="truncate text-sm font-medium text-foreground">
-                  {session.user.email ?? session.user.name ?? 'Account'}
+                  {session.user.email ?? session.user.name ?? copy.account}
                 </p>
               </div>
-              <p className="text-xs font-medium text-muted-foreground">
-                {isAdmin
-                  ? 'Admin access'
-                  : accountState
-                    ? accountStateLabel(accountState)
-                    : accountStateUnavailable
-                      ? 'Account status unavailable'
-                      : 'Checking account…'}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:justify-end">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {isAdmin
+                    ? copy.adminAccess
+                    : accountState
+                      ? accountStateLabel(accountState, copy)
+                      : accountStateUnavailable
+                        ? copy.statusUnavailable
+                        : copy.checkingAccount}
+                </p>
+                <UiLanguageSwitch variant="compact" />
+              </div>
             </div>
             {!session.user.emailVerified && session.user.email ? (
               <aside className="mb-6 grid gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                 <p className="text-sm font-medium text-foreground">
-                  Verify your email address before sending to a client.
+                  {dashboardCopy.common.verifyEmailBeforeSending}
                 </p>
                 <EmailVerification
                   email={session.user.email}

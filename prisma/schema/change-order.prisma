@@ -1,0 +1,24 @@
+// @polsia:user-owned — Pro change orders: extra work and price on an accepted estimate.
+// Additive table only (deploy runs `prisma db push`). No relation fields so the
+// existing Estimate model stays untouched.
+model ChangeOrder {
+  id            String    @id @default(cuid())
+  userId        String
+  estimateId    String
+  number        String
+  language      String    @default("en")
+  reason        String
+  lines         Json
+  amountCents   Int
+  token         String    @unique
+  status        String    @default("draft")
+  sentAt        DateTime?
+  firstViewedAt DateTime?
+  decisionAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([estimateId, number])
+  @@index([userId, createdAt])
+  @@index([estimateId])
+}

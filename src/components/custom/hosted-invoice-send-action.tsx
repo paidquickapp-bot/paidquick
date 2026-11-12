@@ -2,9 +2,10 @@
 'use client';
 
 import { LoaderCircle, Send } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { EmailVerification } from '@/components/custom/email-verification';
+import { useDashboardCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,12 +23,12 @@ import {
   hostedInvoiceSendPreviewResponseSchema,
   hostedInvoiceSendResponseSchema,
 } from '@/lib/contracts/hosted-invoice';
-import { TRIAL_EMAIL_VERIFICATION_MESSAGE } from '@/lib/contracts/pro-trial';
+import type { DashboardCopy } from '@/lib/i18n/dashboard-copy';
 
-function apiErrorMessage(error: unknown): string {
+function apiErrorMessage(error: unknown, copy: DashboardCopy['sendInvoice']): string {
   const cause = error instanceof Error ? error.cause : undefined;
   if (cause && typeof cause === 'object' && 'error' in cause) return String(cause.error);
-  return 'We could not send this invoice. Please try again.';
+  return copy.failed;
 }
 
 export function HostedInvoiceSendAction({
@@ -40,6 +41,11 @@ export function HostedInvoiceSendAction({
   onSent: () => void;
 }) {
   const { data: session } = useSession();
+  const dashboardCopy = useDashboardCopy();
+  const copy = dashboardCopy.sendInvoice;
+  // Read inside the preview effect without re-running it when the language changes.
+  const copyRef = useRef(copy);
+  copyRef.current = copy;
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<HostedInvoiceSendPreview | null>(null);
   const [loading, setLoading] = useState(false);
@@ -63,7 +69,7 @@ export function HostedInvoiceSendAction({
         if (active) setPreview(result);
       })
       .catch((error: unknown) => {
-        if (active) setMessage(apiErrorMessage(error));
+        if (active) setMessage(apiErrorMessage(error, copyRef.current));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -83,7 +89,7 @@ export function HostedInvoiceSendAction({
         body: JSON.stringify({ confirmedRecipient: preview.recipientEmail }),
         schema: hostedInvoiceSendResponseSchema,
       });
-      toast.success(`Invoice ${invoiceNumber} sent`);
+      toast.success(copy.sent(invoiceNumber));
       setVerificationRequired(false);
       setOpen(false);
       onSent();
@@ -96,9 +102,9 @@ export function HostedInvoiceSendAction({
         cause.code === 'email_unverified'
       ) {
         setVerificationRequired(true);
-        setMessage(TRIAL_EMAIL_VERIFICATION_MESSAGE);
+        setMessage(dashboardCopy.common.verifyEmailBeforeSending);
       } else {
-        setMessage(apiErrorMessage(error));
+        setMessage(apiErrorMessage(error, copy));
       }
       setConfirmed(false);
     } finally {
@@ -110,15 +116,13 @@ export function HostedInvoiceSendAction({
     <>
       <Button type="button" size="sm" onClick={() => setOpen(true)}>
         <Send aria-hidden="true" />
-        Send invoice
+        {copy.trigger}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Send invoice {invoiceNumber}</DialogTitle>
-            <DialogDescription>
-              Review the current recipient. The invoice becomes Sent after the email is delivered.
-            </DialogDescription>
+            <DialogTitle>{copy.title(invoiceNumber)}</DialogTitle>
+            <DialogDescription>{copy.description}</DialogDescription>
           </DialogHeader>
           {loading ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
@@ -126,17 +130,17 @@ export function HostedInvoiceSendAction({
                 className="size-4 animate-spin motion-reduce:animate-none"
                 aria-hidden="true"
               />
-              Loading recipient…
+              {copy.loadingRecipient}
             </p>
           ) : preview ? (
             <div className="grid gap-4 rounded-lg border p-4">
               <div className="grid gap-1">
-                <p className="text-sm text-muted-foreground">Recipient</p>
+                <p className="text-sm text-muted-foreground">{dashboardCopy.common.recipient}</p>
                 <p className="break-all font-medium">{preview.recipientEmail}</p>
                 <p className="text-xs text-muted-foreground">
                   {preview.recipientSource === 'saved_client'
-                    ? 'Current email on the saved client record'
-                    : 'Email saved with this invoice'}
+                    ? copy.fromSavedClient
+                    : copy.fromInvoice}
                 </p>
               </div>
               <label className="flex items-start gap-3 text-sm">
@@ -147,14 +151,14 @@ export function HostedInvoiceSendAction({
                   disabled={busy}
                   className="mt-0.5 size-4 accent-primary"
                 />
-                <span>I confirm this is the right recipient for this invoice.</span>
+                <span>{copy.confirmRecipient}</span>
               </label>
             </div>
           ) : null}
           {verificationRequired ? (
             <section className="grid gap-3 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
               <p className="text-sm font-medium text-foreground" role="alert">
-                {TRIAL_EMAIL_VERIFICATION_MESSAGE}
+                {dashboardCopy.common.verifyEmailBeforeSending}
               </p>
               {session?.user?.email ? (
                 <EmailVerification
@@ -177,7 +181,7 @@ export function HostedInvoiceSendAction({
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline" disabled={busy}>
-                Cancel
+                {dashboardCopy.common.cancel}
               </Button>
             </DialogClose>
             <Button
@@ -193,7 +197,7 @@ export function HostedInvoiceSendAction({
               ) : (
                 <Send aria-hidden="true" />
               )}
-              {busy ? 'Sending…' : 'Confirm and send'}
+              {busy ? dashboardCopy.common.sending : copy.confirmAndSend}
             </Button>
           </DialogFooter>
         </DialogContent>

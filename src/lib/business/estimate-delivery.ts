@@ -6,6 +6,11 @@ import type { Prisma } from '@prisma/client';
 import { withTransientDatabaseRetry } from '@/lib/business/api-reliability';
 import { canonicalUrl, hostedInvoicePath } from '@/lib/business/canonical-url';
 import {
+  changeOrderForTotals,
+  discountOption,
+  mergeChangeOrdersIntoDraft,
+} from '@/lib/business/change-order';
+import {
   buildEstimateDocument,
   canConvertEstimate,
   type EstimateDecision,
@@ -19,6 +24,7 @@ import {
 import { projectEstimateDepositReportForResponse } from '@/lib/business/estimate-deposits';
 import {
   buildInvoiceDocument,
+  DEFAULT_INVOICE_EDITOR_OPTIONS,
   type InvoiceDraft,
   type InvoiceTemplate,
 } from '@/lib/business/invoice';
@@ -522,8 +528,23 @@ export async function convertEstimate(input: { id: string; userId: string }) {
             defaults.nextSequence,
           );
           const invoiceNumber = formatInvoiceNumber(defaults.numberPrefix, sequence);
-          const invoiceDraft = { ...stored.draft, invoiceNumber };
-          const document = buildInvoiceDocument(invoiceDraft, stored.template);
+          // Pro change orders the client approved become extra invoice lines.
+          const approvedChangeOrders = (
+            await transaction.changeOrder.findMany({
+              where: { estimateId: current.id, userId: input.userId, status: 'approved' },
+              orderBy: { createdAt: 'asc' },
+            })
+          ).map(changeOrderForTotals);
+          const merged = mergeChangeOrdersIntoDraft(
+            { ...stored.draft, invoiceNumber },
+            approvedChangeOrders,
+          );
+          const invoiceDraft = merged.draft;
+          const discount = discountOption(merged.discountCents);
+          const document = buildInvoiceDocument(invoiceDraft, stored.template, undefined, {
+            ...DEFAULT_INVOICE_EDITOR_OPTIONS,
+            discount,
+          });
           const documentSpec = withEstimateReference(document.documentSpec, current.estimateNumber);
           const lateFeePolicy = normalizeLateFeePolicy(defaults);
 
@@ -545,7 +566,7 @@ export async function convertEstimate(input: { id: string; userId: string }) {
               sourceDraft: {
                 draft: invoiceDraft,
                 template: stored.template,
-                options: { currency: 'USD', discount: '', logoDataUrl: null },
+                options: { currency: 'USD', discount, logoDataUrl: null },
                 estimateReference: current.estimateNumber,
               } as unknown as Prisma.InputJsonValue,
               lateFeeEnabled: lateFeePolicy.lateFeeEnabled,

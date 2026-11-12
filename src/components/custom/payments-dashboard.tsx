@@ -4,6 +4,7 @@
 import { LoaderCircle, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AccountantExportActions } from '@/components/custom/accountant-export-actions';
+import { useDashboardCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api-client';
@@ -11,20 +12,25 @@ import {
   type DashboardPaymentRow,
   dashboardPaymentsResponseSchema,
 } from '@/lib/contracts/invoice-payments';
+import { type DashboardCopy, formatDashboardMoney } from '@/lib/i18n/dashboard-copy';
+import type { UiLanguage } from '@/lib/i18n/ui-language';
 
-function money(cents: number, currency: DashboardPaymentRow['currency']) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
+function money(cents: number, currency: DashboardPaymentRow['currency'], language: UiLanguage) {
+  return formatDashboardMoney(cents, currency, language);
 }
 
-function statusLabel(status: DashboardPaymentRow['status']) {
-  if (status === 'succeeded' || status === 'confirmed') return 'Payment Confirmed';
-  if (status === 'reported') return 'Payment Reported · Awaiting Verification';
-  if (status === 'rejected') return 'Payment Rejected';
-  if (status === 'pending') return 'Processing';
-  return 'Failed';
+function statusLabel(status: DashboardPaymentRow['status'], copy: DashboardCopy['payments']) {
+  if (status === 'succeeded' || status === 'confirmed') return copy.statusConfirmed;
+  if (status === 'reported') return copy.statusReported;
+  if (status === 'rejected') return copy.statusRejected;
+  if (status === 'pending') return copy.statusProcessing;
+  return copy.statusFailed;
 }
 
 export function PaymentsDashboard() {
+  const { language } = useUiLanguage();
+  const dashboardCopy = useDashboardCopy();
+  const copy = dashboardCopy.payments;
   const [items, setItems] = useState<DashboardPaymentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -53,11 +59,8 @@ export function PaymentsDashboard() {
       <CardHeader className="gap-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <CardTitle>Invoice payment activity</CardTitle>
-            <CardDescription>
-              Legacy payment activity plus client-reported provider payments. Reported payments
-              remain pending until you confirm them.
-            </CardDescription>
+            <CardTitle>{copy.activityTitle}</CardTitle>
+            <CardDescription>{copy.activityDescription}</CardDescription>
           </div>
           <AccountantExportActions />
         </div>
@@ -69,37 +72,34 @@ export function PaymentsDashboard() {
               className="size-4 animate-spin motion-reduce:animate-none"
               aria-hidden="true"
             />{' '}
-            Loading payments…
+            {copy.loading}
           </p>
         ) : error ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-destructive" role="alert">
-              We could not load payment activity.
+              {copy.loadError}
             </p>
             <Button type="button" variant="outline" size="sm" onClick={() => void load()}>
-              <RefreshCw aria-hidden="true" /> Try again
+              <RefreshCw aria-hidden="true" /> {dashboardCopy.common.tryAgain}
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No hosted invoice payments yet. Payments will appear here after a client starts
-            checkout.
-          </p>
+          <p className="text-sm text-muted-foreground">{copy.empty}</p>
         ) : (
           <>
             <div className="grid gap-3 sm:hidden">
               {items.map((item) => (
-                <PaymentCard key={item.id} item={item} />
+                <PaymentCard key={item.id} item={item} copy={copy} language={language} />
               ))}
             </div>
             <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[34rem] text-left text-sm">
                 <thead className="border-b text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
-                    <th className="px-2 py-3 font-medium">Invoice</th>
-                    <th className="px-2 py-3 font-medium">Client</th>
-                    <th className="px-2 py-3 font-medium">Amount</th>
-                    <th className="px-2 py-3 font-medium">Status</th>
+                    <th className="px-2 py-3 font-medium">{copy.columnInvoice}</th>
+                    <th className="px-2 py-3 font-medium">{copy.columnClient}</th>
+                    <th className="px-2 py-3 font-medium">{copy.columnAmount}</th>
+                    <th className="px-2 py-3 font-medium">{copy.columnStatus}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -107,8 +107,10 @@ export function PaymentsDashboard() {
                     <tr className="border-b last:border-0" key={item.id}>
                       <td className="px-2 py-3 font-medium">{item.invoiceNumber}</td>
                       <td className="px-2 py-3">{item.clientName}</td>
-                      <td className="px-2 py-3">{money(item.amountCents, item.currency)}</td>
-                      <td className="px-2 py-3">{statusLabel(item.status)}</td>
+                      <td className="px-2 py-3">
+                        {money(item.amountCents, item.currency, language)}
+                      </td>
+                      <td className="px-2 py-3">{statusLabel(item.status, copy)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -121,7 +123,15 @@ export function PaymentsDashboard() {
   );
 }
 
-function PaymentCard({ item }: { item: DashboardPaymentRow }) {
+function PaymentCard({
+  item,
+  copy,
+  language,
+}: {
+  item: DashboardPaymentRow;
+  copy: DashboardCopy['payments'];
+  language: UiLanguage;
+}) {
   return (
     <article className="grid min-w-0 gap-3 rounded-xl border border-border/70 p-4">
       <div className="flex min-w-0 items-start justify-between gap-3">
@@ -130,19 +140,19 @@ function PaymentCard({ item }: { item: DashboardPaymentRow }) {
           <p className="mt-1 break-words text-sm text-muted-foreground">{item.clientName}</p>
         </div>
         <span className="max-w-[12rem] shrink-0 whitespace-normal rounded-full border border-border px-2.5 py-1 text-right text-xs font-semibold">
-          {statusLabel(item.status)}
+          {statusLabel(item.status, copy)}
         </span>
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <dt className="text-muted-foreground">Amount</dt>
+          <dt className="text-muted-foreground">{copy.columnAmount}</dt>
           <dd className="mt-1 font-medium tabular-nums">
-            {money(item.amountCents, item.currency)}
+            {money(item.amountCents, item.currency, language)}
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Status</dt>
-          <dd className="mt-1 font-medium">{statusLabel(item.status)}</dd>
+          <dt className="text-muted-foreground">{copy.columnStatus}</dt>
+          <dd className="mt-1 font-medium">{statusLabel(item.status, copy)}</dd>
         </div>
       </dl>
     </article>

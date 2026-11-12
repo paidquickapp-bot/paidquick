@@ -80,6 +80,16 @@ export async function seoRoutes(): Promise<SeoRoute[]> {
     { path: '/refer', priority: 0.7, alternates: languageAlternates('/refer', '/es/refiere') },
     { path: '/es/refiere', priority: 0.7, alternates: languageAlternates('/refer', '/es/refiere') },
     {
+      path: '/help/customer-not-paying',
+      priority: 0.75,
+      alternates: languageAlternates('/help/customer-not-paying', '/es/cliente-no-paga'),
+    },
+    {
+      path: '/es/cliente-no-paga',
+      priority: 0.75,
+      alternates: languageAlternates('/help/customer-not-paying', '/es/cliente-no-paga'),
+    },
+    {
       path: '/invoice-templates',
       priority: 0.75,
       alternates: languageAlternates('/invoice-templates', '/es/plantillas'),

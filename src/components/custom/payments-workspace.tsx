@@ -4,15 +4,32 @@
 import { LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import { DashboardHowToLink } from '@/components/custom/dashboard/dashboard-how-to-link';
 import { InvoicePaymentSettings } from '@/components/custom/invoice-payment-settings';
 import { InvoiceStatusDashboard } from '@/components/custom/invoice-status-dashboard';
 import { PaymentsDashboard } from '@/components/custom/payments-dashboard';
+import { useDashboardCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api-client';
 import { type ProAccess, proStatusResponseSchema } from '@/lib/contracts/pro';
 
+/** "Money owed" page heading, in the dashboard UI language. */
+export function PaymentsPageIntro() {
+  const copy = useDashboardCopy().payments;
+  return (
+    <div>
+      <p className="text-sm font-medium text-primary">{copy.kicker}</p>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight">{copy.title}</h1>
+      <p className="mt-2 max-w-2xl text-muted-foreground">{copy.intro}</p>
+      <DashboardHowToLink className="mt-2" guide="invoices-reminders" />
+    </div>
+  );
+}
+
 export function PaymentsWorkspace() {
+  const dashboardCopy = useDashboardCopy();
+  const copy = dashboardCopy.payments;
   const [access, setAccess] = useState<ProAccess | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -40,19 +57,19 @@ export function PaymentsWorkspace() {
           className="mr-2 size-4 animate-spin motion-reduce:animate-none"
           aria-hidden="true"
         />
-        Checking Pro access…
+        {copy.checkingAccess}
       </div>
     );
   if (error)
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Payments workspace unavailable</CardTitle>
-          <CardDescription>We could not check Pro access right now.</CardDescription>
+          <CardTitle>{copy.unavailableTitle}</CardTitle>
+          <CardDescription>{copy.unavailableBody}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button type="button" variant="outline" onClick={() => void load()}>
-            Try again
+            {dashboardCopy.common.tryAgain}
           </Button>
         </CardContent>
       </Card>
@@ -61,15 +78,12 @@ export function PaymentsWorkspace() {
     return (
       <Card className="border-primary/20 shadow-lg shadow-primary/10">
         <CardHeader>
-          <CardTitle>Pay Now is a Pro feature</CardTitle>
-          <CardDescription>
-            Save your own provider links or instructions, add them to new hosted invoices and
-            emails, and let clients report payments for your confirmation.
-          </CardDescription>
+          <CardTitle>{copy.lockedTitle}</CardTitle>
+          <CardDescription>{copy.lockedBody}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button asChild>
-            <Link href="/pro">Start My 7-Day Free Trial</Link>
+            <Link href="/pro">{copy.startTrial}</Link>
           </Button>
         </CardContent>
       </Card>

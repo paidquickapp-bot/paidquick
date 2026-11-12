@@ -30,6 +30,25 @@ export function resolveUiLanguage(input: {
   return normalizeUiLanguage(param) ?? normalizeUiLanguage(input.cookieValue) ?? 'en';
 }
 
+/**
+ * Preferred UI language from an Accept-Language header: Spanish when the highest-weighted
+ * language is Spanish ("es", "es-MX", ...), otherwise English.
+ */
+export function uiLanguageFromAcceptLanguage(header: string | null | undefined): UiLanguage {
+  if (!header) return 'en';
+  let best: { tag: string; q: number } | null = null;
+  for (const part of header.split(',')) {
+    const [rawTag, ...params] = part.trim().split(';');
+    const tag = rawTag?.trim().toLowerCase();
+    if (!tag || tag === '*') continue;
+    const qParam = params.map((param) => param.trim()).find((param) => param.startsWith('q='));
+    const q = qParam ? Number(qParam.slice(2)) : 1;
+    if (!Number.isFinite(q) || q <= 0) continue;
+    if (!best || q > best.q) best = { tag, q };
+  }
+  return best && (best.tag === 'es' || best.tag.startsWith('es-')) ? 'es' : 'en';
+}
+
 /** Reads `pq_lang` from a `document.cookie` / Cookie header string. */
 export function readUiLanguageCookie(cookieHeader: string | null | undefined): UiLanguage | null {
   if (!cookieHeader) return null;

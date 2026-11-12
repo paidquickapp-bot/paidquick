@@ -13,49 +13,56 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useDashboardCopy } from '@/components/custom/ui-language';
+import type { DashboardCopy } from '@/lib/i18n/dashboard-copy';
 import { cn } from '@/lib/utils';
 import styles from './dashboard-nav.module.css';
 
-const navItems = [
+const navItems: {
+  href: string;
+  labelKey: Exclude<keyof DashboardCopy['nav'], 'label'>;
+  icon: typeof LayoutDashboard;
+}[] = [
   {
     href: '/dashboard',
-    label: 'Overview',
+    labelKey: 'overview',
     icon: LayoutDashboard,
   },
   {
     href: '/dashboard/payments',
-    label: 'Payments',
+    labelKey: 'payments',
     icon: WalletCards,
   },
   {
     href: '/dashboard/income',
-    label: 'Income & tax',
+    labelKey: 'income',
     icon: PiggyBank,
   },
   {
     href: '/dashboard/retainers',
-    label: 'Retainers',
+    labelKey: 'retainers',
     icon: CalendarClock,
   },
   {
     href: '/dashboard/estimates',
-    label: 'Estimates',
+    labelKey: 'estimates',
     icon: FileCheck2,
   },
   {
     href: '/dashboard/refer',
-    label: 'Refer & Earn',
+    labelKey: 'refer',
     icon: Gift,
   },
   {
     href: '/dashboard#settings',
-    label: 'Settings',
+    labelKey: 'settings',
     icon: Settings2,
   },
 ];
 
 export function DashboardNav() {
   const pathname = usePathname();
+  const copy = useDashboardCopy().nav;
   const [hash, setHash] = useState('');
 
   useEffect(() => {
@@ -67,7 +74,7 @@ export function DashboardNav() {
 
   return (
     <nav
-      aria-label="Dashboard"
+      aria-label={copy.label}
       className={cn(styles.nav, '-mx-1 px-1 pb-2 lg:mx-0 lg:px-0 lg:pb-0')}
     >
       {navItems.map((item) => {
@@ -92,7 +99,7 @@ export function DashboardNav() {
             )}
           >
             <Icon aria-hidden="true" className="size-4" />
-            <span>{item.label}</span>
+            <span>{copy[item.labelKey]}</span>
           </Link>
         );
       })}

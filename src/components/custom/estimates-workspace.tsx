@@ -15,10 +15,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DocumentLanguageSelect } from '@/components/custom/document-language-select';
 import { EmailVerification } from '@/components/custom/email-verification';
+import { EstimateChangeOrders } from '@/components/custom/estimate-change-orders';
 import { EstimateDepositConfirmation } from '@/components/custom/estimate-deposit-confirmation';
 import { HostedInvoiceSendAction } from '@/components/custom/hosted-invoice-send-action';
 import { SavedClientPicker } from '@/components/custom/saved-client-picker';
 import { ShareLinkActions } from '@/components/custom/share-link-actions';
+import { useDashboardCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,8 +58,10 @@ import {
   estimateSendResponseSchema,
 } from '@/lib/contracts/estimate';
 import { invoiceDefaultsResponseSchema } from '@/lib/contracts/invoice-defaults';
-import { TRIAL_EMAIL_VERIFICATION_MESSAGE } from '@/lib/contracts/pro-trial';
 import type { SavedClientItem } from '@/lib/contracts/saved-client';
+import { formatDashboardDate } from '@/lib/i18n/dashboard-copy';
+import { translateUiMessage } from '@/lib/i18n/ui-copy';
+import type { UiLanguage } from '@/lib/i18n/ui-language';
 
 function dateValue(offsetDays = 0): string {
   const date = new Date();
@@ -86,28 +90,25 @@ function money(cents: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
 
-function dateLabel(value: string | null): string {
-  return value
-    ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(value))
-    : '—';
-}
-
-function statusLabel(status: EstimateListItem['status']): string {
-  return status.charAt(0).toUpperCase() + status.slice(1);
+function dateLabel(value: string | null, uiLanguage: UiLanguage): string {
+  return value ? formatDashboardDate(value, uiLanguage) : '—';
 }
 
 function errorCause(error: unknown): unknown {
   return error instanceof Error ? error.cause : undefined;
 }
 
-function apiErrorMessage(error: unknown): string {
+function apiErrorMessage(error: unknown, fallback: string): string {
   const cause = errorCause(error);
   if (cause && typeof cause === 'object' && 'error' in cause) return String(cause.error);
-  return 'Something went wrong. Please try again.';
+  return fallback;
 }
 
 export function EstimatesWorkspace() {
   const { data: session } = useSession();
+  const t = useDashboardCopy();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [items, setItems] = useState<EstimateListItem[]>([]);
   const [selected, setSelected] = useState<EstimateDetail | null>(null);
   const [draft, setDraft] = useState<InvoiceDraft>(() => initialDraft());
@@ -145,7 +146,7 @@ export function EstimatesWorkspace() {
         current.invoiceNumber ? current : { ...current, invoiceNumber: result.nextEstimateNumber },
       );
     } catch {
-      setNumberLoadError('Unable to load the next estimate number. Try New estimate to retry.');
+      setNumberLoadError(tRef.current.estimates.numberLoadFailed);
     }
   }, []);
 
@@ -156,7 +157,7 @@ export function EstimatesWorkspace() {
       const result = await apiFetch('/api/estimates', { schema: estimateListResponseSchema });
       setItems(result.items);
     } catch (loadError) {
-      setError(apiErrorMessage(loadError));
+      setError(apiErrorMessage(loadError, tRef.current.common.genericError));
     } finally {
       setLoading(false);
     }
@@ -199,7 +200,7 @@ export function EstimatesWorkspace() {
       setDeposit(result.item.depositCents ? (result.item.depositCents / 100).toFixed(2) : '');
       setFieldErrors({});
     } catch (loadError) {
-      toast.error(apiErrorMessage(loadError));
+      toast.error(apiErrorMessage(loadError, t.common.genericError));
     } finally {
       setLoadingEditor(false);
     }
@@ -246,7 +247,7 @@ export function EstimatesWorkspace() {
       errors.clientEmail = 'Enter a valid client email.';
     if (deposit.trim() && parsedDeposit === null) errors.depositCents = 'Use a USD amount.';
     if (parsedDeposit !== null && parsedDeposit > totals.totalCents)
-      errors.depositCents = 'Deposit cannot be greater than the estimate total.';
+      errors.depositCents = t.estimates.depositTooHigh;
     setFieldErrors(errors);
     if (Object.keys(errors).length) return null;
     return {
@@ -261,7 +262,7 @@ export function EstimatesWorkspace() {
 
   async function saveDraft(): Promise<EstimateDetail | null> {
     if (!selected && !nextEstimateNumber) {
-      toast.error(numberLoadError ?? 'Loading the next estimate number. Try again shortly.');
+      toast.error(numberLoadError ?? t.estimates.numberLoading);
       return null;
     }
     const body = requestBody();
@@ -288,7 +289,7 @@ export function EstimatesWorkspace() {
       setSelected(result.item);
       setDraft(result.item.draft);
       setItems((current) => [result.item, ...current.filter((item) => item.id !== result.item.id)]);
-      toast.success('Estimate saved');
+      toast.success(t.estimates.savedToast);
       if (creating) void loadNextEstimateNumber();
       return result.item;
     } catch (saveError) {
@@ -304,7 +305,7 @@ export function EstimatesWorkspace() {
           cause.errors as InvoiceValidationErrors & { clientEmail?: string; depositCents?: string },
         );
       }
-      toast.error(apiErrorMessage(saveError));
+      toast.error(apiErrorMessage(saveError, t.common.genericError));
       return null;
     } finally {
       setBusy(null);
@@ -330,7 +331,7 @@ export function EstimatesWorkspace() {
         body: JSON.stringify(estimateSendRequestSchema.parse({ confirmedRecipient })),
         schema: estimateSendResponseSchema,
       });
-      toast.success('Secure estimate link sent');
+      toast.success(t.estimates.sentToast);
       setVerificationRequired(false);
       setSendDialogOpen(false);
       await load();
@@ -351,11 +352,11 @@ export function EstimatesWorkspace() {
         if (typeof nextRecipient === 'string') {
           setConfirmedRecipient(nextRecipient);
           setClientEmail(nextRecipient);
-          toast.error('The saved email changed. Review the updated recipient before sending.');
+          toast.error(t.estimates.emailChanged);
           return;
         }
       }
-      toast.error(apiErrorMessage(sendError));
+      toast.error(apiErrorMessage(sendError, t.common.genericError));
     } finally {
       setBusy(null);
     }
@@ -369,7 +370,7 @@ export function EstimatesWorkspace() {
         method: 'POST',
         schema: estimateConvertResponseSchema,
       });
-      toast.success('Estimate converted into an invoice');
+      toast.success(t.estimates.convertedToast);
       setItems((current) =>
         current.map((currentItem) =>
           currentItem.id === item.id
@@ -386,7 +387,7 @@ export function EstimatesWorkspace() {
       );
       await load();
     } catch (convertError) {
-      toast.error(apiErrorMessage(convertError));
+      toast.error(apiErrorMessage(convertError, t.common.genericError));
     } finally {
       setBusy(null);
     }
@@ -402,23 +403,23 @@ export function EstimatesWorkspace() {
           className="mr-2 size-4 animate-spin motion-reduce:animate-none"
           aria-hidden="true"
         />
-        Loading estimates…
+        {t.estimates.loading}
       </div>
     );
   if (error)
     return (
       <Card className="border-destructive/30">
         <CardHeader>
-          <CardTitle>Estimates are unavailable</CardTitle>
+          <CardTitle>{t.estimates.unavailableTitle}</CardTitle>
           <CardDescription>{error}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button type="button" variant="outline" onClick={() => void load()}>
             <RefreshCw />
-            Try again
+            {t.common.tryAgain}
           </Button>
           <Button asChild variant="link" className="ml-2">
-            <Link href="/pro">Check Pro access</Link>
+            <Link href="/pro">{t.estimates.checkPro}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -428,37 +429,28 @@ export function EstimatesWorkspace() {
     <div className="grid gap-6">
       <section className="flex flex-col gap-4 rounded-2xl border border-primary/20 bg-primary/[0.06] p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div>
-          <Badge>Pro estimates</Badge>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-            Get a clear yes before the invoice.
-          </h1>
-          <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">
-            Build a polished estimate, send a secure review link, and track the client&apos;s
-            decision before any invoice work begins.
-          </p>
+          <Badge>{t.estimates.badge}</Badge>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight">{t.estimates.heroTitle}</h1>
+          <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">{t.estimates.heroBody}</p>
         </div>
         <Button type="button" onClick={resetEditor}>
           <Plus />
-          New estimate
+          {t.estimates.newEstimate}
         </Button>
       </section>
 
       <section className="grid gap-4" aria-labelledby="estimate-list-heading">
         <div>
           <h2 id="estimate-list-heading" className="text-xl font-semibold">
-            Your estimates
+            {t.estimates.listTitle}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Drafts stay private until you send them.
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{t.estimates.listBody}</p>
         </div>
         {items.length === 0 ? (
           <Card>
             <CardContent className="grid gap-3 p-8 text-center">
-              <p className="font-medium">No estimates yet</p>
-              <p className="text-sm text-muted-foreground">
-                Create your first estimate and send a client a secure approval link.
-              </p>
+              <p className="font-medium">{t.estimates.emptyTitle}</p>
+              <p className="text-sm text-muted-foreground">{t.estimates.emptyBody}</p>
             </CardContent>
           </Card>
         ) : (
@@ -480,12 +472,12 @@ export function EstimatesWorkspace() {
       <Card id="estimate-editor">
         <CardHeader>
           <CardTitle>
-            {selected ? `Edit ${selected.estimateNumber}` : 'Create an estimate'}
+            {selected ? t.estimates.editTitle(selected.estimateNumber) : t.estimates.createTitle}
           </CardTitle>
           <CardDescription>
             {selected !== null && selected.status !== 'draft'
-              ? 'This estimate is locked after sending. Use the secure link or convert it below.'
-              : 'Your draft is saved to your private Pro workspace when you save it.'}
+              ? t.estimates.lockedDescription
+              : t.estimates.draftDescription}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -497,7 +489,7 @@ export function EstimatesWorkspace() {
           {loadingEditor ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
-              Loading draft…
+              {t.estimates.loadingDraft}
             </div>
           ) : (
             <EstimateEditor
@@ -541,25 +533,20 @@ export function EstimatesWorkspace() {
       <Dialog open={sendDialogOpen} onOpenChange={setSendDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm estimate recipient</DialogTitle>
-            <DialogDescription>
-              The estimate approval link will be sent to the address shown here.
-            </DialogDescription>
+            <DialogTitle>{t.estimates.confirmTitle}</DialogTitle>
+            <DialogDescription>{t.estimates.confirmBody}</DialogDescription>
           </DialogHeader>
           <div className="rounded-lg border bg-muted/40 p-4 text-sm">
-            <p className="text-muted-foreground">Recipient</p>
+            <p className="text-muted-foreground">{t.common.recipient}</p>
             <p className="mt-1 break-all font-semibold">{confirmedRecipient}</p>
             {selected?.recipientSource === 'document_snapshot' ? (
-              <p className="mt-3 text-xs text-muted-foreground">
-                This older estimate uses the recipient email saved on the document. Update the saved
-                client before sending if that snapshot is out of date.
-              </p>
+              <p className="mt-3 text-xs text-muted-foreground">{t.estimates.snapshotNote}</p>
             ) : null}
           </div>
           {verificationRequired ? (
             <section className="grid gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
               <p className="text-sm font-medium text-foreground" role="alert">
-                {TRIAL_EMAIL_VERIFICATION_MESSAGE}
+                {t.common.verifyEmailBeforeSending}
               </p>
               {session?.user?.email ? (
                 <EmailVerification
@@ -578,10 +565,10 @@ export function EstimatesWorkspace() {
               onClick={() => setSendDialogOpen(false)}
               disabled={busy === 'send'}
             >
-              Cancel
+              {t.common.cancel}
             </Button>
             <Button type="button" onClick={() => void sendEstimate()} disabled={busy === 'send'}>
-              {busy === 'send' ? 'Sending…' : 'Send estimate'}
+              {busy === 'send' ? t.common.sending : t.estimates.send}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -603,6 +590,8 @@ function EstimateRow({
   onConfirmed: () => void;
   busy: boolean;
 }) {
+  const t = useDashboardCopy();
+  const { language: uiLanguage } = useUiLanguage();
   return (
     <Card>
       <CardContent className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
@@ -610,47 +599,48 @@ function EstimateRow({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">{item.estimateNumber}</h3>
             <Badge variant={item.status === 'accepted' ? 'default' : 'secondary'}>
-              {statusLabel(item.status)}
+              {t.estimateStatus[item.status]}
             </Badge>
           </div>
           <p className="mt-1 truncate text-sm text-muted-foreground">
             {item.clientName} · {money(item.totalCents)}
-            {item.depositCents ? ` · ${money(item.depositCents)} deposit` : ''}
+            {item.depositCents ? t.estimates.depositSuffix(money(item.depositCents)) : ''}
           </p>
           {item.depositReport ? (
             <p className="mt-2 text-sm text-muted-foreground">
-              Deposit {item.depositReport.status === 'confirmed' ? 'confirmed' : 'reported'}:{' '}
-              {money(item.depositReport.reportedAmountCents)}
+              {(item.depositReport.status === 'confirmed'
+                ? t.estimates.depositConfirmed
+                : t.estimates.depositReported)(money(item.depositReport.reportedAmountCents))}
             </p>
           ) : null}
           <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-1 text-xs text-muted-foreground sm:grid-cols-4">
             <div>
-              <dt>Sent</dt>
-              <dd>{dateLabel(item.sentAt)}</dd>
+              <dt>{t.estimates.sent}</dt>
+              <dd>{dateLabel(item.sentAt, uiLanguage)}</dd>
             </div>
             <div>
-              <dt>Viewed</dt>
-              <dd>{dateLabel(item.firstViewedAt)}</dd>
+              <dt>{t.estimates.viewed}</dt>
+              <dd>{dateLabel(item.firstViewedAt, uiLanguage)}</dd>
             </div>
             <div>
-              <dt>Decision</dt>
-              <dd>{dateLabel(item.decisionAt)}</dd>
+              <dt>{t.estimates.decision}</dt>
+              <dd>{dateLabel(item.decisionAt, uiLanguage)}</dd>
             </div>
             <div>
-              <dt>Converted</dt>
-              <dd>{dateLabel(item.convertedAt)}</dd>
+              <dt>{t.estimates.converted}</dt>
+              <dd>{dateLabel(item.convertedAt, uiLanguage)}</dd>
             </div>
           </dl>
         </div>
         <div className="flex flex-wrap gap-2 sm:justify-end">
           <Button type="button" variant="outline" size="sm" onClick={onEdit}>
-            {item.status === 'draft' ? 'Edit' : 'Details'}
+            {item.status === 'draft' ? t.estimates.edit : t.estimates.details}
           </Button>
           {item.status !== 'draft' ? (
             <Button asChild type="button" variant="ghost" size="sm">
               <Link href={item.reviewUrl} target="_blank" rel="noreferrer">
                 <ExternalLink />
-                Review link
+                {t.estimates.reviewLink}
               </Link>
             </Button>
           ) : null}
@@ -676,18 +666,30 @@ function EstimateRow({
                   onConfirmed={onConfirmed}
                 />
               ) : null}
+              <EstimateChangeOrders
+                estimateId={item.id}
+                estimateNumber={item.estimateNumber}
+                editable
+              />
               <Button type="button" size="sm" onClick={onConvert} disabled={busy}>
                 <ArrowRight />
-                {busy ? 'Converting…' : 'Convert'}
+                {busy ? t.estimates.converting : t.estimates.convert}
               </Button>
             </>
+          ) : null}
+          {item.status === 'converted' ? (
+            <EstimateChangeOrders
+              estimateId={item.id}
+              estimateNumber={item.estimateNumber}
+              editable={false}
+            />
           ) : null}
           {item.status === 'converted' && item.convertedHostedInvoiceId ? (
             item.convertedHostedInvoiceSentAt && item.convertedHostedUrl ? (
               <Button asChild type="button" size="sm">
                 <Link href={item.convertedHostedUrl} target="_blank" rel="noreferrer">
                   <ExternalLink />
-                  Open invoice
+                  {t.estimates.openInvoice}
                 </Link>
               </Button>
             ) : item.convertedHostedInvoiceNumber ? (
@@ -698,7 +700,7 @@ function EstimateRow({
               />
             ) : (
               <span className="flex items-center px-2 text-xs text-muted-foreground">
-                This invoice is a draft. Send it to make the client link available.
+                {t.estimates.draftInvoiceNote}
               </span>
             )
           ) : null}
@@ -753,6 +755,8 @@ function EstimateEditor({
   busy,
   saveDisabled,
 }: EditorProps) {
+  const t = useDashboardCopy();
+  const { language: uiLanguage } = useUiLanguage();
   const field = (
     id: string,
     label: string,
@@ -773,27 +777,34 @@ function EstimateEditor({
         readOnly={readOnly}
         aria-invalid={Boolean(message)}
       />
-      {message ? <span className="text-xs font-normal text-destructive">{message}</span> : null}
+      {message ? (
+        <span className="text-xs font-normal text-destructive">
+          {translateUiMessage(message, uiLanguage)}
+        </span>
+      ) : null}
     </label>
   );
   return (
     <div className="grid gap-7">
       <div className="grid gap-4 md:grid-cols-2">
         <div className="grid gap-3 rounded-xl border p-4">
-          <h3 className="font-medium">Your details</h3>
+          <h3 className="font-medium">{t.estimates.yourDetails}</h3>
           {field(
             'estimate-business-name',
-            'Business or full name',
+            t.estimates.businessName,
             draft.businessName,
             (value) => setDraft('businessName', value),
             'text',
             errors.businessName,
           )}
-          {field('estimate-business-contact', 'Email or phone', draft.businessContact, (value) =>
-            setDraft('businessContact', value),
+          {field(
+            'estimate-business-contact',
+            t.estimates.businessContact,
+            draft.businessContact,
+            (value) => setDraft('businessContact', value),
           )}
           <label htmlFor="estimate-business-address" className="grid gap-1.5 text-sm font-medium">
-            Address
+            {t.estimates.address}
             <Textarea
               id="estimate-business-address"
               value={draft.businessAddress}
@@ -804,7 +815,7 @@ function EstimateEditor({
           </label>
         </div>
         <div className="grid gap-3 rounded-xl border p-4">
-          <h3 className="font-medium">Client details</h3>
+          <h3 className="font-medium">{t.estimates.clientDetails}</h3>
           <SavedClientPicker
             id="estimate-saved-client"
             clientName={draft.clientName}
@@ -820,7 +831,7 @@ function EstimateEditor({
           />
           {field(
             'estimate-client-name',
-            'Client or company name',
+            t.estimates.clientName,
             draft.clientName,
             (value) => setDraft('clientName', value),
             'text',
@@ -828,7 +839,7 @@ function EstimateEditor({
           )}
           {field(
             'estimate-client-email',
-            'Client email',
+            t.estimates.clientEmail,
             clientEmail,
             setClientEmail,
             'email',
@@ -836,12 +847,12 @@ function EstimateEditor({
           )}
           {field(
             'estimate-client-contact',
-            'Client phone or other contact',
+            t.estimates.clientContact,
             draft.clientContact,
             (value) => setDraft('clientContact', value),
           )}
           <label htmlFor="estimate-client-address" className="grid gap-1.5 text-sm font-medium">
-            Address
+            {t.estimates.address}
             <Textarea
               id="estimate-client-address"
               value={draft.clientAddress}
@@ -853,11 +864,11 @@ function EstimateEditor({
         </div>
       </div>
       <div className="grid gap-4 rounded-xl border p-4">
-        <h3 className="font-medium">Estimate details</h3>
+        <h3 className="font-medium">{t.estimates.estimateDetails}</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {field(
             'estimate-number',
-            'Estimate number',
+            t.estimates.estimateNumber,
             draft.invoiceNumber,
             (value) => setDraft('invoiceNumber', value),
             'text',
@@ -866,7 +877,7 @@ function EstimateEditor({
           )}
           {field(
             'estimate-issue-date',
-            'Issue date',
+            t.estimates.issueDate,
             draft.issueDate,
             (value) => setDraft('issueDate', value),
             'date',
@@ -874,7 +885,7 @@ function EstimateEditor({
           )}
           {field(
             'estimate-due-date',
-            'Due date',
+            t.estimates.dueDate,
             draft.dueDate,
             (value) => setDraft('dueDate', value),
             'date',
@@ -882,7 +893,7 @@ function EstimateEditor({
           )}
           {field(
             'estimate-tax-rate',
-            'Tax rate (%)',
+            t.estimates.taxRate,
             draft.taxRate,
             (value) => setDraft('taxRate', value),
             'text',
@@ -892,10 +903,8 @@ function EstimateEditor({
       </div>
       <div className="grid gap-4 rounded-xl border p-4">
         <div>
-          <h3 className="font-medium">Line items</h3>
-          <p className="text-sm text-muted-foreground">
-            Use a clear description and fixed USD rate for each item.
-          </p>
+          <h3 className="font-medium">{t.estimates.lineItems}</h3>
+          <p className="text-sm text-muted-foreground">{t.estimates.lineItemsHelp}</p>
         </div>
         {draft.lineItems.map((line, index) => (
           <div
@@ -904,7 +913,7 @@ function EstimateEditor({
           >
             {field(
               `${line.id}-description`,
-              `Item ${index + 1}`,
+              t.estimates.item(index + 1),
               line.description,
               (value) => updateLine(line.id, 'description', value),
               'text',
@@ -912,7 +921,7 @@ function EstimateEditor({
             )}
             {field(
               `${line.id}-quantity`,
-              'Qty',
+              t.estimates.quantity,
               line.quantity,
               (value) => updateLine(line.id, 'quantity', value),
               'text',
@@ -920,7 +929,7 @@ function EstimateEditor({
             )}
             {field(
               `${line.id}-rate`,
-              'Rate (USD)',
+              t.estimates.rate,
               line.rate,
               (value) => updateLine(line.id, 'rate', value),
               'text',
@@ -933,13 +942,17 @@ function EstimateEditor({
               className="mt-6"
               onClick={() => removeLine(line.id)}
               disabled={locked || draft.lineItems.length === 1}
-              aria-label={`Remove item ${index + 1}`}
+              aria-label={t.estimates.removeItem(index + 1)}
             >
               <Trash2 />
             </Button>
           </div>
         ))}
-        {errors.lineItems ? <p className="text-xs text-destructive">{errors.lineItems}</p> : null}
+        {errors.lineItems ? (
+          <p className="text-xs text-destructive">
+            {translateUiMessage(errors.lineItems, uiLanguage)}
+          </p>
+        ) : null}
         <Button
           type="button"
           variant="outline"
@@ -949,37 +962,36 @@ function EstimateEditor({
           disabled={locked}
         >
           <Plus />
-          Add line item
+          {t.estimates.addLine}
         </Button>
         <div className="flex justify-end border-t pt-3 text-lg font-semibold">
-          Total: {money(totals.totalCents)}
+          {t.estimates.total(money(totals.totalCents))}
         </div>
       </div>
       <div className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <label htmlFor="estimate-deposit" className="text-sm font-medium">
-            Optional fixed deposit (USD)
+            {t.estimates.deposit}
           </label>
           <Input
             id="estimate-deposit"
             inputMode="decimal"
-            placeholder="No deposit"
+            placeholder={t.estimates.depositPlaceholder}
             value={deposit}
             onChange={(event) => setDeposit(event.target.value)}
             disabled={locked}
             aria-invalid={Boolean(errors.depositCents)}
           />
           {errors.depositCents ? (
-            <span className="text-xs text-destructive">{errors.depositCents}</span>
+            <span className="text-xs text-destructive">
+              {translateUiMessage(errors.depositCents, uiLanguage)}
+            </span>
           ) : (
-            <p className="text-xs text-muted-foreground">
-              This amount is saved with the estimate for your records. Estimate approval does not
-              collect payment.
-            </p>
+            <p className="text-xs text-muted-foreground">{t.estimates.depositHelp}</p>
           )}
         </div>
         <label htmlFor="estimate-notes" className="grid gap-1.5 text-sm font-medium">
-          Notes
+          {t.estimates.notes}
           <textarea
             id="estimate-notes"
             className="min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
@@ -1000,7 +1012,7 @@ function EstimateEditor({
             {busy === 'save' ? (
               <LoaderCircle className="animate-spin motion-reduce:animate-none" />
             ) : null}
-            Save draft
+            {t.estimates.saveDraft}
           </Button>
           <Button type="button" onClick={onSend} disabled={Boolean(busy) || saveDisabled}>
             {busy === 'send' ? (
@@ -1008,13 +1020,11 @@ function EstimateEditor({
             ) : (
               <Send />
             )}
-            Send secure link
+            {t.estimates.sendSecureLink}
           </Button>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          This estimate is locked after sending. Use the review link above to see the client view.
-        </p>
+        <p className="text-sm text-muted-foreground">{t.estimates.lockedNote}</p>
       )}
     </div>
   );

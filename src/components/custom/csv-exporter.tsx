@@ -3,7 +3,9 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { useDashboardCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
+import { type DashboardCopy, dashboardLocale } from '@/lib/i18n/dashboard-copy';
 import { type CsvDelimiter, exportErrorSchema } from '@/modules/csv-export/contracts';
 import { requestCsvExport, saveCsvFile } from '@/modules/csv-export/download';
 
@@ -16,23 +18,23 @@ export interface CsvExporterProps {
   className?: string;
 }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown, copy: DashboardCopy['exports']): string {
   const parsed =
     error instanceof Error ? exportErrorSchema.safeParse(error.cause) : { success: false as const };
   if (parsed.success) {
     switch (parsed.data.error.code) {
       case 'NO_RESULTS':
-        return 'There are no records to export yet.';
+        return copy.noResults;
       case 'ROW_LIMIT':
       case 'BYTE_LIMIT':
-        return 'Exports support up to 10,000 records and 10 MiB. Narrow the data and try again.';
+        return copy.tooLarge;
       case 'UNAUTHENTICATED':
-        return 'Sign in to export your records.';
+        return copy.signIn;
       case 'FORBIDDEN':
-        return 'Active Pro access is required to export records.';
+        return copy.proRequired;
     }
   }
-  return 'The download failed. Please try again.';
+  return copy.failed;
 }
 
 export function CsvExporter({
@@ -40,9 +42,11 @@ export function CsvExporter({
   filters,
   columns,
   delimiter = ',',
-  label = 'Export CSV',
+  label,
   className,
 }: CsvExporterProps) {
+  const { language } = useUiLanguage();
+  const copy = useDashboardCopy().exports;
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const active = useRef<AbortController | null>(null);
@@ -73,11 +77,11 @@ export function CsvExporter({
       );
       if (controller.signal.aborted || active.current !== controller) return;
       saveCsvFile(result.data.csv, result.data.filename);
-      setMessage(`${result.data.records.toLocaleString('en-US')} record(s) exported.`);
+      setMessage(copy.exported(result.data.records.toLocaleString(dashboardLocale(language))));
       setStatus('success');
     } catch (error) {
       if (controller.signal.aborted || active.current !== controller) return;
-      setMessage(errorMessage(error));
+      setMessage(errorMessage(error, copy));
       setStatus('error');
     } finally {
       if (active.current === controller) active.current = null;
@@ -93,7 +97,7 @@ export function CsvExporter({
         onClick={download}
         aria-busy={status === 'loading'}
       >
-        {status === 'loading' ? 'Exporting…' : label}
+        {status === 'loading' ? copy.exporting : (label ?? copy.defaultLabel)}
       </Button>
       {message && (
         <p className="text-sm" role={status === 'error' ? 'alert' : 'status'}>

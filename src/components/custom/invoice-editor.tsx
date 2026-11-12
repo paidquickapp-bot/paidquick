@@ -8,6 +8,7 @@ import type { ChangeEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DocumentLanguageToggle } from '@/components/custom/document-language-select';
+import { FreeReminderMessages } from '@/components/custom/free-reminder-messages';
 import { GuestInvoicePdfGate } from '@/components/custom/guest-invoice-pdf-gate';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { InvoiceDownloadSignupPrompt } from '@/components/custom/invoice-download-signup-prompt';
@@ -2069,6 +2070,22 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           ) : null}
           {editorMode === 'invoice' ? (
             <InvoiceDownloadSignupPrompt downloaded={downloadedOnce} />
+          ) : null}
+          {editorMode === 'invoice' ? (
+            <FreeReminderMessages
+              documentLanguage={documentLanguage === 'es' ? 'es' : 'en'}
+              businessName={draft.businessName}
+              clientName={draft.clientName}
+              clientEmail={draft.clientContact}
+              invoiceNumber={draft.invoiceNumber}
+              amount={
+                totals.totalCents > 0
+                  ? formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)
+                  : ''
+              }
+              dueDate={draft.dueDate}
+              isPro={activePro}
+            />
           ) : null}
         </div>
         {generationError ? (

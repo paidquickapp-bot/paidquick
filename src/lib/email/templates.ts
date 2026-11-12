@@ -526,6 +526,52 @@ export function estimateEmail(input: {
   };
 }
 
+/** Pro change order: extra work and a new price on an approved estimate, sent for approval. */
+export function changeOrderEmail(input: {
+  senderName: string;
+  clientName: string;
+  estimateNumber: string;
+  changeOrderNumber: string;
+  changeTotalCents: number;
+  newTotalCents: number;
+  reviewUrl: string;
+  language?: DocumentLanguage;
+}): EmailContent {
+  const spanish = input.language === 'es';
+  const change =
+    input.changeTotalCents < 0
+      ? `-${formatCents(Math.abs(input.changeTotalCents))}`
+      : `+${formatCents(input.changeTotalCents)}`;
+  const { html, text } = renderEmail({
+    heading: spanish
+      ? `${input.senderName} le envió una orden de cambio`
+      : `${input.senderName} sent you a change order`,
+    body: [
+      spanish ? `Hola ${input.clientName}:` : `Hi ${input.clientName},`,
+      spanish
+        ? `${input.senderName} propone la orden de cambio ${input.changeOrderNumber} a la cotización aprobada ${input.estimateNumber}: ${change}. El nuevo total del trabajo sería ${formatCents(input.newTotalCents)}.`
+        : `${input.senderName} proposed change order ${input.changeOrderNumber} to approved estimate ${input.estimateNumber}: ${change}. The new job total would be ${formatCents(input.newTotalCents)}.`,
+      spanish
+        ? 'Revise el trabajo y el precio en el enlace seguro de abajo y apruébelo o rechácelo. No necesita crear una cuenta.'
+        : 'Review the work and price using the secure link below, then approve or decline it. No account is needed.',
+    ],
+    cta: {
+      label: spanish ? 'Revisar orden de cambio' : 'Review change order',
+      url: input.reviewUrl,
+    },
+    footer: spanish
+      ? 'Esta orden de cambio se preparó con PaidQuick y se envió en nombre de quien la emite.'
+      : 'This change order was prepared with PaidQuick and sent on behalf of the sender.',
+  });
+  return {
+    subject: spanish
+      ? `Orden de cambio ${input.changeOrderNumber} de ${input.senderName} (${input.estimateNumber})`
+      : `Change order ${input.changeOrderNumber} from ${input.senderName} (${input.estimateNumber})`,
+    html,
+    text,
+  };
+}
+
 type InvoiceReminderKind = 'before_due_3' | 'due' | 'overdue_3' | 'overdue_7' | 'overdue_14';
 
 function reminderStatusLine(kind: InvoiceReminderKind, language: DocumentLanguage): string {

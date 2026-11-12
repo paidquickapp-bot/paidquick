@@ -25,6 +25,7 @@ import { InvoiceServices } from '@/components/custom/invoice-services';
 import { ProBillingButton } from '@/components/custom/pro-billing-button';
 import { ProTrialButton } from '@/components/custom/pro-trial-button';
 import { SavedClients } from '@/components/custom/saved-clients';
+import { UiLanguageSwitch, useDashboardCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,23 +33,25 @@ import { apiFetch } from '@/lib/api-client';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
 import {
   canBuyAnotherProYear,
-  formatProDate,
-  getProStatusDisclosure,
   PRO_MONTHLY_PRICE_USD,
-  PRO_PRICING_LINE,
   PRO_YEARLY_PRICE_USD,
 } from '@/lib/business/pro';
 import { readTikTokConsent } from '@/lib/business/tiktok-pixel';
 import { type ProAccess, proStatusResponseSchema } from '@/lib/contracts/pro';
 import { proSubscribeEventResponseSchema } from '@/lib/contracts/pro-subscribe-event';
 import {
-  TRIAL_SEND_CAP_MESSAGE,
   type TrialDashboardResponse,
   trialDashboardResponseSchema,
 } from '@/lib/contracts/pro-trial';
+import { formatDashboardDate } from '@/lib/i18n/dashboard-copy';
 import styles from './pro-workspace.module.css';
 
 export function ProWorkspace() {
+  const { language } = useUiLanguage();
+  const copy = useDashboardCopy().home;
+  const tryAgain = useDashboardCopy().common.tryAgain;
+  const statusDisclosure = (status: string | undefined, periodEnd: string | null | undefined) =>
+    copy.statusDisclosure(status ?? '', periodEnd ? formatDashboardDate(periodEnd, language) : '');
   const [access, setAccess] = useState<ProAccess | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -116,7 +119,7 @@ export function ProWorkspace() {
             className="size-4 animate-spin motion-reduce:animate-none"
             aria-hidden="true"
           />
-          Checking your Pro access…
+          {copy.checkingAccess}
         </div>
       </div>
     );
@@ -126,15 +129,13 @@ export function ProWorkspace() {
     return (
       <Card className="border-destructive/30 bg-card">
         <CardHeader>
-          <CardTitle>We could not load your workspace</CardTitle>
-          <CardDescription>
-            Your account is still protected. Try the access check again in a moment.
-          </CardDescription>
+          <CardTitle>{copy.loadErrorTitle}</CardTitle>
+          <CardDescription>{copy.loadErrorBody}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button type="button" variant="outline" onClick={() => void loadAccess()}>
             <RefreshCw aria-hidden="true" />
-            Try again
+            {tryAgain}
           </Button>
         </CardContent>
       </Card>
@@ -149,27 +150,23 @@ export function ProWorkspace() {
         <Card className="border-primary/20 bg-card shadow-lg shadow-primary/10">
           <CardHeader className="space-y-3">
             <Badge variant="outline" className="w-fit border-primary/30 text-primary">
-              Pro access needed
+              {copy.accessNeeded}
             </Badge>
-            <CardTitle className="text-2xl">
-              Your private workspace is ready when you are.
-            </CardTitle>
+            <CardTitle className="text-2xl">{copy.lockedTitle}</CardTitle>
             <CardDescription className="max-w-xl leading-6">
-              {trialEnded
-                ? 'Pro access is paused. Your account data is saved, and Free features keep working.'
-                : 'Set your invoice defaults now for future PaidQuick Pro invoices. The rest of this workspace is reserved for active Pro members.'}
+              {trialEnded ? copy.pausedBody : copy.lockedBody}
             </CardDescription>
             {access?.status === 'holiday_ended' ? (
               <p className="max-w-xl text-sm text-muted-foreground">
-                {getProStatusDisclosure(access.status, access.currentPeriodEnd)}
+                {statusDisclosure(access.status, access.currentPeriodEnd)}
               </p>
             ) : null}
-            <p className="max-w-xl text-sm text-muted-foreground">Pro: {PRO_PRICING_LINE}</p>
+            <p className="max-w-xl text-sm text-muted-foreground">{copy.pricingLine}</p>
           </CardHeader>
           <CardContent className="flex flex-col items-start gap-3">
             {trialDashboard?.trialExists && !trialDashboard.active && !trialDashboard.paid ? (
               <p className="max-w-xl text-sm text-muted-foreground">
-                {trialDashboard.pausedReminders} reminders paused, pick a plan to keep them going.
+                {copy.remindersPaused(trialDashboard.pausedReminders)}
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
@@ -179,7 +176,7 @@ export function ProWorkspace() {
                   size="default"
                   className="h-auto min-h-9 max-w-full whitespace-normal"
                 >
-                  <Link href="/upgrade">Choose your plan · from $5/month</Link>
+                  <Link href="/upgrade">{copy.choosePlan}</Link>
                 </Button>
               ) : (
                 <ProTrialButton
@@ -187,13 +184,13 @@ export function ProWorkspace() {
                   size="default"
                   className="h-auto min-h-9 max-w-full whitespace-normal"
                 >
-                  Start 7-day free trial · no card needed
+                  {copy.startTrial}
                   <ArrowRight aria-hidden="true" />
                 </ProTrialButton>
               )}
             </div>
             <Button asChild variant="link" className="h-auto px-0">
-              <Link href="/pro">See PaidQuick Pro</Link>
+              <Link href="/pro">{copy.seePro}</Link>
             </Button>
           </CardContent>
         </Card>
@@ -211,62 +208,49 @@ export function ProWorkspace() {
         <div className="min-w-0 space-y-3">
           <Badge className="gap-1.5">
             <Sparkles aria-hidden="true" />
-            {isOwner
-              ? 'Owner access is active'
-              : isQaPro
-                ? 'QA Pro access is active'
-                : 'Pro access is active'}
+            {isOwner ? copy.badgeOwner : isQaPro ? copy.badgeQa : copy.badgePro}
           </Badge>
           <div className="space-y-2">
             <h1 className="break-words text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Your PaidQuick Pro workspace
+              {copy.heroTitle}
             </h1>
-            <p className="max-w-2xl leading-7 text-muted-foreground">
-              Save the payment destinations you own, place them on new hosted invoices and emails,
-              and confirm client reports after checking your provider.
-            </p>
+            <p className="max-w-2xl leading-7 text-muted-foreground">{copy.heroBody}</p>
           </div>
         </div>
         <div className="w-full max-w-full shrink-0 rounded-xl border border-primary/20 bg-card/80 px-4 py-3 text-sm sm:w-72">
           <p className="font-medium text-foreground">
             {isOwner
-              ? 'Owner access'
+              ? copy.planOwner
               : isQaPro
-                ? 'QA Pro access'
+                ? copy.planQa
                 : access.status === 'trialing'
-                  ? 'Free trial'
+                  ? copy.planTrial
                   : access.status === 'one_time'
-                    ? 'Pro year (prepaid)'
-                    : 'Pro subscription'}
+                    ? copy.planYear
+                    : copy.planSubscription}
           </p>
           <p className="mt-1 text-muted-foreground">
             {isOwner
-              ? 'You own this PaidQuick site, so every Pro feature is on. No Stripe purchase is attached.'
+              ? copy.ownerBody
               : isQaPro
-                ? 'Test access is active for this QA business. No Stripe purchase is attached.'
-                : getProStatusDisclosure(access.status, access.currentPeriodEnd)}
+                ? copy.qaBody
+                : statusDisclosure(access.status, access.currentPeriodEnd)}
           </p>
           {isLocalTrial && access.proAccessEndsAt ? (
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Your prepaid Pro year runs through {formatProDate(access.proAccessEndsAt)} after your
-              trial ends.
+              {copy.prepaidRunsThrough(formatDashboardDate(access.proAccessEndsAt, language))}
             </p>
           ) : null}
           {access.status === 'one_time' ? (
             access.currentPeriodEnd &&
             !canBuyAnotherProYear(new Date(access.currentPeriodEnd)) ? null : (
               <Button asChild size="sm" variant="outline" className="mt-3 w-full">
-                <Link href="/pro?plan=annual&continuation=renew">
-                  Buy another year — ${PRO_YEARLY_PRICE_USD}
-                </Link>
+                <Link href="/pro?plan=annual&continuation=renew">{copy.buyAnotherYear}</Link>
               </Button>
             )
           ) : isQaPro || isLocalTrial ? null : (
             <>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                Renews automatically unless you cancel. Manage billing or cancel in the hosted
-                portal.
-              </p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{copy.renewsNote}</p>
               <ProBillingButton className="mt-3 w-full" />
             </>
           )}
@@ -280,20 +264,18 @@ export function ProWorkspace() {
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-primary">
-                Your 7-day free trial · no card needed
-              </p>
+              <p className="text-sm font-medium text-primary">{copy.trialKicker}</p>
               <h2 id="trial-progress" className="mt-1 text-xl font-semibold tracking-tight">
                 {trialDashboard.active
-                  ? `${trialDashboard.sendsLeft} of 10 sends left · ${trialDashboard.daysLeft} days left`
-                  : 'Your trial has ended'}
+                  ? copy.trialProgress(trialDashboard.sendsLeft, trialDashboard.daysLeft)
+                  : copy.trialEnded}
               </h2>
               {trialDashboard.active && trialDashboard.sendsLeft === 0 ? (
-                <p className="mt-2 text-sm text-destructive">{TRIAL_SEND_CAP_MESSAGE}</p>
+                <p className="mt-2 text-sm text-destructive">{copy.sendCap}</p>
               ) : null}
               {!trialDashboard.active && trialDashboard.pausedReminders > 0 ? (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {trialDashboard.pausedReminders} reminders paused, pick a plan to keep them going.
+                  {copy.remindersPaused(trialDashboard.pausedReminders)}
                 </p>
               ) : null}
             </div>
@@ -302,19 +284,19 @@ export function ProWorkspace() {
               variant="outline"
               className="h-auto max-w-full whitespace-normal text-left"
             >
-              <Link href="/upgrade">Choose your plan · from $5/month</Link>
+              <Link href="/upgrade">{copy.choosePlan}</Link>
             </Button>
           </div>
           {isLocalTrial && !access.proAccessEndsAt ? (
             <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
-              <p className="text-sm leading-6 text-foreground">Pro: {PRO_PRICING_LINE}</p>
+              <p className="text-sm leading-6 text-foreground">{copy.pricingLine}</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Choose a plan after your trial ends.{' '}
+                {copy.choosePlanAfterTrial}{' '}
                 <Link
                   className="font-medium text-primary underline-offset-4 hover:underline"
                   href="/upgrade"
                 >
-                  See plan choices
+                  {copy.seePlanChoices}
                 </Link>
               </p>
             </div>
@@ -322,9 +304,9 @@ export function ProWorkspace() {
           <div className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-3">
             {(
               [
-                ['paymentApp', 'Add payment app'],
-                ['client', 'Add client'],
-                ['estimate', 'Send first estimate'],
+                ['paymentApp', copy.checklistPaymentApp],
+                ['client', copy.checklistClient],
+                ['estimate', copy.checklistEstimate],
               ] as const
             ).map(([key, label]) => {
               const complete = trialDashboard.checklist[key];
@@ -347,113 +329,103 @@ export function ProWorkspace() {
 
       <section aria-labelledby="workspace-start" className={styles.startSection}>
         <div>
-          <p className="text-sm font-medium text-primary">A clear first step</p>
+          <p className="text-sm font-medium text-primary">{copy.startKicker}</p>
           <h2 id="workspace-start" className="mt-1 text-2xl font-semibold tracking-tight">
-            Pick up where your work begins
+            {copy.startTitle}
           </h2>
         </div>
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
           <DashboardCard
-            title="Start with an invoice"
-            description="Create, download, or email a polished invoice to your next client."
+            title={copy.invoiceTitle}
+            description={copy.invoiceDescription}
             action={<FileText className="size-5 text-primary" aria-hidden="true" />}
             className="border-primary/15"
           >
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                Pro members can send the finished invoice by email from the editor.
-              </p>
+              <p className="text-sm text-muted-foreground">{copy.invoiceNote}</p>
               <Button asChild size="sm">
                 <Link href="/invoice">
-                  Open invoice
+                  {copy.invoiceCta}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
           </DashboardCard>
           <DashboardCard
-            title="Plan your month"
-            description="See what is coming in, going out, and what is left."
+            title={copy.budgetTitle}
+            description={copy.budgetDescription}
             action={<PiggyBank className="size-5 text-primary" aria-hidden="true" />}
             className="border-primary/15"
           >
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">Your plan stays in this browser.</p>
+              <p className="text-sm text-muted-foreground">{copy.budgetNote}</p>
               <Button asChild size="sm">
                 <Link href="/budget">
-                  Open budget
+                  {copy.budgetCta}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
           </DashboardCard>
           <DashboardCard
-            title="Income and tax"
-            description="See paid cash, outstanding invoices, and a personal tax set-aside estimate."
+            title={copy.incomeTitle}
+            description={copy.incomeDescription}
             action={<PiggyBank className="size-5 text-primary" aria-hidden="true" />}
             className="border-primary/15"
           >
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                Set the percentage you want to reserve from paid income.
-              </p>
+              <p className="text-sm text-muted-foreground">{copy.incomeNote}</p>
               <Button asChild size="sm">
                 <Link href="/dashboard/income">
-                  Open income
+                  {copy.incomeCta}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
           </DashboardCard>
           <DashboardCard
-            title="Get paid online"
-            description="Send a hosted invoice with your own provider links or instructions, then confirm client payment reports."
+            title={copy.paymentsTitle}
+            description={copy.paymentsDescription}
             action={<WalletCards className="size-5 text-primary" aria-hidden="true" />}
             className="border-primary/15"
           >
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                Track pending, partial, and paid invoice activity.
-              </p>
+              <p className="text-sm text-muted-foreground">{copy.paymentsNote}</p>
               <Button asChild size="sm">
                 <Link href="/dashboard/payments">
-                  Open payments
+                  {copy.paymentsCta}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
           </DashboardCard>
           <DashboardCard
-            title="Schedule repeat work"
-            description="Send recurring retainer invoices on your weekly, monthly, or custom cadence."
+            title={copy.retainersTitle}
+            description={copy.retainersDescription}
             action={<CalendarClock className="size-5 text-primary" aria-hidden="true" />}
             className="border-primary/15"
           >
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                Clients pay manually through your saved Pay Now choices.
-              </p>
+              <p className="text-sm text-muted-foreground">{copy.retainersNote}</p>
               <Button asChild size="sm">
                 <Link href="/dashboard/retainers">
-                  Open retainers
+                  {copy.retainersCta}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
           </DashboardCard>
           <DashboardCard
-            title="Send estimates"
-            description="Get client approval online, collect an optional deposit, then turn the accepted estimate into an invoice."
+            title={copy.estimatesTitle}
+            description={copy.estimatesDescription}
             action={<FileCheck2 className="size-5 text-primary" aria-hidden="true" />}
             className="border-primary/15"
           >
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                Keep the next step clear for you and your client.
-              </p>
+              <p className="text-sm text-muted-foreground">{copy.estimatesNote}</p>
               <Button asChild size="sm">
                 <Link href="/dashboard/estimates">
-                  Open estimates
+                  {copy.estimatesCta}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
@@ -468,14 +440,18 @@ export function ProWorkspace() {
         className={styles.settingsSection}
       >
         <div className={styles.settingsHeading}>
-          <p className="text-sm font-semibold text-primary">Business details</p>
+          <p className="text-sm font-semibold text-primary">{copy.settingsKicker}</p>
           <h2 id="workspace-settings" className="mt-1 text-2xl font-semibold tracking-tight">
-            Workspace settings
+            {copy.settingsTitle}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Keep your invoice identity, payment choices, defaults, services, and saved clients ready
-            for the next job.
+            {copy.settingsBody}
           </p>
+        </div>
+        <div className="grid gap-2 rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
+          <h3 className="text-base font-semibold">{copy.languageHeading}</h3>
+          <p className="text-sm text-muted-foreground">{copy.languageBody}</p>
+          <UiLanguageSwitch />
         </div>
         <InvoiceBrandingSettings />
         <InvoicePaymentSettings />

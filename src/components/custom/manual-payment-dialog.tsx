@@ -4,6 +4,7 @@
 import { LoaderCircle, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useDashboardCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -33,6 +34,7 @@ import {
   offlinePaymentRequestSchema,
   offlinePaymentResponseSchema,
 } from '@/lib/contracts/invoice-payments';
+import { type DashboardCopy, formatDashboardMoney } from '@/lib/i18n/dashboard-copy';
 
 type ManualPaymentMode = 'full' | 'partial';
 
@@ -42,28 +44,34 @@ interface ManualPaymentDialogProps {
   mode?: ManualPaymentMode;
 }
 
-function money(cents: number, currency = 'USD'): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
-}
-
 function errorMessage(error: unknown): string | null {
   if (!(error instanceof Error) || !error.cause || typeof error.cause !== 'object') return null;
   const cause = error.cause as { error?: unknown };
   return typeof cause.error === 'string' ? cause.error : null;
 }
 
-const paymentMethodLabels: Record<OfflinePaymentMethod, string> = {
-  cash: 'Cash',
-  check: 'Check',
-  zelle: 'Zelle',
-  other: 'Other',
-};
+function paymentMethodLabels(
+  copy: DashboardCopy['manualPayment'],
+): Record<OfflinePaymentMethod, string> {
+  return {
+    cash: copy.methodCash,
+    check: copy.methodCheck,
+    zelle: copy.methodZelle,
+    other: copy.methodOther,
+  };
+}
 
 export function ManualPaymentDialog({
   invoice,
   onSaved,
   mode = 'partial',
 }: ManualPaymentDialogProps) {
+  const { language } = useUiLanguage();
+  const dashboardCopy = useDashboardCopy();
+  const copy = dashboardCopy.manualPayment;
+  const methodLabels = paymentMethodLabels(copy);
+  const money = (cents: number, currency = 'USD') =>
+    formatDashboardMoney(cents, currency, language);
   const isFullSettlement = mode === 'full';
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState<OfflinePaymentMethod | ''>('');
@@ -93,12 +101,12 @@ export function ManualPaymentDialog({
 
   async function save() {
     if (!confirmed) {
-      setFormError('Confirm that this external payment should be recorded before continuing.');
+      setFormError(copy.confirmFirst);
       return;
     }
     const amountCents = isFullSettlement ? undefined : parseMoneyToCents(amount);
     if (!isFullSettlement && amountCents === null) {
-      setFormError('Enter an amount such as 0.50.');
+      setFormError(copy.enterAmount);
       return;
     }
     const parsed = offlinePaymentRequestSchema.safeParse({
@@ -108,7 +116,11 @@ export function ManualPaymentDialog({
       mode,
     });
     if (!parsed.success) {
-      setFormError(parsed.error.issues[0]?.message ?? 'Choose an offline payment method.');
+      setFormError(
+        !method
+          ? copy.chooseMethodError
+          : (parsed.error.issues[0]?.message ?? copy.chooseMethodError),
+      );
       return;
     }
 
@@ -124,8 +136,8 @@ export function ManualPaymentDialog({
         });
         toast.success(
           result.result === 'already-paid'
-            ? 'This invoice was already paid.'
-            : `Recorded ${money(result.amountCents, invoice.currency)} as paid outside PaidQuick.`,
+            ? copy.alreadyPaid
+            : copy.recorded(money(result.amountCents, invoice.currency)),
         );
       } else {
         const result = await apiFetch(endpoint, {
@@ -133,16 +145,14 @@ export function ManualPaymentDialog({
           body: JSON.stringify(parsed.data),
           schema: offlinePaymentResponseSchema,
         });
-        toast.success(
-          `Recorded ${money(result.amountCents, invoice.currency)} as paid outside PaidQuick.`,
-        );
+        toast.success(copy.recorded(money(result.amountCents, invoice.currency)));
       }
       setOpen(false);
       reset();
       await onSaved();
     } catch (error) {
-      setFormError(errorMessage(error) ?? 'We could not record this payment. Please try again.');
-      toast.error('Payment was not recorded.');
+      setFormError(errorMessage(error) ?? copy.failed);
+      toast.error(copy.notRecorded);
     } finally {
       setSaving(false);
     }
@@ -165,19 +175,17 @@ export function ManualPaymentDialog({
           disabled={invoice.remainingCents <= 0}
         >
           <ReceiptText aria-hidden="true" />
-          {isFullSettlement ? 'Mark invoice paid' : 'Record payment'}
+          {isFullSettlement ? copy.markPaid : copy.recordPayment}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            {isFullSettlement ? 'Mark invoice paid' : 'Record external payment'}
-          </DialogTitle>
+          <DialogTitle>{isFullSettlement ? copy.markPaid : copy.recordExternal}</DialogTitle>
           <DialogDescription>
             {isFullSettlement
-              ? `Record the full outstanding balance for ${invoice.invoiceNumber}. The amount is recalculated securely when you submit.`
-              : `Record a payment received for ${invoice.invoiceNumber}. The balance is recalculated securely when you submit.`}{' '}
-            PaidQuick does not process, hold, or verify these funds.
+              ? copy.fullDescription(invoice.invoiceNumber)
+              : copy.partialDescription(invoice.invoiceNumber)}{' '}
+            {copy.disclaimer}
           </DialogDescription>
         </DialogHeader>
 
@@ -185,21 +193,19 @@ export function ManualPaymentDialog({
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
             <dl className="grid gap-2 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Invoice total</dt>
+                <dt className="text-muted-foreground">{copy.invoiceTotal}</dt>
                 <dd className="font-medium">{money(invoice.totalCents, invoice.currency)}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Outstanding balance</dt>
+                <dt className="text-muted-foreground">{copy.outstandingBalance}</dt>
                 <dd className="font-medium">{money(invoice.remainingCents, invoice.currency)}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Payment method</dt>
-                <dd className="font-medium">
-                  {method ? paymentMethodLabels[method] : 'Not selected'}
-                </dd>
+                <dt className="text-muted-foreground">{copy.paymentMethod}</dt>
+                <dd className="font-medium">{method ? methodLabels[method] : copy.notSelected}</dd>
               </div>
               <div className="flex justify-between gap-4 border-t pt-2">
-                <dt className="text-muted-foreground">Amount being recorded</dt>
+                <dt className="text-muted-foreground">{copy.amountRecorded}</dt>
                 <dd className="font-semibold">
                   {money(
                     isFullSettlement ? invoice.remainingCents : (parseMoneyToCents(amount) ?? 0),
@@ -208,7 +214,7 @@ export function ManualPaymentDialog({
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Estimated remaining balance</dt>
+                <dt className="text-muted-foreground">{copy.remainingAfter}</dt>
                 <dd className="font-medium">
                   {money(
                     Math.max(
@@ -227,7 +233,7 @@ export function ManualPaymentDialog({
           {isFullSettlement ? (
             <div className="grid gap-2">
               <p className="text-sm font-medium" id={`offline-amount-${invoice.id}`}>
-                Full outstanding balance ({invoice.currency})
+                {copy.fullBalance(invoice.currency)}
               </p>
               <output
                 className="flex h-10 items-center rounded-md border border-input bg-muted px-3 font-medium"
@@ -235,14 +241,13 @@ export function ManualPaymentDialog({
               >
                 {money(invoice.remainingCents, invoice.currency)}
               </output>
-              <p className="text-xs text-muted-foreground">
-                The server records the current balance, so a stale browser amount cannot overstate
-                this payment.
-              </p>
+              <p className="text-xs text-muted-foreground">{copy.serverNote}</p>
             </div>
           ) : (
             <div className="grid gap-2">
-              <Label htmlFor={`offline-amount-${invoice.id}`}>Amount ({invoice.currency})</Label>
+              <Label htmlFor={`offline-amount-${invoice.id}`}>
+                {copy.amount(invoice.currency)}
+              </Label>
               <input
                 id={`offline-amount-${invoice.id}`}
                 className="h-10 rounded-md border border-input bg-background px-3"
@@ -257,7 +262,7 @@ export function ManualPaymentDialog({
             </div>
           )}
           <div className="grid gap-2">
-            <Label htmlFor={`offline-method-${invoice.id}`}>Payment method</Label>
+            <Label htmlFor={`offline-method-${invoice.id}`}>{copy.paymentMethod}</Label>
             <Select
               value={method}
               onValueChange={(value) => {
@@ -267,23 +272,23 @@ export function ManualPaymentDialog({
               disabled={saving}
             >
               <SelectTrigger id={`offline-method-${invoice.id}`} aria-invalid={Boolean(formError)}>
-                <SelectValue placeholder="Choose a method" />
+                <SelectValue placeholder={copy.chooseMethod} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="cash">Cash</SelectItem>
-                <SelectItem value="check">Check</SelectItem>
-                <SelectItem value="zelle">Zelle</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
+                <SelectItem value="cash">{methodLabels.cash}</SelectItem>
+                <SelectItem value="check">{methodLabels.check}</SelectItem>
+                <SelectItem value="zelle">{methodLabels.zelle}</SelectItem>
+                <SelectItem value="other">{methodLabels.other}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor={`offline-note-${invoice.id}`}>Note (optional)</Label>
+            <Label htmlFor={`offline-note-${invoice.id}`}>{copy.note}</Label>
             <Textarea
               id={`offline-note-${invoice.id}`}
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Check number or transfer reference"
+              placeholder={copy.notePlaceholder}
               maxLength={500}
               disabled={saving}
             />
@@ -303,10 +308,7 @@ export function ManualPaymentDialog({
               }}
               disabled={saving}
             />
-            <span>
-              I confirm this payment was made outside PaidQuick. PaidQuick does not process, hold,
-              or verify these funds.
-            </span>
+            <span>{copy.confirmCheckbox}</span>
           </label>
           {formError ? (
             <p className="text-sm text-destructive" role="alert">
@@ -318,16 +320,16 @@ export function ManualPaymentDialog({
         <DialogFooter className="gap-2 sm:flex-row">
           <DialogClose asChild>
             <Button type="button" variant="ghost" disabled={saving}>
-              Cancel
+              {dashboardCopy.common.cancel}
             </Button>
           </DialogClose>
           <Button type="button" onClick={() => void save()} disabled={saving || !confirmed}>
             {saving ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : null}
             {saving
-              ? 'Saving…'
+              ? dashboardCopy.common.saving
               : isFullSettlement
-                ? 'Confirm and mark paid'
-                : 'Confirm and record payment'}
+                ? copy.confirmMarkPaid
+                : copy.confirmRecord}
           </Button>
         </DialogFooter>
       </DialogContent>

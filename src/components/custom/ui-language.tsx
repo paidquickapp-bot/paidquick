@@ -2,6 +2,7 @@
 'use client';
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { type DashboardCopy, dashboardCopy } from '@/lib/i18n/dashboard-copy';
 import { type UiCopy, uiCopy } from '@/lib/i18n/ui-copy';
 import {
   readUiLanguageCookie,
@@ -67,13 +68,18 @@ export function UiLanguageProvider({
   );
 }
 
-/** English when no provider wraps the component (e.g. the Pro dashboard). */
+/** English when no provider wraps the component. */
 export function useUiLanguage(): UiLanguageContextValue {
   return useContext(UiLanguageContext) ?? { language: 'en', setLanguage: writeUiLanguageCookie };
 }
 
 export function useUiCopy(): UiCopy {
   return uiCopy(useUiLanguage().language);
+}
+
+/** Pro dashboard copy in the current UI language (English outside a provider). */
+export function useDashboardCopy(): DashboardCopy {
+  return dashboardCopy(useUiLanguage().language);
 }
 
 /** Visible "English | Español" switch for PaidQuick's own copy. */

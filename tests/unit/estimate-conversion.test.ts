@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   savedClientFindMany: vi.fn(),
   transaction: vi.fn(),
   recordInvoiceCreatedEvent: vi.fn(),
+  changeOrderFindMany: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -146,6 +147,7 @@ describe('accepted estimate conversion', () => {
     mocks.hostedInvoiceCreate.mockResolvedValue(invoice);
     mocks.invoicePaymentInstructionsCreate.mockResolvedValue({});
     mocks.estimateUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.changeOrderFindMany.mockResolvedValue([]);
     mocks.estimateFindUniqueOrThrow.mockResolvedValue({
       ...acceptedEstimate,
       status: 'converted',
@@ -159,6 +161,7 @@ describe('accepted estimate conversion', () => {
         invoicePaymentReport: { create: mocks.invoicePaymentReportCreate },
         estimateDepositReport: { findFirst: mocks.estimateDepositReportFindFirst },
         user: { findUnique: mocks.userFindUnique },
+        changeOrder: { findMany: mocks.changeOrderFindMany },
         estimate: {
           updateMany: mocks.estimateUpdateMany,
           findUniqueOrThrow: mocks.estimateFindUniqueOrThrow,
@@ -211,6 +214,41 @@ describe('accepted estimate conversion', () => {
         where: expect.objectContaining({ status: 'accepted', convertedHostedInvoiceId: null }),
       }),
     );
+  });
+
+  it('adds approved change orders as labelled invoice lines and credits as a discount', async () => {
+    mocks.changeOrderFindMany.mockResolvedValue([
+      {
+        id: 'co-1',
+        number: 'CO-1',
+        status: 'approved',
+        lines: [
+          { description: 'Extra page', quantity: 1, rateCents: 10_000 },
+          { description: 'Drop logo refresh', quantity: 1, rateCents: -2_000 },
+        ],
+      },
+    ]);
+
+    await convertEstimate({ id: acceptedEstimate.id, userId: acceptedEstimate.userId });
+
+    expect(mocks.changeOrderFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          estimateId: acceptedEstimate.id,
+          userId: acceptedEstimate.userId,
+          status: 'approved',
+        },
+      }),
+    );
+    const createData = mocks.hostedInvoiceCreate.mock.calls[0]?.[0].data;
+    const descriptions = createData.documentSpec.lineItems.map(
+      (line: { description: string }) => line.description,
+    );
+    expect(descriptions).toEqual(['Website design', 'Change order CO-1: Extra page', 'Discount']);
+    // (25000 + 10000 - 2000) * 1.0825 = 35722.5 -> 35723
+    expect(createData.documentSpec.totalCents).toBe(35_723);
+    expect(createData.sourceDraft.options.discount).toBe('20.00');
+    expect(createData.sourceDraft.draft.notes).toContain('Change order CO-1: Drop logo refresh');
   });
 
   it('rejects non-approved estimates before creating an invoice', async () => {

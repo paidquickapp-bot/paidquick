@@ -1,6 +1,7 @@
 // @polsia:user-owned — English-language control for customer-facing document output.
 'use client';
 
+import { useDashboardCopy } from '@/components/custom/ui-language';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
 
 export function DocumentLanguageSelect({
@@ -14,10 +15,11 @@ export function DocumentLanguageSelect({
   onChange: (value: DocumentLanguage) => void;
   disabled?: boolean;
 }) {
+  const copy = useDashboardCopy().documentLanguage;
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
-        Customer document language
+        {copy.label}
       </label>
       <select
         id={id}
@@ -26,12 +28,10 @@ export function DocumentLanguageSelect({
         className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
         disabled={disabled}
       >
-        <option value="en">English</option>
-        <option value="es">Spanish</option>
+        <option value="en">{copy.english}</option>
+        <option value="es">{copy.spanish}</option>
       </select>
-      <p className="text-xs text-muted-foreground">
-        This changes customer-facing document content only. Your workspace stays in English.
-      </p>
+      <p className="text-xs text-muted-foreground">{copy.help}</p>
     </div>
   );
 }
