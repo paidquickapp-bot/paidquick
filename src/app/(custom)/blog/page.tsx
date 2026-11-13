@@ -33,6 +33,14 @@ const contractorInvoiceArticlePath = '/blog/contractor-invoice-essentials';
 const newArticles = [
   {
     kind: 'Payment guide',
+    title: 'How to Write a Payment Reminder for an Unpaid Invoice (Free Messages to Copy)',
+    description:
+      'When to follow up, plus friendly, firm and final-notice messages to copy in English and Spanish.',
+    path: '/blog/how-to-write-a-payment-reminder-message',
+    cta: 'Copy a reminder',
+  },
+  {
+    kind: 'Payment guide',
     title: 'How to Show a Deposit on an Invoice (and the Balance Still Owed)',
     description:
       'Show the full price, the deposit already paid and the balance due on one clear invoice, with a worked $340 example.',

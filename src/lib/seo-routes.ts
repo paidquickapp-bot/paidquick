@@ -51,6 +51,7 @@ const blogPosts = [
   '/blog/get-paid-with-zelle-venmo-cash-app',
   '/blog/zelle-vs-venmo-vs-cash-app-vs-paypal-fees',
   '/blog/how-to-show-a-deposit-on-an-invoice',
+  '/blog/how-to-write-a-payment-reminder-message',
 ];
 
 export async function seoRoutes(): Promise<SeoRoute[]> {

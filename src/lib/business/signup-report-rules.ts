@@ -50,6 +50,26 @@ export function signupBillingDetails(status: SubscriptionStatusResult): SignupBi
   };
 }
 
+export interface SignupNoCardTrial {
+  endsAt: Date;
+  convertedAt: Date | null;
+}
+
+/**
+ * The no-card Pro trial lives in the ProTrial table, not in Stripe, so a Stripe
+ * lookup reports those accounts as free. Count an unexpired, unconverted
+ * no-card trial as a Pro trial; paid, errored or unavailable results stay as-is.
+ */
+export function withNoCardTrial(
+  details: SignupBillingDetails,
+  trial: SignupNoCardTrial | null | undefined,
+  now: Date,
+): SignupBillingDetails {
+  if (details.plan !== 'free' || !trial) return details;
+  if (trial.convertedAt || trial.endsAt.getTime() <= now.getTime()) return details;
+  return { plan: 'pro_trial', billingPlan: null, billingStatusReason: null };
+}
+
 export function failedSignupBillingLookup(error: unknown): SignupBillingDetails {
   const detail = error instanceof Error ? error.message.trim() : '';
   return {

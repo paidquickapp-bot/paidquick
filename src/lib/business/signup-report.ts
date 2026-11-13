@@ -11,6 +11,7 @@ import {
   filterSignupAccounts,
   type SignupBillingDetails,
   signupBillingDetails,
+  withNoCardTrial,
 } from '@/lib/business/signup-report-rules';
 import {
   type SignupReport,
@@ -42,12 +43,20 @@ function addUtcMonths(date: Date, months: number): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1));
 }
 
-async function lookupPlans(users: readonly { id: string; email: string }[]) {
+async function lookupPlans(users: readonly { id: string; email: string }[], now: Date) {
+  const trials = await prisma.proTrial.findMany({
+    where: { userId: { in: users.map((user) => user.id) } },
+    select: { userId: true, endsAt: true, convertedAt: true },
+  });
+  const trialByUser = new Map(trials.map((trial) => [trial.userId, trial]));
   const entries = await Promise.all(
     users.map(async (user) => {
       try {
         const status = await getBillingStatus({ email: user.email });
-        return [user.id, signupBillingDetails(status)] as const;
+        return [
+          user.id,
+          withNoCardTrial(signupBillingDetails(status), trialByUser.get(user.id), now),
+        ] as const;
       } catch (error) {
         return [user.id, failedSignupBillingLookup(error)] as const;
       }
@@ -90,7 +99,7 @@ export async function getSignupReport(input: unknown, now = new Date()): Promise
   const users = filterSignupAccounts(allUsers, qaUserIds, exclusionContext.emails);
 
   const [plans, consents, usageRows, attributionEvents] = await Promise.all([
-    lookupPlans(users),
+    lookupPlans(users, now),
     prisma.accountMarketingConsent.findMany({
       where: { userId: { in: users.map((user) => user.id) } },
       select: {

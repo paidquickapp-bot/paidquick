@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   usagePeriodFindMany: vi.fn(),
   downloadFindMany: vi.fn(),
   accountConsentFindMany: vi.fn(),
+  proTrialFindMany: vi.fn(),
   getSubscriptionStatus: vi.fn(),
 }));
 
@@ -30,6 +31,7 @@ vi.mock('@/lib/db', () => ({
     invoicePdfUsagePeriod: { findMany: mocks.usagePeriodFindMany },
     invoicePdfDownload: { findMany: mocks.downloadFindMany },
     accountMarketingConsent: { findMany: mocks.accountConsentFindMany },
+    proTrial: { findMany: mocks.proTrialFindMany },
   },
 }));
 vi.mock('@/lib/stripe-billing/client', () => ({
@@ -66,6 +68,7 @@ describe('admin report aggregations', () => {
     mocks.usagePeriodFindMany.mockReset();
     mocks.downloadFindMany.mockReset();
     mocks.accountConsentFindMany.mockReset();
+    mocks.proTrialFindMany.mockReset().mockResolvedValue([]);
     mocks.getSubscriptionStatus.mockReset();
 
     mocks.userFindMany.mockResolvedValue([]);
@@ -146,6 +149,26 @@ describe('admin report aggregations', () => {
       limit: 3,
       lastSuccessfulDownloadAt: '2026-10-18T16:30:00.000Z',
     });
+  });
+
+  it('counts an active no-card Pro trial even though Stripe reports no subscription', async () => {
+    mocks.userFindMany.mockResolvedValue([
+      { id: 'nocard', email: 'nocard@example.test', createdAt: now, emailVerified: false },
+      { id: 'expired', email: 'expired@example.test', createdAt: now, emailVerified: true },
+    ]);
+    mocks.getSubscriptionStatus.mockResolvedValue({ active: false, status: 'not_found' });
+    mocks.proTrialFindMany.mockResolvedValue([
+      { userId: 'nocard', endsAt: new Date(now.getTime() + 86_400_000), convertedAt: null },
+      { userId: 'expired', endsAt: new Date(now.getTime() - 86_400_000), convertedAt: null },
+    ]);
+
+    const report = await getSignupReport({ page: 1 }, now);
+    const plans = new Map(report.accounts.items.map((account) => [account.id, account.plan]));
+
+    expect(plans.get('nocard')).toBe('pro_trial');
+    expect(plans.get('expired')).toBe('free');
+    expect(report.totals.proTrial).toBe(1);
+    expect(report.totals.free).toBe(1);
   });
 
   it('labels no subscription Free while preserving trial, paid, and lookup-failure states', async () => {

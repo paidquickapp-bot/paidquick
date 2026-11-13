@@ -5,6 +5,7 @@ import {
   filterSignupAccounts,
   isInvalidEmailAddress,
   signupBillingDetails,
+  withNoCardTrial,
 } from '@/lib/business/signup-report-rules';
 
 describe('signup report billing details', () => {
@@ -54,5 +55,46 @@ describe('signup report billing details', () => {
         new Set(['qa']),
       ),
     ).toEqual([{ id: 'real', email: 'person@example.test' }]);
+  });
+});
+
+describe('signup report no-card trials', () => {
+  const now = new Date('2026-11-13T15:00:00Z');
+  const free = { plan: 'free' as const, billingPlan: null, billingStatusReason: null };
+
+  it('counts an active no-card trial as a Pro trial when Stripe reports free', () => {
+    expect(
+      withNoCardTrial(free, { endsAt: new Date('2026-11-14T13:30:00Z'), convertedAt: null }, now),
+    ).toEqual({ plan: 'pro_trial', billingPlan: null, billingStatusReason: null });
+  });
+
+  it('keeps free for expired or converted trials and for accounts without one', () => {
+    expect(
+      withNoCardTrial(free, { endsAt: new Date('2026-11-01T00:00:00Z'), convertedAt: null }, now),
+    ).toEqual(free);
+    expect(
+      withNoCardTrial(
+        free,
+        { endsAt: new Date('2026-11-20T00:00:00Z'), convertedAt: new Date('2026-11-10T00:00:00Z') },
+        now,
+      ),
+    ).toEqual(free);
+    expect(withNoCardTrial(free, null, now)).toEqual(free);
+  });
+
+  it('never overrides paying or unavailable billing results', () => {
+    const paying = {
+      plan: 'paying_pro' as const,
+      billingPlan: 'Pro Monthly',
+      billingStatusReason: null,
+    };
+    const trial = { endsAt: new Date('2026-11-20T00:00:00Z'), convertedAt: null };
+    expect(withNoCardTrial(paying, trial, now)).toEqual(paying);
+    const unavailable = {
+      plan: 'unavailable' as const,
+      billingPlan: null,
+      billingStatusReason: 'x',
+    };
+    expect(withNoCardTrial(unavailable, trial, now)).toEqual(unavailable);
   });
 });
