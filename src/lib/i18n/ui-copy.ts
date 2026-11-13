@@ -299,7 +299,8 @@ const en = {
       'Pro turns your invoice into a link with Pay buttons for Venmo, Cash App, PayPal and Zelle. Clients pay you directly. PaidQuick never processes or holds your money.',
     pricing: `Free for ${TRIAL_DAYS} days, no card needed. Then ${MONTHLY}/month, or ${YEARLY}/year paid once (no auto-renew).`,
     trialCta: `Start my ${TRIAL_DAYS}-day free trial`,
-    trialLimits: 'The trial includes 10 estimate or invoice sends and 20 reminders.',
+    trialLimits:
+      'The trial includes 10 client emails (estimates, invoices or change orders) and 20 reminders. Making and downloading PDFs is unlimited.',
     benefitPay: 'Tap-to-pay invoice links',
     benefitEstimates: 'Estimates with deposits',
     benefitReminders: 'Automatic payment reminders',
@@ -389,7 +390,7 @@ const en = {
       'Earn $2 every month for each contractor who joins Pro through your link, plus $10 for every yearly plan. Already have an account? Sign in below and you’ll go straight to Refer & Earn.',
     signupFreeDescription: 'Create your free account to make invoices, estimates, and budgets.',
     trialLimits: (days: number) =>
-      `Start with a ${days}-day free trial, no card needed. Includes 10 estimate or invoice sends and 20 reminders during your trial.`,
+      `Start with a ${days}-day free trial, no card needed. Includes 10 client emails (estimates, invoices or change orders) and 20 reminders. Making and downloading PDFs is unlimited.`,
     pricingSummary: (monthly: number, yearly: number, savings: number, days = 7) =>
       `After your ${days}-day free trial, choose $${monthly}/month, or $${yearly}/year paid once (save ${savings}%, no auto-renew).`,
     paymentsNote:
@@ -720,7 +721,8 @@ const es: UiCopy = {
       'Pro convierte tu factura en un enlace con botones de pago para Venmo, Cash App, PayPal y Zelle. Tus clientes te pagan directamente. PaidQuick nunca procesa ni guarda tu dinero.',
     pricing: `Gratis por ${TRIAL_DAYS} días, sin tarjeta. Después, ${MONTHLY} al mes, o ${YEARLY} al año en un solo pago (sin renovación automática).`,
     trialCta: `Empezar mi prueba gratis de ${TRIAL_DAYS} días`,
-    trialLimits: 'La prueba incluye 10 envíos de cotizaciones o facturas y 20 recordatorios.',
+    trialLimits:
+      'La prueba incluye 10 correos a clientes (cotizaciones, facturas u órdenes de cambio) y 20 recordatorios. Hacer y descargar PDF es ilimitado.',
     benefitPay: 'Enlaces de factura para pagar con un toque',
     benefitEstimates: 'Cotizaciones con anticipo',
     benefitReminders: 'Recordatorios de pago automáticos',
@@ -813,7 +815,7 @@ const es: UiCopy = {
     signupFreeDescription:
       'Crea tu cuenta gratis para hacer facturas, cotizaciones y presupuestos.',
     trialLimits: (days: number) =>
-      `Empieza con ${days} días de prueba gratis, sin tarjeta. Incluye 10 envíos de cotizaciones o facturas y 20 recordatorios durante la prueba.`,
+      `Empieza con ${days} días de prueba gratis, sin tarjeta. Incluye 10 correos a clientes (cotizaciones, facturas u órdenes de cambio) y 20 recordatorios. Hacer y descargar PDF es ilimitado.`,
     pricingSummary: (monthly: number, yearly: number, savings: number, days = 7) =>
       `Después de los ${days} días de prueba gratis, elige $${monthly} al mes o $${yearly} al año en un solo pago (ahorras ${savings}%, no se renueva solo).`,
     paymentsNote:

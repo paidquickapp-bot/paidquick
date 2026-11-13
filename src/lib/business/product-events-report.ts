@@ -79,6 +79,7 @@ function emptyCounts(): ProductEventCounts {
     invoice_paid: 0,
     reminder_sent: 0,
     download_blocked: 0,
+    pdf_generated: 0,
   };
 }
 

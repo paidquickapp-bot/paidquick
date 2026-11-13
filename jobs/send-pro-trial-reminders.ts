@@ -13,6 +13,7 @@ import {
   proTrialDayOneEmail,
   proTrialDayThreeEmail,
   proTrialEndedEmail,
+  proTrialEndsSoonEmail,
   proTrialEndsTomorrowEmail,
 } from '@/lib/email/templates';
 import { getSubscriptionStatus } from '@/lib/stripe-billing/client';
@@ -22,6 +23,10 @@ const dayThree: ProTrialReminderKind = 'day_3';
 // Kept as `day_5` (existing enum value); it is now the "trial ends tomorrow" email.
 const dayFive: ProTrialReminderKind = 'day_5';
 const daySeven: ProTrialReminderKind = 'day_7';
+// Last-3-days countdown (with day_5 "ends tomorrow" as the third email).
+const endsInThree: ProTrialReminderKind = 'ends_in_3_days';
+const endsInTwo: ProTrialReminderKind = 'ends_in_2_days';
+const ALL_KINDS = [dayOne, dayThree, endsInThree, endsInTwo, dayFive, daySeven] as const;
 
 async function enqueueDueReminders(now: Date): Promise<void> {
   const windows = trialReminderWindows(now);
@@ -32,31 +37,18 @@ async function enqueueDueReminders(now: Date): Promise<void> {
       take: 500,
     });
 
-  const [dayOneTrials, dayThreeTrials, dayFiveTrials, daySevenTrials] = await Promise.all([
-    dueTrials(dayOne),
-    dueTrials(dayThree),
-    dueTrials(dayFive),
-    dueTrials(daySeven),
-  ]);
+  const dueByKind = await Promise.all(
+    ALL_KINDS.map(async (kind) => ({ kind, trials: await dueTrials(kind) })),
+  );
 
-  await Promise.all([
-    prisma.proTrialReminder.createMany({
-      data: dayOneTrials.map(({ id }) => ({ trialId: id, kind: dayOne })),
-      skipDuplicates: true,
-    }),
-    prisma.proTrialReminder.createMany({
-      data: dayThreeTrials.map(({ id }) => ({ trialId: id, kind: dayThree })),
-      skipDuplicates: true,
-    }),
-    prisma.proTrialReminder.createMany({
-      data: dayFiveTrials.map(({ id }) => ({ trialId: id, kind: dayFive })),
-      skipDuplicates: true,
-    }),
-    prisma.proTrialReminder.createMany({
-      data: daySevenTrials.map(({ id }) => ({ trialId: id, kind: daySeven })),
-      skipDuplicates: true,
-    }),
-  ]);
+  await Promise.all(
+    dueByKind.map(({ kind, trials }) =>
+      prisma.proTrialReminder.createMany({
+        data: trials.map(({ id }) => ({ trialId: id, kind })),
+        skipDuplicates: true,
+      }),
+    ),
+  );
 }
 
 async function sendPendingReminders(now: Date): Promise<number> {
@@ -123,9 +115,11 @@ async function sendPendingReminders(now: Date): Promise<number> {
           ? proTrialDayOneEmail({ name: user.name, trialDays })
           : reminder.kind === dayThree
             ? proTrialDayThreeEmail({ trialDays })
-            : reminder.kind === dayFive
-              ? proTrialEndsTomorrowEmail({ endsAt: reminder.trial.endsAt, trialDays })
-              : proTrialEndedEmail({ trialDays });
+            : reminder.kind === endsInThree || reminder.kind === endsInTwo
+              ? proTrialEndsSoonEmail({ endsAt: reminder.trial.endsAt, trialDays, now })
+              : reminder.kind === dayFive
+                ? proTrialEndsTomorrowEmail({ endsAt: reminder.trial.endsAt, trialDays })
+                : proTrialEndedEmail({ trialDays });
       await sendAcceptedEmail({ to: user.email, ...message });
       await prisma.proTrialReminder.updateMany({
         where: { id: reminder.id, lockToken, sentAt: null },

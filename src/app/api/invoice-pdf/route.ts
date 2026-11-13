@@ -18,6 +18,7 @@ import {
 } from '@/lib/business/invoice-pdf-usage';
 import { listJobAttachments } from '@/lib/business/job-attachments';
 import { appendJobAttachmentsToPdf } from '@/lib/business/job-attachments-pdf';
+import { recordPdfGenerated } from '@/lib/business/pdf-generated-event';
 import { hasProEntitlement } from '@/lib/business/pro-access';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import { getReferralFooterCode } from '@/lib/business/referrals';
@@ -111,6 +112,7 @@ export async function POST(request: Request) {
       if (!reservationId) throw new Error('Invoice PDF reservation was not created.');
       await completeInvoicePdfUsage(reservationId);
     }
+    void recordPdfGenerated(request, 'account', user.id);
     return new NextResponse(Buffer.from(bytes), {
       status: 200,
       headers: {

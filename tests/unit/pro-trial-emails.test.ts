@@ -7,6 +7,7 @@ import {
   proTrialDayOneEmail,
   proTrialDayThreeEmail,
   proTrialEndedEmail,
+  proTrialEndsSoonEmail,
   proTrialEndsTomorrowEmail,
 } from '@/lib/email/templates';
 
@@ -103,5 +104,22 @@ describe('PaidQuick trial emails', () => {
       expect(text).not.toMatch(/for life/i);
       expect(text).not.toContain('7-day');
     }
+  });
+
+  it('sends a truthful last-days countdown: Pro pauses, saved data stays, no deletion claim', () => {
+    const endsAt = new Date('2026-11-20T15:00:00.000Z');
+    const three = proTrialEndsSoonEmail({
+      endsAt,
+      trialDays: 7,
+      now: new Date('2026-11-17T16:00:00.000Z'),
+    });
+    expect(three.subject).toBe('Your PaidQuick Pro trial ends in 3 days');
+    expect(three.text).toContain('stay saved');
+    expect(three.text).toContain('$5/month');
+    expect(three.text.toLowerCase()).not.toMatch(/delete|lose all|erase/);
+    const two = proTrialEndsSoonEmail({ endsAt, now: new Date('2026-11-18T16:00:00.000Z') });
+    expect(two.subject).toBe('Your PaidQuick Pro trial ends in 2 days');
+    const late = proTrialEndsSoonEmail({ endsAt, now: new Date('2026-11-20T10:00:00.000Z') });
+    expect(late.subject).toBe('Your PaidQuick Pro trial ends tomorrow');
   });
 });

@@ -58,8 +58,7 @@ export async function startProTrialOrCheckout(plan: ProPlanKey, continuePrepaidY
     schema: trialStartResponseSchema,
   });
   if (trial.trialFlagged) return { kind: 'flagged' } as const;
-  // In the apps the free trial just starts; the store purchase sheet is only shown when the
-  // person chooses to subscribe.
-  if (nativeAppPlatform()) return { kind: 'active' } as const;
-  return startProCheckout(plan);
+  // "Try Pro free" means no payment screen: the no-card trial just starts, on the web and in the
+  // apps. Checkout is only shown when the person later chooses a plan (Nov 13, 2026).
+  return { kind: 'active' } as const;
 }

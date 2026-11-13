@@ -21,6 +21,7 @@ enum ProductEventName {
   invoice_paid
   reminder_sent
   download_blocked
+  pdf_generated
 }
 
 model ProductEvent {

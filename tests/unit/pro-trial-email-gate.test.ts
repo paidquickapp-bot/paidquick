@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   userFindUnique: vi.fn(),
   qaUserAccountFindUnique: vi.fn(),
   trialUpdateMany: vi.fn(),
+  holidayPurchaseFindUnique: vi.fn(),
   subscriptionStatus: vi.fn(),
 }));
 
@@ -18,13 +19,14 @@ vi.mock('@/lib/db', () => ({
     user: { findUnique: mocks.userFindUnique },
     qaUserAccount: { findUnique: mocks.qaUserAccountFindUnique },
     proTrial: { updateMany: mocks.trialUpdateMany },
+    proHolidayAnnualPurchase: { findUnique: mocks.holidayPurchaseFindUnique },
   },
 }));
 vi.mock('@/lib/stripe-billing/client', () => ({
   getSubscriptionStatus: mocks.subscriptionStatus,
 }));
 
-import { reserveTrialUsage } from '@/lib/business/pro-trial-usage';
+import { releaseTrialUsage, reserveTrialUsage } from '@/lib/business/pro-trial-usage';
 import { TRIAL_EMAIL_VERIFICATION_MESSAGE } from '@/lib/contracts/pro-trial';
 
 const activeTrial = {
@@ -47,6 +49,7 @@ describe('trial send email verification gate', () => {
     });
     mocks.qaUserAccountFindUnique.mockResolvedValue({ kind: 'free_user' });
     mocks.trialUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.holidayPurchaseFindUnique.mockResolvedValue(null);
   });
 
   it('blocks an unverified trial account with the existing verification notice', async () => {
@@ -66,5 +69,31 @@ describe('trial send email verification gate', () => {
       kind: 'send',
       reserved: false,
     });
+  });
+
+  it('lets a verified trial account resend an already-sent document without using a send', async () => {
+    mocks.userFindUnique.mockResolvedValue({
+      email: 'qa-user@example.invalid',
+      emailVerified: true,
+    });
+    mocks.getProTrial.mockResolvedValue({ ...activeTrial, sendCount: 10 });
+
+    const reservation = await reserveTrialUsage('qa-user', 'send', { alreadySent: true });
+    expect(reservation).toEqual({
+      trialId: 'trial-1',
+      kind: 'send',
+      reserved: true,
+      counted: false,
+    });
+    expect(mocks.trialUpdateMany).not.toHaveBeenCalled();
+
+    await releaseTrialUsage(reservation);
+    expect(mocks.trialUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it('still blocks an unverified account from resending', async () => {
+    await expect(reserveTrialUsage('qa-user', 'send', { alreadySent: true })).rejects.toMatchObject(
+      { code: 'email_unverified' },
+    );
   });
 });

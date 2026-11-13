@@ -22,6 +22,8 @@ function firstDueHours(days: number): Record<ProTrialReminderKind, number | null
     day_3: null,
     day_5: null,
     day_7: null,
+    ends_in_3_days: null,
+    ends_in_2_days: null,
   };
   for (let hour = 0; hour <= (days + 3) * 24; hour += 1) {
     const now = new Date(start.getTime() + hour * HOUR + 5 * 60 * 1000);
@@ -34,11 +36,25 @@ function firstDueHours(days: number): Record<ProTrialReminderKind, number | null
 
 describe('Pro trial email schedule', () => {
   it('sends day 1, day 3, ends-tomorrow, and ended emails in order for a 7-day trial', () => {
-    expect(firstDueHours(7)).toEqual({ day_1: 24, day_3: 72, day_5: 144, day_7: 168 });
+    expect(firstDueHours(7)).toEqual({
+      day_1: 24,
+      day_3: 72,
+      ends_in_3_days: 96,
+      ends_in_2_days: 120,
+      day_5: 144,
+      day_7: 168,
+    });
   });
 
   it('times the ends-tomorrow and ended emails to the end of a 14-day referred trial', () => {
-    expect(firstDueHours(14)).toEqual({ day_1: 24, day_3: 72, day_5: 312, day_7: 336 });
+    expect(firstDueHours(14)).toEqual({
+      day_1: 24,
+      day_3: 72,
+      ends_in_3_days: 264,
+      ends_in_2_days: 288,
+      day_5: 312,
+      day_7: 336,
+    });
   });
 
   it('sends ends-tomorrow only in the final 24 hours', () => {

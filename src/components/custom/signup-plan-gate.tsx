@@ -1,4 +1,4 @@
-// @polsia:user-owned — send signed-in visitors with a selected plan to checkout.
+// @polsia:user-owned — signed-in visitors who pick "Try Pro free": start the no-card trial.
 
 'use client';
 
@@ -8,7 +8,7 @@ import { useRetryableSession } from '@/components/custom/dashboard/use-retryable
 import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import type { ProPlanKey } from '@/lib/business/pro';
-import { startProCheckout } from '@/lib/business/pro-checkout';
+import { startProTrialOrCheckout } from '@/lib/business/pro-checkout';
 
 interface SignupPlanGateProps {
   plan: ProPlanKey | null;
@@ -29,9 +29,17 @@ export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
     if (attempted.current === attemptKey) return;
     attempted.current = attemptKey;
 
-    void startProCheckout(plan)
+    // Eligible accounts get the free trial (no payment screen). Accounts that already used
+    // their trial, or are Pro already, go to checkout or the dashboard as before.
+    void startProTrialOrCheckout(plan)
       .then((result) => {
-        window.location.assign(result.kind === 'active' ? '/dashboard' : result.url);
+        window.location.assign(
+          result.kind === 'active'
+            ? '/dashboard'
+            : result.kind === 'flagged'
+              ? `/pro?plan=${plan}`
+              : result.url,
+        );
       })
       .catch(() => setCheckoutError(true));
   }, [attempt, isPending, plan, session?.user]);
@@ -86,7 +94,7 @@ export function SignupPlanGate({ plan, children }: SignupPlanGateProps) {
 
   return (
     <output className="px-6 py-12 text-center text-sm text-muted-foreground">
-      {copy.redirectingCheckout(plan)}
+      {copy.checkingAccount}
     </output>
   );
 }

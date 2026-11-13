@@ -3,7 +3,7 @@
 import { z } from 'zod';
 
 export const TRIAL_SEND_CAP_MESSAGE =
-  "You've used your 10 trial sends. Pick a plan to keep sending.";
+  "You've used your 10 trial client emails. Pick a plan to keep sending. You can still resend anything you already sent.";
 export const TRIAL_EMAIL_VERIFICATION_MESSAGE =
   'Verify your email address before sending to a client.';
 

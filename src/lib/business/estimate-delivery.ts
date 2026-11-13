@@ -387,9 +387,10 @@ export async function sendEstimate(input: {
   } else if (statusOf(currentEstimate.status) !== 'sent' || !currentEstimate.sentAt) {
     return { kind: 'invalid' as const };
   } else {
-    // Sending again is deliberately allowed so a lost client email can be retried.
+    // Sending again is deliberately allowed so a lost client email can be retried, and it does
+    // not use another trial send.
     const document = documentSpecSchema.parse(currentEstimate.documentSpec);
-    const reservation = await reserveTrialUsage(input.userId, 'send');
+    const reservation = await reserveTrialUsage(input.userId, 'send', { alreadySent: true });
     try {
       await sendEstimateEmail(currentEstimate, document, reservation.reserved);
     } catch (error) {

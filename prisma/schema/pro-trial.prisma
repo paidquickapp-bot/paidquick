@@ -5,6 +5,8 @@ enum ProTrialReminderKind {
   day_3
   day_5
   day_7
+  ends_in_3_days
+  ends_in_2_days
 }
 
 model ProTrial {

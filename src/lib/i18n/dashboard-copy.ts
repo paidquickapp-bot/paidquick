@@ -106,9 +106,10 @@ const en = {
       'Renews automatically unless you cancel. Manage billing or cancel in the hosted portal.',
     trialKicker: `Your ${TRIAL_DAYS}-day free trial · no card needed`,
     trialProgress: (sendsLeft: number, daysLeft: number) =>
-      `${sendsLeft} of 10 sends left · ${daysLeft} ${plural(daysLeft, 'day', 'days')} left`,
+      `${sendsLeft} of 10 client emails left · ${daysLeft} ${plural(daysLeft, 'day', 'days')} left`,
     trialEnded: 'Your trial has ended',
-    sendCap: "You've used your 10 trial sends. Pick a plan to keep sending.",
+    sendCap:
+      "You've used your 10 trial client emails. Pick a plan to keep sending. You can still resend anything you already sent.",
     choosePlanAfterTrial: 'Choose a plan after your trial ends.',
     seePlanChoices: 'See plan choices',
     checklistPaymentApp: 'Add payment app',
@@ -581,9 +582,10 @@ const es: DashboardCopy = {
       'Se renueva automáticamente a menos que canceles. Administra tu facturación o cancela en el portal seguro.',
     trialKicker: `Tu prueba gratis de ${TRIAL_DAYS} días · sin tarjeta`,
     trialProgress: (sendsLeft: number, daysLeft: number) =>
-      `Te quedan ${sendsLeft} de 10 envíos · ${plural(daysLeft, 'queda 1 día', `quedan ${daysLeft} días`)}`,
+      `Te quedan ${sendsLeft} de 10 correos a clientes · ${plural(daysLeft, 'queda 1 día', `quedan ${daysLeft} días`)}`,
     trialEnded: 'Tu prueba terminó',
-    sendCap: 'Ya usaste tus 10 envíos de prueba. Elige un plan para seguir enviando.',
+    sendCap:
+      'Ya usaste tus 10 correos a clientes de la prueba. Elige un plan para seguir enviando. Puedes volver a enviar lo que ya mandaste.',
     choosePlanAfterTrial: 'Elige un plan cuando termine tu prueba.',
     seePlanChoices: 'Ver planes',
     checklistPaymentApp: 'Agrega una app de pago',

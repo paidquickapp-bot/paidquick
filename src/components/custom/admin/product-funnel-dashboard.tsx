@@ -31,6 +31,7 @@ const requestedEventNames = [
   'trial_started',
   'pro',
   'download_blocked',
+  'pdf_generated',
 ] as const;
 
 function formatDate(value: string): string {
@@ -295,6 +296,16 @@ export function ProductFunnelDashboard() {
                 }
               />
             ))}
+          </MetricGrid>
+
+          <MetricGrid label="Invoice PDFs made (server count)">
+            <MetricCard
+              label="PDFs generated"
+              value={report.daily
+                .reduce((total, day) => total + (day.counts.pdf_generated ?? 0), 0)
+                .toLocaleString('en-US')}
+              detail="Every invoice PDF our server built and sent back (free no-signup downloads and signed-in accounts). Counted on the server, so ad blockers cannot hide it. Each download counts, so one person can add several. Counting started when this was released."
+            />
           </MetricGrid>
 
           <MetricGrid label="Invoice form problems">

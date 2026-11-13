@@ -6,12 +6,21 @@
 // referred trials (REFERRED_TRIAL_DAYS) both get every email at the right moment:
 //   day_1 — about one day after the trial starts: how to send your first invoice link.
 //   day_3 — about three days in: how tap-to-pay buttons work / add your Venmo, Cash App handles.
+//   ends_in_3_days — 2 to 3 days before the trial ends: "your trial ends in 3 days".
+//   ends_in_2_days — 1 to 2 days before the trial ends: "your trial ends in 2 days".
 //   day_5 — kind name kept for the existing enum; now sent in the last 24 hours before the trial
 //           ends: "your trial ends tomorrow", with $5/month or $39/year.
+//   The last three emails are the "last 3 days" countdown William asked for on Nov 13, 2026.
 //   day_7 — after the trial has ended.
 
 /** Mirrors the Prisma `ProTrialReminderKind` enum (prisma/schema/pro-trial.prisma). */
-export type ProTrialReminderKind = 'day_1' | 'day_3' | 'day_5' | 'day_7';
+export type ProTrialReminderKind =
+  | 'day_1'
+  | 'day_3'
+  | 'day_5'
+  | 'day_7'
+  | 'ends_in_3_days'
+  | 'ends_in_2_days';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -21,6 +30,7 @@ export type TrialReminderTiming = { startedAt: Date; endsAt: Date };
 /** Inclusive-exclusive ranges matching the Prisma `where` filters the job uses. */
 export function trialReminderWindows(now: Date) {
   const ago = (days: number) => new Date(now.getTime() - days * DAY_MS);
+  const ahead = (days: number) => new Date(now.getTime() + days * DAY_MS);
   return {
     day_1: { startedAt: { gt: ago(2), lte: ago(1) }, endsAt: { gt: now } },
     day_3: { startedAt: { gt: ago(4), lte: ago(3) }, endsAt: { gt: now } },
@@ -31,6 +41,10 @@ export function trialReminderWindows(now: Date) {
       endsAt: { gt: now, lte: new Date(now.getTime() + DAY_MS) },
     },
     day_7: { startedAt: { lte: ago(7) }, endsAt: { lte: now } },
+    // Countdown before "ends tomorrow": 4 and 5 days into a 7-day trial (11 and 12 of 14).
+    // The start guard keeps them after the day-3 email.
+    ends_in_3_days: { startedAt: { lte: ago(4) }, endsAt: { gt: ahead(2), lte: ahead(3) } },
+    ends_in_2_days: { startedAt: { lte: ago(4) }, endsAt: { gt: ahead(1), lte: ahead(2) } },
   } as const satisfies Record<ProTrialReminderKind, unknown>;
 }
 

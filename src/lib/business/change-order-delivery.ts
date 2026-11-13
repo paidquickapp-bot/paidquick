@@ -286,7 +286,9 @@ export async function sendChangeOrder(input: {
       return { kind: 'recipient-changed', recipient: recipient.email };
     }
     const totals = changeOrderTotals({ draft, changeOrders: all, current: totalsInput(row) });
-    const reservation = await reserveTrialUsage(input.userId, 'send');
+    const reservation = await reserveTrialUsage(input.userId, 'send', {
+      alreadySent: row.sentAt !== null,
+    });
     try {
       await sendAcceptedEmail({
         to: recipient.email,

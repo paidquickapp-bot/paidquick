@@ -332,7 +332,9 @@ export async function sendHostedInvoice(input: {
     clientEmail: recipient.email,
     clientName: currentInvoice.clientName,
   });
-  const usageReservation = await reserveTrialUsage(currentInvoice.userId, 'send');
+  const usageReservation = await reserveTrialUsage(currentInvoice.userId, 'send', {
+    alreadySent: currentInvoice.sentAt !== null,
+  });
   try {
     await sendAcceptedEmail({
       to: recipient.email,

@@ -46,6 +46,8 @@ export interface TrialUsageReservation {
   trialId: string | null;
   kind: 'send' | 'reminder';
   reserved: boolean;
+  /** False for a resend of a document already counted: nothing to give back on failure. */
+  counted?: boolean;
 }
 
 export interface TrialAccountState {
@@ -147,6 +149,7 @@ export async function trialUsageCounts(
 export async function reserveTrialUsage(
   userId: string,
   kind: 'send' | 'reminder',
+  options: { alreadySent?: boolean } = {},
 ): Promise<TrialUsageReservation> {
   const state = await getTrialAccountState(userId);
   const { trial } = state;
@@ -156,6 +159,11 @@ export async function reserveTrialUsage(
   }
   if (!state.emailVerified) {
     throw new TrialUsageError(TRIAL_EMAIL_VERIFICATION_MESSAGE, 'email_unverified', 403);
+  }
+  // Each estimate, invoice or change order counts once: sending the same document again (for
+  // example when a client lost the email) never uses another of the 10 trial sends.
+  if (kind === 'send' && options.alreadySent) {
+    return { trialId: trial.id, kind, reserved: true, counted: false };
   }
 
   const field = kind === 'send' ? 'sendCount' : 'reminderCount';
@@ -188,7 +196,7 @@ export async function reserveTrialUsage(
 }
 
 export async function releaseTrialUsage(reservation: TrialUsageReservation): Promise<void> {
-  if (!reservation.trialId || !reservation.reserved) return;
+  if (!reservation.trialId || !reservation.reserved || reservation.counted === false) return;
   const field = reservation.kind === 'send' ? 'sendCount' : 'reminderCount';
   await prisma.proTrial.updateMany({
     where: { id: reservation.trialId, [field]: { gt: 0 } },

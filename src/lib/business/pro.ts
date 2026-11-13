@@ -44,7 +44,7 @@ export const PRO_TRIAL_CTA_LABEL = 'Start 7-day free trial, no card needed';
 export const PRO_PRICING_LINE = `$${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once (save ${PRO_YEARLY_SAVINGS_PERCENT}%).`;
 export const PRO_TRIAL_TERMS = `Start with a 7-day free trial, no card needed. Then choose $${PRO_MONTHLY_PRICE_USD}/month, or $${PRO_YEARLY_PRICE_USD}/year paid once with no auto-renew.`;
 export const PRO_TRIAL_LIMITS_DISCLOSURE =
-  'Start with a 7-day free trial, no card needed. Includes 10 estimate or invoice sends and 20 reminders during your trial.';
+  'Start with a 7-day free trial, no card needed. Includes 10 client emails (estimates, invoices or change orders) and 20 reminders. Making and downloading PDFs is unlimited.';
 
 /**
  * @deprecated The time-limited Holiday Deal was replaced by permanent pricing. Kept only so

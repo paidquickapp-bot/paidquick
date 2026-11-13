@@ -1,13 +1,12 @@
 // @polsia:user-owned — server helper that resolves the visitor's UI language.
 import 'server-only';
 
-import { cookies, headers } from 'next/headers';
+import { cookies } from 'next/headers';
 import {
   normalizeUiLanguage,
   resolveUiLanguage,
   UI_LANGUAGE_COOKIE,
   type UiLanguage,
-  uiLanguageFromAcceptLanguage,
 } from '@/lib/i18n/ui-language';
 
 async function readUiLanguageCookieValue(): Promise<string | null> {
@@ -26,15 +25,10 @@ export async function getUiLanguage(langParam?: string | string[] | null): Promi
 }
 
 /**
- * Pro dashboard language: the saved `pq_lang` cookie first, then the browser's
- * Accept-Language (Spanish when it prefers "es"), otherwise English.
+ * Pro dashboard language: the saved `pq_lang` cookie (set only when the person picks a language
+ * themselves), otherwise English. A Spanish phone or browser no longer switches the dashboard to
+ * Spanish on its own (William, Nov 13, 2026: default to English unless they chose Spanish).
  */
 export async function getDashboardUiLanguage(): Promise<UiLanguage> {
-  const saved = normalizeUiLanguage(await readUiLanguageCookieValue());
-  if (saved) return saved;
-  try {
-    return uiLanguageFromAcceptLanguage((await headers()).get('accept-language'));
-  } catch {
-    return 'en';
-  }
+  return normalizeUiLanguage(await readUiLanguageCookieValue()) ?? 'en';
 }

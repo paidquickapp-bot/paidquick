@@ -23,6 +23,7 @@ export const PRODUCT_EVENT_NAMES = [
   'invoice_paid',
   'reminder_sent',
   'download_blocked',
+  'pdf_generated',
 ] as const;
 
 export const productEventNameSchema = z.enum(PRODUCT_EVENT_NAMES);
@@ -138,6 +139,8 @@ export const productEventCountsSchema = z.object({
   reminder_sent: z.number().int().nonnegative(),
   /** Download pressed with required fields missing (once per browser session). */
   download_blocked: z.number().int().nonnegative(),
+  /** Server count: a free or account invoice PDF was generated and returned (ad-blocker proof). */
+  pdf_generated: z.number().int().nonnegative().default(0),
 });
 
 export const productEventDailySchema = z.object({

@@ -12,6 +12,7 @@ import {
   GuestInvoicePdfContentError,
   renderGuestInvoicePdf,
 } from '@/lib/business/guest-invoice-pdf';
+import { recordPdfGenerated } from '@/lib/business/pdf-generated-event';
 import { UnsupportedPdfCharacterError } from '@/lib/pdf/client';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +43,7 @@ export async function POST(request: Request) {
 
   try {
     const bytes = await renderGuestInvoicePdf(parsed.document);
+    void recordPdfGenerated(request, 'guest_download');
     return new NextResponse(Buffer.from(bytes), {
       status: 200,
       headers: {

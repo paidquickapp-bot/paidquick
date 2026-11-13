@@ -196,6 +196,37 @@ export function proTrialEndsTomorrowEmail(input: {
   return { subject: 'Your PaidQuick Pro trial ends tomorrow', html, text };
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Countdown email for the last days of a trial ("ends in 3 days", "ends in 2 days"). The day
+ * count is worked out when the email is sent, so a delayed retry never states the wrong number.
+ * Nothing is deleted when a trial ends, so the email says Pro pauses and the data stays saved.
+ */
+export function proTrialEndsSoonEmail(input: {
+  endsAt: Date;
+  trialDays?: number;
+  now?: Date;
+}): EmailContent {
+  const now = input.now ?? new Date();
+  const daysLeft = Math.max(1, Math.ceil((input.endsAt.getTime() - now.getTime()) / DAY_MS));
+  const when = daysLeft === 1 ? 'tomorrow' : `in ${daysLeft} days`;
+  const endDate = formatProDate(input.endsAt);
+  const days = input.trialDays ?? 7;
+  const heading = `Your PaidQuick Pro trial ends ${when}`;
+  const { html, text } = renderEmail({
+    heading,
+    body: [
+      `Your ${days}-day free trial ends ${when}${endDate ? `, on ${endDate}` : ''}. No card was needed to start, so nothing will be charged.`,
+      'When it ends, Pro stops: tap-to-pay invoice links, estimates with deposits, automatic reminders, and recurring invoices pause. Your account, clients, and invoices stay saved, and the free invoice maker keeps working.',
+      `Choose a plan to keep Pro working without a break: ${TRIAL_PRICE_LINE}.`,
+      TRIAL_PAYMENTS_LINE,
+    ],
+    cta: { label: 'Keep Pro', url: `${PRO_CANONICAL_ORIGIN}/upgrade` },
+  });
+  return { subject: heading, html, text };
+}
+
 /** @deprecated The "two days left" email became the "ends tomorrow" email. */
 export const proTrialTwoDaysLeftEmail = proTrialEndsTomorrowEmail;
 
@@ -209,7 +240,7 @@ export function proTrialDayOneEmail(input: { name: string; trialDays?: number })
       '2. Tap "Email invoice". Your client gets an email with a link to the invoice.',
       '3. Prefer text? After sending, tap "Copy link", "Send by WhatsApp" or "Send by text". The message is filled in for you.',
       '4. Your client opens the link, sees the total and your Pay buttons, and pays you directly. You confirm the payment in Payments.',
-      'Your trial includes 10 estimate or invoice sends and 20 reminders. Verify your email first so client messages can go out.',
+      'Your trial includes 10 client emails (estimates, invoices or change orders) and 20 reminders. Sending the same one again does not count twice, and PDFs are unlimited. Verify your email first so client messages can go out.',
       TRIAL_PAYMENTS_LINE,
     ],
     cta: { label: 'Make an invoice', url: `${PRO_CANONICAL_ORIGIN}/invoice` },
@@ -231,7 +262,7 @@ export function proTrialDayThreeEmail(input: { trialDays?: number } = {}): Email
       'Every invoice link you send shows a Pay button for each payment app you save. Your client taps it and pays you directly in that app. Cash App opens with the amount filled in, and so does PayPal for USD invoices.',
       'To turn the buttons on, open Settings in your dashboard and fill in "Pay Now destinations": your Venmo username, your Cash App $cashtag, your PayPal.Me link, or your Zelle email or phone. Tap "Save Pay Now settings".',
       'When a client pays, they tap to let you know. Check your app, then confirm it in Payments so the invoice is marked paid.',
-      `Your ${input.trialDays ?? 7}-day free trial includes 10 estimate or invoice sends and 20 reminders, no card needed.`,
+      `Your ${input.trialDays ?? 7}-day free trial includes 10 client emails (estimates, invoices or change orders) and 20 reminders, no card needed. PDFs are unlimited.`,
       TRIAL_PAYMENTS_LINE,
     ],
     cta: { label: 'Add your payment apps', url: `${PRO_CANONICAL_ORIGIN}/dashboard#settings` },
