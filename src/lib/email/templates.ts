@@ -567,8 +567,16 @@ export function changeOrderEmail(input: {
   newTotalCents: number;
   reviewUrl: string;
   language?: DocumentLanguage;
+  /** Optional deposit the client pays after approving this change. */
+  depositCents?: number | null;
 }): EmailContent {
   const spanish = input.language === 'es';
+  const depositLine =
+    input.depositCents && input.depositCents > 0
+      ? spanish
+        ? `Si la aprueba, se pide un anticipo de ${formatCents(input.depositCents)} por este cambio. Las opciones de pago aparecen en el mismo enlace después de aprobar.`
+        : `If you approve, a ${formatCents(input.depositCents)} deposit is requested for this change. Payment options appear on the same link after you approve.`
+      : null;
   const change =
     input.changeTotalCents < 0
       ? `-${formatCents(Math.abs(input.changeTotalCents))}`
@@ -582,6 +590,7 @@ export function changeOrderEmail(input: {
       spanish
         ? `${input.senderName} propone la orden de cambio ${input.changeOrderNumber} a la cotización aprobada ${input.estimateNumber}: ${change}. El nuevo total del trabajo sería ${formatCents(input.newTotalCents)}.`
         : `${input.senderName} proposed change order ${input.changeOrderNumber} to approved estimate ${input.estimateNumber}: ${change}. The new job total would be ${formatCents(input.newTotalCents)}.`,
+      ...(depositLine ? [depositLine] : []),
       spanish
         ? 'Revise el trabajo y el precio en el enlace seguro de abajo y apruébelo o rechácelo. No necesita crear una cuenta.'
         : 'Review the work and price using the secure link below, then approve or decline it. No account is needed.',
@@ -792,6 +801,33 @@ export function estimateDepositReportedEmail(input: {
   });
   return {
     subject: `Deposit reported for estimate ${input.estimateNumber}`,
+    html,
+    text,
+  };
+}
+
+/** Owner notification: a client reported paying a change order deposit. */
+export function changeOrderDepositReportedEmail(input: {
+  senderName: string;
+  clientName: string;
+  estimateNumber: string;
+  changeOrderNumber: string;
+  amountCents: number;
+  currency?: string;
+  method: string;
+  dashboardUrl: string;
+}): EmailContent {
+  const { html, text } = renderEmail({
+    heading: 'Change order deposit reported',
+    body: [
+      `${input.clientName} reported ${formatCents(input.amountCents, input.currency)} paid toward change order ${input.changeOrderNumber} on estimate ${input.estimateNumber} using ${input.method}.`,
+      'This is a client report, not provider verification. The money goes directly to you through the chosen provider; PaidQuick never holds or touches it. Check the payment in that app, then confirm it in PaidQuick under Estimates > Change orders.',
+    ],
+    cta: { label: 'Review and confirm deposit', url: input.dashboardUrl },
+    footer: `You received this notification for ${input.senderName}.`,
+  });
+  return {
+    subject: `Deposit reported for change order ${input.changeOrderNumber} (${input.estimateNumber})`,
     html,
     text,
   };

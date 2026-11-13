@@ -4,6 +4,7 @@
 import {
   AlertCircle,
   CheckCircle2,
+  ExternalLink,
   FilePlus2,
   LoaderCircle,
   ShieldCheck,
@@ -12,11 +13,14 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { apiFetch } from '@/lib/api-client';
 import { formatCustomerDisplayDate } from '@/lib/business/document-language';
+import { parseMoneyToCents } from '@/lib/business/invoice';
 import {
   type ChangeOrderPublicResponse,
   changeOrderDecisionResponseSchema,
+  changeOrderDepositReportResponseSchema,
   changeOrderPublicResponseSchema,
 } from '@/lib/contracts/change-order';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
@@ -53,6 +57,30 @@ const COPY = {
     approveSuccess: 'Change order approved',
     rejectSuccess: 'Change order declined',
     error: 'We could not save your decision. Please try again.',
+    depositAfterApproval: 'Deposit for this change (due after you approve)',
+    depositKicker: 'Pay directly to the business',
+    depositHeading: (amount: string) => `Deposit for this change: ${amount}`,
+    depositDisclosure:
+      'You pay the business directly with one of the options below. PaidQuick never holds or processes your money.',
+    open: 'Open',
+    iPaid: 'I paid the deposit',
+    reportInstructions:
+      'After paying, tell the business here so they can confirm it. It is credited on your final invoice.',
+    amountUsd: 'Amount (USD)',
+    method: 'Paid with',
+    noteOptional: 'Note (optional)',
+    notePlaceholder: 'Confirmation number or anything the business should know',
+    report: 'Send payment report',
+    reporting: 'Sending…',
+    depositReported: 'Payment reported. The business will confirm it.',
+    depositConfirmed: 'Deposit confirmed by the business',
+    depositRejected: 'The business has not received this payment. Please contact them.',
+    via: 'via',
+    noDestination:
+      'The business has not added payment options yet. Contact them to pay the deposit.',
+    invoiced: 'This job was invoiced. Pay the deposit amount on your invoice instead.',
+    reportSuccess: 'Payment report sent',
+    amountError: 'Enter the amount you paid in dollars.',
   },
   es: {
     loading: 'Cargando orden de cambio…',
@@ -86,6 +114,30 @@ const COPY = {
     approveSuccess: 'Orden de cambio aprobada',
     rejectSuccess: 'Orden de cambio rechazada',
     error: 'No se pudo guardar su decisión. Inténtelo de nuevo.',
+    depositAfterApproval: 'Anticipo por este cambio (se paga después de aprobar)',
+    depositKicker: 'Pague directamente al negocio',
+    depositHeading: (amount: string) => `Anticipo por este cambio: ${amount}`,
+    depositDisclosure:
+      'Usted paga directamente al negocio con una de las opciones de abajo. PaidQuick nunca guarda ni procesa su dinero.',
+    open: 'Abrir',
+    iPaid: 'Ya pagué el anticipo',
+    reportInstructions:
+      'Después de pagar, avísele al negocio aquí para que lo confirme. Se descuenta de su factura final.',
+    amountUsd: 'Monto (USD)',
+    method: 'Pagué con',
+    noteOptional: 'Nota (opcional)',
+    notePlaceholder: 'Número de confirmación o algo que el negocio deba saber',
+    report: 'Enviar aviso de pago',
+    reporting: 'Enviando…',
+    depositReported: 'Pago avisado. El negocio lo confirmará.',
+    depositConfirmed: 'El negocio confirmó el anticipo',
+    depositRejected: 'El negocio no ha recibido este pago. Comuníquese con ellos.',
+    via: 'por',
+    noDestination:
+      'El negocio todavía no agregó opciones de pago. Comuníquese con ellos para pagar el anticipo.',
+    invoiced: 'Este trabajo ya se facturó. Pague el monto del anticipo en su factura.',
+    reportSuccess: 'Aviso de pago enviado',
+    amountError: 'Escriba en dólares el monto que pagó.',
   },
 } as const;
 
@@ -114,6 +166,10 @@ export function ChangeOrderReview({ token }: { token: string }) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
+  const [reportMethod, setReportMethod] = useState('');
+  const [reportAmount, setReportAmount] = useState('');
+  const [reportNote, setReportNote] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
   const language = order?.language ?? 'en';
   const copy = COPY[language];
 
@@ -122,6 +178,10 @@ export function ChangeOrderReview({ token }: { token: string }) {
       schema: changeOrderPublicResponseSchema,
     });
     setOrder(result);
+    setReportMethod((current) => current || result.depositPayment.methods[0]?.key || '');
+    setReportAmount(
+      (current) => current || (result.depositCents ? (result.depositCents / 100).toFixed(2) : ''),
+    );
     return result;
   }, [token]);
 
@@ -151,6 +211,30 @@ export function ChangeOrderReview({ token }: { token: string }) {
       await load().catch(() => undefined);
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function reportDeposit() {
+    if (!order || !reportMethod || order.status !== 'approved' || reportBusy) return;
+    const amountCents = parseMoneyToCents(reportAmount);
+    if (amountCents === null) {
+      toast.error(copy.amountError);
+      return;
+    }
+    setReportBusy(true);
+    try {
+      await apiFetch(`/api/change-order-links/${encodeURIComponent(token)}/payments/report`, {
+        method: 'POST',
+        body: JSON.stringify({ amountCents, method: reportMethod, note: reportNote || undefined }),
+        schema: changeOrderDepositReportResponseSchema,
+      });
+      await load();
+      setReportNote('');
+      toast.success(copy.reportSuccess);
+    } catch (reportError) {
+      toast.error(apiErrorMessage(reportError, copy.error));
+    } finally {
+      setReportBusy(false);
     }
   }
 
@@ -269,6 +353,12 @@ export function ChangeOrderReview({ token }: { token: string }) {
                   )}
                 </dd>
               </div>
+              {order.depositCents && order.status !== 'rejected' ? (
+                <div className="flex justify-between gap-4 text-sm">
+                  <dt className="text-muted-foreground">{copy.depositAfterApproval}</dt>
+                  <dd className="font-medium">{money(order.depositCents)}</dd>
+                </div>
+              ) : null}
               {order.taxRatePercent > 0 ? (
                 <p className="text-xs text-muted-foreground">
                   {copy.taxNote(order.taxRatePercent)}
@@ -349,6 +439,117 @@ export function ChangeOrderReview({ token }: { token: string }) {
             </div>
           )}
         </section>
+
+        {order.depositCents && order.status === 'approved' ? (
+          <section
+            className="grid gap-5 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-6 sm:p-8"
+            aria-labelledby="change-order-deposit-heading"
+          >
+            <div>
+              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                {copy.depositKicker}
+              </p>
+              <h2 id="change-order-deposit-heading" className="mt-1 text-xl font-semibold">
+                {copy.depositHeading(money(order.depositCents))}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {copy.depositDisclosure}
+              </p>
+            </div>
+            {order.depositPayment.report ? (
+              <div className="rounded-xl border bg-card p-4 text-sm">
+                <p className="font-medium">
+                  {order.depositPayment.report.status === 'confirmed'
+                    ? copy.depositConfirmed
+                    : order.depositPayment.report.status === 'rejected'
+                      ? copy.depositRejected
+                      : copy.depositReported}
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  {money(order.depositPayment.report.reportedAmountCents)} {copy.via}{' '}
+                  {order.depositPayment.methods.find(
+                    (method) => method.key === order.depositPayment.report?.method,
+                  )?.label ?? order.depositPayment.report.method}
+                </p>
+              </div>
+            ) : order.invoiced ? (
+              <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+                {copy.invoiced}
+              </p>
+            ) : order.depositPayment.methods.length === 0 ? (
+              <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+                {copy.noDestination}
+              </p>
+            ) : (
+              <>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {order.depositPayment.methods.map((method) => (
+                    <div className="rounded-xl border bg-card p-4" key={method.key}>
+                      <h3 className="font-medium">{method.label}</h3>
+                      <p className="mt-2 whitespace-pre-wrap break-words text-sm">{method.value}</p>
+                      <p className="mt-2 text-xs text-muted-foreground">{method.prefillNote}</p>
+                      {method.actionUrl ? (
+                        <Button asChild type="button" variant="outline" size="sm" className="mt-3">
+                          <a href={method.actionUrl} target="_blank" rel="noopener noreferrer">
+                            {copy.open} {method.label}
+                            <ExternalLink aria-hidden="true" />
+                          </a>
+                        </Button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+                <div className="grid gap-4 rounded-xl border bg-card p-4">
+                  <div>
+                    <h3 className="font-medium">{copy.iPaid}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{copy.reportInstructions}</p>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label htmlFor="co-report-amount" className="grid gap-1 text-sm font-medium">
+                      {copy.amountUsd}
+                      <input
+                        id="co-report-amount"
+                        className="h-10 rounded-md border border-input bg-background px-3"
+                        inputMode="decimal"
+                        value={reportAmount}
+                        onChange={(event) => setReportAmount(event.target.value)}
+                      />
+                    </label>
+                    <label htmlFor="co-report-method" className="grid gap-1 text-sm font-medium">
+                      {copy.method}
+                      <select
+                        id="co-report-method"
+                        className="h-10 rounded-md border border-input bg-background px-3"
+                        value={reportMethod}
+                        onChange={(event) => setReportMethod(event.target.value)}
+                      >
+                        {order.depositPayment.methods.map((method) => (
+                          <option value={method.key} key={method.key}>
+                            {method.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <label htmlFor="co-report-note" className="grid gap-1 text-sm font-medium">
+                    {copy.noteOptional}
+                    <Textarea
+                      id="co-report-note"
+                      value={reportNote}
+                      onChange={(event) => setReportNote(event.target.value)}
+                      placeholder={copy.notePlaceholder}
+                      maxLength={500}
+                      rows={2}
+                    />
+                  </label>
+                  <Button type="button" onClick={() => void reportDeposit()} disabled={reportBusy}>
+                    {reportBusy ? copy.reporting : copy.report}
+                  </Button>
+                </div>
+              </>
+            )}
+          </section>
+        ) : null}
       </div>
     </main>
   );

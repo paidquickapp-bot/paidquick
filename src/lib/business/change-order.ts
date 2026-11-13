@@ -217,3 +217,17 @@ export function validateChangeOrderAgainstJob(input: {
     return 'Removed work cannot be more than the job total.';
   return null;
 }
+
+/**
+ * A change order may ask for a deposit only when it adds money to the job, and the deposit can
+ * be at most the change amount (tax included). Returns an error message, or null when valid.
+ */
+export function validateChangeOrderDeposit(
+  depositCents: number | null | undefined,
+  changeTotalCents: number,
+): string | null {
+  if (depositCents === null || depositCents === undefined) return null;
+  if (changeTotalCents <= 0) return 'A deposit can only be asked for when the change adds cost.';
+  if (depositCents > changeTotalCents) return 'The deposit cannot be more than this change.';
+  return null;
+}

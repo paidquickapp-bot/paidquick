@@ -180,6 +180,76 @@ describe('change order delivery', () => {
     });
   });
 
+  it('stores a valid change order deposit and rejects one above the change', async () => {
+    mocks.changeOrderCreate.mockImplementation(async ({ data }) => ({
+      ...row,
+      ...data,
+      id: 'co-2',
+      sentAt: null,
+      createdAt: new Date('2026-11-06T00:00:00.000Z'),
+    }));
+    mocks.transaction.mockImplementation(async (callback) =>
+      callback({
+        changeOrder: {
+          findMany: vi.fn().mockResolvedValue([{ number: 'CO-1' }]),
+          create: mocks.changeOrderCreate,
+        },
+      }),
+    );
+    const created = await createChangeOrder({
+      estimateId: 'est-1',
+      userId: 'user-1',
+      request: {
+        reason: 'Shelf',
+        lines: [{ description: 'Shelf', quantity: 2, rateCents: 5_000 }],
+        depositCents: 4_000,
+      },
+    });
+    expect(created).toMatchObject({
+      kind: 'created',
+      item: { depositCents: 4_000, depositReport: null },
+    });
+    expect(mocks.changeOrderCreate.mock.calls[0]?.[0].data).toMatchObject({ depositCents: 4_000 });
+
+    const tooHigh = await createChangeOrder({
+      estimateId: 'est-1',
+      userId: 'user-1',
+      request: {
+        reason: 'Shelf',
+        lines: [{ description: 'Shelf', quantity: 2, rateCents: 5_000 }],
+        depositCents: 10_001,
+      },
+    });
+    expect(tooHigh).toEqual({
+      kind: 'invalid',
+      message: 'The deposit cannot be more than this change.',
+    });
+
+    const onCredit = await createChangeOrder({
+      estimateId: 'est-1',
+      userId: 'user-1',
+      request: {
+        reason: 'Remove tile',
+        lines: [{ description: 'Tile', quantity: 1, rateCents: -5_000 }],
+        depositCents: 1_000,
+      },
+    });
+    expect(onCredit).toMatchObject({ kind: 'invalid' });
+  });
+
+  it('mentions the deposit in the client email when one is requested', async () => {
+    mocks.changeOrderFindMany.mockResolvedValue([
+      { ...row, status: 'draft', sentAt: null, depositCents: 7_500 },
+    ]);
+    await sendChangeOrder({
+      estimateId: 'est-1',
+      changeOrderId: 'co-1',
+      userId: 'user-1',
+      delivery: { delivery: 'email', confirmedRecipient: 'client@example.test' },
+    });
+    expect(mocks.sendAcceptedEmail.mock.calls[0]?.[0].text).toContain('anticipo de $75.00');
+  });
+
   it('emails the confirmed client in the change order language and marks it sent', async () => {
     mocks.changeOrderFindMany.mockResolvedValue([{ ...row, status: 'draft', sentAt: null }]);
     const result = await sendChangeOrder({

@@ -21,7 +21,13 @@ import {
   resolveChangeOrderDecision,
   revisedJobTotalCents,
   validateChangeOrderAgainstJob,
+  validateChangeOrderDeposit,
 } from '@/lib/business/change-order';
+import {
+  type ChangeOrderDepositReportRecord,
+  getChangeOrderDepositPayment,
+  projectChangeOrderDepositReport,
+} from '@/lib/business/change-order-deposits';
 import { resolveEstimateSenderName } from '@/lib/business/estimate';
 import { calculateInvoiceTotals, type InvoiceDraft, parsePercent } from '@/lib/business/invoice';
 import { releaseTrialUsage, reserveTrialUsage } from '@/lib/business/pro-trial-usage';
@@ -50,6 +56,7 @@ type ChangeOrderRow = {
   reason: string;
   lines: unknown;
   amountCents: number;
+  depositCents?: number | null;
   token: string;
   status: string;
   sentAt: Date | null;
@@ -101,6 +108,7 @@ function projectOwnerChangeOrder(
   row: ChangeOrderRow,
   draft: InvoiceDraft,
   all: readonly ChangeOrderForTotals[],
+  depositReport: ChangeOrderDepositReportRecord | null = null,
 ): ChangeOrderItem {
   const current = totalsInput(row);
   const totals = changeOrderTotals({ draft, changeOrders: all, current });
@@ -113,6 +121,8 @@ function projectOwnerChangeOrder(
     lines: current.lines,
     amountCents: row.amountCents,
     changeTotalCents: totals.changeTotalCents,
+    depositCents: row.depositCents ?? null,
+    depositReport: depositReport ? projectChangeOrderDepositReport(depositReport) : null,
     status: statusOf(row.status),
     reviewUrl: changeOrderReviewUrl(row.token),
     sentAt: row.sentAt?.toISOString() ?? null,
@@ -142,6 +152,13 @@ export async function listChangeOrders(input: {
   const rows = (await changeOrdersFor(estimate.id)).filter((row) => row.userId === input.userId);
   const draft = estimateDraftOf(estimate);
   const all = rows.map(totalsInput);
+  const withDeposit = rows.filter((row) => row.depositCents != null).map((row) => row.id);
+  const reports: ChangeOrderDepositReportRecord[] = withDeposit.length
+    ? await prisma.changeOrderDepositReport.findMany({
+        where: { changeOrderId: { in: withDeposit }, userId: input.userId },
+      })
+    : [];
+  const reportByChangeOrder = new Map(reports.map((report) => [report.changeOrderId, report]));
   return {
     kind: 'ok',
     response: {
@@ -158,7 +175,9 @@ export async function listChangeOrders(input: {
           .filter((order) => order.status === 'approved')
           .reduce((sum, order) => sum + changeOrderAmountCents(order.lines), 0),
       taxRatePercent: parsePercent(draft.taxRate) ?? 0,
-      items: rows.map((row) => projectOwnerChangeOrder(row, draft, all)),
+      items: rows.map((row) =>
+        projectOwnerChangeOrder(row, draft, all, reportByChangeOrder.get(row.id) ?? null),
+      ),
     },
   };
 }
@@ -194,6 +213,16 @@ export async function createChangeOrder(input: {
     lines,
   });
   if (invalid) return { kind: 'invalid', message: invalid };
+  const depositCents = input.request.depositCents ?? null;
+  if (depositCents !== null) {
+    const preview = changeOrderTotals({
+      draft,
+      changeOrders: existing.map(totalsInput),
+      current: { id: 'new', number: 'new', status: 'draft', lines },
+    });
+    const depositProblem = validateChangeOrderDeposit(depositCents, preview.changeTotalCents);
+    if (depositProblem) return { kind: 'invalid', message: depositProblem };
+  }
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
@@ -213,6 +242,7 @@ export async function createChangeOrder(input: {
                 reason: input.request.reason,
                 lines: lines as unknown as Prisma.InputJsonValue,
                 amountCents: changeOrderAmountCents(lines),
+                depositCents,
                 token: createToken(),
                 status: 'draft',
               },
@@ -301,6 +331,7 @@ export async function sendChangeOrder(input: {
           newTotalCents: totals.newTotalCents,
           reviewUrl: changeOrderReviewUrl(row.token),
           language: languageOf(row.language),
+          depositCents: row.depositCents ?? null,
         }),
       });
       emailed = true;
@@ -346,6 +377,11 @@ export async function projectPublicChangeOrder(
   const current = totalsInput(row);
   const totals = changeOrderTotals({ draft, changeOrders: rows.map(totalsInput), current });
   const status = statusOf(row.status);
+  const depositCents = row.depositCents ?? null;
+  const depositPayment = await getChangeOrderDepositPayment({
+    changeOrder: { id: row.id, userId: row.userId, number: row.number, status, depositCents },
+    estimateNumber: estimate.estimateNumber,
+  });
   return {
     id: row.id,
     language: languageOf(row.language),
@@ -367,6 +403,9 @@ export async function projectPublicChangeOrder(
     taxRatePercent: totals.taxRatePercent,
     sentAt: row.sentAt.toISOString(),
     decisionAt: row.decisionAt?.toISOString() ?? null,
+    depositCents,
+    depositPayment,
+    invoiced: estimate.status === 'converted',
   };
 }
 

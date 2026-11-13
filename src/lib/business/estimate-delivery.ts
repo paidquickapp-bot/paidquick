@@ -530,12 +530,11 @@ export async function convertEstimate(input: { id: string; userId: string }) {
           );
           const invoiceNumber = formatInvoiceNumber(defaults.numberPrefix, sequence);
           // Pro change orders the client approved become extra invoice lines.
-          const approvedChangeOrders = (
-            await transaction.changeOrder.findMany({
-              where: { estimateId: current.id, userId: input.userId, status: 'approved' },
-              orderBy: { createdAt: 'asc' },
-            })
-          ).map(changeOrderForTotals);
+          const approvedChangeOrderRows = await transaction.changeOrder.findMany({
+            where: { estimateId: current.id, userId: input.userId, status: 'approved' },
+            orderBy: { createdAt: 'asc' },
+          });
+          const approvedChangeOrders = approvedChangeOrderRows.map(changeOrderForTotals);
           const merged = mergeChangeOrdersIntoDraft(
             { ...stored.draft, invoiceNumber },
             approvedChangeOrders,
@@ -621,6 +620,49 @@ export async function convertEstimate(input: { id: string; userId: string }) {
                 confirmedAt: confirmedDeposit.confirmedAt ?? new Date(),
               },
             });
+          }
+          // Confirmed change order deposits are credited on the new invoice, like the estimate
+          // deposit, so the client is never asked to pay them twice.
+          const changeOrdersWithDeposit = approvedChangeOrderRows.filter(
+            (row) => row.depositCents != null,
+          );
+          if (changeOrdersWithDeposit.length > 0) {
+            const confirmedChangeOrderDeposits =
+              await transaction.changeOrderDepositReport.findMany({
+                where: {
+                  changeOrderId: { in: changeOrdersWithDeposit.map((row) => row.id) },
+                  userId: input.userId,
+                  status: 'confirmed',
+                },
+              });
+            const owner = confirmedChangeOrderDeposits.length
+              ? await transaction.user.findUnique({
+                  where: { id: input.userId },
+                  select: { email: true },
+                })
+              : null;
+            for (const report of confirmedChangeOrderDeposits) {
+              const changeOrder = changeOrdersWithDeposit.find(
+                (row) => row.id === report.changeOrderId,
+              );
+              if (!changeOrder || changeOrder.depositCents !== report.reportedAmountCents) continue;
+              if (!owner) throw new Error('Estimate owner is unavailable.');
+              const label = `Change order ${changeOrder.number} deposit`;
+              await transaction.invoicePaymentReport.create({
+                data: {
+                  invoiceId: invoice.id,
+                  userId: input.userId,
+                  ownerEmail: owner.email,
+                  clientEmail: recipient.email,
+                  reportedAmountCents: report.reportedAmountCents,
+                  method: report.method,
+                  note: report.note ? `${label}: ${report.note}` : label,
+                  status: 'confirmed',
+                  reportedAt: report.reportedAt,
+                  confirmedAt: report.confirmedAt ?? new Date(),
+                },
+              });
+            }
           }
           const updated = await transaction.estimate.updateMany({
             where: {

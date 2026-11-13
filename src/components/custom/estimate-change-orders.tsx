@@ -1,7 +1,7 @@
 // @polsia:user-owned — Pro change orders on an accepted estimate: list, create, send (owner UI).
 'use client';
 
-import { FilePlus2, LoaderCircle, Mail, Plus, Send, Trash2 } from 'lucide-react';
+import { Check, FilePlus2, LoaderCircle, Mail, Plus, Send, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -19,9 +19,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { apiFetch } from '@/lib/api-client';
 import { parseMoneyToCents, parseQuantity } from '@/lib/business/invoice';
+import { paymentMethodLabel } from '@/lib/business/payment-links';
 import {
   type ChangeOrderItem,
   type ChangeOrderListResponse,
+  changeOrderDepositReportResponseSchema,
   changeOrderListResponseSchema,
   changeOrderMutationResponseSchema,
   changeOrderSendResponseSchema,
@@ -96,6 +98,7 @@ export function EstimateChangeOrders({
     { key: 1, description: '', quantity: '1', rate: '' },
   ]);
   const [formError, setFormError] = useState<string | null>(null);
+  const [deposit, setDeposit] = useState('');
   const nextKey = useRef(2);
   const base = `/api/estimates/${encodeURIComponent(estimateId)}/change-orders`;
 
@@ -139,6 +142,7 @@ export function EstimateChangeOrders({
 
   function resetForm() {
     setReason('');
+    setDeposit('');
     setLines([{ key: 1, description: '', quantity: '1', rate: '' }]);
     nextKey.current = 2;
     setFormError(null);
@@ -191,6 +195,19 @@ export function EstimateChangeOrders({
       setFormError('Each line needs a description, a quantity above 0, and a dollar amount.');
       return;
     }
+    const depositCents = deposit.trim() ? parseMoneyToCents(deposit) : null;
+    if (deposit.trim() && (depositCents === null || depositCents < 100)) {
+      setFormError('Enter the deposit as a dollar amount of at least $1.00, or leave it empty.');
+      return;
+    }
+    if (depositCents !== null && previewChange <= 0) {
+      setFormError('A deposit can only be asked for when the change adds cost.');
+      return;
+    }
+    if (depositCents !== null && depositCents > previewChange) {
+      setFormError(`The deposit cannot be more than this change (${money(previewChange)}).`);
+      return;
+    }
     setFormError(null);
     setBusy('save');
     try {
@@ -203,6 +220,7 @@ export function EstimateChangeOrders({
             quantity: line.quantity,
             rateCents: line.rateCents,
           })),
+          depositCents,
         }),
         schema: changeOrderMutationResponseSchema,
       });
@@ -214,6 +232,27 @@ export function EstimateChangeOrders({
       setFormError(apiErrorMessage(error));
     } finally {
       setBusy((current) => (current === 'save' ? null : current));
+    }
+  }
+
+  async function decideDeposit(item: ChangeOrderItem, action: 'confirm' | 'reject') {
+    if (!item.depositReport) return;
+    setBusy(`deposit-${item.id}`);
+    try {
+      await apiFetch(
+        `${base}/${encodeURIComponent(item.id)}/deposit-reports/${encodeURIComponent(item.depositReport.id)}/${action}`,
+        { method: 'POST', schema: changeOrderDepositReportResponseSchema },
+      );
+      toast.success(
+        action === 'confirm'
+          ? `${item.number} deposit confirmed. It will be credited on the invoice.`
+          : `${item.number} deposit marked as not received`,
+      );
+      await load();
+    } catch (error) {
+      toast.error(apiErrorMessage(error));
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -302,6 +341,54 @@ export function EstimateChangeOrders({
                           </li>
                         ))}
                       </ul>
+                      {item.depositCents ? (
+                        <div className="grid gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/[0.06] p-3 text-sm">
+                          <p className="font-medium">
+                            Deposit requested: {money(item.depositCents)}
+                          </p>
+                          {item.depositReport ? (
+                            <>
+                              <p className="text-muted-foreground">
+                                {item.depositReport.status === 'confirmed'
+                                  ? 'Confirmed. It is credited on the invoice when you convert this estimate.'
+                                  : item.depositReport.status === 'rejected'
+                                    ? 'Marked as not received.'
+                                    : `Client reports paying ${money(item.depositReport.reportedAmountCents)} by ${paymentMethodLabel(item.depositReport.method)}. Check your app, then confirm.`}
+                                {item.depositReport.note ? ` Note: ${item.depositReport.note}` : ''}
+                              </p>
+                              {item.depositReport.status === 'reported' ? (
+                                <div className="flex flex-wrap gap-2">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={() => void decideDeposit(item, 'confirm')}
+                                    disabled={busy !== null}
+                                  >
+                                    <Check />
+                                    Confirm deposit received
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => void decideDeposit(item, 'reject')}
+                                    disabled={busy !== null}
+                                  >
+                                    <X />
+                                    Not received
+                                  </Button>
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <p className="text-muted-foreground">
+                              {item.status === 'approved'
+                                ? 'Approved. Waiting for the client to pay and tap “I paid”.'
+                                : 'The client sees your payment options after approving.'}
+                            </p>
+                          )}
+                        </div>
+                      ) : null}
                       <div className="flex flex-wrap gap-2 pt-1">
                         {editable && (item.status === 'draft' || item.status === 'sent') ? (
                           <>
@@ -482,6 +569,22 @@ export function EstimateChangeOrders({
                       <dd>{money(previewNewTotal)}</dd>
                     </div>
                   </dl>
+                  <label className="grid gap-1 text-sm font-medium" htmlFor="change-order-deposit">
+                    Ask for a deposit on this change (optional, $)
+                    <Input
+                      id="change-order-deposit"
+                      value={deposit}
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      onChange={(event) => setDeposit(event.target.value)}
+                      disabled={previewChange <= 0}
+                    />
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {previewChange > 0
+                        ? `Up to ${money(previewChange)}. After approving, your client sees your payment apps and taps “I paid”. You confirm it here, and it is credited on the invoice.`
+                        : 'Available when the change adds cost.'}
+                    </span>
+                  </label>
                   {formError ? (
                     <p className="text-sm text-destructive" role="alert">
                       {formError}

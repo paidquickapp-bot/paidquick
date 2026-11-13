@@ -10,6 +10,8 @@ model ChangeOrder {
   reason        String
   lines         Json
   amountCents   Int
+  /// Optional deposit the client is asked to pay after approving this change (cents).
+  depositCents  Int?
   token         String    @unique
   status        String    @default("draft")
   sentAt        DateTime?
@@ -21,4 +23,25 @@ model ChangeOrder {
   @@unique([estimateId, number])
   @@index([userId, createdAt])
   @@index([estimateId])
+}
+
+/// Client-reported payment of a change order deposit (direct to the contractor; PaidQuick never holds money).
+model ChangeOrderDepositReport {
+  id                    String    @id @default(cuid())
+  changeOrderId         String    @unique
+  userId                String
+  ownerEmail            String
+  clientEmail           String
+  reportedAmountCents   Int
+  method                String
+  note                  String?
+  status                String    @default("reported")
+  reportedAt            DateTime  @default(now())
+  confirmedAt           DateTime?
+  notificationSentAt    DateTime?
+  notificationLastError String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId, reportedAt])
 }

@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
   recordInvoiceCreatedEvent: vi.fn(),
   changeOrderFindMany: vi.fn(),
+  changeOrderDepositReportFindMany: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -148,6 +149,7 @@ describe('accepted estimate conversion', () => {
     mocks.invoicePaymentInstructionsCreate.mockResolvedValue({});
     mocks.estimateUpdateMany.mockResolvedValue({ count: 1 });
     mocks.changeOrderFindMany.mockResolvedValue([]);
+    mocks.changeOrderDepositReportFindMany.mockResolvedValue([]);
     mocks.estimateFindUniqueOrThrow.mockResolvedValue({
       ...acceptedEstimate,
       status: 'converted',
@@ -162,6 +164,7 @@ describe('accepted estimate conversion', () => {
         estimateDepositReport: { findFirst: mocks.estimateDepositReportFindFirst },
         user: { findUnique: mocks.userFindUnique },
         changeOrder: { findMany: mocks.changeOrderFindMany },
+        changeOrderDepositReport: { findMany: mocks.changeOrderDepositReportFindMany },
         estimate: {
           updateMany: mocks.estimateUpdateMany,
           findUniqueOrThrow: mocks.estimateFindUniqueOrThrow,
@@ -249,6 +252,82 @@ describe('accepted estimate conversion', () => {
     expect(createData.documentSpec.totalCents).toBe(35_723);
     expect(createData.sourceDraft.options.discount).toBe('20.00');
     expect(createData.sourceDraft.draft.notes).toContain('Change order CO-1: Drop logo refresh');
+  });
+
+  it('credits a confirmed change order deposit on the new invoice, once', async () => {
+    mocks.changeOrderFindMany.mockResolvedValue([
+      {
+        id: 'co-1',
+        number: 'CO-1',
+        status: 'approved',
+        depositCents: 4000,
+        lines: [{ description: 'Extra page', quantity: 1, rateCents: 10_000 }],
+      },
+      {
+        id: 'co-2',
+        number: 'CO-2',
+        status: 'approved',
+        depositCents: 3000,
+        lines: [{ description: 'Second page', quantity: 1, rateCents: 8_000 }],
+      },
+    ]);
+    mocks.changeOrderDepositReportFindMany.mockResolvedValue([
+      {
+        id: 'cod-1',
+        changeOrderId: 'co-1',
+        reportedAmountCents: 4000,
+        method: 'zelle',
+        note: null,
+        status: 'confirmed',
+        reportedAt: new Date('2026-11-10T03:00:00.000Z'),
+        confirmedAt: new Date('2026-11-10T04:00:00.000Z'),
+      },
+      {
+        // Amount no longer matches the change order deposit: never credited.
+        id: 'cod-2',
+        changeOrderId: 'co-2',
+        reportedAmountCents: 2500,
+        method: 'venmo',
+        note: null,
+        status: 'confirmed',
+        reportedAt: new Date('2026-11-10T03:00:00.000Z'),
+        confirmedAt: new Date('2026-11-10T04:00:00.000Z'),
+      },
+    ]);
+
+    await convertEstimate({ id: acceptedEstimate.id, userId: acceptedEstimate.userId });
+
+    expect(mocks.changeOrderDepositReportFindMany).toHaveBeenCalledWith({
+      where: {
+        changeOrderId: { in: ['co-1', 'co-2'] },
+        userId: acceptedEstimate.userId,
+        status: 'confirmed',
+      },
+    });
+    expect(mocks.invoicePaymentReportCreate).toHaveBeenCalledTimes(1);
+    expect(mocks.invoicePaymentReportCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        invoiceId: invoice.id,
+        reportedAmountCents: 4000,
+        method: 'zelle',
+        note: 'Change order CO-1 deposit',
+        status: 'confirmed',
+      }),
+    });
+  });
+
+  it('does not look up change order deposits when none were requested', async () => {
+    mocks.changeOrderFindMany.mockResolvedValue([
+      {
+        id: 'co-1',
+        number: 'CO-1',
+        status: 'approved',
+        depositCents: null,
+        lines: [{ description: 'Extra page', quantity: 1, rateCents: 10_000 }],
+      },
+    ]);
+    await convertEstimate({ id: acceptedEstimate.id, userId: acceptedEstimate.userId });
+    expect(mocks.changeOrderDepositReportFindMany).not.toHaveBeenCalled();
   });
 
   it('rejects non-approved estimates before creating an invoice', async () => {

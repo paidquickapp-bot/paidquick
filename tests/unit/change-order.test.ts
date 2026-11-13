@@ -14,6 +14,7 @@ import {
   resolveChangeOrderDecision,
   revisedJobTotalCents,
   validateChangeOrderAgainstJob,
+  validateChangeOrderDeposit,
 } from '@/lib/business/change-order';
 import {
   buildInvoiceDocument,
@@ -260,5 +261,26 @@ describe('invoice conversion merge', () => {
     const merged = mergeChangeOrdersIntoDraft(draft, []);
     expect(merged.draft).toEqual(draft);
     expect(discountOption(merged.discountCents)).toBe('');
+  });
+});
+
+describe('change order deposits', () => {
+  it('allows no deposit, or a deposit up to the added cost', () => {
+    expect(validateChangeOrderDeposit(null, 10_000)).toBeNull();
+    expect(validateChangeOrderDeposit(undefined, -5_000)).toBeNull();
+    expect(validateChangeOrderDeposit(5_000, 10_000)).toBeNull();
+    expect(validateChangeOrderDeposit(10_000, 10_000)).toBeNull();
+  });
+
+  it('rejects a deposit above the change or on a change that removes work', () => {
+    expect(validateChangeOrderDeposit(10_001, 10_000)).toBe(
+      'The deposit cannot be more than this change.',
+    );
+    expect(validateChangeOrderDeposit(1_000, -2_000)).toBe(
+      'A deposit can only be asked for when the change adds cost.',
+    );
+    expect(validateChangeOrderDeposit(1_000, 0)).toBe(
+      'A deposit can only be asked for when the change adds cost.',
+    );
   });
 });
