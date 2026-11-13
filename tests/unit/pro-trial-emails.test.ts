@@ -116,7 +116,7 @@ describe('PaidQuick trial emails', () => {
     expect(three.subject).toBe('Your PaidQuick Pro trial ends in 3 days');
     expect(three.text).toContain('stay saved');
     expect(three.text).toContain('$5/month');
-    expect(three.text.toLowerCase()).not.toMatch(/delete|lose all|erase/);
+    expect((three.text ?? '').toLowerCase()).not.toMatch(/delete|lose all|erase/);
     const two = proTrialEndsSoonEmail({ endsAt, now: new Date('2026-11-18T16:00:00.000Z') });
     expect(two.subject).toBe('Your PaidQuick Pro trial ends in 2 days');
     const late = proTrialEndsSoonEmail({ endsAt, now: new Date('2026-11-20T10:00:00.000Z') });
