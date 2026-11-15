@@ -22,6 +22,9 @@ enum ProductEventName {
   reminder_sent
   download_blocked
   pdf_generated
+  signup_prompt_shown
+  signup_prompt_clicked
+  signup_prompt_dismissed
 }
 
 model ProductEvent {

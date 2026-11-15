@@ -17,13 +17,15 @@ export const signupReportQuerySchema = z
 
 export const signupPlanSchema = z.enum(['free', 'pro_trial', 'paying_pro', 'unavailable']);
 export const accountMarketingConsentSchema = z.enum(['opted_in', 'opted_out', 'not_opted_in']);
-export const signupAttributionSourceSchema = z.enum(['tiktok', 'meta']).nullable();
+export const signupAttributionSourceSchema = z.enum(['tiktok', 'meta', 'google']).nullable();
 export const signupAccountSchema = z.object({
   id: z.string().min(1),
   email: z.string().email(),
   createdAt: z.string().datetime(),
   emailVerified: z.boolean(),
   attributionSource: signupAttributionSourceSchema,
+  /** First-touch utm tags (source / medium / campaign · content · term · gclid). */
+  attributionDetail: z.string().max(200).nullable().optional(),
   plan: signupPlanSchema,
   billingPlan: z.string().min(1).nullable(),
   billingStatusReason: z.string().min(1).nullable(),

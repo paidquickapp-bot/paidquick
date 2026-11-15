@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
+import { trackProductEvent } from '@/lib/business/product-events-client';
 import styles from './invoice-download-signup-prompt.module.css';
 
 /** PostHog funnel step: fires only once PostHog has loaded (it is consent-gated). */
@@ -16,6 +17,36 @@ function captureSignupPromptEvent(event: string, properties?: Record<string, str
     if (posthog.__loaded) posthog.capture(event, properties);
   } catch {
     // Analytics must never affect the download flow.
+  }
+}
+
+type SignupPromptEvent =
+  | 'signup_prompt_shown'
+  | 'signup_prompt_clicked'
+  | 'signup_prompt_dismissed';
+
+/** After-download prompt events: PostHog (consent-gated) plus first-party Admin > Event analytics. */
+function trackSignupPromptEvent(event: SignupPromptEvent): void {
+  captureSignupPromptEvent(event, { offer: 'save_client', variant: SIGNUP_PROMPT_VARIANT });
+  try {
+    void trackProductEvent(event, {
+      metadata: { surface: 'invoice_download', variant: SIGNUP_PROMPT_VARIANT },
+    });
+  } catch {
+    // Telemetry must never affect the download flow.
+  }
+}
+
+/** E5 wording William approved Nov 14, 2026 ("Save this client and see who still owes you"). */
+export const SIGNUP_PROMPT_VARIANT = 'save_client_v1';
+const SESSION_SHOWN_STORAGE_KEY = 'paidquick:invoice-download-signup-shown';
+
+/** True once the prompt was already shown earlier in this browser session (at most once). */
+export function wasSignupPromptShownThisSession(storage: Pick<Storage, 'getItem'> | null): boolean {
+  try {
+    return storage?.getItem(SESSION_SHOWN_STORAGE_KEY) === '1';
+  } catch {
+    return false;
   }
 }
 
@@ -28,6 +59,12 @@ export const INVOICE_SIGNUP_HREF = '/signup?from=invoice';
 export const INVOICE_TRIAL_SIGNUP_HREF = '/signup?plan=monthly&from=invoice';
 /** After-download offer: start the no-card trial, then come straight back to this invoice. */
 export const INVOICE_PAY_LINK_TRIAL_HREF = '/signup?plan=monthly&from=invoice&next=%2Finvoice';
+/**
+ * After-download "Save this client" offer: a free account that starts the no-card Pro trial (so
+ * Money owed is available), then returns to the filled-in invoice. Same proven path as the pay link.
+ */
+export const INVOICE_SAVE_CLIENT_SIGNUP_HREF =
+  '/signup?plan=monthly&from=invoice-save-client&next=%2Finvoice';
 
 export function isSignupPromptDismissed(value: string | null, now = Date.now()): boolean {
   if (!value) return false;
@@ -85,13 +122,12 @@ export function InvoiceUpgradeOffers({ compact = false }: { compact?: boolean })
 }
 
 /**
- * Shown under the download button after a guest's successful download: ONE next step tied to
- * the invoice they just made (send it as a pay link with automatic reminders). Never blocks.
+ * Shown under the download button after a guest's successful download: ONE next step, a free
+ * account that saves this client (with the no-card Pro trial so Money owed shows who still owes).
+ * Never blocks or delays the download; at most once per browser session; never for signed-in users.
  */
 export function InvoiceDownloadSignupPrompt({
   downloaded,
-  invoiceNumber = '',
-  clientName = '',
 }: {
   downloaded: boolean;
   invoiceNumber?: string;
@@ -102,6 +138,16 @@ export function InvoiceDownloadSignupPrompt({
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
+    let sessionStore: Storage | null = null;
+    try {
+      sessionStore = window.sessionStorage;
+    } catch {
+      sessionStore = null;
+    }
+    if (wasSignupPromptShownThisSession(sessionStore)) {
+      setDismissed(true);
+      return;
+    }
     try {
       setDismissed(isSignupPromptDismissed(window.localStorage.getItem(DISMISSAL_STORAGE_KEY)));
     } catch {
@@ -110,6 +156,7 @@ export function InvoiceDownloadSignupPrompt({
   }, []);
 
   function dismiss() {
+    trackSignupPromptEvent('signup_prompt_dismissed');
     try {
       window.localStorage.setItem(DISMISSAL_STORAGE_KEY, String(Date.now()));
     } catch {
@@ -120,7 +167,13 @@ export function InvoiceDownloadSignupPrompt({
 
   const visible = downloaded && !isPending && !session?.user && !dismissed;
   useEffect(() => {
-    if (visible) captureSignupPromptEvent('signup_prompt_shown');
+    if (!visible) return;
+    try {
+      window.sessionStorage.setItem(SESSION_SHOWN_STORAGE_KEY, '1');
+    } catch {
+      // Without session storage the prompt can show again after a reload; that is acceptable.
+    }
+    trackSignupPromptEvent('signup_prompt_shown');
   }, [visible]);
 
   if (!visible) return null;
@@ -140,23 +193,24 @@ export function InvoiceDownloadSignupPrompt({
       </div>
       <div className={`${styles.offer} ${styles.offerPro}`}>
         <p className={styles.offerTitle}>
-          <Zap aria-hidden="true" className={styles.offerIcon} />
-          {copy.nextTitle(invoiceNumber)}
+          <UserPlus aria-hidden="true" className={styles.offerIcon} />
+          {copy.saveClientTitle}
         </p>
-        <p className={styles.offerBody}>{copy.nextBody(clientName)}</p>
+        <p className={styles.offerBody}>{copy.saveClientBody}</p>
         <Button asChild size="sm" className={styles.offerButton}>
           <Link
-            href={INVOICE_PAY_LINK_TRIAL_HREF}
+            href={INVOICE_SAVE_CLIENT_SIGNUP_HREF}
             data-paidquick-funnel="free-trial-cta"
-            onClick={() =>
-              captureSignupPromptEvent('signup_prompt_clicked', { offer: 'pay_link_trial' })
-            }
+            onClick={() => trackSignupPromptEvent('signup_prompt_clicked')}
           >
-            {copy.nextCta}
+            {copy.saveClientCta}
             <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
-        <p className={styles.offerNote}>{copy.nextNote}</p>
+        <p className={styles.offerNote}>{copy.saveClientNote}</p>
+        <button type="button" className={styles.noThanks} onClick={dismiss}>
+          {copy.noThanks}
+        </button>
       </div>
     </section>
   );

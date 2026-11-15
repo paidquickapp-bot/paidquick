@@ -356,6 +356,11 @@ export function SignupReport() {
                           </td>
                           <td className="p-3 text-muted-foreground">
                             {account.attributionSource ?? 'Unattributed'}
+                            {account.attributionDetail ? (
+                              <p className="mt-1 max-w-xs break-words text-xs">
+                                {account.attributionDetail}
+                              </p>
+                            ) : null}
                           </td>
                           <td className="p-3">
                             <StatusBadge tone={planTone(account.plan)}>

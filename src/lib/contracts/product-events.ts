@@ -24,6 +24,9 @@ export const PRODUCT_EVENT_NAMES = [
   'reminder_sent',
   'download_blocked',
   'pdf_generated',
+  'signup_prompt_shown',
+  'signup_prompt_clicked',
+  'signup_prompt_dismissed',
 ] as const;
 
 export const productEventNameSchema = z.enum(PRODUCT_EVENT_NAMES);
@@ -39,6 +42,9 @@ export const PRODUCT_EVENT_BROWSER_NAMES = [
   'pdf_downloaded',
   'budget_saved',
   'download_blocked',
+  'signup_prompt_shown',
+  'signup_prompt_clicked',
+  'signup_prompt_dismissed',
 ] as const;
 
 export const productEventBrowserNameSchema = z.enum(PRODUCT_EVENT_BROWSER_NAMES);
@@ -141,6 +147,10 @@ export const productEventCountsSchema = z.object({
   download_blocked: z.number().int().nonnegative(),
   /** Server count: a free or account invoice PDF was generated and returned (ad-blocker proof). */
   pdf_generated: z.number().int().nonnegative(),
+  /** After-download sign-up prompt (once per browser session): shown, button clicked, dismissed. */
+  signup_prompt_shown: z.number().int().nonnegative(),
+  signup_prompt_clicked: z.number().int().nonnegative(),
+  signup_prompt_dismissed: z.number().int().nonnegative(),
 });
 
 export const productEventDailySchema = z.object({

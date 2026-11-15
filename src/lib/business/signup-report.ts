@@ -9,7 +9,9 @@ import { getReportExclusionContext } from '@/lib/business/report-exclusions';
 import {
   failedSignupBillingLookup,
   filterSignupAccounts,
+  type SignupAttribution,
   type SignupBillingDetails,
+  signupAttributionFromMetadata,
   signupBillingDetails,
   withNoCardTrial,
 } from '@/lib/business/signup-report-rules';
@@ -127,23 +129,20 @@ export async function getSignupReport(input: unknown, now = new Date()): Promise
   ]);
   const consentByUser = new Map(consents.map((consent) => [consent.userId, consent]));
   const usageByIdentity = new Map(usageRows.map((row) => [row.identityKey, row.generationCount]));
-  const attributionByUser = new Map<string, 'tiktok' | 'meta'>();
+  // First signal per account (signup first, then trial_started); a later event only fills gaps.
+  const attributionByUser = new Map<string, SignupAttribution>();
   for (const event of attributionEvents) {
-    if (!event.userId || attributionByUser.has(event.userId)) continue;
-    if (
-      typeof event.metadata !== 'object' ||
-      event.metadata === null ||
-      Array.isArray(event.metadata)
-    ) {
+    if (!event.userId) continue;
+    const next = signupAttributionFromMetadata(event.metadata);
+    const current = attributionByUser.get(event.userId);
+    if (!current) {
+      attributionByUser.set(event.userId, next);
       continue;
     }
-    const metadata = event.metadata as Record<string, unknown>;
-    if (
-      metadata.attribution_verified === true &&
-      (metadata.source === 'tiktok' || metadata.source === 'meta')
-    ) {
-      attributionByUser.set(event.userId, metadata.source);
-    }
+    attributionByUser.set(event.userId, {
+      source: current.source ?? next.source,
+      detail: current.detail ?? next.detail,
+    });
   }
 
   const accountPage = pageBounds(query.page, users.length, ACCOUNT_PAGE_SIZE);
@@ -162,7 +161,8 @@ export async function getSignupReport(input: unknown, now = new Date()): Promise
       email: user.email,
       createdAt: user.createdAt.toISOString(),
       emailVerified: user.emailVerified,
-      attributionSource: attributionByUser.get(user.id) ?? null,
+      attributionSource: attributionByUser.get(user.id)?.source ?? null,
+      attributionDetail: attributionByUser.get(user.id)?.detail ?? null,
       plan: billing.plan,
       billingPlan: billing.billingPlan,
       billingStatusReason: billing.billingStatusReason,

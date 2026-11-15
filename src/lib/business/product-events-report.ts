@@ -80,6 +80,9 @@ function emptyCounts(): ProductEventCounts {
     reminder_sent: 0,
     download_blocked: 0,
     pdf_generated: 0,
+    signup_prompt_shown: 0,
+    signup_prompt_clicked: 0,
+    signup_prompt_dismissed: 0,
   };
 }
 

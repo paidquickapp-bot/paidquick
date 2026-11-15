@@ -98,3 +98,56 @@ export function filterSignupAccounts<T extends { id: string; email: string }>(
         : !isInvalidEmailAddress(account.email)),
   );
 }
+
+export type SignupAttributionSource = 'tiktok' | 'meta' | 'google';
+
+export interface SignupAttribution {
+  source: SignupAttributionSource | null;
+  /** First-touch campaign tags, e.g. "google / cpc / search-test · gclid". */
+  detail: string | null;
+}
+
+function metadataString(metadata: Record<string, unknown>, key: string): string | undefined {
+  const value = metadata[key];
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+/**
+ * Attribution for one account from its signup / trial_started event metadata (first-touch
+ * campaign cookie). Verified TikTok/Meta stays as before; a Google Ads click (gclid, or
+ * utm_source google) shows as google; every utm tag is listed in `detail`.
+ */
+export function signupAttributionFromMetadata(metadata: unknown): SignupAttribution {
+  if (typeof metadata !== 'object' || metadata === null || Array.isArray(metadata)) {
+    return { source: null, detail: null };
+  }
+  const record = metadata as Record<string, unknown>;
+  const utmSource = metadataString(record, 'utm_source');
+  const gclid = metadataString(record, 'gclid');
+  let source: SignupAttributionSource | null = null;
+  if (
+    record.attribution_verified === true &&
+    (record.source === 'tiktok' || record.source === 'meta')
+  ) {
+    source = record.source;
+  } else if (
+    gclid ||
+    ['google', 'adwords', 'google_ads'].includes(utmSource?.toLowerCase() ?? '')
+  ) {
+    source = 'google';
+  }
+  const tags = [
+    utmSource,
+    metadataString(record, 'utm_medium'),
+    metadataString(record, 'utm_campaign'),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(' / ');
+  const extras = [
+    metadataString(record, 'utm_content'),
+    metadataString(record, 'utm_term'),
+    gclid ? 'gclid' : undefined,
+  ].filter((value): value is string => Boolean(value));
+  const detail = [tags, ...extras].filter(Boolean).join(' · ').slice(0, 200);
+  return { source, detail: detail || null };
+}

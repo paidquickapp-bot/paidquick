@@ -10,6 +10,22 @@
 export const GOOGLE_ADS_ID = 'AW-18485608902';
 /** Google Ads conversion action "Sign-up" (counted once per ad click). */
 export const GOOGLE_ADS_SIGNUP_SEND_TO = 'AW-18485608902/_sJdCO3jrrAdEMaD0O5E';
+/**
+ * Google Ads conversion action "Pro trial started" ("AW-…/label"). Create the action in Google Ads
+ * > Goals, then set NEXT_PUBLIC_GOOGLE_ADS_TRIAL_SEND_TO at build time (or paste the value here).
+ * While it is empty, trial conversions are simply not sent.
+ */
+export const GOOGLE_ADS_TRIAL_SEND_TO = googleAdsSendTo(
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_TRIAL_SEND_TO,
+);
+
+/** Accepts only this account's "AW-<id>/<label>" format; anything else disables the conversion. */
+export function googleAdsSendTo(value: string | undefined): string {
+  const trimmed = value?.trim() ?? '';
+  return trimmed.startsWith(`${GOOGLE_ADS_ID}/`) && /^AW-\d+\/[A-Za-z0-9_-]+$/.test(trimmed)
+    ? trimmed
+    : '';
+}
 
 type Gtag = (...args: unknown[]) => void;
 
@@ -103,6 +119,17 @@ export function trackGoogleAdsSignup(transactionId?: string): void {
   getGtag()('event', 'conversion', {
     send_to: GOOGLE_ADS_SIGNUP_SEND_TO,
     value: 1.0,
+    currency: 'USD',
+    ...(transactionId ? { transaction_id: transactionId } : {}),
+  });
+}
+
+/** Reports one "Pro trial started" conversion. No-op until the trial conversion label is set. */
+export function trackGoogleAdsTrial(transactionId?: string): void {
+  if (typeof window === 'undefined' || !scriptRequested || !GOOGLE_ADS_TRIAL_SEND_TO) return;
+  getGtag()('event', 'conversion', {
+    send_to: GOOGLE_ADS_TRIAL_SEND_TO,
+    value: 0.0,
     currency: 'USD',
     ...(transactionId ? { transaction_id: transactionId } : {}),
   });

@@ -4,6 +4,7 @@ import {
   failedSignupBillingLookup,
   filterSignupAccounts,
   isInvalidEmailAddress,
+  signupAttributionFromMetadata,
   signupBillingDetails,
   withNoCardTrial,
 } from '@/lib/business/signup-report-rules';
@@ -96,5 +97,51 @@ describe('signup report no-card trials', () => {
       billingStatusReason: 'x',
     };
     expect(withNoCardTrial(unavailable, trial, now)).toEqual(unavailable);
+  });
+});
+
+describe('signup report attribution', () => {
+  it('shows a Google Ads click with its campaign tags', () => {
+    expect(
+      signupAttributionFromMetadata({
+        utm_source: 'google',
+        utm_medium: 'cpc',
+        utm_campaign: 'PaidQuick | Search | EN',
+        utm_term: 'free invoice maker',
+        gclid: 'abc123',
+      }),
+    ).toEqual({
+      source: 'google',
+      detail: 'google / cpc / PaidQuick | Search | EN · free invoice maker · gclid',
+    });
+  });
+
+  it('treats a gclid without utm tags as Google', () => {
+    expect(signupAttributionFromMetadata({ gclid: 'abc' })).toEqual({
+      source: 'google',
+      detail: 'gclid',
+    });
+  });
+
+  it('keeps verified TikTok and Meta attribution', () => {
+    expect(
+      signupAttributionFromMetadata({
+        source: 'tiktok',
+        attribution_verified: true,
+        utm_source: 'tiktok',
+        utm_medium: 'reel',
+      }).source,
+    ).toBe('tiktok');
+  });
+
+  it('lists organic tags without inventing a source', () => {
+    expect(
+      signupAttributionFromMetadata({
+        utm_source: 'fbgroup',
+        utm_medium: 'post',
+        utm_campaign: 'answer-3',
+      }),
+    ).toEqual({ source: null, detail: 'fbgroup / post / answer-3' });
+    expect(signupAttributionFromMetadata(null)).toEqual({ source: null, detail: null });
   });
 });

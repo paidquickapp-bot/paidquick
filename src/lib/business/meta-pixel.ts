@@ -9,6 +9,7 @@ import {
   revokeGoogleAdsConsent,
   trackGoogleAdsPageView,
   trackGoogleAdsSignup,
+  trackGoogleAdsTrial,
 } from '@/lib/business/google-ads';
 import { isTikTokEligiblePath, readTikTokConsent } from '@/lib/business/tiktok-pixel';
 
@@ -172,12 +173,17 @@ export function trackMetaEvent(
 ): boolean {
   if (typeof window === 'undefined') return false;
   if (!trackingAllowed()) {
-    // Consent Mode v2: a sign-up still reaches Google as a cookieless conversion (no ad cookies)
-    // when the visitor has neither accepted nor refused. Meta and TikTok stay off.
-    if (event === 'CompleteRegistration' && googleAdsCookielessAllowed()) {
+    // Consent Mode v2: a sign-up or a Pro trial start still reaches Google as a cookieless
+    // conversion (no ad cookies) when the visitor has neither accepted nor refused. Meta and
+    // TikTok stay off.
+    if (
+      (event === 'CompleteRegistration' || event === 'StartTrial') &&
+      googleAdsCookielessAllowed()
+    ) {
       if (eventId && eventWasSent(eventId)) return false;
       if (!isGoogleAdsTagLoaded()) initializeGoogleAdsWithoutConsent();
-      trackGoogleAdsSignup(eventId);
+      if (event === 'CompleteRegistration') trackGoogleAdsSignup(eventId);
+      else trackGoogleAdsTrial(eventId);
       if (eventId) markEventSent(eventId);
     }
     return false;
@@ -199,5 +205,6 @@ export function trackMetaEvent(
   }
   if (event === 'PageView') trackGoogleAdsPageView();
   if (event === 'CompleteRegistration') trackGoogleAdsSignup(eventId);
+  if (event === 'StartTrial') trackGoogleAdsTrial(eventId);
   return true;
 }
