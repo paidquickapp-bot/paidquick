@@ -326,6 +326,11 @@
   padding-block: 0 clamp(4.5rem, 8vw, 6rem);
 }
 
+/* "Why I built PaidQuick" note, right under the hero call to action. */
+.founderWrap {
+  padding-block: 0 clamp(2rem, 5vw, 3rem);
+}
+
 .sectionMist {
   border-block: 1px solid var(--hairline);
   background: var(--mist);

@@ -62,7 +62,7 @@ const guides: Guide[] = [
       },
       {
         title: 'Optional: open "More options"',
-        body: 'Add your client’s email and address, your phone and address, the invoice number, issue and due dates, tax, a discount or a deposit request.',
+        body: 'Add your client’s email and address, your phone and address, the invoice number, issue and due dates, tax or a discount. (Deposit requests are a Pro feature.)',
       },
       {
         title: 'Check the live preview',

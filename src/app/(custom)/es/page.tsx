@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { DocumentLang } from '@/components/custom/document-lang';
+import { FounderStory } from '@/components/custom/founder-story';
 import { HomeDemoVideo } from '@/components/custom/home-demo-video';
 import { RememberUiLanguage, UiLanguageLink } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
@@ -112,6 +113,8 @@ export default function SpanishLandingPage() {
             </figcaption>
           </figure>
         </header>
+
+        <FounderStory language="es" />
 
         <section aria-labelledby="es-beneficios">
           <h2 id="es-beneficios" className="sr-only">

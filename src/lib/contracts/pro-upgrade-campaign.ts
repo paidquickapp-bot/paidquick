@@ -3,7 +3,12 @@ import { z } from 'zod';
 
 export const campaignPlanSchema = z.enum(['free', 'pro_trial', 'paying_pro', 'unavailable']);
 export const campaignSourceSchema = z.enum(['guest', 'signed_in', 'guest_and_signed_in']);
-export const campaignConsentStateSchema = z.enum(['affirmative_guest', 'missing', 'unsubscribed']);
+export const campaignConsentStateSchema = z.enum([
+  'affirmative_guest',
+  'affirmative_account',
+  'missing',
+  'unsubscribed',
+]);
 export const campaignRecipientStatusSchema = z.enum([
   'eligible',
   'excluded',

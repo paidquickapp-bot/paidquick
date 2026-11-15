@@ -2073,6 +2073,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               downloaded={downloadedOnce}
               invoiceNumber={draft.invoiceNumber}
               clientName={draft.clientName}
+              businessName={draft.businessName}
+              businessContact={draft.businessContact}
             />
           ) : null}
           {editorMode === 'invoice' ? (

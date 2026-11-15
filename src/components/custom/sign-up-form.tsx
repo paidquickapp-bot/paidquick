@@ -1,7 +1,7 @@
 // @polsia:user-owned
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from '@/components/custom/auth-pages.module.css';
 import { useUiCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { isGoogleAdsTagLoaded } from '@/lib/business/google-ads';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
 import { isProPlanKey, PRO_MONTHLY_PRICE_USD } from '@/lib/business/pro';
 import { trackSignupEvent } from '@/lib/business/product-events-client';
+import { takeSignupPrefill } from '@/lib/business/signup-prefill';
 import { trackTikTokEvent } from '@/lib/business/tiktok-pixel';
 import {
   trialEligibilityResponseSchema,
@@ -49,6 +50,25 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
   const [repeatTrialMessage, setRepeatTrialMessage] = useState<string | null>(null);
+
+  // Business name / email the visitor typed on the free invoice (set by the after-download prompt).
+  useEffect(() => {
+    let sessionStore: Storage | null = null;
+    try {
+      sessionStore = window.sessionStorage;
+    } catch {
+      sessionStore = null;
+    }
+    const prefill = takeSignupPrefill(sessionStore);
+    if (prefill.businessName) {
+      const value = prefill.businessName;
+      setBusinessName((current) => current || value);
+    }
+    if (prefill.email) {
+      const value = prefill.email;
+      setEmail((current) => current || value);
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

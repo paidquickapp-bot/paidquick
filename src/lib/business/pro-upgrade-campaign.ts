@@ -2,6 +2,7 @@
 import 'server-only';
 
 import type { Prisma } from '@prisma/client';
+import { accountMarketingUnsubscribeToken } from '@/lib/business/account-marketing-unsubscribe';
 import { getBillingStatus } from '@/lib/business/billing-status';
 import { canonicalUrl } from '@/lib/business/canonical-url';
 import { proUpgradeCampaignEmail } from '@/lib/business/guest-invoice-email';
@@ -62,6 +63,10 @@ async function currentDrafts(now: Date): Promise<{
   );
   const qaUserIds = new Set(qaMarkers.map((marker) => marker.userId));
   const campaignUsers: CampaignUserRecord[] = filterSignupAccounts(users, qaUserIds);
+  const accountConsents = await prisma.accountMarketingConsent.findMany({
+    where: { userId: { in: campaignUsers.map((user) => user.id) } },
+    select: { userId: true, marketingOptIn: true, marketingOptedOutAt: true },
+  });
   const emails = new Set([
     ...guests.map((guest) => normalizeInvoiceUsageEmail(guest.email)),
     ...campaignUsers.map((user) => normalizeInvoiceUsageEmail(user.email)),
@@ -104,6 +109,7 @@ async function currentDrafts(now: Date): Promise<{
       plansByEmail,
       guestUsageByEmail,
       signedInUsageByUserId,
+      accountConsents,
     }),
     guests,
   };
@@ -262,7 +268,8 @@ export async function sendReviewedProUpgradeCampaign(input: {
     const session = current.unsubscribeSessionId
       ? fresh.guests.find((guest) => guest.id === current.unsubscribeSessionId)
       : undefined;
-    if (!session) {
+    const accountUnsubscribeUserId = session ? null : current.unsubscribeUserId;
+    if (!session && !accountUnsubscribeUserId) {
       await prisma.proUpgradeCampaignRecipient.update({
         where: { id: recipient.id },
         data: {
@@ -279,9 +286,15 @@ export async function sendReviewedProUpgradeCampaign(input: {
       where: { id: recipient.id },
       data: { status: 'sending', resultReason: null },
     });
-    const unsubscribeUrl = canonicalUrl(
-      `api/guest-invoice/unsubscribe?token=${encodeURIComponent(guestInvoiceUnsubscribeToken(session))}`,
-    );
+    const unsubscribeUrl = session
+      ? canonicalUrl(
+          `api/guest-invoice/unsubscribe?token=${encodeURIComponent(guestInvoiceUnsubscribeToken(session))}`,
+        )
+      : canonicalUrl(
+          `api/account-marketing/unsubscribe?token=${encodeURIComponent(
+            accountMarketingUnsubscribeToken(accountUnsubscribeUserId ?? ''),
+          )}`,
+        );
     try {
       const result = await sendLoggedEmail({
         to: current.email,

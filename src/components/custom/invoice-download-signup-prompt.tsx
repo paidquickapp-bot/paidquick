@@ -9,6 +9,7 @@ import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { trackProductEvent } from '@/lib/business/product-events-client';
+import { buildSignupPrefill, saveSignupPrefill } from '@/lib/business/signup-prefill';
 import styles from './invoice-download-signup-prompt.module.css';
 
 /** PostHog funnel step: fires only once PostHog has loaded (it is consent-gated). */
@@ -128,10 +129,15 @@ export function InvoiceUpgradeOffers({ compact = false }: { compact?: boolean })
  */
 export function InvoiceDownloadSignupPrompt({
   downloaded,
+  businessName,
+  businessContact,
 }: {
   downloaded: boolean;
   invoiceNumber?: string;
   clientName?: string;
+  /** Typed on the invoice; carried to /signup through sessionStorage (never the URL). */
+  businessName?: string;
+  businessContact?: string;
 }) {
   const { data: session, isPending } = useSession();
   const copy = useUiCopy().signupPrompt;
@@ -201,7 +207,19 @@ export function InvoiceDownloadSignupPrompt({
           <Link
             href={INVOICE_SAVE_CLIENT_SIGNUP_HREF}
             data-paidquick-funnel="free-trial-cta"
-            onClick={() => trackSignupPromptEvent('signup_prompt_clicked')}
+            onClick={() => {
+              trackSignupPromptEvent('signup_prompt_clicked');
+              let sessionStore: Storage | null = null;
+              try {
+                sessionStore = window.sessionStorage;
+              } catch {
+                sessionStore = null;
+              }
+              saveSignupPrefill(
+                sessionStore,
+                buildSignupPrefill({ businessName, businessContact }),
+              );
+            }}
           >
             {copy.saveClientCta}
             <ArrowRight aria-hidden="true" />

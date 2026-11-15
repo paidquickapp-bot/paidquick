@@ -8,29 +8,62 @@ import { useRetryableSession } from '@/components/custom/dashboard/use-retryable
 import { Button } from '@/components/ui/button';
 import { signOutAndRedirect } from '@/lib/business/auth-sign-out';
 
+type AuthNavLanguage = 'en' | 'es';
+
 interface AuthNavProps {
   className?: string;
   buttonClassName?: string;
   optimisticSignedOut?: boolean;
+  /** Label language; Spanish pages (and /invoice, /login, /signup with Spanish saved) pass 'es'. */
+  language?: AuthNavLanguage;
 }
+
+export const AUTH_NAV_COPY = {
+  en: {
+    nav: 'Account',
+    logIn: 'Log in',
+    signUp: 'Sign up',
+    profile: 'Profile',
+    signOut: 'Sign out',
+    signOutFailed: 'Could not sign out. Please try again.',
+    retry: 'Retry account check',
+  },
+  es: {
+    nav: 'Cuenta',
+    logIn: 'Entrar',
+    signUp: 'Regístrate',
+    profile: 'Perfil',
+    signOut: 'Salir',
+    signOutFailed: 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
+    retry: 'Reintentar',
+  },
+} as const satisfies Record<AuthNavLanguage, Record<string, string>>;
 
 function SignedOutNav({
   className,
   buttonClassName,
-}: Pick<AuthNavProps, 'className' | 'buttonClassName'>) {
+  language = 'en',
+}: Pick<AuthNavProps, 'className' | 'buttonClassName' | 'language'>) {
+  const copy = AUTH_NAV_COPY[language];
   return (
-    <nav className={className ?? 'flex items-center gap-2'} aria-label="Account">
+    <nav className={className ?? 'flex items-center gap-2'} aria-label={copy.nav}>
       <Button asChild variant="ghost" className={buttonClassName}>
-        <Link href="/login">Log in</Link>
+        <Link href="/login">{copy.logIn}</Link>
       </Button>
       <Button asChild className={buttonClassName}>
-        <Link href="/signup">Sign up</Link>
+        <Link href="/signup">{copy.signUp}</Link>
       </Button>
     </nav>
   );
 }
 
-export function AuthNav({ className, buttonClassName, optimisticSignedOut = false }: AuthNavProps) {
+export function AuthNav({
+  className,
+  buttonClassName,
+  optimisticSignedOut = false,
+  language = 'en',
+}: AuthNavProps) {
+  const copy = AUTH_NAV_COPY[language];
   const { data: session, isPending, isRetryableError, retrySession } = useRetryableSession();
   const [hydrated, setHydrated] = useState(false);
 
@@ -40,9 +73,9 @@ export function AuthNav({ className, buttonClassName, optimisticSignedOut = fals
 
   if (session?.user) {
     return (
-      <nav className={className ?? 'flex items-center gap-2'} aria-label="Account">
+      <nav className={className ?? 'flex items-center gap-2'} aria-label={copy.nav}>
         <Button asChild variant="ghost" className={buttonClassName}>
-          <Link href="/profile">Profile</Link>
+          <Link href="/profile">{copy.profile}</Link>
         </Button>
         <Button
           type="button"
@@ -52,11 +85,11 @@ export function AuthNav({ className, buttonClassName, optimisticSignedOut = fals
             try {
               await signOutAndRedirect('/');
             } catch {
-              toast.error('Could not sign out. Please try again.');
+              toast.error(copy.signOutFailed);
             }
           }}
         >
-          Sign out
+          {copy.signOut}
         </Button>
       </nav>
     );
@@ -64,19 +97,21 @@ export function AuthNav({ className, buttonClassName, optimisticSignedOut = fals
 
   if (!hydrated || isPending) {
     return optimisticSignedOut ? (
-      <SignedOutNav className={className} buttonClassName={buttonClassName} />
+      <SignedOutNav className={className} buttonClassName={buttonClassName} language={language} />
     ) : null;
   }
 
   if (isRetryableError) {
     return (
-      <nav className={className ?? 'flex items-center gap-2'} aria-label="Account">
+      <nav className={className ?? 'flex items-center gap-2'} aria-label={copy.nav}>
         <Button type="button" variant="outline" className={buttonClassName} onClick={retrySession}>
-          Retry account check
+          {copy.retry}
         </Button>
       </nav>
     );
   }
 
-  return <SignedOutNav className={className} buttonClassName={buttonClassName} />;
+  return (
+    <SignedOutNav className={className} buttonClassName={buttonClassName} language={language} />
+  );
 }

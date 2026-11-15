@@ -55,13 +55,18 @@ function isSpanishPath(pathname: string) {
   return pathname === '/es' || pathname.startsWith('/es/');
 }
 
+/** Language the header shows: Spanish on /es pages, and on bilingual pages when Spanish is saved. */
+export function headerLanguage(pathname: string, saved: string | null): 'en' | 'es' {
+  return isSpanishPath(pathname) || (followsUiLanguage(pathname) && saved === 'es') ? 'es' : 'en';
+}
+
 /**
  * "Español" / "English" header link. It saves the UI language preference (pq_lang) and
  * either reloads a bilingual page in place or goes to the matching landing page.
  */
 function LanguageNavLink({ pathname }: { pathname: string }) {
   const saved = useSavedUiLanguage();
-  const showingSpanish = isSpanishPath(pathname) || (followsUiLanguage(pathname) && saved === 'es');
+  const showingSpanish = headerLanguage(pathname, saved) === 'es';
   const target = showingSpanish ? 'en' : 'es';
   const href = followsUiLanguage(pathname)
     ? pathname
@@ -92,6 +97,7 @@ function LanguageNavLink({ pathname }: { pathname: string }) {
 
 export function SiteNav() {
   const pathname = usePathname();
+  const language = headerLanguage(pathname, useSavedUiLanguage());
   if (hasOwnNavigation(pathname)) return null;
   // The configured landing supplies its own header and footer.
   if (pathname === '/' || pathname === '/start' || pathname === '/tiktok') return null;
@@ -101,6 +107,7 @@ export function SiteNav() {
       <PaidQuickAppHeader>
         <LanguageNavLink pathname={pathname} />
         <AuthNav
+          language={language}
           className="flex items-center gap-1.5"
           buttonClassName="min-h-10 rounded-full px-2.5 text-xs font-semibold sm:px-3 sm:text-sm"
         />
@@ -112,6 +119,7 @@ export function SiteNav() {
     <PaidQuickAppHeader>
       <LanguageNavLink pathname={pathname} />
       <AuthNav
+        language={language}
         className="flex items-center gap-1.5"
         buttonClassName="min-h-10 rounded-full px-2.5 text-xs font-semibold sm:px-3 sm:text-sm"
       />

@@ -16,6 +16,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { FounderStory } from '@/components/custom/founder-story';
 import { HomeDemoVideo } from '@/components/custom/home-demo-video';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { Reveal } from '@/components/custom/motion-kit/reveal';
@@ -308,6 +309,15 @@ function HomeHero() {
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/** "Why I built PaidQuick", directly under the hero's main call to action (William, Nov 14, 2026). */
+function FounderSection() {
+  return (
+    <div className={`${styles.container} ${styles.founderWrap}`}>
+      <FounderStory language="en" />
+    </div>
   );
 }
 
@@ -873,6 +883,7 @@ export function PaidQuickHome() {
       <PaidQuickHomeHeader />
       <main>
         <HomeHero />
+        <FounderSection />
         <VideoSection />
         <TestimonialsSection id="customer-stories" countSlot={<PublicInvoiceCountBadge />} />
         <TrustStrip />

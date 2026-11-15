@@ -4,7 +4,11 @@ import { isInvalidEmailAddress } from '@/lib/business/signup-report-rules';
 
 export type CampaignPlan = 'free' | 'pro_trial' | 'paying_pro' | 'unavailable';
 export type CampaignSource = 'guest' | 'signed_in' | 'guest_and_signed_in';
-export type CampaignConsentState = 'affirmative_guest' | 'missing' | 'unsubscribed';
+export type CampaignConsentState =
+  | 'affirmative_guest'
+  | 'affirmative_account'
+  | 'missing'
+  | 'unsubscribed';
 
 export interface CampaignGuestRecord {
   id: string;
@@ -19,6 +23,13 @@ export interface CampaignGuestRecord {
 export interface CampaignUserRecord {
   id: string;
   email: string;
+}
+
+/** The sign-up checkbox (AccountMarketingConsent), the same record the Signup report shows. */
+export interface CampaignAccountConsentRecord {
+  userId: string;
+  marketingOptIn: boolean;
+  marketingOptedOutAt: Date | null;
 }
 
 export interface UsageDetails {
@@ -48,6 +59,8 @@ export interface CampaignRecipientDraft {
   eligible: boolean;
   exclusionReason: string | null;
   unsubscribeSessionId: string | null;
+  /** Used for the unsubscribe link when consent comes only from the account (not persisted). */
+  unsubscribeUserId: string | null;
 }
 
 export function buildCampaignRecipientDrafts(input: {
@@ -56,7 +69,11 @@ export function buildCampaignRecipientDrafts(input: {
   plansByEmail: ReadonlyMap<string, CampaignPlan>;
   guestUsageByEmail: ReadonlyMap<string, UsageDetails>;
   signedInUsageByUserId: ReadonlyMap<string, UsageDetails>;
+  accountConsents?: readonly CampaignAccountConsentRecord[];
 }): CampaignRecipientDraft[] {
+  const accountConsentByUser = new Map(
+    (input.accountConsents ?? []).map((consent) => [consent.userId, consent]),
+  );
   const emails = new Set<string>();
   const guestsInScope = input.guests.filter((guest) => !isInvalidEmailAddress(guest.email));
   const usersInScope = input.users.filter((user) => !isInvalidEmailAddress(user.email));
@@ -67,16 +84,27 @@ export function buildCampaignRecipientDrafts(input: {
     const guests = guestsInScope.filter((guest) => normalizeEmail(guest.email) === email);
     const users = usersInScope.filter((user) => normalizeEmail(user.email) === email);
     const plan = input.plansByEmail.get(email) ?? 'unavailable';
-    const unsubscribed = guests.some((guest) => Boolean(guest.marketingOptedOutAt));
+    const accountConsents = users
+      .map((user) => accountConsentByUser.get(user.id))
+      .filter((consent): consent is CampaignAccountConsentRecord => Boolean(consent));
+    // An opt-out anywhere (guest invoice link or account) suppresses the email address everywhere.
+    const unsubscribed =
+      guests.some((guest) => Boolean(guest.marketingOptedOutAt)) ||
+      accountConsents.some((consent) => Boolean(consent.marketingOptedOutAt));
     const affirmativeGuest = guests.some(
       (guest) => guest.marketingOptIn && Boolean(guest.verifiedAt) && !guest.marketingOptedOutAt,
     );
-    const affirmativeConsent = affirmativeGuest;
+    const affirmativeAccount = accountConsents.find(
+      (consent) => consent.marketingOptIn && !consent.marketingOptedOutAt,
+    );
+    const affirmativeConsent = affirmativeGuest || Boolean(affirmativeAccount);
     const consentState: CampaignConsentState = unsubscribed
       ? 'unsubscribed'
-      : affirmativeConsent
+      : affirmativeGuest
         ? 'affirmative_guest'
-        : 'missing';
+        : affirmativeAccount
+          ? 'affirmative_account'
+          : 'missing';
     const source: CampaignSource =
       guests.length > 0 && users.length > 0
         ? 'guest_and_signed_in'
@@ -105,7 +133,7 @@ export function buildCampaignRecipientDrafts(input: {
     } else if (!affirmativeConsent) {
       exclusionReason =
         users.length > 0 && guests.length === 0
-          ? 'Signed-in User has no stored affirmative marketing consent source.'
+          ? 'Account did not tick the marketing checkbox at sign-up.'
           : guests.some((guest) => guest.marketingOptIn && !guest.verifiedAt)
             ? 'Marketing consent exists only on an unverified guest invoice request.'
             : 'No affirmative marketing consent is recorded.';
@@ -132,6 +160,7 @@ export function buildCampaignRecipientDrafts(input: {
       eligible: !exclusionReason,
       exclusionReason,
       unsubscribeSessionId: unsubscribeSession?.id ?? null,
+      unsubscribeUserId: unsubscribeSession ? null : (affirmativeAccount?.userId ?? null),
     };
   });
 }

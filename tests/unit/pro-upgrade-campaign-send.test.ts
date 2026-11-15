@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   userFindMany: vi.fn(),
   qaFindMany: vi.fn(),
   usageFindMany: vi.fn(),
+  accountConsentFindMany: vi.fn(async () => [] as unknown[]),
   campaignFindUnique: vi.fn(),
   campaignUpdateMany: vi.fn(),
   campaignUpdate: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('@/lib/db', () => ({
     user: { findMany: mocks.userFindMany },
     qaUserAccount: { findMany: mocks.qaFindMany },
     invoicePdfUsagePeriod: { findMany: mocks.usageFindMany },
+    accountMarketingConsent: { findMany: mocks.accountConsentFindMany },
     proUpgradeCampaign: {
       findUnique: mocks.campaignFindUnique,
       updateMany: mocks.campaignUpdateMany,
