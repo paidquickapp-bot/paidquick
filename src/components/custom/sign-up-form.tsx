@@ -176,6 +176,9 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
             );
             if (tiktokTrial || metaTrial) await waitForPixels();
           }
+          // The Sign-up conversion (and a cookieless Google one) was queued above; give it time to
+          // leave before this page unloads. Most Google Ads clicks reach sign-up through this path.
+          if (registrationTracked || isGoogleAdsTagLoaded()) await waitForPixels();
           // From the after-download offer (next=/invoice) the restored invoice is ready to send.
           window.location.assign(destination);
           return;

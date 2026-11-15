@@ -85,4 +85,53 @@ describe('Google Ads Consent Mode v2', () => {
     expect(document.querySelectorAll('script[data-paidquick-google-ads]')).toHaveLength(0);
     expect(gtagCalls().some((c) => c[0] === 'event')).toBe(false);
   });
+
+  it('keeps the ad click id with url_passthrough while consent is denied', () => {
+    expect(metaPixel.trackGoogleAdsPageViewWithoutConsent()).toBe(true);
+    const calls = gtagCalls();
+    const passthrough = calls.findIndex((c) => c[0] === 'set' && c[1] === 'url_passthrough');
+    expect(passthrough).toBeGreaterThan(-1);
+    expect(calls[passthrough]?.[2]).toBe(true);
+    expect(passthrough).toBeLessThan(calls.findIndex((c) => c[0] === 'config'));
+  });
+
+  it('sends Sign-up and Pro trial conversions to the Ads Manager labels', () => {
+    expect(metaPixel.trackMetaEvent('CompleteRegistration', {}, 'signup:3')).toBe(false);
+    expect(metaPixel.trackMetaEvent('StartTrial', {}, 'trial:3')).toBe(false);
+    const sendTo = gtagCalls()
+      .filter((c) => c[0] === 'event' && c[1] === 'conversion')
+      .map((c) => (c[2] as { send_to: string }).send_to);
+    expect(sendTo).toEqual([
+      'AW-18485608902/_sJdCO3jrrAdEMaD0O5E',
+      'AW-18485608902/cqRHCNvbk7kdEMaD0O5E',
+    ]);
+  });
+
+  it('puts the landing gclid back on the URL for a sign-up a few pages later, then restores it', () => {
+    vi.useFakeTimers();
+    window.history.replaceState({}, '', '/for/handyman?gclid=test-click-1');
+    expect(metaPixel.trackGoogleAdsPageViewWithoutConsent()).toBe(true);
+    window.history.replaceState({}, '', '/signup');
+    let urlAtConversion = '';
+    const layer = window.dataLayer ?? [];
+    const originalPush = layer.push.bind(layer);
+    layer.push = (...entries: unknown[]) => {
+      const args = Array.from(entries[0] as ArrayLike<unknown>);
+      if (args[0] === 'event' && args[1] === 'conversion') urlAtConversion = window.location.href;
+      return originalPush(...entries);
+    };
+    expect(metaPixel.trackMetaEvent('CompleteRegistration', {}, 'signup:4')).toBe(false);
+    expect(urlAtConversion).toContain('gclid=test-click-1');
+    vi.advanceTimersByTime(2000);
+    expect(window.location.search).toBe('');
+    vi.useRealTimers();
+  });
+
+  it('forgets the click id after refusal', () => {
+    window.history.replaceState({}, '', '/for/handyman?gclid=test-click-2');
+    expect(metaPixel.trackGoogleAdsPageViewWithoutConsent()).toBe(true);
+    expect(window.sessionStorage.getItem('paidquick:google-ad-click')).toContain('test-click-2');
+    metaPixel.revokeMetaPixelConsent();
+    expect(window.sessionStorage.getItem('paidquick:google-ad-click')).toBeNull();
+  });
 });
