@@ -19,7 +19,7 @@ describe('AuthNav language', () => {
   it('shows Spanish labels when language is es', () => {
     const html = renderToStaticMarkup(<AuthNav optimisticSignedOut language="es" />);
     expect(html).toContain('Entrar');
-    expect(html).toContain('Regístrate');
+    expect(html).toContain('Únete');
     expect(html).not.toContain('Log in');
   });
 

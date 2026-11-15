@@ -31,7 +31,7 @@ export const AUTH_NAV_COPY = {
   es: {
     nav: 'Cuenta',
     logIn: 'Entrar',
-    signUp: 'Regístrate',
+    signUp: 'Únete',
     profile: 'Perfil',
     signOut: 'Salir',
     signOutFailed: 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
