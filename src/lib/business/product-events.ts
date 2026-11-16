@@ -14,10 +14,10 @@ import {
   buildProductEventDedupeKey,
   buildProductEventReport,
   PRODUCT_EVENT_REPORT_DAYS,
-  utcDateKey,
 } from '@/lib/business/product-events-report';
 import { reportEventIsExcluded } from '@/lib/business/report-exclusion-rules';
 import { getReportExclusionContext } from '@/lib/business/report-exclusions';
+import { addDaysToDateKey, easternDateKey, easternDayStart } from '@/lib/business/report-time-zone';
 import {
   type ProductEventName,
   type ProductEventReport,
@@ -305,12 +305,11 @@ export async function getProductEventReport(
   range: { start?: string; end?: string } = {},
   now = new Date(),
 ): Promise<ProductEventReport> {
-  const today = new Date(`${now.toISOString().slice(0, 10)}T00:00:00.000Z`);
-  const from = range.start ? new Date(`${range.start}T00:00:00.000Z`) : new Date(today);
-  if (!range.start) from.setUTCDate(from.getUTCDate() - (PRODUCT_EVENT_REPORT_DAYS - 1));
-  const to = range.end ? new Date(`${range.end}T00:00:00.000Z`) : today;
-  const toExclusive = new Date(to);
-  toExclusive.setUTCDate(toExclusive.getUTCDate() + 1);
+  // Days are Eastern time (PaidQuick's reporting window), so "today" flips at ET midnight.
+  const toKey = range.end ?? easternDateKey(now);
+  const fromKey = range.start ?? addDaysToDateKey(toKey, -(PRODUCT_EVENT_REPORT_DAYS - 1));
+  const from = easternDayStart(fromKey);
+  const toExclusive = easternDayStart(addDaysToDateKey(toKey, 1));
   const [events, exclusions] = await Promise.all([
     prisma.productEvent.findMany({
       where: { occurredAt: { gte: from, lt: toExclusive } },
@@ -341,6 +340,6 @@ export async function getProductEventReport(
         isBotTraffic: event.isBotTraffic,
         occurredAt: event.occurredAt,
       })),
-    { start: utcDateKey(from), end: utcDateKey(to) },
+    { start: fromKey, end: toKey },
   );
 }

@@ -23,6 +23,7 @@ import {
 import {
   buildProductEventDedupeKey,
   buildProductEventReport,
+  PRODUCT_EVENT_REPORT_DAYS,
 } from '@/lib/business/product-events-report';
 import {
   PRODUCT_EVENT_BROWSER_NAMES,
@@ -685,6 +686,8 @@ describe('PaidQuick product events', () => {
         },
       ],
       now,
+      PRODUCT_EVENT_REPORT_DAYS,
+      'UTC',
     );
 
     expect(report.daily).toHaveLength(30);
@@ -738,6 +741,8 @@ describe('PaidQuick product events', () => {
         },
       ],
       now,
+      PRODUCT_EVENT_REPORT_DAYS,
+      'UTC',
     );
 
     expect(report.funnel).toEqual([
@@ -780,6 +785,8 @@ describe('PaidQuick product events', () => {
         },
       ],
       { start: '2026-10-01', end: '2026-10-02' },
+      PRODUCT_EVENT_REPORT_DAYS,
+      'UTC',
     );
 
     expect(report.range).toEqual({ from: '2026-10-01', to: '2026-10-02', timeZone: 'UTC' });

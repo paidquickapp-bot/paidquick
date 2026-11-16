@@ -38,7 +38,7 @@ function formatDate(value: string): string {
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
-    timeZone: 'UTC',
+    timeZone: 'UTC', // the YYYY-MM-DD key is already an Eastern-time day; just print it
   }).format(new Date(`${value}T00:00:00.000Z`));
 }
 
@@ -94,7 +94,7 @@ export function ProductFunnelDashboard() {
       return;
     }
     if (!startDate || !endDate) {
-      setRangeError('Choose both a UTC start and end date.');
+      setRangeError('Choose both a start and end date (Eastern time).');
       setReport(null);
       return;
     }
@@ -118,7 +118,7 @@ export function ProductFunnelDashboard() {
     () => [
       {
         id: 'date',
-        header: 'UTC date',
+        header: 'Date (ET)',
         cell: (row) => <time dateTime={row.date}>{formatDate(row.date)}</time>,
       },
       {
@@ -149,7 +149,7 @@ export function ProductFunnelDashboard() {
     <div className="app-ui" data-density="compact">
       <PageHeader
         title="PaidQuick product analytics"
-        description="Private first-party telemetry. Choose an inclusive UTC date range; QA/test email exclusions and bot traffic are removed."
+        description="Private first-party telemetry. Choose an inclusive date range (Eastern time); QA/test email exclusions and bot traffic are removed."
         actions={
           <Button
             type="button"
@@ -235,7 +235,7 @@ export function ProductFunnelDashboard() {
           {report.mainFunnel ? (
             <Panel
               title="Main funnel"
-              description={`Distinct people per step, UTC ${report.range.from} through ${report.range.to}. QA/test, owner, Report-excluded (spam) accounts and bots are left out. Each % is of the step before.`}
+              description={`Distinct people per step, ET ${report.range.from} through ${report.range.to}. QA/test, owner, Report-excluded (spam) accounts and bots are left out. Each % is of the step before.`}
             >
               <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Main funnel">
                 {report.mainFunnel.map((step, index) => {
@@ -323,7 +323,7 @@ export function ProductFunnelDashboard() {
           {noEvents ? (
             <Panel
               title="No events yet"
-              description="No usable ProductEvent records were found in this UTC reporting window."
+              description="No usable ProductEvent records were found in this Eastern-time reporting window."
             >
               <EmptyState
                 title="No recorded events in this window"
@@ -335,7 +335,7 @@ export function ProductFunnelDashboard() {
 
           <Panel
             title="Daily event counts"
-            description={`UTC ${report.range.from} through ${report.range.to}. Every row is a date bucket; zeroes mean no persisted record for that event on that UTC day.`}
+            description={`Eastern time, ${report.range.from} through ${report.range.to}. Every row is an ET calendar day; zeroes mean no persisted record for that event on that day.`}
           >
             <section
               className="overflow-x-auto rounded-xl"

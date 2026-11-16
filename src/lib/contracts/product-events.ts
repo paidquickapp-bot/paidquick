@@ -216,7 +216,7 @@ export const productEventReportSchema = z.object({
   range: z.object({
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    timeZone: z.literal('UTC'),
+    timeZone: z.enum(['UTC', 'America/New_York']),
   }),
   daily: z.array(productEventDailySchema),
   funnel: z.array(productFunnelStepSchema).length(11),

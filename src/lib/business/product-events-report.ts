@@ -1,5 +1,11 @@
-// @polsia:user-owned — pure UTC aggregation for Phase 0 product telemetry.
+// @polsia:user-owned — pure aggregation for Phase 0 product telemetry (days in Eastern time).
 
+import {
+  addDaysToDateKey,
+  easternDateKey,
+  easternDayStart,
+  REPORT_TIME_ZONE,
+} from '@/lib/business/report-time-zone';
 import {
   type MainFunnelStep,
   PRODUCT_EVENT_NAMES,
@@ -44,18 +50,11 @@ function normalizeEventName(eventName: ProductEventName): ReportEventName {
   return eventName === 'visitor_seen' ? 'visitor_session_started' : eventName;
 }
 
+/** 'UTC' is kept for old comparisons and tests; Admin uses Eastern time. */
+export type ReportTimeZone = typeof REPORT_TIME_ZONE | 'UTC';
+
 export function utcDateKey(date: Date): string {
   return date.toISOString().slice(0, 10);
-}
-
-function startOfUtcDay(date: Date): Date {
-  return new Date(`${utcDateKey(date)}T00:00:00.000Z`);
-}
-
-function addUtcDays(date: Date, days: number): Date {
-  const next = new Date(date);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
 }
 
 function emptyCounts(): ProductEventCounts {
@@ -346,25 +345,32 @@ function buildPageReport(events: readonly EventForReport[]): ProductPageReport {
   };
 }
 
-/** Pure report builder, also used by focused unit tests. All dates are UTC. */
+/**
+ * Pure report builder, also used by focused unit tests. Day buckets and the date range are Eastern
+ * time (America/New_York), matching PaidQuick's ET reporting window.
+ */
 export function buildProductEventReport(
   events: readonly EventForReport[],
   nowOrRange: Date | { start: string; end: string } = new Date(),
   rangeDays = PRODUCT_EVENT_REPORT_DAYS,
+  timeZone: ReportTimeZone = REPORT_TIME_ZONE,
 ): ProductEventReport {
+  const dateKey = timeZone === 'UTC' ? utcDateKey : easternDateKey;
+  const dayStart =
+    timeZone === 'UTC' ? (key: string) => new Date(`${key}T00:00:00.000Z`) : easternDayStart;
   const explicitRange = nowOrRange instanceof Date ? null : nowOrRange;
-  const to = explicitRange
-    ? startOfUtcDay(new Date(`${explicitRange.end}T00:00:00.000Z`))
-    : startOfUtcDay(nowOrRange instanceof Date ? nowOrRange : new Date());
-  const from = explicitRange
-    ? startOfUtcDay(new Date(`${explicitRange.start}T00:00:00.000Z`))
-    : addUtcDays(to, -(Math.max(1, Math.floor(rangeDays)) - 1));
-  const days = Math.max(1, Math.round((to.getTime() - from.getTime()) / 86_400_000) + 1);
-  const toExclusive = addUtcDays(to, 1);
+  const toKey = explicitRange
+    ? explicitRange.end
+    : dateKey(nowOrRange instanceof Date ? nowOrRange : new Date());
+  const fromKey = explicitRange
+    ? explicitRange.start
+    : addDaysToDateKey(toKey, -(Math.max(1, Math.floor(rangeDays)) - 1));
+  const from = dayStart(fromKey);
+  const toExclusive = dayStart(addDaysToDateKey(toKey, 1));
   const countsByDay = new Map<string, ProductEventCounts>();
 
-  for (let index = 0; index < days; index += 1) {
-    countsByDay.set(utcDateKey(addUtcDays(from, index)), emptyCounts());
+  for (let key = fromKey; key <= toKey; key = addDaysToDateKey(key, 1)) {
+    countsByDay.set(key, emptyCounts());
   }
 
   const inRange = events.filter(
@@ -381,12 +387,12 @@ export function buildProductEventReport(
   for (const event of normalizedInRange) {
     const eventName = event.eventName;
     if (!PRODUCT_EVENT_NAMES.includes(eventName)) continue;
-    const counts = countsByDay.get(utcDateKey(event.occurredAt));
+    const counts = countsByDay.get(dateKey(event.occurredAt));
     if (counts) counts[eventName] += 1;
   }
 
   return {
-    range: { from: utcDateKey(from), to: utcDateKey(to), timeZone: 'UTC' },
+    range: { from: fromKey, to: toKey, timeZone },
     daily: [...countsByDay].map(([date, counts]) => ({ date, counts })),
     funnel: buildFunnel(normalizedInRange),
     mainFunnel: buildMainFunnel(normalizedInRange),
