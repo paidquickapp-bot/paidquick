@@ -20,6 +20,7 @@ import {
   type CampaignUserRecord,
   type UsageDetails,
 } from '@/lib/business/pro-upgrade-eligibility';
+import { isReportExcludedEmail } from '@/lib/business/report-exclusion-rules';
 import { filterSignupAccounts, isInvalidEmailAddress } from '@/lib/business/signup-report-rules';
 import type { CampaignRecipient, ProUpgradeCampaign } from '@/lib/contracts/pro-upgrade-campaign';
 import { prisma } from '@/lib/db';
@@ -43,7 +44,7 @@ async function currentDrafts(now: Date): Promise<{
   drafts: CampaignRecipientDraft[];
   guests: CampaignGuestRecord[];
 }> {
-  const [guestRows, users, qaMarkers] = await Promise.all([
+  const [guestRows, users, qaMarkers, exclusionRows] = await Promise.all([
     prisma.guestInvoiceSession.findMany({
       select: {
         id: true,
@@ -57,12 +58,20 @@ async function currentDrafts(now: Date): Promise<{
     }),
     prisma.user.findMany({ select: { id: true, email: true } }),
     prisma.qaUserAccount.findMany({ select: { userId: true } }),
+    prisma.reportEmailExclusion.findMany({ where: { enabled: true }, select: { email: true } }),
   ]);
+  // Owner/test addresses in Admin > Report exclusions never receive marketing email either.
+  const excludedEmails = new Set(
+    (exclusionRows ?? []).map((row) => row.email.trim().toLowerCase()),
+  );
   const guests: CampaignGuestRecord[] = guestRows.filter(
-    (guest) => !isInvalidEmailAddress(guest.email),
+    (guest) =>
+      !isInvalidEmailAddress(guest.email) && !isReportExcludedEmail(guest.email, excludedEmails),
   );
   const qaUserIds = new Set(qaMarkers.map((marker) => marker.userId));
-  const campaignUsers: CampaignUserRecord[] = filterSignupAccounts(users, qaUserIds);
+  const campaignUsers: CampaignUserRecord[] = filterSignupAccounts(users, qaUserIds).filter(
+    (user) => !isReportExcludedEmail(user.email, excludedEmails),
+  );
   const accountConsents = await prisma.accountMarketingConsent.findMany({
     where: { userId: { in: campaignUsers.map((user) => user.id) } },
     select: { userId: true, marketingOptIn: true, marketingOptedOutAt: true },

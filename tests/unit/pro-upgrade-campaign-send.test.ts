@@ -25,6 +25,9 @@ vi.mock('@/lib/db', () => ({
     qaUserAccount: { findMany: mocks.qaFindMany },
     invoicePdfUsagePeriod: { findMany: mocks.usageFindMany },
     accountMarketingConsent: { findMany: mocks.accountConsentFindMany },
+    reportEmailExclusion: {
+      findMany: async () => [{ email: 'excluded@example.test' }],
+    },
     proUpgradeCampaign: {
       findUnique: mocks.campaignFindUnique,
       updateMany: mocks.campaignUpdateMany,

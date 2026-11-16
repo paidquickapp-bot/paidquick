@@ -139,14 +139,27 @@ export function campaignAttributionMetadata(
 }
 
 /** Persist the first campaign signal so signup and later trial events inherit it. */
+/**
+ * First touch wins, except a paid ad click replaces an earlier organic visit: a TikTok/Meta click
+ * id (verified), or a Google Ads click (gclid) when nothing verified or Google is stored yet.
+ */
+export function shouldReplaceCampaignAttribution(
+  current: CampaignAttribution | undefined,
+  incoming: CampaignAttribution,
+): boolean {
+  if (verifiedCampaignAttribution(current)) return false;
+  if (!current?.utmSource && !current?.gclid) return true;
+  if (verifiedCampaignAttribution(incoming)) return true;
+  return Boolean(incoming.gclid) && !current.gclid;
+}
+
 export function captureCampaignAttribution(search: string): void {
   if (typeof document === 'undefined') return;
   const incoming = attributionFromSearch(search);
   if (!incoming) return;
 
   const current = attributionFromCookieHeader(document.cookie);
-  if (verifiedCampaignAttribution(current)) return;
-  if (current?.utmSource && !verifiedCampaignAttribution(incoming)) return;
+  if (!shouldReplaceCampaignAttribution(current, incoming)) return;
 
   try {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
