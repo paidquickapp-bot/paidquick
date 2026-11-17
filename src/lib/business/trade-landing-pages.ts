@@ -201,7 +201,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       {
         question: 'How do I get a deposit for a big wash job?',
         answer:
-          'With Pro you can send an estimate that asks for a deposit before the job. On the free plan, you can send a separate invoice for the deposit and note it as a credit on the final invoice.',
+          'With Pro you can send an estimate that asks for a deposit before the job, and the confirmed deposit carries over to the final invoice. On the free plan, send a separate deposit invoice; on the final invoice, write the job total, the deposit received and the balance due in the payment notes (free line items cannot be negative).',
       },
     ],
     template: {
@@ -363,7 +363,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
     situations: [
       {
         title: 'Deposit, progress, final',
-        body: 'Put the stage in the invoice title or first line, for example "Final balance: interior repaint". On the final invoice, show the deposit already paid as a credit so the remaining amount is obvious.',
+        body: 'Put the stage in the invoice title or first line, for example "Final balance: interior repaint". On the final invoice, show the job total, the deposit already paid and the balance due, so the remaining amount is obvious.',
       },
       {
         title: 'Room by room',
@@ -390,7 +390,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       {
         question: 'How much deposit should a painter ask for?',
         answer:
-          'There is no single rule; it depends on the job, the cost of materials and any rules where you work. Whatever you choose, put it in writing before the job and show it as a credit on the final invoice.',
+          'There is no single rule; it depends on the job, the cost of materials and any rules where you work. Whatever you choose, put it in writing before the job and show it as already paid on the final invoice.',
       },
       {
         question: 'Should paint be on its own line?',
@@ -435,7 +435,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       },
       {
         title: 'Materials bought up front',
-        body: 'For projects with a big materials bill, ask for a deposit first and show it as a credit on the final invoice.',
+        body: 'For projects with a big materials bill, ask for a deposit first and show it as already paid on the final invoice.',
       },
     ],
     lineItems: enLineItems('landscaping'),
@@ -487,7 +487,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       'A free invoice app for small contractors. Separate labor and materials, bill deposits and change orders, add Venmo, Cash App or Zelle, and send a PDF.',
     intro: [
       'Small contractors juggle bigger numbers than most service businesses: materials bought in advance, jobs that run for weeks, and changes the customer asks for halfway through. A vague invoice on a job like that is how payments stall.',
-      'PaidQuick gives you a free, phone-friendly way to send invoices that hold up: labor and materials on separate lines, change orders labeled, deposits credited, and your payment details printed on the PDF. No signup for the free tool.',
+      'PaidQuick gives you a free, phone-friendly way to send invoices that hold up: labor and materials on separate lines, change orders labeled, deposits shown as already paid, and your payment details printed on the PDF. No signup for the free tool.',
     ],
     situations: [
       {
@@ -507,7 +507,10 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       { label: 'Labor: framing and installation', example: '16 hours × your hourly rate' },
       { label: 'Materials (itemized per receipt)', example: '1 allowance × agreed amount' },
       { label: 'Change order #1: added closet shelving', example: '1 item × agreed price' },
-      { label: 'Less deposit received', example: '−(amount already paid)' },
+      {
+        label: 'Final balance after deposit (say the deposit amount in the line)',
+        example: '1 item × balance still owed',
+      },
     ],
     lineItemsNote:
       'A layout example, not prices. Use the rates and amounts from your own written agreement, and follow any licensing or contract rules that apply where you work.',
@@ -530,7 +533,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       {
         question: 'How do I show a deposit on the final invoice?',
         answer:
-          'Add a line such as "Less deposit received" with the amount as a credit, so the invoice total equals what is still owed.',
+          'Show the full job total, the deposit received (date and method) and the balance due. On a free PaidQuick invoice, line items cannot be negative, so write the job total, the deposit received (date and method) and the balance due in the payment notes, and bill the balance. With Pro, record the deposit and the balance updates for you.',
       },
       {
         question: 'Is PaidQuick a full construction accounting system?',
@@ -636,7 +639,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       },
       {
         title: 'Deposits to hold the date',
-        body: 'Booked dates are your inventory. Take a deposit to hold the day and show it as a credit on the final invoice so the balance is clear.',
+        body: 'Booked dates are your inventory. Take a deposit to hold the day and show it as already paid on the final invoice so the balance is clear.',
       },
     ],
     lineItems: enLineItems('moving'),
@@ -660,7 +663,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       {
         question: 'Can I take a deposit to hold a moving date?',
         answer:
-          'With Pro you can send an estimate that asks for a deposit. On the free plan, send a separate invoice for the deposit and show it as a credit on the final invoice.',
+          'With Pro you can send an estimate that asks for a deposit, and the confirmed deposit carries over to the final invoice. On the free plan, send a separate deposit invoice; on the final invoice, write the job total, the deposit received and the balance due in the payment notes (free line items cannot be negative).',
       },
       {
         question: 'Is PaidQuick a licensing or insurance tool for movers?',
@@ -723,7 +726,7 @@ export const tradeLandingPages: Record<TradeLandingSlug, TradeLandingPage> = {
       {
         question: 'Can I collect a deposit before ordering a new unit?',
         answer:
-          'With Pro you can send an estimate that asks for a deposit. On the free plan, send a separate deposit invoice and show it as a credit on the final invoice.',
+          'With Pro you can send an estimate that asks for a deposit, and the confirmed deposit carries over to the final invoice. On the free plan, send a separate deposit invoice; on the final invoice, write the job total, the deposit received and the balance due in the payment notes (free line items cannot be negative).',
       },
       {
         question: 'Is PaidQuick field-service software?',
@@ -865,7 +868,7 @@ export const spanishTradeLandingPages: Record<SpanishTradeLandingSlug, TradeLand
       {
         question: '¿Cómo cobro un depósito en un trabajo grande?',
         answer:
-          'Con Pro mandas una cotización que pide depósito antes del trabajo. En el plan gratis puedes mandar una factura aparte por el depósito y restarlo en la factura final.',
+          'Con Pro mandas una cotización que pide depósito antes del trabajo y el depósito confirmado pasa a la factura final. En el plan gratis, manda una factura aparte por el depósito; en la factura final escribe en las notas de pago el total del trabajo, el depósito recibido y el saldo (en la factura gratis las líneas no pueden ser negativas).',
       },
     ],
     template: {
@@ -1022,7 +1025,7 @@ export const spanishTradeLandingPages: Record<SpanishTradeLandingSlug, TradeLand
     situations: [
       {
         title: 'Depósito, avance y final',
-        body: 'Pon la etapa en el título o en la primera línea, por ejemplo "Saldo final: pintura interior". En la factura final, resta el depósito ya pagado para que el saldo quede claro.',
+        body: 'Pon la etapa en el título o en la primera línea, por ejemplo "Saldo final: pintura interior". En la factura final, muestra el total, el depósito ya pagado y el saldo para que quede claro.',
       },
       {
         title: 'Cuarto por cuarto',
@@ -1142,7 +1145,7 @@ export const spanishTradeLandingPages: Record<SpanishTradeLandingSlug, TradeLand
       'Una app de facturas gratis para contratistas. Separa mano de obra y materiales, cobra depósitos y cambios, agrega Venmo, Cash App o Zelle y manda el PDF.',
     intro: [
       'El contratista pequeño maneja números más grandes que la mayoría: materiales comprados por adelantado, trabajos que duran semanas y cambios que el cliente pide a medio camino. Una factura vaga en un trabajo así es la forma más rápida de que el pago se atore.',
-      'PaidQuick te da una forma gratis y fácil desde el celular de mandar facturas que se sostienen: mano de obra y materiales separados, cambios con nombre, depósitos restados y tus datos de pago en el PDF. Sin registrarte para la herramienta gratis.',
+      'PaidQuick te da una forma gratis y fácil desde el celular de mandar facturas que se sostienen: mano de obra y materiales separados, cambios con nombre, depósitos marcados como ya pagados y tus datos de pago en el PDF. Sin registrarte para la herramienta gratis.',
     ],
     situations: [
       {
@@ -1162,7 +1165,10 @@ export const spanishTradeLandingPages: Record<SpanishTradeLandingSlug, TradeLand
       { label: 'Mano de obra: estructura e instalación', example: '16 horas × tu tarifa por hora' },
       { label: 'Materiales (según recibos)', example: '1 partida × monto acordado' },
       { label: 'Cambio #1: repisas extra en el clóset', example: '1 partida × precio acordado' },
-      { label: 'Menos depósito recibido', example: '−(monto ya pagado)' },
+      {
+        label: 'Saldo final después del depósito (di el monto del depósito en la línea)',
+        example: '1 partida × saldo pendiente',
+      },
     ],
     lineItemsNote:
       'Es un ejemplo de formato, no de precios. Usa las tarifas y montos de tu acuerdo por escrito y sigue las reglas de licencias o contratos que apliquen donde trabajas.',
@@ -1185,7 +1191,7 @@ export const spanishTradeLandingPages: Record<SpanishTradeLandingSlug, TradeLand
       {
         question: '¿Cómo muestro el depósito en la factura final?',
         answer:
-          'Agrega una línea como "Menos depósito recibido" con el monto en negativo, para que el total sea lo que todavía se debe.',
+          'Muestra el total del trabajo, el depósito recibido (fecha y método) y el saldo pendiente. En la factura gratis de PaidQuick las líneas no pueden ser negativas: escribe esos montos en las notas de pago y cobra el saldo. Con Pro registras el depósito y el saldo se actualiza solo.',
       },
       {
         question: '¿PaidQuick es un sistema de contabilidad para construcción?',

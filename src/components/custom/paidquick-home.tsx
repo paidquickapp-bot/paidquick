@@ -254,15 +254,16 @@ function InvoiceFan() {
   );
 }
 
-function HomeHero() {
+function HomeHero({ titleTag = 'h1' }: { titleTag?: 'h1' | 'p' }) {
+  const Title = titleTag;
   return (
-    <section className={styles.hero} aria-labelledby="home-title">
+    <section className={styles.hero} aria-labelledby={titleTag === 'h1' ? 'home-title' : undefined}>
       <div className={`${styles.container} ${styles.heroGrid}`}>
         <Reveal className={styles.heroCopy} trigger="load" as="div">
           <p className={styles.eyebrow}>Invoices &amp; estimates for service pros</p>
-          <h1 id="home-title" className={styles.heroTitle}>
+          <Title id={titleTag === 'h1' ? 'home-title' : undefined} className={styles.heroTitle}>
             Invoices that look as good as <em>your work.</em>
-          </h1>
+          </Title>
           <p className={styles.heroLead}>
             Get a deposit before the job and get paid in one tap after it, by Venmo, Cash App,
             PayPal or Zelle. Free invoices in English or Spanish; Pro is just $5/month.
@@ -793,7 +794,8 @@ export function PaidQuickFirstPaint() {
     <div className={styles.page}>
       <PaidQuickHomeHeader staticAccountLinks />
       <main>
-        <HomeHero />
+        {/* Loading fallback: no second <h1> while the real page streams in. */}
+        <HomeHero titleTag="p" />
       </main>
     </div>
   );

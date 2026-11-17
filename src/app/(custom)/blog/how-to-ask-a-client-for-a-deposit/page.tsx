@@ -27,7 +27,7 @@ const contents = [
   { label: 'What to say', id: 'what-to-say' },
   { label: 'Put it in writing', id: 'in-writing' },
   { label: 'Collect it the right way', id: 'collect' },
-  { label: 'Credit it on the final invoice', id: 'final-invoice' },
+  { label: 'Show it on the final invoice', id: 'final-invoice' },
 ];
 
 export default function DepositGuidePage() {
@@ -138,13 +138,26 @@ export default function DepositGuidePage() {
         </p>
       </ArticleSection>
 
-      <ArticleSection id="final-invoice" title="Credit it on the final invoice">
+      <ArticleSection id="final-invoice" title="Show it on the final invoice">
         <p>
-          On the final invoice, list the full job as usual, then add a line like{' '}
-          <strong>"Deposit received"</strong> with the date, the payment method and the amount. The
-          balance due at the bottom is what is still owed. The client can see the full price, what
-          they already paid, and what is left, without doing any math. For a worked example and the
-          exact steps, read{' '}
+          On the final invoice, show three numbers: the full job price, the{' '}
+          <strong>deposit received</strong> (with the date and payment method) and the{' '}
+          <strong>balance due</strong>. The client sees the full price, what they already paid and
+          what is left, without doing any math.
+        </p>
+        <p>
+          On a{' '}
+          <Link href="/invoice" className={articleLinkClass}>
+            free PaidQuick invoice
+          </Link>
+          , line items cannot be negative and there is no deposit field, so write those three
+          numbers in the payment notes and bill the line at the balance. With{' '}
+          <Link href="/pro" className={articleLinkClass}>
+            PaidQuick Pro
+          </Link>{' '}
+          ($5 a month or $39 a year, 7-day free trial, no card), you record the deposit as a payment
+          and the balance updates on the invoice link and PDF. For a worked example and the exact
+          steps, read{' '}
           <Link href="/blog/how-to-show-a-deposit-on-an-invoice" className={articleLinkClass}>
             how to show a deposit on an invoice
           </Link>

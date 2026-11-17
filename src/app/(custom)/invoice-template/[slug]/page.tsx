@@ -15,7 +15,21 @@ import {
   spanishInvoiceTemplateSlugs,
   templateLanguageAlternates,
 } from '@/lib/business/spanish-template-pages';
+import { tradeLandingPages, tradeLandingPath } from '@/lib/business/trade-landing-pages';
 import { seoMetadata } from '@/lib/seo';
+
+/** Parses the "= $1,234.00" amount at the end of a sample line, or null. */
+function sampleAmountCents(example: string): number | null {
+  const match = /=\s*\$([\d,]+\.\d{2})\s*$/.exec(example);
+  if (!match) return null;
+  const amount = match[1];
+  if (!amount) return null;
+  return Math.round(Number(amount.replace(/,/g, '')) * 100);
+}
+
+function formatUsd(cents: number): string {
+  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -54,6 +68,16 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
 
   const relatedPages =
     page.relatedTrades ?? invoiceTemplateSlugs.filter((relatedSlug) => relatedSlug !== page.slug);
+  const tradeLower = page.trade.toLowerCase();
+  const heading = page.h1 ?? page.title.replace(' | PaidQuick', '');
+  const lead =
+    page.lead ??
+    `Make a ${tradeLower} invoice in your browser and download the PDF free. No signup, no account, and no PaidQuick fees.`;
+  const sampleCents = page.lineItems.map((item) => sampleAmountCents(item.example));
+  const sampleTotal = sampleCents.every((cents) => cents !== null)
+    ? formatUsd(sampleCents.reduce<number>((sum, cents) => sum + (cents ?? 0), 0))
+    : null;
+  const tradeLanding = page.slug in tradeLandingPages ? tradeLandingPath(page.slug) : null;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -71,29 +95,36 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
               {page.eyebrow}
             </p>
             <h1 className="mt-5 font-display text-4xl leading-[1.04] tracking-tight sm:text-6xl">
-              {page.title.replace(' | PaidQuick', '')}
+              {heading}
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
-              {page.intro}
+              {lead}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
                 <Link href={`/invoice?trade=${page.slug}`}>Create your free invoice</Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/signup?plan=monthly">Start the 7-day free trial</Link>
-              </Button>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">{pricingSummary}</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Free: unlimited invoices and PDF downloads, no account needed. PaidQuick adds no fees.
+            </p>
           </div>
-          <aside className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-            <p className="text-sm font-semibold text-primary">
-              Built for {page.trade.toLowerCase()} pros
+          <aside
+            className="rounded-3xl border border-border bg-card p-6 shadow-sm"
+            aria-labelledby="pro-option"
+          >
+            <p id="pro-option" className="text-sm font-semibold text-primary">
+              Optional: PaidQuick Pro
             </p>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              No PaidQuick fees are added to the free invoice maker. Your payment provider may have
-              its own terms or charges.
+              For deposits, payment tracking and automatic reminders. Not needed for the free
+              invoice.
             </p>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">{pricingSummary}</p>
+            <Button asChild variant="outline" className="mt-4 w-full">
+              <Link href="/signup?plan=monthly">Start the 7-day free trial</Link>
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">No card needed for the trial.</p>
           </aside>
         </div>
       </section>
@@ -163,8 +194,65 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
                   <span className="text-sm text-muted-foreground">{item.example}</span>
                 </li>
               ))}
+              {sampleTotal ? (
+                <li className="flex flex-col gap-1 bg-secondary/55 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+                  <span className="font-semibold text-card-foreground">Sample total</span>
+                  <span className="font-semibold text-card-foreground">{sampleTotal}</span>
+                </li>
+              ) : null}
             </ul>
           </div>
+        </section>
+
+        <section className="mt-14" aria-labelledby="deposits">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Deposits</p>
+          <h2 id="deposits" className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
+            How to show a deposit on a {tradeLower} invoice
+          </h2>
+          <p className="mt-4 max-w-3xl leading-7 text-muted-foreground">
+            On the final invoice, show the full job price, the deposit already received (with the
+            date and payment method) and the balance due.
+          </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+              <p className="font-semibold text-card-foreground">Free invoice</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Line items cannot be negative and there is no deposit field. Write the job total,
+                the deposit received and the balance due in the payment notes, and bill the line at
+                the balance.
+              </p>
+              <Link
+                href={`/invoice?trade=${page.slug}`}
+                className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Open the free invoice maker
+              </Link>
+            </div>
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+              <p className="font-semibold text-card-foreground">PaidQuick Pro</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Send an estimate that asks for a deposit, or record a deposit payment on the
+                invoice. The balance updates on the invoice link and PDF. Nothing is marked paid
+                until you confirm it.
+              </p>
+              <Link
+                href="/pro"
+                className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                See what Pro adds
+              </Link>
+            </div>
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Step-by-step example:{' '}
+            <Link
+              href="/blog/how-to-show-a-deposit-on-an-invoice"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              how to show a deposit on an invoice
+            </Link>
+            .
+          </p>
         </section>
 
         <section
@@ -222,6 +310,11 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
           <Button asChild variant="outline" className="mt-5">
             <Link href="/invoice-templates">Browse every invoice trade template</Link>
           </Button>
+          {tradeLanding ? (
+            <Button asChild variant="outline" className="mt-5 ml-3">
+              <Link href={tradeLanding}>Invoicing tips for {tradeLower} businesses</Link>
+            </Button>
+          ) : null}
           <Button asChild variant="outline" className="mt-8">
             <Link href={`/invoice?trade=${page.slug}`}>Open the free invoice maker</Link>
           </Button>

@@ -39,6 +39,10 @@ export type InvoiceTemplatePage = {
   faq: { question: string; answer: string }[];
   relatedTrades?: InvoiceTemplateSlug[];
   priceContext?: string;
+  /** Visible H1. Defaults to the title without the brand suffix. */
+  h1?: string;
+  /** Short hero summary shown above the fold; `intro` stays in the article body. */
+  lead?: string;
 };
 
 export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePage> = {
@@ -46,9 +50,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'lawn-care',
     trade: 'Lawn care',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Lawn Care Invoice Template | PaidQuick',
+    title: 'Lawn Care Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Lawn Care Invoice Template',
+    lead: 'Bill mowing visits, cleanups and materials on one clear invoice, add your Venmo, Cash App, PayPal or Zelle, and download the PDF free. No signup or account.',
     description:
-      'Create a clear lawn care invoice with service details, sample line items, payment terms, and a free PaidQuick invoice maker.',
+      'Free lawn care invoice template: list mowing visits, trimming, cleanups and materials, add how to pay you, and download a PDF. No signup. Sample line items included.',
     intro:
       'A lawn care invoice should make recurring maintenance and one-time outdoor work easy to review. Put the property address or service location near the top, then identify the visit date or billing period. Itemize mowing, edging, trimming, clean-up, seasonal work, materials, and any approved add-ons instead of combining everything into one vague total. Include your business name, contact details, the client name, invoice number, issue date, due date, subtotal, applicable tax, and total amount due.',
     details: [
@@ -80,9 +86,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'cleaning',
     trade: 'Cleaning',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Cleaning Invoice Template | PaidQuick',
+    title: 'Cleaning Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Cleaning Invoice Template',
+    lead: 'Bill a house, move-out or office clean with the address, date, rooms and add-ons on one invoice, add how the client pays you, and download the PDF free. No signup.',
     description:
-      'Build a professional cleaning invoice with room or service details, sample pricing line items, clear terms, and the free PaidQuick invoice maker.',
+      'Free cleaning invoice template for house, move-out and office cleans: rooms, add-ons, supplies and payment details on one PDF. No signup. Sample line items included.',
     intro:
       'A cleaning invoice is clearest when it connects the amount due to a specific property, service date, and scope of work. Start with your business and client details, invoice number, issue date, service address, and the date or period covered. Then itemize standard cleaning, deep cleaning, move-in or move-out work, add-on rooms, supplies, and approved extras. A short description such as “kitchen deep clean” or “three-bedroom turnover clean” gives the client more useful context than a single line labeled “cleaning.”',
     details: [
@@ -114,9 +122,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'painting',
     trade: 'Painting',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Painting Invoice Template | PaidQuick',
+    title: 'Painting Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Painting Invoice Template',
+    lead: 'Bill prep, rooms, doors and paint on separate lines, show the deposit already paid, and download a clean PDF free. No signup or account.',
     description:
-      'Create a detailed painting invoice with scope, rooms, sample line items, payment terms, and a free PaidQuick invoice maker.',
+      'Free painting invoice template: itemize prep, rooms, trim and materials, show the deposit and balance due, and download a PDF. No signup. Sample line items included.',
     intro:
       'A painting invoice should help the client connect the final amount to the agreed scope. Include your business name and contact details, the client and project address, invoice number, issue date, due date, and the project or estimate reference if you use one. Describe the surfaces or rooms completed, the finish or coats included, preparation work, materials, and any approved change orders. If the work was billed by milestone, identify the milestone so the invoice is not mistaken for a deposit, progress payment, or final balance.',
     details: [
@@ -566,7 +576,7 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       {
         question: 'How do I show a deposit on a contractor invoice?',
         answer:
-          'List the full phase or contract amount, then a separate line or note for the deposit already received, and show the balance due after the deposit.',
+          'List the full phase or contract amount, then the deposit already received (date and method) and the balance due. In the free PaidQuick invoice maker line items cannot be negative, so put those amounts in the payment notes and bill the balance; Pro records the deposit and updates the balance for you.',
       },
       {
         question: 'Should change orders go on the invoice?',

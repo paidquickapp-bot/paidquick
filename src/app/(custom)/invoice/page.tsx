@@ -2,14 +2,15 @@
 import type { Metadata } from 'next';
 import { InvoiceEditor } from '@/components/custom/invoice-editor';
 import { InvoicePageIntro, InvoicePageTemplatesCta } from '@/components/custom/invoice-page-copy';
+import { JsonLd } from '@/components/custom/seo/structured-data';
 import { UiLanguageProvider } from '@/components/custom/ui-language';
 import { normalizeUiLanguage } from '@/lib/i18n/ui-language';
 import { getUiLanguage } from '@/lib/i18n/ui-language-server';
 import { seoMetadata } from '@/lib/seo';
 
-const invoiceTitle = 'Free invoice generator: unlimited, no signup.';
+const invoiceTitle = 'Free Invoice Generator: No Signup, Unlimited PDFs | PaidQuick';
 const invoiceDescription =
-  'Make unlimited free invoices without an account. Fill in the essentials and download the PDF instantly. No signup or email needed.';
+  'Free invoice generator with no sign up: fill in the job, add your Venmo, Cash App, PayPal or Zelle, and download the PDF instantly. Unlimited invoices in English or Spanish.';
 export const metadata: Metadata = seoMetadata({
   title: invoiceTitle,
   description: invoiceDescription,
@@ -30,6 +31,20 @@ export default async function InvoicePage({ searchParams }: InvoicePageProps) {
       initialLanguage={uiLanguage}
       persistInitial={normalizeUiLanguage(langParam) !== null}
     >
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'PaidQuick free invoice generator',
+          url: 'https://www.paidquickapp.com/invoice',
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'Any (web browser)',
+          inLanguage: ['en', 'es'],
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          description: invoiceDescription,
+        }}
+      />
       <main className="invoice-page">
         <InvoicePageIntro />
         <InvoiceEditor />
