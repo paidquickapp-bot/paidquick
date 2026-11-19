@@ -19,13 +19,17 @@ export const metadata: Metadata = seoMetadata({
 });
 
 interface InvoicePageProps {
-  searchParams?: Promise<{ lang?: string | string[] | undefined }>;
+  searchParams?: Promise<{
+    lang?: string | string[] | undefined;
+    trade?: string | string[] | undefined;
+  }>;
 }
 
 export default async function InvoicePage({ searchParams }: InvoicePageProps) {
   const params = await searchParams;
   const langParam = Array.isArray(params?.lang) ? params.lang[0] : params?.lang;
   const uiLanguage = await getUiLanguage(langParam);
+  const tradeParam = Array.isArray(params?.trade) ? params.trade[0] : params?.trade;
   return (
     <UiLanguageProvider
       initialLanguage={uiLanguage}
@@ -46,7 +50,7 @@ export default async function InvoicePage({ searchParams }: InvoicePageProps) {
         }}
       />
       <main className="invoice-page">
-        <InvoicePageIntro />
+        <InvoicePageIntro trade={tradeParam} />
         <InvoiceEditor />
         <InvoicePageTemplatesCta />
       </main>

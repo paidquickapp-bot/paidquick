@@ -222,6 +222,8 @@ export const productEventReportSchema = z.object({
   funnel: z.array(productFunnelStepSchema).length(11),
   mainFunnel: z.array(mainFunnelStepSchema).length(6).optional(),
   pages: productPageReportSchema.optional(),
+  /** Why Download was blocked: reason code (client, description, price, example_price…) -> sessions. */
+  blockedReasons: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
 
 export type ProductEventName = z.infer<typeof productEventNameSchema>;

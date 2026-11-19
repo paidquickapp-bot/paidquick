@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useUiCopy, useUiLanguage } from '@/components/custom/ui-language';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/auth-client';
+import { tradeStarterOption } from '@/lib/business/trade-starter-options';
 import { invoiceUsageResponseSchema } from '@/lib/contracts/invoice-usage';
 
 /** True once a signed-in visitor is confirmed to have active Pro (guests: always false). */
@@ -33,15 +34,27 @@ function useActivePro(): boolean {
   return activePro;
 }
 
-export function InvoicePageIntro() {
+/** "Lawn care" -> "lawn care" for mid-sentence use; leaves "HVAC" alone. */
+export function tradeInSentence(label: string): string {
+  const [first = '', second = ''] = label;
+  return second && second === second.toLowerCase() ? first.toLowerCase() + label.slice(1) : label;
+}
+
+export function InvoicePageIntro({ trade }: { trade?: string } = {}) {
   const copy = useUiCopy().invoicePage;
+  const { language } = useUiLanguage();
   // Pro members see the Pro editor on this page, so the heading must not say "free".
   const activePro = useActivePro();
+  // A trade link (/invoice?trade=painting) gets a matching heading: "Free painting invoice".
+  const tradeOption = trade ? tradeStarterOption(trade) : undefined;
+  const tradeLabel = tradeOption ? tradeInSentence(tradeOption[language]) : null;
   return (
     <section className="invoice-intro" aria-labelledby="invoice-title">
       <p className="invoice-kicker">{activePro ? copy.proKicker : copy.kicker}</p>
-      <h1 id="invoice-title">{activePro ? copy.proTitle : copy.title}</h1>
-      <p>{activePro ? copy.proBody : copy.body}</p>
+      <h1 id="invoice-title">
+        {activePro ? copy.proTitle : tradeLabel ? copy.tradeTitle(tradeLabel) : copy.title}
+      </h1>
+      <p>{activePro ? copy.proBody : tradeLabel ? copy.tradeBody : copy.body}</p>
     </section>
   );
 }

@@ -1,9 +1,10 @@
 // @polsia:user-owned — interactive no-signup invoice editor.
 'use client';
 
-import { ChevronDown, Download, Lock, Plus, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, Download, Eye, Lock, Plus, Save, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import posthog from 'posthog-js';
 import type { ChangeEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -123,6 +124,16 @@ function initialDraft(): InvoiceDraft {
     lineItems: [{ id: 'line-1', description: '', quantity: '1', rate: '' }],
   };
 }
+
+/** Line id -> sample rate for freshly filled trade starter lines (rates left blank are skipped). */
+function exampleRatesFor(lines: readonly { id: string; rate: string }[]): Record<string, string> {
+  return Object.fromEntries(
+    lines.filter((line) => line.rate.trim()).map((line) => [line.id, line.rate]),
+  );
+}
+
+/** Most common trades shown as one-tap buttons; the rest sit under "More trades". */
+const TOP_TRADE_COUNT = 6;
 
 const MORE_OPTIONS_STORAGE_KEY = 'paidquick.invoice-more-options-open';
 const TRADE_PREFILL_STORAGE_KEY = 'paidquick:trade-prefill';
@@ -285,6 +296,13 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [invoiceBranding, setInvoiceBranding] = useState<InvoiceBrandingPreference | null>(null);
   const [invoiceUsage, setInvoiceUsage] = useState<InvoiceUsageResponse | null>(null);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
+  // The trade the visitor picked (or arrived with via /invoice?trade=), shown as a chip.
+  const [selectedTrade, setSelectedTrade] = useState<string | null>(null);
+  const [tradePickerOpen, setTradePickerOpen] = useState(false);
+  // Line id -> the sample price a trade starter filled in, until the user changes or keeps it.
+  const [exampleRates, setExampleRates] = useState<Record<string, string>>({});
+  const [examplePriceBlocked, setExamplePriceBlocked] = useState(false);
+  const [languageKeptNote, setLanguageKeptNote] = useState(false);
   const [downloadedOnce, setDownloadedOnce] = useState(false);
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const [invoiceUsageState, setInvoiceUsageState] = useState<'loading' | 'ready' | 'unavailable'>(
@@ -321,6 +339,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [focusErrorTick, setFocusErrorTick] = useState(0);
   const downloadBlockedTracked = useRef(false);
   const downloadSourceRef = useRef<'main' | 'sticky'>('main');
+  const previewPanelRef = useRef<HTMLElement>(null);
   const formPanelRef = useRef<HTMLElement>(null);
   // Phone sticky Download bar: shown while the real Download button is off screen.
   const downloadRowRef = useRef<HTMLDivElement>(null);
@@ -493,6 +512,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             nextLineId.current += 1;
             return { id, ...line };
           });
+          setSelectedTrade(option.slug);
+          setExampleRates(exampleRatesFor(lineItems));
           try {
             window.sessionStorage.setItem(TRADE_PREFILL_STORAGE_KEY, signature(lineItems));
           } catch {
@@ -829,6 +850,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const updateLine = (id: string, key: keyof Omit<InvoiceLineDraft, 'id'>, value: string) => {
     markInvoiceStarted();
     const lineIndex = draft.lineItems.findIndex((item) => item.id === id);
+    if (key === 'rate') keepExamplePrice(id);
     setDraft((current) => ({
       ...current,
       lineItems: current.lineItems.map((item) =>
@@ -915,6 +937,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         return { id, ...line };
       });
       setDraft((current) => ({ ...current, lineItems: nextItems }));
+      setSelectedTrade(option.slug);
+      setTradePickerOpen(false);
+      setExampleRates(exampleRatesFor(nextItems));
+      setExamplePriceBlocked(false);
       setErrors((current) => {
         const next = { ...current };
         for (const key of Object.keys(next)) {
@@ -937,6 +963,84 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     } catch {
       toast.error(t.tradeStarterFailed);
     }
+  };
+
+  /** Clears the "Example price" flag on one line (the user typed a price or kept the sample). */
+  const keepExamplePrice = (id: string) => {
+    setExampleRates((current) => {
+      if (!(id in current)) return current;
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+    setErrors((current) => {
+      const index = draft.lineItems.findIndex((item) => item.id === id);
+      const key = `lineItems.${index}.rate`;
+      if (index < 0 || current[key] !== t.examplePriceError) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const isExamplePrice = (item: InvoiceLineDraft) =>
+    exampleRates[item.id] !== undefined && exampleRates[item.id] === item.rate;
+
+  /**
+   * Switches the customer-document language. Trade starter lines the user hasn't edited switch
+   * with it; anything they typed stays as written (and we say so, so nothing goes out half
+   * translated without them knowing).
+   */
+  const changeDocumentLanguage = (next: DocumentLanguage) => {
+    const previousLanguage = documentLanguage;
+    setDocumentLanguage(next);
+    if (next === previousLanguage) return;
+    const lines = draft.lineItems;
+    void import('@/lib/business/trade-starter-kits')
+      .then(({ translateTradeStarterDescription }) => {
+        let switched = 0;
+        let kept = 0;
+        const translated = new Map<string, string>();
+        for (const item of lines) {
+          if (!item.description.trim()) continue;
+          const other = translateTradeStarterDescription(item.description, next);
+          if (other === null) kept += 1;
+          else {
+            switched += 1;
+            if (other !== item.description) translated.set(item.id, other);
+          }
+        }
+        if (translated.size > 0) {
+          setDraft((current) => ({
+            ...current,
+            lineItems: current.lineItems.map((item) => {
+              const other = translated.get(item.id);
+              // Only swap a line that still reads exactly as it did when the switch was tapped.
+              const original = lines.find((line) => line.id === item.id);
+              return other && original && original.description === item.description
+                ? { ...item, description: other }
+                : item;
+            }),
+          }));
+        }
+        setLanguageKeptNote(kept > 0);
+        try {
+          if (posthog.__loaded) {
+            posthog.capture('document_language_changed', {
+              from: previousLanguage,
+              to: next,
+              ui_language: uiLanguage,
+              trade_lines_switched: switched,
+              typed_lines_kept: kept,
+            });
+          }
+        } catch {
+          // Analytics must never interrupt the editor.
+        }
+      })
+      .catch(() => {
+        // The language still changes; only the trade-line swap is skipped.
+      });
   };
 
   const removeLine = (id: string) => {
@@ -1083,7 +1187,20 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   };
 
   const validateBeforeDownload = () => {
-    const nextErrors = validateInvoice(draft, effectiveOptions);
+    const missingErrors = validateInvoice(draft, effectiveOptions);
+    // Sample prices from a trade starter must be confirmed (typed or kept) before export.
+    const nextErrors: InvoiceValidationErrors = { ...missingErrors };
+    let exampleCount = 0;
+    draft.lineItems.forEach((item, index) => {
+      const key = `lineItems.${index}.rate`;
+      if (isExamplePrice(item) && !nextErrors[key]) {
+        nextErrors[key] = t.examplePriceError;
+        exampleCount += 1;
+      }
+    });
+    setExamplePriceBlocked(
+      exampleCount > 0 && Object.keys(missingErrors).every((key) => !missingErrors[key]),
+    );
     setErrors(nextErrors);
     setGenerationError(null);
     revealMoreOptionsErrors(nextErrors);
@@ -1096,7 +1213,17 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         downloadBlockedTracked.current = true;
         void trackProductEvent('download_blocked', {
           dedupeHint: 'download-blocked',
-          metadata: { reason: missingInfoReason(nextErrors), surface: downloadSourceRef.current },
+          metadata: {
+            reason: [
+              Object.keys(missingErrors).some((key) => missingErrors[key])
+                ? missingInfoReason(missingErrors)
+                : null,
+              exampleCount > 0 ? 'example_price' : null,
+            ]
+              .filter(Boolean)
+              .join(','),
+            surface: downloadSourceRef.current,
+          },
         });
       }
     }
@@ -1206,14 +1333,18 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           amountCents: parseMoneyToCents(paymentRequestAmount) ?? 0,
         };
 
-  const missingInfoMessage = missingInfoShown ? describeMissingInfo(errors, t) : null;
+  const selectedTradeOption = selectedTrade ? tradeStarterOption(selectedTrade) : undefined;
+  const missingInfoMessage = missingInfoShown
+    ? examplePriceBlocked
+      ? t.examplePriceMessage
+      : describeMissingInfo(errors, t)
+    : null;
   // Live checklist for the phone Download bar and the hint above Download (no errors shown yet).
   const liveErrors = useMemo(
     () => validateInvoice(draft, effectiveOptions),
     [draft, effectiveOptions],
   );
   const liveMissingList = missingInfoList(liveErrors, t);
-  const liveMissingShort = missingInfoShortList(liveErrors, t);
 
   return (
     <div className={`${styles.page} ${compactStart ? styles.campaignCompact : ''}`}>
@@ -1237,7 +1368,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         <UiLanguageSwitch
           variant="compact"
           className={styles.uiLanguageSwitch}
-          onChange={setDocumentLanguage}
+          onChange={changeDocumentLanguage}
         />
         <div className={styles.toolbar}>
           <fieldset className={styles.modeSwitch}>
@@ -1266,7 +1397,9 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               {editorMode === 'estimate' ? t.estimateDetails : t.invoiceDetails}
             </h2>
             <p>{editorMode === 'estimate' ? t.estimateSubtitle : t.invoiceSubtitle}</p>
-            {editorMode === 'invoice' ? <HowToLink guide="free-invoice" label={t.howTo} /> : null}
+            {editorMode === 'invoice' ? (
+              <HowToLink guide="free-invoice" label={t.howTo} className={styles.howTo} />
+            ) : null}
           </div>
           <output className={styles.statusArea} aria-live="polite">
             <span
@@ -1302,21 +1435,67 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           </p>
         ) : null}
 
-        <div className={`${styles.section} ${compactStart ? styles.startSection : ''}`}>
-          <h3>{t.yourBusiness}</h3>
-          <div className={styles.field}>
-            <label htmlFor="businessName">{t.businessName}</label>
-            <input
-              id="businessName"
-              value={draft.businessName}
-              onChange={(event) => updateDraft('businessName', event.target.value)}
-              aria-invalid={Boolean(errors.businessName)}
-              aria-describedby="businessName-error"
-              autoComplete="organization"
-              placeholder={t.businessNamePlaceholder}
-            />
-            <FieldError id="businessName-error" message={errors.businessName} />
-          </div>
+        <div
+          className={`${styles.section} ${styles.tradeSection} ${compactStart ? styles.startSection : ''}`}
+        >
+          {uiLanguage === 'es' ? (
+            <div className={styles.topLanguage}>
+              <DocumentLanguageToggle
+                className={styles.documentLanguage}
+                value={documentLanguage}
+                onChange={changeDocumentLanguage}
+                label={t.languageTopLabel}
+              />
+              {languageKeptNote ? (
+                <output className={styles.languageNote}>{t.languageKeptNote}</output>
+              ) : null}
+            </div>
+          ) : null}
+          {selectedTradeOption && !tradePickerOpen ? (
+            <div className={styles.tradeChosen}>
+              <span>{t.tradeChosen(selectedTradeOption[uiLanguage])}</span>
+              <button type="button" onClick={() => setTradePickerOpen(true)}>
+                {t.changeTrade}
+              </button>
+            </div>
+          ) : (
+            <div className={`${styles.field} ${styles.tradeStarter}`}>
+              <fieldset className={styles.tradeButtons}>
+                <legend className={styles.tradeLabel}>{t.tradeStarterLabel}</legend>
+                {TRADE_STARTER_OPTIONS.slice(0, TOP_TRADE_COUNT).map((option) => (
+                  <button
+                    type="button"
+                    key={option.slug}
+                    className={styles.tradeButton}
+                    aria-pressed={selectedTrade === option.slug}
+                    onClick={() => void applyTradeStarter(option.slug)}
+                  >
+                    {option[uiLanguage]}
+                  </button>
+                ))}
+              </fieldset>
+              <label className="sr-only" htmlFor="trade-starter">
+                {t.moreTrades}
+              </label>
+              <select
+                id="trade-starter"
+                className={styles.moreTrades}
+                value=""
+                onChange={(event) => void applyTradeStarter(event.target.value)}
+                aria-describedby="trade-starter-hint"
+              >
+                <option value="">{t.moreTrades}</option>
+                {TRADE_STARTER_OPTIONS.slice(TOP_TRADE_COUNT).map((option) => (
+                  <option value={option.slug} key={option.slug}>
+                    {option[uiLanguage]}
+                  </option>
+                ))}
+              </select>
+              <p id="trade-starter-hint" className={styles.fieldHelp}>
+                {t.tradeStarterHint}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className={styles.section}>
@@ -1339,25 +1518,6 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
 
         <div className={styles.section}>
           <h3>{t.lineItems}</h3>
-          <div className={`${styles.field} ${styles.tradeStarter}`}>
-            <label htmlFor="trade-starter">{t.tradeStarterLabel}</label>
-            <select
-              id="trade-starter"
-              value=""
-              onChange={(event) => void applyTradeStarter(event.target.value)}
-              aria-describedby="trade-starter-hint"
-            >
-              <option value="">{t.tradeStarterPlaceholder}</option>
-              {TRADE_STARTER_OPTIONS.map((option) => (
-                <option value={option.slug} key={option.slug}>
-                  {option[uiLanguage]}
-                </option>
-              ))}
-            </select>
-            <p id="trade-starter-hint" className={styles.fieldHelp}>
-              {t.tradeStarterHint}
-            </p>
-          </div>
           {activePro && savedServiceLoadState === 'unavailable' ? (
             <output className={styles.serviceStatus}>{t.servicesUnavailable}</output>
           ) : null}
@@ -1480,6 +1640,16 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   id={`${item.id}-rate-error`}
                   message={errors[`lineItems.${index}.rate`]}
                 />
+                {isExamplePrice(item) ? (
+                  <p className={styles.examplePrice}>
+                    {errors[`lineItems.${index}.rate`] === t.examplePriceError ? null : (
+                      <span>{t.examplePriceLabel}</span>
+                    )}
+                    <button type="button" onClick={() => keepExamplePrice(item.id)}>
+                      {t.examplePriceKeep}
+                    </button>
+                  </p>
+                ) : null}
               </div>
               <button
                 className={styles.remove}
@@ -1493,10 +1663,30 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             </div>
           ))}
           <FieldError id="line-items-error" message={errors.lineItems} />
+          {languageKeptNote && uiLanguage !== 'es' ? (
+            <output className={styles.languageNote}>{t.languageKeptNote}</output>
+          ) : null}
           <button type="button" className={styles.addLine} onClick={addLine}>
             <Plus aria-hidden="true" className="mr-1 inline size-4" />
             {t.addLine}
           </button>
+        </div>
+
+        <div className={styles.section}>
+          <h3>{t.yourBusiness}</h3>
+          <div className={styles.field}>
+            <label htmlFor="businessName">{t.businessName}</label>
+            <input
+              id="businessName"
+              value={draft.businessName}
+              onChange={(event) => updateDraft('businessName', event.target.value)}
+              aria-invalid={Boolean(errors.businessName)}
+              aria-describedby="businessName-error"
+              autoComplete="organization"
+              placeholder={t.businessNamePlaceholder}
+            />
+            <FieldError id="businessName-error" message={errors.businessName} />
+          </div>
         </div>
 
         <div className={styles.section}>
@@ -1645,7 +1835,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               <DocumentLanguageToggle
                 className={styles.documentLanguage}
                 value={documentLanguage}
-                onChange={setDocumentLanguage}
+                onChange={changeDocumentLanguage}
                 label={editorMode === 'estimate' ? t.estimateLanguage : t.invoiceLanguage}
               />
               <div className={styles.grid}>
@@ -2101,17 +2291,26 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         ) : null}
         {stickyBarVisible ? (
           <div className={styles.stickyDownload}>
-            {liveMissingList ? (
-              <div className={`${styles.stickyTotal} ${styles.stickyNeeded}`} aria-live="polite">
-                <span>{t.stickyStillNeeded}</span>
-                <strong>{liveMissingShort}</strong>
-              </div>
-            ) : (
-              <div className={styles.stickyTotal}>
-                <span>{t.stickyTotal}</span>
-                <strong>{formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)}</strong>
-              </div>
-            )}
+            <div className={styles.stickyTotal} aria-live="polite">
+              <span>{t.stickyTotal}</span>
+              <strong>{formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)}</strong>
+            </div>
+            <button
+              type="button"
+              className={styles.stickyPreviewButton}
+              onClick={() => {
+                const reduceMotion = window.matchMedia?.(
+                  '(prefers-reduced-motion: reduce)',
+                ).matches;
+                previewPanelRef.current?.scrollIntoView({
+                  block: 'start',
+                  behavior: reduceMotion ? 'auto' : 'smooth',
+                });
+              }}
+            >
+              <Eye aria-hidden="true" />
+              <span className={styles.stickyPreviewText}>{t.stickyPreview}</span>
+            </button>
             <button
               type="button"
               className={`${styles.stickyDownloadButton} ${liveMissingList ? styles.stickyDownloadPending : ''}`}
@@ -2129,7 +2328,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         ) : null}
       </section>
 
-      <aside className={styles.previewPanel} aria-labelledby="preview-heading">
+      <aside
+        ref={previewPanelRef}
+        className={styles.previewPanel}
+        aria-labelledby="preview-heading"
+      >
         <span className={styles.previewLabel}>
           {editorMode === 'estimate' ? t.estimatePreview : t.livePreview}
         </span>

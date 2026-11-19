@@ -397,5 +397,27 @@ export function buildProductEventReport(
     funnel: buildFunnel(normalizedInRange),
     mainFunnel: buildMainFunnel(normalizedInRange),
     pages: buildPageReport(normalizedInRange),
+    blockedReasons: buildBlockedReasons(normalizedInRange),
   };
+}
+
+/** Counts each reason code on download_blocked events ("client,price" counts once for each). */
+export function buildBlockedReasons(
+  events: readonly { eventName: string; metadata?: unknown }[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const event of events) {
+    if (event.eventName !== 'download_blocked') continue;
+    const reason = metadataRecord(event.metadata).reason;
+    const codes = typeof reason === 'string' && reason.trim() ? reason.split(',') : ['unknown'];
+    for (const raw of codes) {
+      const code =
+        raw
+          .trim()
+          .replace(/[^a-z_]/g, '')
+          .slice(0, 32) || 'unknown';
+      counts[code] = (counts[code] ?? 0) + 1;
+    }
+  }
+  return counts;
 }

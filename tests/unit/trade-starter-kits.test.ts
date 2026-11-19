@@ -1,7 +1,11 @@
 // @polsia:user-owned — "Start from a trade" items come from the trade template catalog.
 import { describe, expect, it } from 'vitest';
 import { invoiceTemplatePages, invoiceTemplateSlugs } from '@/lib/business/invoice-template-pages';
-import { buildTradeStarterLines, parseCatalogExample } from '@/lib/business/trade-starter-kits';
+import {
+  buildTradeStarterLines,
+  parseCatalogExample,
+  translateTradeStarterDescription,
+} from '@/lib/business/trade-starter-kits';
 import { TRADE_STARTER_OPTIONS } from '@/lib/business/trade-starter-options';
 
 describe('parseCatalogExample', () => {
@@ -69,6 +73,34 @@ describe('trade starter kits', () => {
     });
     expect(buildTradeStarterLines('lawn-care', 'es')[0]?.description).toBe(
       'Corte de césped cada dos semanas',
+    );
+  });
+});
+
+describe('translateTradeStarterDescription', () => {
+  it('switches untouched trade lines between Spanish and English', () => {
+    const es = buildTradeStarterLines('painting', 'es');
+    const en = buildTradeStarterLines('painting', 'en');
+    expect(es.length).toBeGreaterThan(0);
+    es.forEach((line, index) => {
+      expect(translateTradeStarterDescription(line.description, 'en')).toBe(en[index]?.description);
+      expect(translateTradeStarterDescription(en[index]?.description ?? '', 'es')).toBe(
+        line.description,
+      );
+    });
+  });
+
+  it('leaves typed or edited descriptions alone', () => {
+    expect(translateTradeStarterDescription('Pintura de sala y cocina', 'en')).toBeNull();
+    expect(translateTradeStarterDescription('', 'en')).toBeNull();
+    const [first] = buildTradeStarterLines('painting', 'es');
+    expect(translateTradeStarterDescription(`${first?.description} extra`, 'en')).toBeNull();
+  });
+
+  it('keeps a line already in the target language', () => {
+    const [first] = buildTradeStarterLines('lawn-care', 'en');
+    expect(translateTradeStarterDescription(first?.description ?? '', 'en')).toBe(
+      first?.description,
     );
   });
 });

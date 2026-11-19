@@ -48,3 +48,40 @@ export function buildTradeStarterLines(
     return { description: spanishLabel ?? item.label, quantity, rate };
   });
 }
+
+type LabelMaps = { toEs: Map<string, string>; toEn: Map<string, string> };
+let labelMaps: LabelMaps | null = null;
+
+/** English ↔ Spanish catalog labels, paired by trade and position (built once, on demand). */
+function tradeLabelMaps(): LabelMaps {
+  if (labelMaps) return labelMaps;
+  const toEs = new Map<string, string>();
+  const toEn = new Map<string, string>();
+  for (const spanish of Object.values(spanishInvoiceTemplatePages)) {
+    const english = invoiceTemplatePages[spanish.enSlug as InvoiceTemplateSlug];
+    if (!english) continue;
+    english.lineItems.forEach((item, index) => {
+      const es = spanish.lineItems[index]?.label;
+      if (!es) return;
+      if (!toEs.has(item.label)) toEs.set(item.label, es);
+      if (!toEn.has(es)) toEn.set(es, item.label);
+    });
+  }
+  labelMaps = { toEs, toEn };
+  return labelMaps;
+}
+
+/**
+ * The same trade starter line in the other customer-document language, or null when the
+ * description isn't an untouched catalog label (anything the user typed or edited stays as is).
+ */
+export function translateTradeStarterDescription(
+  description: string,
+  language: 'en' | 'es',
+): string | null {
+  const maps = tradeLabelMaps();
+  const text = description.trim();
+  if (!text) return null;
+  if (language === 'es') return maps.toEs.get(text) ?? (maps.toEn.has(text) ? text : null);
+  return maps.toEn.get(text) ?? (maps.toEs.has(text) ? text : null);
+}

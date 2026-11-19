@@ -32,7 +32,9 @@ const en = {
   invoicePage: {
     kicker: 'PaidQuick / free tool',
     title: 'Free invoice maker. No signup.',
-    body: 'Unlimited free invoices. Fill in the basics and download your PDF instantly.',
+    body: 'Unlimited free invoices. Download your PDF instantly.',
+    tradeTitle: (trade: string) => `Free ${trade} invoice`,
+    tradeBody: 'Free PDF. No signup.',
     proKicker: 'PaidQuick Pro',
     proTitle: 'Invoice maker - Pro',
     proBody: 'You have Pro: your logo, all templates, job photos and email delivery are on.',
@@ -85,10 +87,11 @@ const en = {
     lineItems: 'Line items',
     servicesUnavailable:
       'Saved services are unavailable right now. Your invoice draft is still ready to use.',
-    description: 'Description',
+    description: 'What did you do?',
     quantity: 'Qty',
     price: 'Price',
-    itemDescription: (index: number) => `Item ${index} description`,
+    itemDescription: (index: number) =>
+      index === 1 ? 'What did you do?' : `Item ${index}: what did you do?`,
     itemQuantity: (index: number) => `Item ${index} quantity`,
     itemPrice: (index: number, currency: string) => `Item ${index} price in ${currency}`,
     descriptionPlaceholder: 'e.g. Lawn mowing',
@@ -124,6 +127,17 @@ const en = {
     jobAttachments: 'Photos & attachments',
     stickyTotal: 'Total',
     stickyStillNeeded: 'To download, add',
+    stickyPreview: 'Preview',
+    tradeChosen: (trade: string) => `Trade: ${trade}`,
+    changeTrade: 'Change trade',
+    moreTrades: 'More trades…',
+    examplePriceLabel: 'Example price. Confirm or change it.',
+    examplePriceKeep: 'Keep this price',
+    examplePriceError: 'Type your price or tap “Keep this price”.',
+    examplePriceMessage:
+      'Check the example prices before you download: type your price or tap “Keep this price”.',
+    languageTopLabel: 'Invoice for your client in',
+    languageKeptNote: 'Your own descriptions stay as you typed them.',
     stickyParts: {
       client: 'Client name',
       description: 'Description',
@@ -450,7 +464,9 @@ const es: UiCopy = {
   invoicePage: {
     kicker: 'PaidQuick / herramienta gratis',
     title: 'Haz tu factura gratis. Sin registrarte.',
-    body: 'Facturas gratis e ilimitadas. Llena lo básico y descarga tu PDF al instante.',
+    body: 'Facturas gratis e ilimitadas. Descarga tu PDF al instante.',
+    tradeTitle: (trade: string) => `Factura de ${trade} gratis`,
+    tradeBody: 'PDF gratis. Sin registrarte. Cámbiala a inglés con un toque.',
     proKicker: 'PaidQuick Pro',
     proTitle: 'Creador de facturas - Pro',
     proBody:
@@ -505,10 +521,11 @@ const es: UiCopy = {
     lineItems: 'Artículos',
     servicesUnavailable:
       'Los servicios guardados no están disponibles ahora. Tu factura sigue lista para usar.',
-    description: 'Descripción',
+    description: '¿Qué hiciste?',
     quantity: 'Cantidad',
     price: 'Precio',
-    itemDescription: (index: number) => `Descripción del artículo ${index}`,
+    itemDescription: (index: number) =>
+      index === 1 ? '¿Qué hiciste?' : `Artículo ${index}: ¿qué hiciste?`,
     itemQuantity: (index: number) => `Cantidad del artículo ${index}`,
     itemPrice: (index: number, currency: string) => `Precio del artículo ${index} en ${currency}`,
     descriptionPlaceholder: 'ej. Corte de césped',
@@ -546,6 +563,17 @@ const es: UiCopy = {
     jobAttachments: 'Fotos y archivos adjuntos',
     stickyTotal: 'Total',
     stickyStillNeeded: 'Para descargar, agrega',
+    stickyPreview: 'Vista previa',
+    tradeChosen: (trade: string) => `Oficio: ${trade}`,
+    changeTrade: 'Cambiar oficio',
+    moreTrades: 'Más oficios…',
+    examplePriceLabel: 'Precio de ejemplo. Confírmalo o cámbialo.',
+    examplePriceKeep: 'Dejar este precio',
+    examplePriceError: 'Escribe tu precio o toca “Dejar este precio”.',
+    examplePriceMessage:
+      'Revisa los precios de ejemplo antes de descargar: escribe tu precio o toca “Dejar este precio”.',
+    languageTopLabel: 'Factura para tu cliente en',
+    languageKeptNote: 'Tus descripciones se quedan como las escribiste.',
     stickyParts: {
       client: 'Cliente',
       description: 'Descripción',

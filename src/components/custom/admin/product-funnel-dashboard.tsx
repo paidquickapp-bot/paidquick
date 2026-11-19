@@ -34,6 +34,16 @@ const requestedEventNames = [
   'pdf_generated',
 ] as const;
 
+const BLOCKED_REASON_LABELS: Record<string, string> = {
+  client: 'client name',
+  description: 'what was done (item description)',
+  quantity: 'quantity',
+  price: 'price',
+  example_price: 'example price not confirmed',
+  details: 'other details (number, dates, tax)',
+  unknown: 'reason not recorded',
+};
+
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
@@ -314,8 +324,18 @@ export function ProductFunnelDashboard() {
               value={report.daily
                 .reduce((total, day) => total + (day.counts.download_blocked ?? 0), 0)
                 .toLocaleString('en-US')}
-              detail="Browser sessions where someone pressed Download with a required field missing (client name, item or price). Counted once per session."
+              detail="Browser sessions where someone pressed Download with a required field missing (client name, item or price) or an unconfirmed example price. Counted once per session."
             />
+            {Object.entries(report.blockedReasons ?? {})
+              .sort((a, b) => b[1] - a[1])
+              .map(([code, count]) => (
+                <MetricCard
+                  key={code}
+                  label={`Blocked: ${BLOCKED_REASON_LABELS[code] ?? code}`}
+                  value={count.toLocaleString('en-US')}
+                  detail="Blocked sessions that were missing this. One session can be missing several things."
+                />
+              ))}
           </MetricGrid>
 
           {report.pages ? <ProductPagesPanel pages={report.pages} /> : null}

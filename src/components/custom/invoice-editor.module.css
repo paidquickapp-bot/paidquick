@@ -1418,3 +1418,180 @@
     outline-offset: 2px;
   }
 }
+
+/* ---- Phase 1 (Nov 2026): trade first, required fields next, example prices, ES -> EN ---- */
+.tradeSection {
+  padding-top: 0;
+}
+.tradeSection .tradeStarter {
+  margin-top: 0;
+}
+.tradeLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.tradeButtons {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+.tradeButtons legend {
+  margin-bottom: 0.45rem;
+  width: 100%;
+}
+.tradeButton {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--foreground);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+}
+.tradeButton:hover,
+.tradeButton[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.tradeButton:focus-visible,
+.tradeChosen button:focus-visible,
+.examplePrice button:focus-visible,
+.stickyPreviewButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moreTrades {
+  max-width: 16rem;
+}
+.tradeChosen {
+  align-items: center;
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  border-radius: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  font-weight: 700;
+  gap: 0.5rem 0.75rem;
+  justify-content: space-between;
+  padding: 0.6rem 0.8rem;
+}
+.tradeChosen button {
+  background: none;
+  border: 0;
+  color: var(--primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-height: 2.25rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.topLanguage {
+  margin-bottom: 0.75rem;
+}
+.languageNote {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin: 0.4rem 0 0;
+}
+.examplePrice {
+  align-items: center;
+  color: var(--muted-foreground);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  gap: 0.15rem 0.5rem;
+  line-height: 1.35;
+  margin: 0.3rem 0 0;
+}
+.examplePrice button {
+  background: none;
+  border: 0;
+  color: var(--primary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 2rem;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stickyPreviewButton {
+  display: none;
+}
+@media (max-width: 760px) {
+  /* The page intro already says "no signup"; keep the phone's first screen for the form. */
+  /* Phones: the page heading already names the tool; go straight to the trade buttons. */
+  .panelHeader p,
+  .formPanel .howTo,
+  .formPanel .checkingStatus,
+  .formPanel .uiLanguageSwitch {
+    display: none;
+  }
+  .formPanel .panelHeader {
+    margin-bottom: 0.5rem;
+  }
+  /* Nothing visible left in the header unless a saved draft was restored. */
+  .formPanel .panelHeader:not(:has(.restoredStatus, .clearDraft)) {
+    display: none;
+  }
+  .formPanel .panelHeader h2 {
+    clip: rect(0 0 0 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+  .stickyDownload .stickyTotal {
+    flex: 1 1 auto;
+  }
+  .stickyPreviewButton {
+    align-items: center;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    color: var(--foreground);
+    cursor: pointer;
+    display: inline-flex;
+    flex-shrink: 0;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    gap: 0.35rem;
+    min-height: 2.875rem;
+    padding: 0 0.75rem;
+  }
+  .stickyDownload {
+    gap: 0.5rem;
+  }
+  .stickyPreviewButton svg {
+    height: 1rem;
+    width: 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Narrow phones: Preview becomes an eye icon so the total never collides with it. */
+  .stickyPreviewButton .stickyPreviewText {
+    clip: rect(0 0 0 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+  .stickyDownload .stickyDownloadButton {
+    padding: 0 0.85rem;
+  }
+}

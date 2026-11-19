@@ -9,6 +9,7 @@ import { FounderStory } from '@/components/custom/founder-story';
 import { HomeDemoVideo } from '@/components/custom/home-demo-video';
 import { RememberUiLanguage, UiLanguageLink } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
+import { TRADE_STARTER_OPTIONS } from '@/lib/business/trade-starter-options';
 import { homeLanguageAlternates, seoMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = seoMetadata({
@@ -36,8 +37,8 @@ const benefits = [
     body: 'Tu cliente te paga directo a ti. PaidQuick nunca toca tu dinero.',
   },
   {
-    title: 'En español o en inglés para tu cliente',
-    body: 'Crea la factura en el idioma que tu cliente entienda mejor.',
+    title: 'Tú en español. Tu cliente en inglés.',
+    body: 'Llénala en español. Con un toque, los títulos, fechas, condiciones y los artículos de tu oficio cambian a inglés.',
   },
 ] as const;
 
@@ -64,12 +65,35 @@ export default function SpanishLandingPage() {
               PaidQuick en español
             </p>
             <h1 className="max-w-[16ch] font-serif text-[2.5rem] font-[450] leading-[1.06] tracking-[-0.025em] text-balance text-foreground sm:text-5xl lg:text-6xl">
-              Facturas gratis para contratistas — <em>en inglés o en español</em>
+              Tú en español. <em>Tu cliente en inglés.</em>
             </h1>
             <p className="max-w-[60ch] text-[1.0625rem] leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Haz una factura profesional en minutos, desde tu teléfono. Sin registrarte y sin
-              tarjeta.
+              Factura gratis para contratistas, desde tu teléfono. Llénala en español y cámbiala a
+              inglés con un toque. Sin registrarte y sin tarjeta.
             </p>
+            <nav aria-label="Empieza con tu oficio" className="w-full">
+              <p className="mb-2 text-sm font-semibold text-foreground">Empieza con tu oficio:</p>
+              <ul className="flex flex-wrap gap-2">
+                {TRADE_STARTER_OPTIONS.slice(0, 6).map((option) => (
+                  <li key={option.slug}>
+                    <Link
+                      href={`/invoice?trade=${option.slug}&lang=es`}
+                      className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {option.es}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    href="/es/plantillas"
+                    className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-semibold text-primary underline underline-offset-4"
+                  >
+                    Más oficios
+                  </Link>
+                </li>
+              </ul>
+            </nav>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Button asChild size="lg" className={primaryButton}>
                 <Link href="/invoice?lang=es">
