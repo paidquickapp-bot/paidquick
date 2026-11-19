@@ -164,6 +164,8 @@ export interface InvoiceDraftStoragePayload {
   draft: InvoiceDraft;
   template: InvoiceTemplate;
   options: InvoiceEditorOptions;
+  /** Invoice language the visitor picked, so a restored draft never mixes languages. */
+  language?: 'en' | 'es';
 }
 
 interface InvoiceDraftStorageShape {
@@ -263,12 +265,14 @@ export function serializeInvoiceDraft(
   draft: InvoiceDraft,
   template: InvoiceTemplate,
   options: InvoiceEditorOptions = DEFAULT_INVOICE_EDITOR_OPTIONS,
+  language?: 'en' | 'es',
 ): string {
   return JSON.stringify({
     version: INVOICE_DRAFT_STORAGE_VERSION,
     draft,
     template,
     options: normalizeInvoiceOptions(options),
+    ...(language ? { language } : {}),
   } satisfies InvoiceDraftStoragePayload);
 }
 
@@ -296,6 +300,9 @@ export function parseInvoiceDraft(value: string): InvoiceDraftStoragePayload | n
       },
       template: parsed.template,
       options: normalizeInvoiceOptions(parsed.options),
+      ...(parsed.language === 'en' || parsed.language === 'es'
+        ? { language: parsed.language }
+        : {}),
     };
   } catch {
     return null;

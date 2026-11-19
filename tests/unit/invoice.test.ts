@@ -190,6 +190,18 @@ describe('PaidQuick invoice calculations', () => {
     });
   });
 
+  it('saves the invoice language only when one is given, and ignores bad values', () => {
+    expect(
+      parseInvoiceDraft(serializeInvoiceDraft(draft, 'classic', undefined, 'es'))?.language,
+    ).toBe('es');
+    expect(parseInvoiceDraft(serializeInvoiceDraft(draft, 'classic'))).not.toHaveProperty(
+      'language',
+    );
+    const bad = JSON.parse(serializeInvoiceDraft(draft, 'classic'));
+    bad.language = 'fr';
+    expect(parseInvoiceDraft(JSON.stringify(bad))).not.toHaveProperty('language');
+  });
+
   it('round-trips multiple rows and an intentionally empty draft', () => {
     const emptyDraft = { ...draft, lineItems: [] };
     expect(parseInvoiceDraft(serializeInvoiceDraft(emptyDraft, 'minimal'))).toEqual({

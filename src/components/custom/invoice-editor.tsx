@@ -293,6 +293,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [template, setTemplate] = useState<InvoiceTemplate>('classic');
   // A Spanish UI starts with a Spanish customer document; the two can be changed separately.
   const [documentLanguage, setDocumentLanguage] = useState<DocumentLanguage>(uiLanguage);
+  // True once the visitor picks the invoice language in the form (or a saved client sets it).
+  // Only then is it saved with the draft; otherwise the invoice follows the site language, so
+  // the header "English / Español" link (which reloads the page) switches the invoice too.
+  const [documentLanguagePinned, setDocumentLanguagePinned] = useState(false);
   const [savedClientId, setSavedClientId] = useState('');
   const [errors, setErrors] = useState<InvoiceValidationErrors>({});
   const [generationError, setGenerationError] = useState<string | null>(null);
@@ -686,6 +690,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     };
   }, [hasHydrated, template, wasRestored]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: restores the saved draft once on mount; the page language at mount decides an unpinned draft's invoice language.
   useEffect(() => {
     try {
       const searchParams = new URLSearchParams(window.location.search);
@@ -695,7 +700,31 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       if (storedDraft && !estimateModeRequested) {
         const parsed = parseInvoiceDraft(storedDraft);
         if (parsed) {
+          const restoredLanguage = parsed.language ?? uiLanguage;
           setDraft(parsed.draft);
+          setDocumentLanguage(restoredLanguage);
+          setDocumentLanguagePinned(Boolean(parsed.language));
+          // Untouched trade sample lines follow the invoice language, so an English page never
+          // restores Spanish sample items (or the reverse). Typed text stays as written.
+          void import('@/lib/business/trade-starter-kits')
+            .then(({ translateTradeStarterDescription }) => {
+              setDraft((current) => {
+                let changed = false;
+                const lineItems = current.lineItems.map((item) => {
+                  const other = translateTradeStarterDescription(
+                    item.description,
+                    restoredLanguage,
+                  );
+                  if (other === null || other === item.description) return item;
+                  changed = true;
+                  return { ...item, description: other };
+                });
+                return changed ? { ...current, lineItems } : current;
+              });
+            })
+            .catch(() => {
+              // Sample lines keep their text if the catalog can't load.
+            });
           setTemplate(parsed.template);
           setInvoiceOptions(parsed.options);
           setWasRestored(true);
@@ -737,7 +766,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       ) {
         window.localStorage.setItem(
           INVOICE_DRAFT_STORAGE_KEY,
-          serializeInvoiceDraft(draft, template, invoiceOptions),
+          serializeInvoiceDraft(
+            draft,
+            template,
+            invoiceOptions,
+            documentLanguagePinned ? documentLanguage : undefined,
+          ),
         );
       } else {
         window.localStorage.removeItem(INVOICE_DRAFT_STORAGE_KEY);
@@ -745,7 +779,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     } catch {
       // Quota errors and unavailable storage should not interrupt editing.
     }
-  }, [draft, hasHydrated, invoiceOptions, template]);
+  }, [documentLanguage, documentLanguagePinned, draft, hasHydrated, invoiceOptions, template]);
 
   useEffect(() => {
     if (!hasHydrated || editorMode !== 'invoice' || previewTracked.current) return;
@@ -839,6 +873,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       clientContact: client.email ?? '',
     }));
     setDocumentLanguage(client.language);
+    setDocumentLanguagePinned(true);
   };
 
   const paymentInstructionText = (method: PaymentInstructionMethod) =>
@@ -1084,6 +1119,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       });
   };
 
+  /** The visitor chose the invoice language in the form: keep it, even after a reload. */
+  const pinDocumentLanguage = (next: DocumentLanguage) => {
+    setDocumentLanguagePinned(true);
+    changeDocumentLanguage(next);
+  };
+
   const captureTranslationEvent = (event: string, properties: Record<string, unknown>) => {
     try {
       if (posthog.__loaded) posthog.capture(event, properties);
@@ -1242,6 +1283,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     setDraft(resetDraft);
     setTemplate('classic');
     setDocumentLanguage(uiLanguage);
+    setDocumentLanguagePinned(false);
     setSavedClientId('');
     setInvoiceOptions({ ...DEFAULT_INVOICE_EDITOR_OPTIONS });
     setPaymentTermsDays(defaultPaymentTermsDays);
@@ -1629,7 +1671,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               <DocumentLanguageToggle
                 className={styles.documentLanguage}
                 value={documentLanguage}
-                onChange={changeDocumentLanguage}
+                onChange={pinDocumentLanguage}
                 label={t.languageTopLabel}
               />
               {languageKeptNote ? languageNoteBlock : null}
@@ -2017,7 +2059,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               <DocumentLanguageToggle
                 className={styles.documentLanguage}
                 value={documentLanguage}
-                onChange={changeDocumentLanguage}
+                onChange={pinDocumentLanguage}
                 label={editorMode === 'estimate' ? t.estimateLanguage : t.invoiceLanguage}
               />
               <div className={styles.grid}>
