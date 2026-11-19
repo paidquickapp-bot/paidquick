@@ -14,17 +14,23 @@ export interface SiteMenuLink {
   highlight?: boolean;
 }
 
-export function SiteMobileMenu({ links }: { links: readonly SiteMenuLink[] }) {
+export function SiteMobileMenu({
+  links,
+  language = 'en',
+}: {
+  links: readonly SiteMenuLink[];
+  language?: 'en' | 'es';
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => ref.current?.removeAttribute('open');
 
   return (
     <details ref={ref} className={styles.menu}>
-      <summary className={styles.toggle} aria-label="Menu">
+      <summary className={styles.toggle} aria-label={language === 'es' ? 'Menú' : 'Menu'}>
         <Menu aria-hidden="true" className={styles.openIcon} />
         <X aria-hidden="true" className={styles.closeIcon} />
       </summary>
-      <nav className={styles.panel} aria-label="Site menu">
+      <nav className={styles.panel} aria-label={language === 'es' ? 'Menú del sitio' : 'Site menu'}>
         {links.map((item) => (
           <Link
             key={item.href}

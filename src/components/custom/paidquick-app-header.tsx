@@ -6,9 +6,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import styles from './paidquick-app-header.module.css';
-import { SiteMobileMenu } from './site-mobile-menu';
+import { type SiteMenuLink, SiteMobileMenu } from './site-mobile-menu';
 
-const homepageLinks = [
+const homepageLinks: readonly SiteMenuLink[] = [
   { href: '/#templates', label: 'Templates' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/#pricing', label: 'Pricing' },
@@ -16,22 +16,50 @@ const homepageLinks = [
   { href: '/blog', label: 'Blog' },
   { href: '/help', label: 'Help' },
   { href: '/refer', label: 'Refer & Earn', highlight: true },
-] as const;
+];
 
-export function PaidQuickAppHeader({ children }: { children?: ReactNode }) {
+// Spanish header: Spanish pages where they exist (templates, home, Refer & Earn); pricing,
+// compare, blog and help are English-only pages, so their labels say so like the footer does.
+const spanishLinks: readonly SiteMenuLink[] = [
+  { href: '/es/plantillas', label: 'Plantillas' },
+  { href: '/es', label: 'Cómo funciona' },
+  { href: '/pro', label: 'Precios' },
+  { href: '/compare', label: 'Comparar' },
+  { href: '/blog', label: 'Blog (en inglés)' },
+  { href: '/help', label: 'Ayuda (en inglés)' },
+  { href: '/es/refiere', label: 'Refiere y gana', highlight: true },
+];
+
+export function PaidQuickAppHeader({
+  children,
+  language = 'en',
+}: {
+  children?: ReactNode;
+  /** Header copy language; Spanish on /es pages and bilingual pages with Spanish saved. */
+  language?: 'en' | 'es';
+}) {
+  const links = language === 'es' ? spanishLinks : homepageLinks;
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" prefetch={false} className={styles.brand} aria-label="PaidQuick home">
+        <Link
+          href={language === 'es' ? '/es' : '/'}
+          prefetch={false}
+          className={styles.brand}
+          aria-label={language === 'es' ? 'Inicio de PaidQuick' : 'PaidQuick home'}
+        >
           <Image src="/icon.svg" alt="" width={30} height={30} priority />
           <span>PaidQuick</span>
         </Link>
-        <nav className={styles.links} aria-label="PaidQuick homepage">
-          {homepageLinks.map((item) => (
+        <nav
+          className={styles.links}
+          aria-label={language === 'es' ? 'Páginas de PaidQuick' : 'PaidQuick homepage'}
+        >
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={'highlight' in item ? `${styles.link} ${styles.highlight}` : styles.link}
+              className={item.highlight ? `${styles.link} ${styles.highlight}` : styles.link}
             >
               {item.label}
             </Link>
@@ -39,7 +67,7 @@ export function PaidQuickAppHeader({ children }: { children?: ReactNode }) {
         </nav>
         <div className={styles.actions}>
           {children}
-          <SiteMobileMenu links={homepageLinks} />
+          <SiteMobileMenu links={links} language={language} />
         </div>
       </div>
     </header>

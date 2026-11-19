@@ -104,7 +104,7 @@ export function SiteNav() {
 
   if (pathname === '/login' || pathname === '/signup') {
     return (
-      <PaidQuickAppHeader>
+      <PaidQuickAppHeader language={language}>
         <LanguageNavLink pathname={pathname} />
         <AuthNav
           language={language}
@@ -116,7 +116,7 @@ export function SiteNav() {
   }
 
   return (
-    <PaidQuickAppHeader>
+    <PaidQuickAppHeader language={language}>
       <LanguageNavLink pathname={pathname} />
       <AuthNav
         language={language}
