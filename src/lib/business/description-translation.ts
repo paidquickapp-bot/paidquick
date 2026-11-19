@@ -104,8 +104,9 @@ export async function translateDescriptions(
       },
       body: JSON.stringify({
         model: TRANSLATION_MODEL,
-        max_tokens: 1500,
-        temperature: 0,
+        max_tokens: 2000,
+        // Haiku 5.5 rejects temperature/top_p/top_k; low effort keeps thinking (and cost) minimal.
+        output_config: { effort: 'low' },
         system: translationSystemPrompt(from, to),
         messages: [{ role: 'user', content: JSON.stringify({ lines }) }],
       }),
