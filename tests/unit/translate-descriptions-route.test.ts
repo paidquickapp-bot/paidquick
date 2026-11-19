@@ -40,7 +40,7 @@ describe('translate descriptions route', () => {
     const { GET, POST } = await import('@/app/api/translate-descriptions/route');
     const status = await (await GET(request(valid))).json();
     expect(status).toEqual({ available: false, remaining: 3, limit: 3 });
-    expect((await POST(request(valid))).status).toBe(503);
+    expect((await POST(request(valid))).status).toBe(424);
   });
 
   it('rejects bad input', async () => {
@@ -62,5 +62,25 @@ describe('translate descriptions route', () => {
       });
     }
     expect((await POST(request(valid))).status).toBe(429);
+  });
+
+  it('reports the service status on failure without using up a free translation', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test-key');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ error: { type: 'authentication_error' } }, { status: 401 }),
+      ),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { GET, POST } = await import('@/app/api/translate-descriptions/route');
+    const response = await POST(request(valid));
+    expect(response.status).toBe(424);
+    expect(await response.json()).toEqual({
+      error: 'failed',
+      upstream: 401,
+      type: 'authentication_error',
+    });
+    expect((await (await GET(request(valid))).json()).remaining).toBe(3);
   });
 });

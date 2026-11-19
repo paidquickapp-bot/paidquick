@@ -85,6 +85,8 @@ describe('translateDescriptions', () => {
     await expect(translateDescriptions(['Hola'], 'es', 'en', fetchImpl)).resolves.toEqual({
       ok: false,
       reason: 'failed',
+      upstream: 500,
+      type: undefined,
     });
   });
 });

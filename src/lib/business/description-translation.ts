@@ -84,7 +84,7 @@ export function translationSystemPrompt(from: 'en' | 'es', to: 'en' | 'es'): str
 
 export type TranslateResult =
   | { ok: true; translations: string[] }
-  | { ok: false; reason: 'unavailable' | 'failed' };
+  | { ok: false; reason: 'unavailable' | 'failed'; upstream?: number; type?: string };
 
 export async function translateDescriptions(
   lines: readonly string[],
@@ -111,13 +111,30 @@ export async function translateDescriptions(
       }),
       signal: AbortSignal.timeout(20_000),
     });
-    if (!response.ok) return { ok: false, reason: 'failed' };
+    if (!response.ok) {
+      // Keep the service's status and error type (never the key) so a failure can be diagnosed.
+      const error = (await response.json().catch(() => null)) as {
+        error?: { type?: string };
+      } | null;
+      return {
+        ok: false,
+        reason: 'failed',
+        upstream: response.status,
+        type: error?.error?.type?.slice(0, 64),
+      };
+    }
     const body = (await response.json()) as { content?: { type: string; text?: string }[] };
     const text = body.content?.find((part) => part.type === 'text')?.text ?? '';
     const translations = parseTranslations(text, lines.length);
-    return translations ? { ok: true, translations } : { ok: false, reason: 'failed' };
-  } catch {
-    return { ok: false, reason: 'failed' };
+    return translations
+      ? { ok: true, translations }
+      : { ok: false, reason: 'failed', type: 'unreadable_reply' };
+  } catch (error) {
+    return {
+      ok: false,
+      reason: 'failed',
+      type: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network',
+    };
   }
 }
 
