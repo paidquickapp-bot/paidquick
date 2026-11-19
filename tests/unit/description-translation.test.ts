@@ -75,6 +75,8 @@ describe('translateDescriptions', () => {
     const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     const body = JSON.parse(String(init.body));
     expect(body.model).toBe('claude-haiku-5-5');
+    expect(body).not.toHaveProperty('temperature');
+    expect(body.output_config).toEqual({ effort: 'low' });
     expect(body.messages[0].content).toContain('Pintura de sala');
     expect(body.system).toContain('Never change numbers, prices');
   });
@@ -85,6 +87,8 @@ describe('translateDescriptions', () => {
     await expect(translateDescriptions(['Hola'], 'es', 'en', fetchImpl)).resolves.toEqual({
       ok: false,
       reason: 'failed',
+      upstream: 500,
+      type: undefined,
     });
   });
 });

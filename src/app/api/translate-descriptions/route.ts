@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   if (!parsed.success || parsed.data.from === parsed.data.to) {
     return NextResponse.json({ error: 'invalid' }, { status: 400 });
   }
-  if (!translationApiKey()) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+  if (!translationApiKey()) return NextResponse.json({ error: 'unavailable' }, { status: 424 });
 
   const visitor = visitorKey(req.headers);
   const ip = clientKeyFromHeaders(req.headers);
@@ -55,9 +55,13 @@ export async function POST(req: Request) {
   if (!result.ok) {
     // A failed call doesn't use up one of the visitor's free translations.
     translationLimiter.refund(visitor, ip);
+    if (result.reason === 'failed') {
+      console.error('translate-descriptions failed', result.upstream, result.type);
+    }
+    // 424, not 502/503: App Platform replaces 5xx bodies with its own error page.
     return NextResponse.json(
-      { error: result.reason },
-      { status: result.reason === 'unavailable' ? 503 : 502 },
+      { error: result.reason, upstream: result.upstream ?? null, type: result.type ?? null },
+      { status: 424 },
     );
   }
   return NextResponse.json({
