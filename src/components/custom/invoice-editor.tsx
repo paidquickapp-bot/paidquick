@@ -69,6 +69,11 @@ import {
 import { trackProductEvent } from '@/lib/business/product-events-client';
 import { markPwaInstallEligible } from '@/lib/business/pwa';
 import { TRADE_STARTER_OPTIONS, tradeStarterOption } from '@/lib/business/trade-starter-options';
+import {
+  type DescriptionTranslationStatus,
+  descriptionTranslationResponseSchema,
+  descriptionTranslationStatusSchema,
+} from '@/lib/contracts/description-translation';
 import type { DocumentLanguage } from '@/lib/contracts/document-language';
 import {
   type EstimateDetail,
@@ -303,6 +308,20 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [exampleRates, setExampleRates] = useState<Record<string, string>>({});
   const [examplePriceBlocked, setExamplePriceBlocked] = useState(false);
   const [languageKeptNote, setLanguageKeptNote] = useState(false);
+  // Typed descriptions left as written after a language switch, offered for translation.
+  const [translationOffer, setTranslationOffer] = useState<{
+    ids: string[];
+    from: DocumentLanguage;
+    to: DocumentLanguage;
+  } | null>(null);
+  const [translationStatus, setTranslationStatus] = useState<DescriptionTranslationStatus | null>(
+    null,
+  );
+  const [translationReview, setTranslationReview] = useState<
+    { id: string; original: string; translated: string }[] | null
+  >(null);
+  const [translating, setTranslating] = useState(false);
+  const [translationError, setTranslationError] = useState<string | null>(null);
   const [downloadedOnce, setDownloadedOnce] = useState(false);
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const [invoiceUsageState, setInvoiceUsageState] = useState<'loading' | 'ready' | 'unavailable'>(
@@ -734,6 +753,22 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     void trackProductEvent('preview', { dedupeHint: 'invoice-preview' });
   }, [editorMode, hasHydrated]);
 
+  // Is description translation switched on (server has its key), and how many free uses are left?
+  useEffect(() => {
+    if (!hasHydrated) return;
+    let mounted = true;
+    void apiFetch('/api/translate-descriptions', { schema: descriptionTranslationStatusSchema })
+      .then((status) => {
+        if (mounted) setTranslationStatus(status);
+      })
+      .catch(() => {
+        // Without the status the translate button simply stays hidden.
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [hasHydrated]);
+
   useEffect(() => {
     if (!focusErrorTick) return;
     const frame = window.requestAnimationFrame(() => {
@@ -1000,12 +1035,15 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       .then(({ translateTradeStarterDescription }) => {
         let switched = 0;
         let kept = 0;
+        const keptIds: string[] = [];
         const translated = new Map<string, string>();
         for (const item of lines) {
           if (!item.description.trim()) continue;
           const other = translateTradeStarterDescription(item.description, next);
-          if (other === null) kept += 1;
-          else {
+          if (other === null) {
+            kept += 1;
+            keptIds.push(item.id);
+          } else {
             switched += 1;
             if (other !== item.description) translated.set(item.id, other);
           }
@@ -1024,6 +1062,9 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           }));
         }
         setLanguageKeptNote(kept > 0);
+        setTranslationOffer(kept > 0 ? { ids: keptIds, from: previousLanguage, to: next } : null);
+        setTranslationReview(null);
+        setTranslationError(null);
         try {
           if (posthog.__loaded) {
             posthog.capture('document_language_changed', {
@@ -1041,6 +1082,84 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
       .catch(() => {
         // The language still changes; only the trade-line swap is skipped.
       });
+  };
+
+  const captureTranslationEvent = (event: string, properties: Record<string, unknown>) => {
+    try {
+      if (posthog.__loaded) posthog.capture(event, properties);
+    } catch {
+      // Analytics must never interrupt the editor.
+    }
+  };
+
+  /** Sends the typed descriptions for translation; the result is shown for review first. */
+  const requestTranslation = async () => {
+    if (!translationOffer || translating) return;
+    const items = translationOffer.ids
+      .map((id) => draft.lineItems.find((item) => item.id === id))
+      .filter((item): item is InvoiceLineDraft => Boolean(item?.description.trim()));
+    if (items.length === 0) return;
+    setTranslating(true);
+    setTranslationError(null);
+    try {
+      const result = await apiFetch('/api/translate-descriptions', {
+        method: 'POST',
+        body: JSON.stringify({
+          lines: items.map((item) => item.description.trim()),
+          from: translationOffer.from,
+          to: translationOffer.to,
+        }),
+        schema: descriptionTranslationResponseSchema,
+      });
+      setTranslationStatus((current) =>
+        current ? { ...current, remaining: result.remaining } : current,
+      );
+      setTranslationReview(
+        items.map((item, index) => ({
+          id: item.id,
+          original: item.description,
+          translated: result.translations[index] ?? item.description,
+        })),
+      );
+      captureTranslationEvent('descriptions_translated', {
+        to: translationOffer.to,
+        lines: items.length,
+        remaining: result.remaining,
+      });
+    } catch (error) {
+      const status = (error as { cause?: { error?: string } }).cause?.error;
+      if (status === 'limit') {
+        setTranslationStatus((current) => (current ? { ...current, remaining: 0 } : current));
+      } else {
+        setTranslationError(t.translateFailed);
+      }
+      captureTranslationEvent('descriptions_translation_failed', { reason: status ?? 'error' });
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  const applyTranslation = () => {
+    if (!translationReview) return;
+    const byId = new Map(translationReview.map((row) => [row.id, row]));
+    markInvoiceStarted();
+    setDraft((current) => ({
+      ...current,
+      lineItems: current.lineItems.map((item) => {
+        const row = byId.get(item.id);
+        // Skip a line the user changed while the translation was open.
+        return row && row.original === item.description && row.translated.trim()
+          ? { ...item, description: row.translated.trim() }
+          : item;
+      }),
+    }));
+    captureTranslationEvent('descriptions_translation_applied', {
+      lines: translationReview.length,
+      edited: translationReview.filter((row) => row.translated !== row.original).length,
+    });
+    setTranslationReview(null);
+    setTranslationOffer(null);
+    setLanguageKeptNote(false);
   };
 
   const removeLine = (id: string) => {
@@ -1334,6 +1453,73 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         };
 
   const selectedTradeOption = selectedTrade ? tradeStarterOption(selectedTrade) : undefined;
+  const translationOn = Boolean(translationStatus?.available && translationOffer);
+  const languageNoteBlock = (
+    <div className={styles.translateBox}>
+      <output className={styles.languageNote}>{t.languageKeptNote}</output>
+      {translationOn && !translationReview && translationStatus ? (
+        translationStatus.remaining > 0 ? (
+          <div className={styles.translateActions}>
+            <button
+              type="button"
+              className={styles.translateButton}
+              onClick={() => void requestTranslation()}
+              disabled={translating}
+            >
+              {translating
+                ? t.translating
+                : t.translateButton(t.translateLanguage[translationOffer?.to ?? 'en'])}
+            </button>
+            <small>{t.translateFree(translationStatus.remaining, translationStatus.limit)}</small>
+          </div>
+        ) : (
+          <p className={styles.languageNote}>{t.translateLimit(translationStatus.limit)}</p>
+        )
+      ) : null}
+      {translationError ? (
+        <p className={styles.error} role="alert">
+          {translationError}
+        </p>
+      ) : null}
+      {translationReview ? (
+        <div className={styles.translateReview}>
+          <p className={styles.translateReviewTitle}>{t.translateReviewTitle}</p>
+          {translationReview.map((row, index) => (
+            <div className={styles.field} key={row.id}>
+              <label htmlFor={`${row.id}-translation`}>{t.translateLineLabel(index + 1)}</label>
+              <input
+                id={`${row.id}-translation`}
+                value={row.translated}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setTranslationReview((current) =>
+                    current
+                      ? current.map((entry) =>
+                          entry.id === row.id ? { ...entry, translated: value } : entry,
+                        )
+                      : current,
+                  );
+                }}
+              />
+              <p className={styles.fieldHelp}>{t.translateOriginal(row.original)}</p>
+            </div>
+          ))}
+          <div className={styles.translateActions}>
+            <button type="button" className={styles.translateButton} onClick={applyTranslation}>
+              {t.translateApply}
+            </button>
+            <button
+              type="button"
+              className={styles.translateCancel}
+              onClick={() => setTranslationReview(null)}
+            >
+              {t.translateCancel}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
   const missingInfoMessage = missingInfoShown
     ? examplePriceBlocked
       ? t.examplePriceMessage
@@ -1446,9 +1632,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                 onChange={changeDocumentLanguage}
                 label={t.languageTopLabel}
               />
-              {languageKeptNote ? (
-                <output className={styles.languageNote}>{t.languageKeptNote}</output>
-              ) : null}
+              {languageKeptNote ? languageNoteBlock : null}
             </div>
           ) : null}
           {selectedTradeOption && !tradePickerOpen ? (
@@ -1663,9 +1847,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             </div>
           ))}
           <FieldError id="line-items-error" message={errors.lineItems} />
-          {languageKeptNote && uiLanguage !== 'es' ? (
-            <output className={styles.languageNote}>{t.languageKeptNote}</output>
-          ) : null}
+          {languageKeptNote && uiLanguage !== 'es' ? languageNoteBlock : null}
           <button type="button" className={styles.addLine} onClick={addLine}>
             <Plus aria-hidden="true" className="mr-1 inline size-4" />
             {t.addLine}

@@ -1595,3 +1595,66 @@
     padding: 0 0.85rem;
   }
 }
+
+/* ---- Release 2 (Nov 2026): translate typed descriptions, with review before use ---- */
+.translateBox {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.translateActions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+.translateActions small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.translateButton {
+  background: var(--primary);
+  border: 0;
+  border-radius: 999px;
+  color: var(--primary-foreground);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-height: 2.5rem;
+  padding: 0.45rem 1rem;
+}
+.translateButton:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.translateCancel {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--foreground);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-height: 2.5rem;
+  padding: 0.45rem 1rem;
+}
+.translateButton:focus-visible,
+.translateCancel:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.translateReview {
+  background: color-mix(in srgb, var(--primary) 4%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem;
+}
+.translateReviewTitle {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0;
+}
