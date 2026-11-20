@@ -19,14 +19,15 @@ const homepageLinks: readonly SiteMenuLink[] = [
 ];
 
 // Spanish header: Spanish pages where they exist (templates, home, Refer & Earn); pricing,
-// compare, blog and help are English-only pages, so their labels say so like the footer does.
+// compare, blog and help are English-only pages (the footer marks blog and help "en inglés";
+// the header keeps labels short so they fit beside the account links).
 const spanishLinks: readonly SiteMenuLink[] = [
   { href: '/es/plantillas', label: 'Plantillas' },
   { href: '/es', label: 'Cómo funciona' },
   { href: '/pro', label: 'Precios' },
   { href: '/compare', label: 'Comparar' },
-  { href: '/blog', label: 'Blog (en inglés)' },
-  { href: '/help', label: 'Ayuda (en inglés)' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/help', label: 'Ayuda' },
   { href: '/es/refiere', label: 'Refiere y gana', highlight: true },
 ];
 
