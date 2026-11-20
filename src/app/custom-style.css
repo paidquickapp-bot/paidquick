@@ -378,3 +378,25 @@ body {
     line-height: 1.45;
   }
 }
+
+/* Form first on phones (Nov 20, 2026): short heading + "Free PDF. No signup.", then the form. */
+@media (max-width: 640px) {
+  .invoice-page {
+    padding-top: 1rem;
+  }
+  .invoice-intro {
+    padding-bottom: 0.75rem;
+  }
+  .invoice-kicker {
+    display: none;
+  }
+  .invoice-intro h1 {
+    font-size: 2rem;
+    margin: 0 auto 0.3rem;
+  }
+  .invoice-intro > p:last-child {
+    color: var(--foreground);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}

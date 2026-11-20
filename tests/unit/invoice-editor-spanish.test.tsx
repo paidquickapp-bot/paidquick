@@ -34,7 +34,7 @@ describe('invoice editor in Spanish', () => {
   it('renders the tool chrome, sections and buttons in Spanish', () => {
     const markup = render('es');
     for (const text of [
-      'Haz tu factura gratis. Sin registrarte.',
+      'Haz tu factura gratis',
       'Idioma del sitio',
       'Idioma de la factura',
       'Datos de la factura',

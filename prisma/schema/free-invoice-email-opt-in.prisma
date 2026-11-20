@@ -1,0 +1,25 @@
+// @polsia:user-owned — optional email opt-in at the free (no-signup) invoice download.
+// Stores consent only. Nothing here sends email; any future send must check
+// marketingOptedOutAt and isInternal first, and needs William's go on the copy.
+model FreeInvoiceEmailOptIn {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  /** Exact checkbox text the visitor agreed to, in the language shown. */
+  consentText         String
+  consentedAt         DateTime
+  /** Page path where the box was ticked, e.g. "/invoice" (no query string). */
+  sourcePage          String
+  language            String
+  visitorId           String?
+  /** Invoice the visitor asked a copy of (free Classic document spec). */
+  documentSpec        Json?
+  fileName            String?
+  /** Owner or QA address: never counted or emailed. */
+  isInternal          Boolean   @default(false)
+  marketingOptedOutAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([consentedAt])
+  @@index([marketingOptedOutAt])
+}

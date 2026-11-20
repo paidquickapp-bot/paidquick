@@ -22,7 +22,7 @@ describe('describeMissingInfo', () => {
       'lineItems.0.rate': 'Use a USD amount.',
     };
     expect(describeMissingInfo(errors, uiCopy('en').editor)).toBe(
-      'Add your client name, an item description and a price.',
+      "Add your client's name, an item description and a price.",
     );
     expect(describeMissingInfo(errors, uiCopy('es').editor)).toBe(
       'Agrega el nombre de tu cliente, una descripción del trabajo y un precio.',
@@ -38,7 +38,7 @@ describe('describeMissingInfo', () => {
 
   it('gives the short list for the phone Download bar and contact-free reason codes', () => {
     const errors = { clientName: 'x', 'lineItems.0.rate': 'y' };
-    expect(missingInfoList(errors, uiCopy('en').editor)).toBe('your client name and a price');
+    expect(missingInfoList(errors, uiCopy('en').editor)).toBe("your client's name and a price");
     expect(uiCopy('es').editor.readyHint(missingInfoList(errors, uiCopy('es').editor) ?? '')).toBe(
       'Para descargar, agrega el nombre de tu cliente y un precio.',
     );
@@ -48,6 +48,16 @@ describe('describeMissingInfo', () => {
     expect(missingInfoShortList({}, uiCopy('en').editor)).toBeNull();
     expect(missingInfoReason({ dueDate: 'z', 'lineItems.0.description': 'd' })).toBe(
       'description,details',
+    );
+  });
+});
+
+describe('one plain line for a single missing field', () => {
+  it('names exactly the client name in English and Spanish', () => {
+    const errors = { clientName: 'Enter your client name.' };
+    expect(describeMissingInfo(errors, uiCopy('en').editor)).toBe("Add your client's name.");
+    expect(describeMissingInfo(errors, uiCopy('es').editor)).toBe(
+      'Agrega el nombre de tu cliente.',
     );
   });
 });

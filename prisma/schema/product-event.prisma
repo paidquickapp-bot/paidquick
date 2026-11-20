@@ -25,6 +25,7 @@ enum ProductEventName {
   signup_prompt_shown
   signup_prompt_clicked
   signup_prompt_dismissed
+  sample_pdf_opened
 }
 
 model ProductEvent {

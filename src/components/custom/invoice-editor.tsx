@@ -9,6 +9,7 @@ import type { ChangeEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DocumentLanguageToggle } from '@/components/custom/document-language-select';
+import { FreeInvoiceEmailOptIn } from '@/components/custom/free-invoice-email-opt-in';
 import { FreeReminderMessages } from '@/components/custom/free-reminder-messages';
 import { GuestInvoicePdfGate } from '@/components/custom/guest-invoice-pdf-gate';
 import { HowToLink } from '@/components/custom/how-to-link';
@@ -328,6 +329,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [translating, setTranslating] = useState(false);
   const [translationError, setTranslationError] = useState<string | null>(null);
   const [downloadedOnce, setDownloadedOnce] = useState(false);
+  // Counts finished free downloads so the optional email opt-in can save right after one.
+  const [downloadCount, setDownloadCount] = useState(0);
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const [invoiceUsageState, setInvoiceUsageState] = useState<'loading' | 'ready' | 'unavailable'>(
     'loading',
@@ -1605,64 +1608,27 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           className={styles.uiLanguageSwitch}
           onChange={changeDocumentLanguage}
         />
-        <div className={styles.toolbar}>
-          <fieldset className={styles.modeSwitch}>
-            <legend className="sr-only">{t.documentType}</legend>
-            <button
-              type="button"
-              className={editorMode === 'invoice' ? styles.modeButtonActive : styles.modeButton}
-              aria-pressed={editorMode === 'invoice'}
-              onClick={() => chooseEditorMode('invoice')}
-            >
-              {t.modeInvoice}
-            </button>
-            <button
-              type="button"
-              className={editorMode === 'estimate' ? styles.modeButtonActive : styles.modeButton}
-              aria-pressed={editorMode === 'estimate'}
-              onClick={() => chooseEditorMode('estimate')}
-            >
-              {t.modeEstimate}
-            </button>
-          </fieldset>
-        </div>
-        <div className={styles.panelHeader}>
-          <div>
-            <h2 id="invoice-details-heading">
-              {editorMode === 'estimate' ? t.estimateDetails : t.invoiceDetails}
-            </h2>
-            <p>{editorMode === 'estimate' ? t.estimateSubtitle : t.invoiceSubtitle}</p>
-            {editorMode === 'invoice' ? (
-              <HowToLink guide="free-invoice" label={t.howTo} className={styles.howTo} />
-            ) : null}
+        {/* Form first (Nov 20, 2026): the client, job and price fields open the form on a phone;
+            the trade starter, document type and explanations follow them. */}
+        {uiLanguage === 'es' ? (
+          <div className={styles.topLanguage}>
+            <DocumentLanguageToggle
+              className={styles.documentLanguage}
+              value={documentLanguage}
+              onChange={pinDocumentLanguage}
+              label={t.languageTopLabel}
+            />
+            {languageKeptNote ? languageNoteBlock : null}
           </div>
-          <output className={styles.statusArea} aria-live="polite">
-            <span
-              className={
-                estimateLoadState === 'error'
-                  ? styles.error
-                  : wasRestored || estimateMessage
-                    ? styles.restoredStatus
-                    : styles.checkingStatus
-              }
-            >
-              {estimateMessage
-                ? estimateMessage
-                : duplicateMessage
-                  ? duplicateMessage
-                  : !hasHydrated
-                    ? t.checkingDraft
-                    : wasRestored
-                      ? t.draftRestored
-                      : t.noSignup}
-            </span>
-            {wasRestored && editorMode === 'invoice' ? (
-              <button type="button" className={styles.clearDraft} onClick={clearDraft}>
-                {t.clearDraft}
-              </button>
-            ) : null}
-          </output>
-        </div>
+        ) : null}
+        {selectedTradeOption && !tradePickerOpen ? (
+          <div className={styles.tradeChosen}>
+            <span>{t.tradeChosen(selectedTradeOption[uiLanguage])}</span>
+            <button type="button" onClick={() => setTradePickerOpen(true)}>
+              {t.changeTrade}
+            </button>
+          </div>
+        ) : null}
 
         {editorMode === 'estimate' && estimateLoadState === 'error' ? (
           <p className={styles.generationError} role="alert">
@@ -1670,68 +1636,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           </p>
         ) : null}
 
-        <div
-          className={`${styles.section} ${styles.tradeSection} ${compactStart ? styles.startSection : ''}`}
-        >
-          {uiLanguage === 'es' ? (
-            <div className={styles.topLanguage}>
-              <DocumentLanguageToggle
-                className={styles.documentLanguage}
-                value={documentLanguage}
-                onChange={pinDocumentLanguage}
-                label={t.languageTopLabel}
-              />
-              {languageKeptNote ? languageNoteBlock : null}
-            </div>
-          ) : null}
-          {selectedTradeOption && !tradePickerOpen ? (
-            <div className={styles.tradeChosen}>
-              <span>{t.tradeChosen(selectedTradeOption[uiLanguage])}</span>
-              <button type="button" onClick={() => setTradePickerOpen(true)}>
-                {t.changeTrade}
-              </button>
-            </div>
-          ) : (
-            <div className={`${styles.field} ${styles.tradeStarter}`}>
-              <fieldset className={styles.tradeButtons}>
-                <legend className={styles.tradeLabel}>{t.tradeStarterLabel}</legend>
-                {TRADE_STARTER_OPTIONS.slice(0, TOP_TRADE_COUNT).map((option) => (
-                  <button
-                    type="button"
-                    key={option.slug}
-                    className={styles.tradeButton}
-                    aria-pressed={selectedTrade === option.slug}
-                    onClick={() => void applyTradeStarter(option.slug)}
-                  >
-                    {option[uiLanguage]}
-                  </button>
-                ))}
-              </fieldset>
-              <label className="sr-only" htmlFor="trade-starter">
-                {t.moreTrades}
-              </label>
-              <select
-                id="trade-starter"
-                className={styles.moreTrades}
-                value=""
-                onChange={(event) => void applyTradeStarter(event.target.value)}
-                aria-describedby="trade-starter-hint"
-              >
-                <option value="">{t.moreTrades}</option>
-                {TRADE_STARTER_OPTIONS.slice(TOP_TRADE_COUNT).map((option) => (
-                  <option value={option.slug} key={option.slug}>
-                    {option[uiLanguage]}
-                  </option>
-                ))}
-              </select>
-              <p id="trade-starter-hint" className={styles.fieldHelp}>
-                {t.tradeStarterHint}
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className={styles.section}>
+        <div className={`${styles.section} ${styles.firstSection}`}>
           <h3>{t.billTo}</h3>
           <div className={styles.field}>
             <label htmlFor="clientName">
@@ -1901,6 +1806,106 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
             <Plus aria-hidden="true" className="mr-1 inline size-4" />
             {t.addLine}
           </button>
+        </div>
+
+        {!selectedTradeOption || tradePickerOpen ? (
+          <div className={`${styles.section} ${styles.tradeSection}`}>
+            <div className={`${styles.field} ${styles.tradeStarter}`}>
+              <fieldset className={styles.tradeButtons}>
+                <legend className={styles.tradeLabel}>{t.tradeStarterLabel}</legend>
+                {TRADE_STARTER_OPTIONS.slice(0, TOP_TRADE_COUNT).map((option) => (
+                  <button
+                    type="button"
+                    key={option.slug}
+                    className={styles.tradeButton}
+                    aria-pressed={selectedTrade === option.slug}
+                    onClick={() => void applyTradeStarter(option.slug)}
+                  >
+                    {option[uiLanguage]}
+                  </button>
+                ))}
+              </fieldset>
+              <label className="sr-only" htmlFor="trade-starter">
+                {t.moreTrades}
+              </label>
+              <select
+                id="trade-starter"
+                className={styles.moreTrades}
+                value=""
+                onChange={(event) => void applyTradeStarter(event.target.value)}
+                aria-describedby="trade-starter-hint"
+              >
+                <option value="">{t.moreTrades}</option>
+                {TRADE_STARTER_OPTIONS.slice(TOP_TRADE_COUNT).map((option) => (
+                  <option value={option.slug} key={option.slug}>
+                    {option[uiLanguage]}
+                  </option>
+                ))}
+              </select>
+              <p id="trade-starter-hint" className={styles.fieldHelp}>
+                {t.tradeStarterHint}
+              </p>
+            </div>
+          </div>
+        ) : null}
+
+        <div className={styles.toolbar}>
+          <fieldset className={styles.modeSwitch}>
+            <legend className="sr-only">{t.documentType}</legend>
+            <button
+              type="button"
+              className={editorMode === 'invoice' ? styles.modeButtonActive : styles.modeButton}
+              aria-pressed={editorMode === 'invoice'}
+              onClick={() => chooseEditorMode('invoice')}
+            >
+              {t.modeInvoice}
+            </button>
+            <button
+              type="button"
+              className={editorMode === 'estimate' ? styles.modeButtonActive : styles.modeButton}
+              aria-pressed={editorMode === 'estimate'}
+              onClick={() => chooseEditorMode('estimate')}
+            >
+              {t.modeEstimate}
+            </button>
+          </fieldset>
+        </div>
+        <div className={styles.panelHeader}>
+          <div>
+            <h2 id="invoice-details-heading">
+              {editorMode === 'estimate' ? t.estimateDetails : t.invoiceDetails}
+            </h2>
+            <p>{editorMode === 'estimate' ? t.estimateSubtitle : t.invoiceSubtitle}</p>
+            {editorMode === 'invoice' ? (
+              <HowToLink guide="free-invoice" label={t.howTo} className={styles.howTo} />
+            ) : null}
+          </div>
+          <output className={styles.statusArea} aria-live="polite">
+            <span
+              className={
+                estimateLoadState === 'error'
+                  ? styles.error
+                  : wasRestored || estimateMessage
+                    ? styles.restoredStatus
+                    : styles.checkingStatus
+              }
+            >
+              {estimateMessage
+                ? estimateMessage
+                : duplicateMessage
+                  ? duplicateMessage
+                  : !hasHydrated
+                    ? t.checkingDraft
+                    : wasRestored
+                      ? t.draftRestored
+                      : t.noSignup}
+            </span>
+            {wasRestored && editorMode === 'invoice' ? (
+              <button type="button" className={styles.clearDraft} onClick={clearDraft}>
+                {t.clearDraft}
+              </button>
+            ) : null}
+          </output>
         </div>
 
         <div className={styles.section}>
@@ -2421,6 +2426,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                   beforeDownload={validateBeforeDownload}
                   onSuccess={() => {
                     setDownloadedOnce(true);
+                    setDownloadCount((count) => count + 1);
                     markPwaInstallEligible();
                   }}
                   onError={(error) =>
@@ -2475,6 +2481,32 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           ) : null}
           {!missingInfoMessage && liveMissingList && editorMode === 'invoice' ? (
             <p className={styles.readyHint}>{t.readyHint(liveMissingList)}</p>
+          ) : null}
+          {liveMissingList && editorMode === 'invoice' ? (
+            <p className={styles.samplePdf}>
+              <a
+                href={`/api/sample-invoice-pdf?lang=${documentLanguage === 'es' ? 'es' : 'en'}`}
+                target="_blank"
+                rel="noopener"
+                aria-describedby="sample-pdf-note"
+                onClick={() => {
+                  void trackProductEvent('sample_pdf_opened', {
+                    dedupeHint: 'sample-pdf-opened',
+                    metadata: { surface: 'invoice_form' },
+                  });
+                }}
+              >
+                {t.samplePdf}
+              </a>
+              <span id="sample-pdf-note">{t.samplePdfNote}</span>
+            </p>
+          ) : null}
+          {editorMode === 'invoice' && !sessionPending && !hasSignedInUser ? (
+            <FreeInvoiceEmailOptIn
+              documentSpec={localizeDocumentSpec(result.documentSpec, documentLanguage, editorMode)}
+              fileName={result.fileName}
+              downloadCount={downloadCount}
+            />
           ) : null}
           {editorMode === 'invoice' && !sessionPending ? (
             <p className={styles.planNote}>{activePro ? t.planPro : t.planFree}</p>

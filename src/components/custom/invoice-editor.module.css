@@ -1658,3 +1658,49 @@
   font-weight: 700;
   margin: 0;
 }
+
+/* ---- Form first (Nov 20, 2026): client, job and price open the form; the trade starter,
+   document type and explanations follow. ---- */
+.firstSection {
+  border-top: 0;
+  margin-top: 0.25rem;
+  padding-top: 0;
+}
+.formPanel .tradeSection {
+  padding-top: 1.35rem;
+}
+.formPanel .tradeChosen {
+  margin-bottom: 1rem;
+}
+.formPanel .toolbar {
+  border-top: 1px solid var(--border);
+  margin-top: 1.35rem;
+  padding-top: 1.1rem;
+}
+.samplePdf {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: 0.15rem 0.5rem;
+  line-height: 1.4;
+  margin: 0.6rem 0 0;
+}
+.samplePdf a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.samplePdf span {
+  color: var(--muted-foreground);
+}
+@media (max-width: 760px) {
+  /* The form opens right under the short page heading. */
+  .formPanel .firstSection h3 {
+    margin-bottom: 0.15rem;
+  }
+  .formPanel .tradeChosen {
+    margin-bottom: 0.75rem;
+  }
+}

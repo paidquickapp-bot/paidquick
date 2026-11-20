@@ -45,14 +45,14 @@ describe('invoice page heading', () => {
   });
 
   it('keeps the free heading for guests without checking Pro', async () => {
-    expect(await renderIntro()).toBe('Free invoice maker. No signup.');
+    expect(await renderIntro()).toBe('Free invoice maker');
     expect(mocks.apiFetch).not.toHaveBeenCalled();
   });
 
   it('keeps the free heading for signed-in free accounts', async () => {
     mocks.session = { user: { id: 'u1' } };
     mocks.apiFetch.mockResolvedValue({ activePro: false });
-    expect(await renderIntro()).toBe('Free invoice maker. No signup.');
+    expect(await renderIntro()).toBe('Free invoice maker');
   });
 
   it('shows the Pro heading to Pro members, in both languages', async () => {

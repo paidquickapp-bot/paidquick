@@ -27,6 +27,7 @@ export const PRODUCT_EVENT_NAMES = [
   'signup_prompt_shown',
   'signup_prompt_clicked',
   'signup_prompt_dismissed',
+  'sample_pdf_opened',
 ] as const;
 
 export const productEventNameSchema = z.enum(PRODUCT_EVENT_NAMES);
@@ -45,6 +46,7 @@ export const PRODUCT_EVENT_BROWSER_NAMES = [
   'signup_prompt_shown',
   'signup_prompt_clicked',
   'signup_prompt_dismissed',
+  'sample_pdf_opened',
 ] as const;
 
 export const productEventBrowserNameSchema = z.enum(PRODUCT_EVENT_BROWSER_NAMES);
@@ -151,6 +153,8 @@ export const productEventCountsSchema = z.object({
   signup_prompt_shown: z.number().int().nonnegative(),
   signup_prompt_clicked: z.number().int().nonnegative(),
   signup_prompt_dismissed: z.number().int().nonnegative(),
+  /** "See a sample PDF" opened from an empty or half-filled free invoice form. */
+  sample_pdf_opened: z.number().int().nonnegative(),
 });
 
 export const productEventDailySchema = z.object({

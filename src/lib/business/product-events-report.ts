@@ -82,6 +82,7 @@ function emptyCounts(): ProductEventCounts {
     signup_prompt_shown: 0,
     signup_prompt_clicked: 0,
     signup_prompt_dismissed: 0,
+    sample_pdf_opened: 0,
   };
 }
 

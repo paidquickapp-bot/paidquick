@@ -92,17 +92,21 @@ async function typeInto(input: HTMLInputElement, value: string) {
 }
 
 describe('invoice editor phase 1', () => {
-  it('puts the trade buttons before the client name and the business name after the items', async () => {
+  it('opens with client, job and price; trade buttons, document type and business name follow', async () => {
     await render('en');
     const html = container.innerHTML;
-    const trade = html.indexOf('Start from a trade');
     const client = html.indexOf('id="clientName"');
     const items = html.indexOf('-description"');
+    const trade = html.indexOf('Start from a trade');
+    const details = html.indexOf('id="invoice-details-heading"');
     const business = html.indexOf('id="businessName"');
-    expect(trade).toBeGreaterThan(-1);
-    expect(trade).toBeLessThan(client);
+    const download = html.indexOf('Download PDF');
+    expect(client).toBeGreaterThan(-1);
     expect(client).toBeLessThan(items);
-    expect(items).toBeLessThan(business);
+    expect(items).toBeLessThan(trade);
+    expect(trade).toBeLessThan(details);
+    expect(details).toBeLessThan(business);
+    expect(business).toBeLessThan(download);
     expect(buttonByText('Lawn care')).toBeTruthy();
     expect(container.querySelector('#trade-starter')?.textContent).toContain('More trades');
   });
@@ -167,5 +171,64 @@ describe('invoice editor phase 1', () => {
     const english = buildTradeStarterLines('painting', 'en').map((line) => line.description);
     expect(descriptions()).toEqual(['Pintura de sala y cocina', ...english.slice(1)]);
     expect(container.textContent).toContain('Tus descripciones se quedan como las escribiste.');
+  });
+
+  it('offers a labeled sample PDF on an empty form and an unchecked email opt-in', async () => {
+    await render('en');
+    const sample = [...container.querySelectorAll('a')].find(
+      (link) => link.textContent === 'See a sample PDF',
+    );
+    expect(sample?.getAttribute('href')).toBe('/api/sample-invoice-pdf?lang=en');
+    expect(container.textContent).toContain('Example invoice with made-up data, not yours.');
+    await act(async () =>
+      sample?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })),
+    );
+    expect(tracked.events.some((entry) => entry.event === 'sample_pdf_opened')).toBe(true);
+
+    const optIn = [...container.querySelectorAll('label')].find((label) =>
+      label.textContent?.includes('Email me a copy of this invoice and a few short tips'),
+    );
+    const box = optIn?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    expect(box?.checked).toBe(false);
+    expect(container.querySelector('input[type="email"]')).toBeNull();
+    await act(async () => box?.click());
+    expect(container.querySelector('input[type="email"]')).toBeTruthy();
+  });
+
+  it('shows the Spanish sample link and opt-in text on a Spanish page', async () => {
+    await render('es');
+    expect(container.textContent).toContain('Ver un PDF de muestra');
+    expect(container.textContent).toContain(
+      'Envíame una copia de esta factura y unos consejos cortos para cobrar (opcional).',
+    );
+  });
+
+  it('names exactly what is missing at Download and keeps what was typed', async () => {
+    await render('en');
+    const business = container.querySelector<HTMLInputElement>('#businessName');
+    if (!business) throw new Error('no business field');
+    await typeInto(business, 'Rivera Painting Co.');
+    const description = container.querySelector<HTMLInputElement>('input[id$="-description"]');
+    const price = container.querySelector<HTMLInputElement>('input[id$="-rate"]');
+    if (!description || !price) throw new Error('no line fields');
+    await typeInto(description, 'Interior repaint');
+    await typeInto(price, '1850');
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-testid="download"]')?.click(),
+    );
+    await flush();
+    const alerts = [...container.querySelectorAll('[role="alert"]')].map(
+      (node) => node.textContent,
+    );
+    // One plain line at Download, plus the message under the field it jumps to.
+    expect(alerts).toContain("Add your client's name.");
+    expect(alerts).toContain('Enter your client name.');
+    await act(
+      async () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve())),
+    );
+    expect(document.activeElement?.id).toBe('clientName');
+    expect(business.value).toBe('Rivera Painting Co.');
+    expect(description.value).toBe('Interior repaint');
+    expect(downloads.allowed).toBe(0);
   });
 });

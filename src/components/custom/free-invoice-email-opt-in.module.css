@@ -1,0 +1,63 @@
+.optIn {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.checkboxLabel {
+  align-items: flex-start;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  display: flex;
+  font-size: 0.85rem;
+  gap: 0.55rem;
+  line-height: 1.45;
+}
+
+.checkboxLabel input {
+  accent-color: var(--primary);
+  flex: 0 0 auto;
+  height: 1.05rem;
+  margin-top: 0.12rem;
+  width: 1.05rem;
+}
+
+.emailRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.emailRow input {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  flex: 1 1 auto;
+  font-size: 1rem;
+  min-height: 2.75rem;
+  min-width: 0;
+  padding: 0 0.75rem;
+}
+
+.emailRow button {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+}
+
+.saved,
+.error {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.saved {
+  color: var(--primary);
+}
+
+.error {
+  color: var(--destructive);
+}
