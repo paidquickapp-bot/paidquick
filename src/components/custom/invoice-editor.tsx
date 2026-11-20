@@ -42,6 +42,7 @@ import {
   type InvoiceLineDraft,
   type InvoiceTemplate,
   type InvoiceValidationErrors,
+  invoiceNumberForRestoredDraft,
   isValidLogoDataUrl,
   MAX_LOGO_BYTES,
   type PaymentInstructionMethod,
@@ -701,7 +702,13 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         const parsed = parseInvoiceDraft(storedDraft);
         if (parsed) {
           const restoredLanguage = parsed.language ?? uiLanguage;
-          setDraft(parsed.draft);
+          setDraft({
+            ...parsed.draft,
+            invoiceNumber: invoiceNumberForRestoredDraft(
+              parsed.draft.invoiceNumber,
+              initialDraft().invoiceNumber,
+            ),
+          });
           setDocumentLanguage(restoredLanguage);
           setDocumentLanguagePinned(Boolean(parsed.language));
           // Untouched trade sample lines follow the invoice language, so an English page never

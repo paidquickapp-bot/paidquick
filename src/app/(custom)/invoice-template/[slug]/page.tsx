@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BreadcrumbJsonLd } from '@/components/custom/seo/structured-data';
+import { BreadcrumbJsonLd, JsonLd } from '@/components/custom/seo/structured-data';
 import { Button } from '@/components/ui/button';
 import {
   type InvoiceTemplateSlug,
@@ -66,6 +66,7 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
   if (!page) notFound();
   const pricingSummary = getPublicProPricingSummary();
 
+  const freeInvoiceHref = `/invoice?trade=${page.slug}`;
   const relatedPages =
     page.relatedTrades ?? invoiceTemplateSlugs.filter((relatedSlug) => relatedSlug !== page.slug);
   const tradeLower = page.trade.toLowerCase();
@@ -88,6 +89,19 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
           { name: `${page.trade} invoice template`, path: `/invoice-template/${page.slug}` },
         ]}
       />
+      {page.workedExample ? (
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: page.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: { '@type': 'Answer', text: item.answer },
+            })),
+          }}
+        />
+      ) : null}
       <section className="border-b border-border bg-secondary/45">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_20rem] lg:items-end lg:gap-16">
           <div className="max-w-3xl">
@@ -137,32 +151,57 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
           ))}
         </div>
 
-        <section
-          className="mt-14 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
-          aria-labelledby="invoice-details"
-        >
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-            Start with clarity
-          </p>
-          <h2
-            id="invoice-details"
-            className="mt-3 font-display text-3xl tracking-tight sm:text-4xl"
+        {page.whatToInclude ? (
+          <section
+            className="mt-14 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+            aria-labelledby="invoice-details"
           >
-            Details to include on your invoice
-          </h2>
-          <ul className="mt-6 grid gap-3 text-base leading-7 text-muted-foreground sm:grid-cols-2">
-            <li className="rounded-2xl bg-secondary/55 p-4">
-              Your business name and contact details
-            </li>
-            <li className="rounded-2xl bg-secondary/55 p-4">Client name and service address</li>
-            <li className="rounded-2xl bg-secondary/55 p-4">
-              Invoice number, issue date, and due date
-            </li>
-            <li className="rounded-2xl bg-secondary/55 p-4">
-              Itemized work, quantity, rate, and total
-            </li>
-          </ul>
-        </section>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              Start with clarity
+            </p>
+            <h2
+              id="invoice-details"
+              className="mt-3 font-display text-3xl tracking-tight sm:text-4xl"
+            >
+              {page.whatToInclude.heading}
+            </h2>
+            <ul className="mt-6 grid gap-3 text-base leading-7 sm:grid-cols-2">
+              {page.whatToInclude.items.map((item) => (
+                <li key={item.label} className="rounded-2xl bg-secondary/55 p-4">
+                  <span className="block font-semibold text-card-foreground">{item.label}</span>
+                  <span className="mt-1 block text-muted-foreground">{item.body}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section
+            className="mt-14 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+            aria-labelledby="invoice-details"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              Start with clarity
+            </p>
+            <h2
+              id="invoice-details"
+              className="mt-3 font-display text-3xl tracking-tight sm:text-4xl"
+            >
+              Details to include on your invoice
+            </h2>
+            <ul className="mt-6 grid gap-3 text-base leading-7 text-muted-foreground sm:grid-cols-2">
+              <li className="rounded-2xl bg-secondary/55 p-4">
+                Your business name and contact details
+              </li>
+              <li className="rounded-2xl bg-secondary/55 p-4">Client name and service address</li>
+              <li className="rounded-2xl bg-secondary/55 p-4">
+                Invoice number, issue date, and due date
+              </li>
+              <li className="rounded-2xl bg-secondary/55 p-4">
+                Itemized work, quantity, rate, and total
+              </li>
+            </ul>
+          </section>
+        )}
 
         <section className="mt-14" aria-labelledby="sample-line-items">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
@@ -255,6 +294,48 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
           </p>
         </section>
 
+        {page.workedExample ? (
+          <section className="mt-14" aria-labelledby="worked-example">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              Example job
+            </p>
+            <h2
+              id="worked-example"
+              className="mt-3 font-display text-3xl tracking-tight sm:text-4xl"
+            >
+              {page.workedExample.heading}
+            </h2>
+            <p className="mt-4 max-w-3xl leading-7 text-muted-foreground">
+              {page.workedExample.intro}
+            </p>
+            <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <ul className="divide-y divide-border">
+                {page.workedExample.lines.map((line) => (
+                  <li key={line.description} className="px-5 py-4 sm:px-6">
+                    <p className="font-semibold text-card-foreground">{line.description}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {line.quantity} × {line.rate} = {line.amount}
+                    </p>
+                  </li>
+                ))}
+                <li className="flex items-center justify-between px-5 py-4 font-semibold sm:px-6">
+                  <span>Total</span>
+                  <span>{page.workedExample.total}</span>
+                </li>
+              </ul>
+              <p className="border-t border-border bg-secondary/55 px-5 py-4 text-sm leading-6 text-muted-foreground sm:px-6">
+                <span className="font-semibold text-card-foreground">Notes: </span>
+                {page.workedExample.notes}
+              </p>
+            </div>
+            <ul className="mt-5 max-w-3xl list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+              {page.workedExample.takeaways.map((takeaway) => (
+                <li key={takeaway}>{takeaway}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <section
           className="mt-14 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8"
           aria-labelledby="payment-terms"
@@ -267,6 +348,45 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
           </h2>
           <p className="mt-4 max-w-3xl leading-8 text-primary-foreground/90">{page.terms}</p>
         </section>
+
+        {[
+          { id: 'deposit-tips', eyebrow: 'Deposits', tips: page.depositTips },
+          { id: 'change-orders', eyebrow: 'Change orders', tips: page.changeOrderTips },
+        ].map(({ id, eyebrow, tips }) =>
+          tips ? (
+            <section key={id} className="mt-14" aria-labelledby={id}>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                {eyebrow}
+              </p>
+              <h2 id={id} className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
+                {tips.heading}
+              </h2>
+              <div className="mt-4 max-w-3xl space-y-4 leading-7 text-muted-foreground">
+                {tips.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            </section>
+          ) : null,
+        )}
+
+        {page.workedExample ? (
+          <section
+            className="mt-14 rounded-3xl border border-border bg-card p-6 text-center shadow-sm sm:p-8"
+            aria-labelledby="make-invoice"
+          >
+            <h2 id="make-invoice" className="font-display text-3xl tracking-tight sm:text-4xl">
+              Make your free {page.trade.toLowerCase()} invoice
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl leading-7 text-muted-foreground">
+              Opens with {page.trade.toLowerCase()} sample lines you can edit. No sign-up, instant
+              PDF download.
+            </p>
+            <Button asChild size="lg" className="mt-6">
+              <Link href={freeInvoiceHref}>Create your free invoice</Link>
+            </Button>
+          </section>
+        ) : null}
 
         <section className="mt-14" aria-labelledby="faq">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">

@@ -309,6 +309,18 @@ export function parseInvoiceDraft(value: string): InvoiceDraftStoragePayload | n
   }
 }
 
+/**
+ * The guest editor keeps one saved draft for both modes, so a draft saved while making an estimate
+ * still carries its EST- number. When that draft comes back as an invoice, give it a fresh invoice
+ * number so the PDF never says INVOICE / FACTURA next to an estimate number.
+ */
+export function invoiceNumberForRestoredDraft(
+  invoiceNumber: string,
+  freshInvoiceNumber: string,
+): string {
+  return /^EST-/i.test(invoiceNumber.trim()) ? freshInvoiceNumber : invoiceNumber;
+}
+
 export function hasMeaningfulInvoiceDraft(
   draft: InvoiceDraft,
   template: InvoiceTemplate,

@@ -43,6 +43,21 @@ export type InvoiceTemplatePage = {
   h1?: string;
   /** Short hero summary shown above the fold; `intro` stays in the article body. */
   lead?: string;
+  /** Optional upgraded-page sections (trade template upgrade, Nov 2026). Rendered only when set. */
+  whatToInclude?: { heading: string; items: { label: string; body: string }[] };
+  workedExample?: InvoiceTemplateWorkedExample;
+  depositTips?: { heading: string; paragraphs: string[] };
+  changeOrderTips?: { heading: string; paragraphs: string[] };
+};
+
+/** One example job shown as a finished invoice, labeled "Example job" on the page. */
+export type InvoiceTemplateWorkedExample = {
+  heading: string;
+  intro: string;
+  lines: { description: string; quantity: string; rate: string; amount: string }[];
+  total: string;
+  notes: string;
+  takeaways: string[];
 };
 
 export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePage> = {
@@ -54,7 +69,7 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     h1: 'Free Lawn Care Invoice Template',
     lead: 'Bill mowing visits, cleanups and materials on one clear invoice, add your Venmo, Cash App, PayPal or Zelle, and download the PDF free. No signup or account.',
     description:
-      'Free lawn care invoice template: list mowing visits, trimming, cleanups and materials, add how to pay you, and download a PDF. No signup. Sample line items included.',
+      'Free lawn care invoice template: what to put on it, a worked $425 fall cleanup + monthly mowing example, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
       'A lawn care invoice should make recurring maintenance and one-time outdoor work easy to review. Put the property address or service location near the top, then identify the visit date or billing period. Itemize mowing, edging, trimming, clean-up, seasonal work, materials, and any approved add-ons instead of combining everything into one vague total. Include your business name, contact details, the client name, invoice number, issue date, due date, subtotal, applicable tax, and total amount due.',
     details: [
@@ -78,9 +93,113 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       {
         question: 'Can I invoice recurring lawn maintenance?',
         answer:
-          'Yes. List the covered dates or visits, the agreed frequency, and any approved extras so the recurring charge is easy to verify.',
+          'Yes. List the covered dates or visits, the agreed frequency, and any approved extras so the recurring charge is easy to verify. On the free invoice you make a new invoice each billing period; with PaidQuick Pro, recurring invoices can be set up on a weekly, monthly or custom schedule.',
+      },
+      {
+        question: 'Should I bill lawn customers per visit or per month?',
+        answer:
+          'Either works if the invoice matches what you agreed. Per visit: list each mowing date. Monthly: name the month and how many visits it includes, so a client can check it against the calendar.',
+      },
+      {
+        question: 'What if a mowing visit was skipped because of rain?',
+        answer:
+          'Bill only the visits you actually did, or note the makeup date if you rescheduled. Free invoice lines cannot be negative, so leave the skipped visit off instead of adding a credit line, and explain it in the notes.',
+      },
+      {
+        question: 'What if the client asks for extra work on the day?',
+        answer:
+          'Agree on the extra work and its price before you do it, even by text, then add it as its own line marked as an approved extra with the date. With PaidQuick Pro you can send a change order from the estimate that the client approves from a link.',
+      },
+      {
+        question: 'Is the lawn care invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with lawn care sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
+    whatToInclude: {
+      heading: 'What to put on a lawn care invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, the client name, and the property address you service. Clients with more than one property need the address to match the bill.',
+        },
+        {
+          label: 'Invoice number and dates',
+          body: 'An invoice number, the issue date, and the due date written as a calendar date, not only "Net 7".',
+        },
+        {
+          label: 'The visits or billing period',
+          body: 'For a route customer, the month or the exact mowing dates the invoice covers. For a one-time job, the date the work was done.',
+        },
+        {
+          label: 'One line per service',
+          body: 'Mowing, edging and blowing on one line; cleanups, trimming, aeration or mulch each on their own line, so the client sees what changed the total.',
+        },
+        {
+          label: 'Materials and haul-off',
+          body: 'Mulch, fertilizer, plants, bags or dump fees as their own lines with the quantity, such as 3 cubic yards of mulch or 1 trailer load.',
+        },
+        {
+          label: 'Extras, payments and how to pay you',
+          body: 'Approved extras on their own dated lines, any amount already paid, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $425 fall cleanup plus monthly mowing',
+      intro:
+        'Example job: a lawn care business bills a homeowner for November: four mowing visits on the regular route plus a one-time fall cleanup of leaves in the lawn and beds. Nothing was paid in advance.',
+      lines: [
+        {
+          description: 'Mowing, edging and blowing (Nov 3, 10, 17, 24)',
+          quantity: '4 visits',
+          rate: '$45.00',
+          amount: '$180.00',
+        },
+        {
+          description: 'Fall cleanup: leaves raked and blown from lawn and front beds',
+          quantity: '1',
+          rate: '$160.00',
+          amount: '$160.00',
+        },
+        {
+          description: 'Shrub trimming, front beds',
+          quantity: '1',
+          rate: '$50.00',
+          amount: '$50.00',
+        },
+        {
+          description: 'Leaf and yard waste haul-off',
+          quantity: '1 load',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+      ],
+      total: '$425.00',
+      notes:
+        'November service, 4 mowing visits plus fall cleanup. Total due: $425.00 by the due date. Pay by Venmo or Zelle (details below). Next mowing visit Dec 1.',
+      takeaways: [
+        'Sample numbers for the format only. Use the visits and prices you agreed with your client.',
+        'Writing the mowing dates on the line lets the client check the bill against their own calendar, which heads off "you only came three times" questions.',
+        'Keeping the cleanup and haul-off on their own lines shows why this month costs more than a normal mowing month.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit and prepayment tips for lawn care',
+      paragraphs: [
+        'Regular mowing is usually billed after the visits, per visit or monthly. Deposits make more sense on bigger one-time jobs such as a full fall cleanup, sod, or a mulch install where you buy materials first: asking for part up front covers the mulch or plants and holds the day on your schedule.',
+        'Write the deposit amount, what it covers and when it is due on the estimate before you buy anything. If a client prepays a month or a season, put the dates it covers on the invoice so both of you know when the next bill is due.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Extra work: added beds, more leaves, another haul',
+      paragraphs: [
+        'Lawn jobs grow on site: the client asks you to do the back beds too, the leaf pile is twice what you quoted, or there is a second trailer load to haul. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved extra (Nov 17): back bed cleanup", instead of raising the price of the original line.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   cleaning: {
     slug: 'cleaning',
@@ -126,7 +245,7 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     h1: 'Free Painting Invoice Template',
     lead: 'Bill prep, rooms, doors and paint on separate lines, show the deposit already paid, and download a clean PDF free. No signup or account.',
     description:
-      'Free painting invoice template: itemize prep, rooms, trim and materials, show the deposit and balance due, and download a PDF. No signup. Sample line items included.',
+      'Free painting invoice template: what to put on it, a worked $1,850 interior repaint with a $600 deposit, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
       'A painting invoice should help the client connect the final amount to the agreed scope. Include your business name and contact details, the client and project address, invoice number, issue date, due date, and the project or estimate reference if you use one. Describe the surfaces or rooms completed, the finish or coats included, preparation work, materials, and any approved change orders. If the work was billed by milestone, identify the milestone so the invoice is not mistaken for a deposit, progress payment, or final balance.',
     details: [
@@ -152,7 +271,111 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         answer:
           'Label each invoice as a deposit, progress milestone, or final balance and identify the rooms, surfaces, or phase it covers.',
       },
+      {
+        question: 'Should paint and materials be on a separate line?',
+        answer:
+          'Yes. A separate materials line shows the client what the paint, primer, caulk and tape cost apart from your labor, and says whether the amount is an allowance or what you actually spent.',
+      },
+      {
+        question: 'How do I show a deposit on a free painting invoice?',
+        answer:
+          'The free invoice has no deposit field and lines cannot be negative. Bill one line at the balance, for example "Interior repaint, balance after $600 deposit", list the rooms in the notes, and write the job total, the deposit with its date and method, and the balance due. Deposit requests and payment tracking that work out the balance for you are part of PaidQuick Pro.',
+      },
+      {
+        question: 'What if the client changes a color or adds a room?',
+        answer:
+          'Agree on the change and its price before you do the work, ideally in writing, then add it as its own line marked as an approved change with the date. With PaidQuick Pro you can send a change order from the estimate that the client approves from a link.',
+      },
+      {
+        question: 'Is the painting invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with painting sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
+    whatToInclude: {
+      heading: 'What to put on a painting invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, the client name, and the address of the house or building you painted.',
+        },
+        {
+          label: 'Invoice number, dates and estimate',
+          body: 'An invoice number, the issue date, the due date written as a calendar date, and the estimate it follows if you sent one.',
+        },
+        {
+          label: 'One line per room or surface',
+          body: 'Name the room, wall, door set or exterior side and what was included, such as walls and trim, two coats. "Painting" alone is hard to check.',
+        },
+        {
+          label: 'Prep work',
+          body: 'Patching, sanding, caulking, priming and masking take real time. Show them in the description or on their own line when they were part of the price.',
+        },
+        {
+          label: 'Paint and materials',
+          body: 'Put paint, primer and supplies on their own line and say whether it is an allowance or the actual cost. Color names and sheen help the client later.',
+        },
+        {
+          label: 'Changes, deposit and balance',
+          body: 'Approved changes on their own dated lines, the deposit already paid, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $1,850 interior repaint',
+      intro:
+        'Example job: Rivera Painting Co. repaints a living room, a hallway and five interior doors for Maria Lopez. She paid a $600 deposit when she approved the estimate. This is the final invoice.',
+      lines: [
+        {
+          description: 'Living room: patch, sand, spot-prime, two coats on walls',
+          quantity: '1 room',
+          rate: '$720.00',
+          amount: '$720.00',
+        },
+        {
+          description: 'Hallway: walls and baseboards, prep and two coats',
+          quantity: '1 area',
+          rate: '$445.00',
+          amount: '$445.00',
+        },
+        {
+          description: 'Interior doors: both sides, two coats',
+          quantity: '5 doors',
+          rate: '$85.00',
+          amount: '$425.00',
+        },
+        {
+          description: 'Primer and paint materials (allowance)',
+          quantity: '1',
+          rate: '$260.00',
+          amount: '$260.00',
+        },
+      ],
+      total: '$1,850.00',
+      notes:
+        'Job total: $1,850.00. Deposit received with estimate approval: $600.00. Balance due: $1,250.00 by the due date. Colors and sheen as approved on the estimate. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the scope and price you agreed with your client.',
+        'On a free invoice, bill one line at the balance (for example "Interior repaint: living room, hallway, 5 doors, balance after $600 deposit", $1,250) and keep the room list and the full math in the notes, because free lines cannot be negative.',
+        'Label the invoice as the final invoice so the client does not mistake it for another deposit or a progress bill.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for painting jobs',
+      paragraphs: [
+        'Painters often buy paint and block days on the schedule before the first coat goes on. Asking for a deposit when the client approves the estimate covers those materials and holds the dates, so you are not paying for their paint out of your own pocket.',
+        'Write the deposit amount, what it covers and when it is due on the estimate before you buy anything. For longer interior or exterior projects, bill in labeled stages (deposit, progress by room or side of the house, final balance) instead of one large invoice at the end. Some states limit how much a home improvement contractor can collect up front, so check your state rules.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: new colors, extra rooms, surprise repairs',
+      paragraphs: [
+        'Painting scopes change on site: the client picks a different color after the first coat, adds an accent wall or a bedroom, or the drywall under old wallpaper needs more repair than anyone expected. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Nov 10): bedroom accent wall, two coats", instead of raising the price of the original room line.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   'pressure-washing': {
     slug: 'pressure-washing',
@@ -194,7 +417,7 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     eyebrow: 'PaidQuick / trade template',
     title: 'Free Handyman Invoice Template | PaidQuick',
     description:
-      'Create a handyman invoice with clear repair descriptions, Florida sample price ranges, payment terms, and the free PaidQuick invoice maker.',
+      'Free handyman invoice template: what to put on it, a worked $680 vanity-swap example, deposit and change-order tips, and a free invoice maker. No sign-up.',
     intro:
       'A handyman invoice is easier to review when each repair is tied to a room, fixture, or work order. Record the visit date and property address, then separate labor, parts, and approved follow-up work. A short note about the completed repair helps a homeowner or property manager compare the invoice with the original request.',
     details: [
@@ -220,7 +443,100 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         answer:
           'Describe the supplied part or use a materials line, and note whether the amount is an allowance or the actual agreed charge.',
       },
+      {
+        question: 'Should labor and materials be on separate lines?',
+        answer:
+          'Yes. Separate lines let the client see what the parts cost and what your time cost, and they make it easier to explain a materials deposit or a price change later.',
+      },
+      {
+        question: 'How do I show a deposit on a free handyman invoice?',
+        answer:
+          'The free invoice has no deposit field and lines cannot be negative. Put the balance on the line, for example "Vanity swap, balance after $300 deposit", and write the job total, the deposit with its date and method, and the balance due in the notes. Deposit requests and payment tracking that update the balance for you are part of PaidQuick Pro.',
+      },
+      {
+        question: 'What if the client adds work during the job?',
+        answer:
+          'Get the client to agree to the extra work and its price before you do it, then add it as its own line marked as an approved extra with the date. With PaidQuick Pro you can send a change order from the estimate that the client approves from a link.',
+      },
+      {
+        question: 'Is the handyman invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no sign-up, and downloads a PDF. Open it from this page and it starts with handyman sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
+    whatToInclude: {
+      heading: 'What to put on a handyman invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, the client name, and the address where you did the work.',
+        },
+        {
+          label: 'Invoice number and dates',
+          body: 'An invoice number, the date of the visit, the issue date, and the due date written as a calendar date.',
+        },
+        {
+          label: 'One line per task',
+          body: 'Name the room or fixture: "Hall bath: replace vanity" says more than "repairs". Unrelated punch-list items each get their own line.',
+        },
+        {
+          label: 'Labor and materials apart',
+          body: 'Show parts on their own line, and say whether the amount is an allowance or what you actually paid.',
+        },
+        {
+          label: 'Approved extras',
+          body: 'Work the client added on site goes on a separate line marked as an approved extra, with the date they agreed.',
+        },
+        {
+          label: 'Payments and how to pay',
+          body: 'Any deposit already paid, the balance due, and only the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $680 vanity swap',
+      intro:
+        'Example job: a homeowner wants an old bathroom vanity replaced with a new one they picked out. Labor and materials go on separate lines.',
+      lines: [
+        {
+          description:
+            'Labor: remove old vanity, install new vanity and faucet, reconnect and test',
+          quantity: '1',
+          rate: '$380.00',
+          amount: '$380.00',
+        },
+        {
+          description: 'Materials: 36" vanity with top, faucet, supply lines, drain parts',
+          quantity: '1',
+          rate: '$300.00',
+          amount: '$300.00',
+        },
+      ],
+      total: '$680.00',
+      notes:
+        'Job total: $680.00. Deposit received for materials: $300.00. Balance due: $380.00 by the due date. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the scope and price you agreed with your client.',
+        'On a free invoice, put the balance on the line (for example "Vanity swap, balance after $300 deposit", $380) and keep the full math in the notes, because free lines cannot be negative.',
+        'Check your state and local rules on which repairs a handyman may do; keep licensed work off the invoice if it was not yours to do.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for handyman jobs',
+      paragraphs: [
+        'Small repairs are usually paid at the end of the visit. A deposit makes more sense when you have to buy parts first, like a vanity, a door, or a ceiling fan the client chose. Asking for the materials cost up front means you are not paying for their parts out of your own pocket.',
+        'Say the deposit amount, what it covers, and when it is due before you buy anything, and write it on the estimate. When the job is done, the final invoice shows the job total, the deposit already paid, and the balance.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: when the job grows',
+      paragraphs: [
+        'Handyman jobs grow on site: the wall behind the old vanity needs patching, or the client asks you to hang a mirror while you are there. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved extra (Nov 12): patch and paint wall behind vanity", instead of raising the price of the original line.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
     relatedTrades: ['plumbing', 'painting'],
     priceContext:
       'Illustrative Florida examples only. Local labor, access, repair scope, materials, and licensing requirements change the final quote; replace these ranges with your own agreed prices.',

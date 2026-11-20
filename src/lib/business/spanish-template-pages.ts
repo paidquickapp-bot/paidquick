@@ -94,7 +94,27 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
       {
         question: '¿Puedo facturar el mantenimiento recurrente del césped?',
         answer:
-          'Sí. Anota las fechas o visitas que cubre, la frecuencia acordada y los extras aprobados para que el cobro recurrente sea fácil de verificar.',
+          'Sí. Anota las fechas o visitas que cubre, la frecuencia acordada y los extras aprobados para que el cobro recurrente sea fácil de verificar. Con la factura gratis haces una factura nueva cada periodo; con PaidQuick Pro puedes programar facturas recurrentes semanales, mensuales o con otro calendario.',
+      },
+      {
+        question: '¿Cobro por visita o por mes?',
+        answer:
+          'Las dos formas sirven si la factura coincide con lo que acordaron. Por visita: pon la fecha de cada corte. Por mes: pon el mes y cuántas visitas incluye, para que el cliente lo compare con su calendario.',
+      },
+      {
+        question: '¿Qué hago si no pude cortar por la lluvia?',
+        answer:
+          'Cobra solo las visitas que hiciste, o anota la fecha de reposición si la cambiaste. Las líneas de la factura gratis no pueden ser negativas, así que deja fuera la visita que no hiciste en vez de agregar una línea de crédito, y explícalo en las notas.',
+      },
+      {
+        question: '¿Qué hago si el cliente pide trabajo extra ese día?',
+        answer:
+          'Antes de hacerlo, acuerda con el cliente el trabajo extra y su precio, aunque sea por mensaje. Luego ponlo en su propia línea como extra aprobado, con la fecha. Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización y el cliente la aprueba desde un enlace.',
+      },
+      {
+        question: '¿La plantilla de factura de cuidado de césped es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de cuidado de césped que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
   },
@@ -161,6 +181,26 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
         question: '¿Cómo facturo un proyecto de pintura por etapas?',
         answer:
           'Marca cada factura como depósito, avance o saldo final e indica los cuartos, superficies o etapa que cubre.',
+      },
+      {
+        question: '¿Pongo la pintura y los materiales en una línea aparte?',
+        answer:
+          'Sí. Una línea de materiales aparte le muestra al cliente cuánto costaron la pintura, el primer, el sellador y la cinta, separado de tu mano de obra, y dice si el monto es una asignación o lo que realmente gastaste.',
+      },
+      {
+        question: '¿Cómo muestro un depósito en una factura gratis de pintura?',
+        answer:
+          'La factura gratis no tiene campo de depósito y las líneas no pueden ser negativas. Cobra una sola línea por el saldo, por ejemplo "Pintura interior, saldo después de depósito de $600", pon los cuartos en las notas y escribe el total del trabajo, el depósito con su fecha y método, y el saldo pendiente. Las solicitudes de depósito y el control de pagos que calcula el saldo por ti son parte de PaidQuick Pro.',
+      },
+      {
+        question: '¿Qué hago si el cliente cambia un color o agrega un cuarto?',
+        answer:
+          'Antes de hacer el trabajo, acuerda con el cliente el cambio y su precio, mejor por escrito. Luego ponlo en su propia línea como cambio aprobado, con la fecha. Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización y el cliente la aprueba desde un enlace.',
+      },
+      {
+        question: '¿La plantilla de factura de pintura es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de pintura que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
   },
@@ -233,6 +273,26 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
         question: '¿Cómo pongo las piezas?',
         answer:
           'Describe la pieza o usa una línea de materiales, e indica si el monto es una asignación o el cobro real acordado.',
+      },
+      {
+        question: '¿Pongo la mano de obra y los materiales en líneas separadas?',
+        answer:
+          'Sí. Así el cliente ve cuánto costaron las piezas y cuánto tu trabajo, y es más fácil explicar un depósito para materiales o un cambio de precio después.',
+      },
+      {
+        question: '¿Cómo muestro un depósito en una factura gratis de handyman?',
+        answer:
+          'La factura gratis no tiene campo de depósito y las líneas no pueden ser negativas. Pon el saldo en la línea, por ejemplo "Cambio de mueble de baño, saldo después de depósito de $300", y escribe en las notas el total del trabajo, el depósito con su fecha y método, y el saldo pendiente. Las solicitudes de depósito y el control de pagos que actualiza el saldo por ti son parte de PaidQuick Pro.',
+      },
+      {
+        question: '¿Qué hago si el cliente agrega trabajo durante el trabajo?',
+        answer:
+          'Antes de hacerlo, acuerda con el cliente el trabajo extra y su precio. Luego ponlo en su propia línea como extra aprobado, con la fecha. Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización y el cliente la aprueba desde un enlace.',
+      },
+      {
+        question: '¿La plantilla de factura de handyman es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de handyman que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
     relatedTrades: ['plomeria', 'pintura'],

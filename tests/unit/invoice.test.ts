@@ -7,6 +7,7 @@ import {
   hasMeaningfulInvoiceDraft,
   hasMeaningfulInvoiceOptions,
   type InvoiceDraft,
+  invoiceNumberForRestoredDraft,
   isValidLogoDataUrl,
   MAX_LOGO_BYTES,
   PAYMENT_INSTRUCTION_TEMPLATES,
@@ -402,5 +403,18 @@ describe('PaidQuick invoice calculations', () => {
     expect(
       hasMeaningfulInvoiceOptions(options, { currency: 'USD', discount: '', logoDataUrl: null }),
     ).toBe(true);
+  });
+});
+
+describe('restored guest draft numbering', () => {
+  it('gives an estimate-numbered draft a fresh invoice number when it comes back as an invoice', () => {
+    expect(invoiceNumberForRestoredDraft('EST-1001', 'INV-20261120')).toBe('INV-20261120');
+    expect(invoiceNumberForRestoredDraft(' est-1042 ', 'INV-20261120')).toBe('INV-20261120');
+  });
+
+  it('keeps invoice numbers the user chose', () => {
+    expect(invoiceNumberForRestoredDraft('INV-1042', 'INV-20261120')).toBe('INV-1042');
+    expect(invoiceNumberForRestoredDraft('2026-07', 'INV-20261120')).toBe('2026-07');
+    expect(invoiceNumberForRestoredDraft('BEST-9', 'INV-20261120')).toBe('BEST-9');
   });
 });
