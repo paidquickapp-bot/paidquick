@@ -19,7 +19,9 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { buildCsp } from '@/lib/csp';
 // Per-app extra CSP sources (frame/connect/media/font/img). User-owned, default empty.
-import { cspExtraSources } from './next.user-config';
+import { cspExtraSources } from '../next.user-config';
+
+const CSP_ENFORCE = false;
 
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
@@ -42,7 +44,16 @@ export function proxy(request: NextRequest) {
   requestHeaders.set('Content-Security-Policy', csp);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set('Content-Security-Policy', csp);
+  // PaidQuick (Nov 19, 2026): this file used to sit at the project root, where Next.js never
+  // loaded it (the app lives in src/), so the live site sent no CSP at all. It now runs, and
+  // starts in REPORT-ONLY mode: browsers log what the policy would block (Google Ads, analytics,
+  // TikTok, payments) without blocking anything. Once the live reports are clean, switch
+  // CSP_ENFORCE to true. The request header above still carries the policy so Next.js nonces
+  // its own scripts either way.
+  response.headers.set(
+    CSP_ENFORCE ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only',
+    csp,
+  );
   return response;
 }
 

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AuthNav } from '@/components/custom/auth-nav';
 import { PaidQuickAppHeader } from '@/components/custom/paidquick-app-header';
+import { ProtectedEmailLink } from '@/components/custom/protected-email-link';
 import { ThemeToggle } from '@/components/custom/theme-toggle';
 import { PrivacyChoicesLink } from '@/components/custom/tiktok-pixel';
 import { useSavedUiLanguage } from '@/components/custom/ui-language';
@@ -265,12 +266,19 @@ export function SiteFooter() {
               <ul className="flex flex-col">
                 {items.map((item) => (
                   <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {item.label}
-                    </Link>
+                    {item.href.startsWith('mailto:') ? (
+                      <ProtectedEmailLink
+                        email={item.href.slice('mailto:'.length)}
+                        className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                      />
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -281,12 +289,19 @@ export function SiteFooter() {
               <ul className="flex flex-col">
                 {ungrouped.map((item) => (
                   <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {item.label}
-                    </Link>
+                    {item.href.startsWith('mailto:') ? (
+                      <ProtectedEmailLink
+                        email={item.href.slice('mailto:'.length)}
+                        className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                      />
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

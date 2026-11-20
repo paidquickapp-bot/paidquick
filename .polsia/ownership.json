@@ -216,7 +216,7 @@
       ]
     },
     {
-      "path": "proxy.ts",
+      "path": "src/proxy.ts",
       "tier": "shared",
       "strategy": "composed",
       "slot": "middleware_chain"

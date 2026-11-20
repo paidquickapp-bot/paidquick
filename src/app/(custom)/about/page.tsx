@@ -1,12 +1,13 @@
 // @polsia:user-owned — About PaidQuick: who built it and why.
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ProtectedEmailLink } from '@/components/custom/protected-email-link';
 import { BreadcrumbJsonLd, JsonLd } from '@/components/custom/seo/structured-data';
 import { Button } from '@/components/ui/button';
 import { PRO_MONTHLY_PRICE_USD, PRO_YEARLY_PRICE_USD } from '@/lib/business/pro';
 import { seoMetadata } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
-import { supportEmail, supportMailto } from '@/lib/support-contact';
+import { supportEmail } from '@/lib/support-contact';
 
 export const metadata: Metadata = seoMetadata({
   title: 'About PaidQuick | Built in Jacksonville, Florida',
@@ -79,10 +80,8 @@ export default function AboutPage() {
           <p>
             PaidQuick keeps changing based on what the people using it say. If something is
             confusing, broken or missing, we want to hear it. Email{' '}
-            <a href={supportMailto} className={`break-words ${linkClass}`}>
-              {supportEmail}
-            </a>{' '}
-            or use the{' '}
+            <ProtectedEmailLink email={supportEmail} className={`break-words ${linkClass}`} /> or
+            use the{' '}
             <Link href="/contact" className={linkClass}>
               contact page
             </Link>

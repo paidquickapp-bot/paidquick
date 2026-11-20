@@ -6,6 +6,7 @@ import Link from 'next/link';
 import posthog from 'posthog-js';
 import { useEffect, useMemo, useState } from 'react';
 import { INVOICE_TRIAL_SIGNUP_HREF } from '@/components/custom/invoice-download-signup-prompt';
+import { useClientHref } from '@/components/custom/protected-email-link';
 import { useUiLanguage } from '@/components/custom/ui-language';
 import {
   buildReminderMessage,
@@ -129,6 +130,9 @@ export function FreeReminderMessages({
 
   const email = clientEmail.includes('@') ? clientEmail.trim() : '';
   const subject = reminderSubject(messageLanguage, input.invoiceNumber);
+  // mailto: is added in the browser only, so Cloudflare's email obfuscation can't rewrite it
+  // into a /cdn-cgi/l/email-protection link in the server HTML.
+  const emailHref = useClientHref(mailtoHref(subject, message, email));
 
   async function copyMessage() {
     try {
@@ -225,7 +229,7 @@ export function FreeReminderMessages({
           </a>
           <a
             className={styles.secondary}
-            href={mailtoHref(subject, message, email)}
+            href={emailHref}
             onClick={() =>
               track('free_reminder_sent', { channel: 'email', tone, language: messageLanguage })
             }

@@ -1,6 +1,7 @@
 // @polsia:user-owned — static public privacy policy draft.
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ProtectedEmailLink } from '@/components/custom/protected-email-link';
 import { getPublicProPricingSummary } from '@/lib/business/pro';
 import { seoMetadata } from '@/lib/seo';
 
@@ -200,12 +201,10 @@ export default function PrivacyPage() {
               You may contact us to ask about access, correction, deletion, or other rights that
               apply to your information. The applicable rights and the request-verification process
               depend on your location. Send privacy-rights requests to{' '}
-              <a
+              <ProtectedEmailLink
+                email="support@paidquickapp.com"
                 className="font-semibold text-primary underline-offset-4 hover:underline"
-                href="mailto:support@paidquickapp.com"
-              >
-                support@paidquickapp.com
-              </a>
+              />
               . We require identity verification and will respond within 30 days.
             </p>
           </section>
@@ -233,12 +232,10 @@ export default function PrivacyPage() {
             <h2 className="font-display text-2xl text-foreground">12. Contact</h2>
             <p className="mt-4">
               Questions or privacy requests can be sent to{' '}
-              <a
+              <ProtectedEmailLink
+                email="support@paidquickapp.com"
                 className="font-semibold text-primary underline-offset-4 hover:underline"
-                href="mailto:support@paidquickapp.com"
-              >
-                support@paidquickapp.com
-              </a>
+              />
               . PaidQuick’s mailing address is{' '}
               <strong className="text-foreground">
                 145 Beachwalk Shr Dr, Suite 102-103, St Johns, FL 32259

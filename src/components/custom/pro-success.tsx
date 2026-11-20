@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ProBillingButton } from '@/components/custom/pro-billing-button';
+import { ProtectedEmailLink } from '@/components/custom/protected-email-link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api-client';
@@ -186,12 +187,10 @@ export function ProSuccess() {
               </p>
               <p className="text-sm text-muted-foreground">
                 Support:{' '}
-                <a
+                <ProtectedEmailLink
+                  email="support@paidquickapp.com"
                   className="font-medium text-primary underline-offset-4 hover:underline"
-                  href="mailto:support@paidquickapp.com"
-                >
-                  support@paidquickapp.com
-                </a>
+                />
               </p>
             </div>
           ) : (
