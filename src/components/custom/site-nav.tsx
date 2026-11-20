@@ -269,7 +269,7 @@ export function SiteFooter() {
                     {item.href.startsWith('mailto:') ? (
                       <ProtectedEmailLink
                         email={item.href.slice('mailto:'.length)}
-                        className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                        className="inline-flex min-h-9 max-w-full flex-wrap items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
                       />
                     ) : (
                       <Link
@@ -292,7 +292,7 @@ export function SiteFooter() {
                     {item.href.startsWith('mailto:') ? (
                       <ProtectedEmailLink
                         email={item.href.slice('mailto:'.length)}
-                        className="inline-flex min-h-9 items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
+                        className="inline-flex min-h-9 max-w-full flex-wrap items-center py-1 leading-5 text-muted-foreground transition-colors hover:text-foreground"
                       />
                     ) : (
                       <Link

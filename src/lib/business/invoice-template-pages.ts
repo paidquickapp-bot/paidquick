@@ -209,7 +209,7 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     h1: 'Free Cleaning Invoice Template',
     lead: 'Bill a house, move-out or office clean with the address, date, rooms and add-ons on one invoice, add how the client pays you, and download the PDF free. No signup.',
     description:
-      'Free cleaning invoice template for house, move-out and office cleans: rooms, add-ons, supplies and payment details on one PDF. No signup. Sample line items included.',
+      'Free cleaning invoice template: what to put on it, a worked $340 move-out deep clean example, deposit and extra-work tips, and a free invoice maker. No signup.',
     intro:
       'A cleaning invoice is clearest when it connects the amount due to a specific property, service date, and scope of work. Start with your business and client details, invoice number, issue date, service address, and the date or period covered. Then itemize standard cleaning, deep cleaning, move-in or move-out work, add-on rooms, supplies, and approved extras. A short description such as “kitchen deep clean” or “three-bedroom turnover clean” gives the client more useful context than a single line labeled “cleaning.”',
     details: [
@@ -235,7 +235,111 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         answer:
           'They can be. Separating agreed supply charges makes the invoice easier to review, especially for commercial or specialty cleaning work.',
       },
+      {
+        question: 'How do I invoice a recurring cleaning client?',
+        answer:
+          'Make one invoice per visit or per billing period and list the visit dates it covers, so the client can match it to their calendar. On the free invoice you make a new invoice each time; with PaidQuick Pro, recurring invoices can be set up on a weekly, monthly or custom schedule.',
+      },
+      {
+        question: 'What if the home was dirtier than quoted?',
+        answer:
+          'Tell the client before you do the extra work and agree on the price, even by text. Then add it as its own line, for example "Approved extra: heavy grease, kitchen", instead of raising the main cleaning price after the fact.',
+      },
+      {
+        question: 'Can I charge a fee if I could not get in?',
+        answer:
+          'Only if your agreement or booking terms say so. If they do, add it as its own line with the date and a short note, such as "Lockout fee per booking terms (Nov 12)".',
+      },
+      {
+        question: 'Is the cleaning invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with cleaning sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
+    whatToInclude: {
+      heading: 'What to put on a cleaning invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, the client name, and the address you cleaned. Property managers with several units need the unit number too.',
+        },
+        {
+          label: 'Invoice number and dates',
+          body: 'An invoice number, the issue date, the cleaning date or dates, and the due date written as a calendar date.',
+        },
+        {
+          label: 'Type of clean and size',
+          body: 'Standard, deep, move-in/move-out or post-construction, plus the size you priced it on, such as 3 bedrooms / 2 baths or square feet.',
+        },
+        {
+          label: 'Add-ons on their own lines',
+          body: 'Inside oven, inside fridge, interior windows, baseboards, laundry or garage. Add-ons on separate lines explain why the total is above the base price.',
+        },
+        {
+          label: 'Supplies and extras',
+          body: 'Special supplies the client asked for and approved extras (heavy condition, pet hair), each with a short note and the date it was agreed.',
+        },
+        {
+          label: 'Payments and how to pay you',
+          body: 'Any deposit already paid, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $340 move-out deep clean',
+      intro:
+        'Example job: a cleaning business does a move-out deep clean of an empty 3-bedroom, 2-bath house, with the oven and fridge cleaned inside. No deposit was taken.',
+      lines: [
+        {
+          description: 'Move-out deep clean, 3 bed / 2 bath (empty home)',
+          quantity: '1',
+          rate: '$250.00',
+          amount: '$250.00',
+        },
+        {
+          description: 'Inside oven',
+          quantity: '1',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+        {
+          description: 'Inside fridge',
+          quantity: '1',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+        {
+          description: 'Interior window sills and tracks',
+          quantity: '1',
+          rate: '$20.00',
+          amount: '$20.00',
+        },
+      ],
+      total: '$340.00',
+      notes:
+        'Move-out deep clean completed Nov 14. Total due: $340.00 by the due date. Pay by Zelle or Cash App (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the scope and prices you agreed with your client.',
+        'Writing the home size on the main line shows what the base price covers, so add-ons do not look like surprise charges.',
+        'For a landlord or property manager, add the unit address and move-out date so they can match it to the tenant file.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for cleaning jobs',
+      paragraphs: [
+        'Regular house cleaning is usually paid after each visit. A deposit makes more sense for big one-time jobs such as move-out, post-construction or first-time deep cleans, where you block several hours or bring a second cleaner: a booking deposit holds the slot and covers you if the client cancels late.',
+        'Write the deposit amount, what it covers, and your cancellation or lockout terms when the client books, before the day of the clean.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Extra work: heavier mess, added rooms, add-ons on the day',
+      paragraphs: [
+        'Cleaning jobs change at the door: the home is dirtier than the photos showed, the client adds the garage or the inside of the cabinets, or there is pet hair everywhere. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved extra (Nov 14): inside kitchen cabinets", instead of raising the price of the main cleaning line.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   painting: {
     slug: 'painting',

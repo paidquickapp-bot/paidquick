@@ -149,6 +149,26 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
         answer:
           'Pueden ir aparte. Separar los productos acordados hace la factura más fácil de revisar, sobre todo en limpieza comercial o especializada.',
       },
+      {
+        question: '¿Cómo facturo a un cliente de limpieza recurrente?',
+        answer:
+          'Haz una factura por visita o por periodo y anota las fechas de las visitas que cubre, para que el cliente la compare con su calendario. Con la factura gratis haces una factura nueva cada vez; con PaidQuick Pro puedes programar facturas recurrentes semanales, mensuales o con otro calendario.',
+      },
+      {
+        question: '¿Qué hago si la casa estaba más sucia de lo que cotizamos?',
+        answer:
+          'Avísale al cliente antes de hacer el trabajo extra y acuerden el precio, aunque sea por mensaje. Luego ponlo en su propia línea, por ejemplo "Extra aprobado: grasa pesada en la cocina", en vez de subir el precio de la limpieza principal después.',
+      },
+      {
+        question: '¿Puedo cobrar si no pude entrar a la casa?',
+        answer:
+          'Solo si tu acuerdo o tus condiciones de reserva lo dicen. Si es así, ponlo en su propia línea con la fecha y una nota corta, como "Cargo por no poder entrar según condiciones de reserva (12 nov)".',
+      },
+      {
+        question: '¿La plantilla de factura de limpieza es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de limpieza que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
+      },
     ],
   },
   pintura: {
