@@ -169,7 +169,7 @@ function validateRequest(input: ProductEventRequest): ProductEventRequest {
 export async function recordProductEvent(
   input: ProductEventRequest,
   userId?: string,
-  context: { visitorId?: string; userAgent?: string | null } = {},
+  context: { visitorId?: string; userAgent?: string | null; qaGuest?: boolean } = {},
 ): Promise<{ created: boolean }> {
   const event = validateRequest(input);
   const visitorId = input.visitorId ?? context.visitorId;
@@ -187,7 +187,8 @@ export async function recordProductEvent(
   const botTraffic = isLikelyBotUserAgent(context.userAgent);
 
   return withTransientDatabaseRetry(async () => {
-    const testTraffic = await isTestAccount(userId);
+    // A signed-out browser marked as our QA (pq_qa cookie) counts as test traffic too.
+    const testTraffic = context.qaGuest === true || (await isTestAccount(userId));
     try {
       const result = await prisma.productEvent.createMany({
         data: {
@@ -327,9 +328,19 @@ export async function getProductEventReport(
     getReportExclusionContext(),
   ]);
 
+  // A visitor with any test-traffic event (QA account or pq_qa browser) is QA for the whole
+  // range, so server-side events from that browser (pdf_generated, previews) are left out too.
+  const qaVisitorIds = new Set(
+    events.flatMap((event) => (event.isTestTraffic && event.visitorId ? [event.visitorId] : [])),
+  );
+
   return buildProductEventReport(
     events
-      .filter((event) => !reportEventIsExcluded(event, exclusions))
+      .filter(
+        (event) =>
+          !reportEventIsExcluded(event, exclusions) &&
+          !(event.visitorId && qaVisitorIds.has(event.visitorId)),
+      )
       .map((event) => ({
         eventName: event.eventName as ProductEventName,
         visitorId: event.visitorId,

@@ -12,6 +12,7 @@ import {
   getVisitorIdFromHeaders,
   recordProductEvent,
 } from '@/lib/business/product-events';
+import { isQaGuestFromHeaders } from '@/lib/business/qa-guest';
 import {
   productEventAcceptedSchema,
   productEventBrowserRequestSchema,
@@ -66,6 +67,7 @@ export async function POST(request: Request) {
     const context = {
       ...(visitorId ? { visitorId } : {}),
       ...(userAgent ? { userAgent } : {}),
+      ...(isQaGuestFromHeaders(request.headers) ? { qaGuest: true } : {}),
     };
     if (Object.keys(context).length > 0) {
       await recordProductEvent(trustedEvent, user?.id, context);

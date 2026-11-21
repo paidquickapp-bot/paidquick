@@ -318,6 +318,42 @@ export function ProductFunnelDashboard() {
             />
           </MetricGrid>
 
+          <MetricGrid label="Sign-up prompt after PDF download (E5)">
+            {(
+              [
+                [
+                  'signup_prompt_shown',
+                  'Prompt shown',
+                  'Times "Save this client" appeared right after a free PDF download (at most once per browser session, never for signed-in users).',
+                ],
+                [
+                  'signup_prompt_clicked',
+                  'Create free account clicked',
+                  'Clicks on "Create free account" in the prompt (goes to /signup). Not a sign-up by itself: check the Signup report.',
+                ],
+                [
+                  'signup_prompt_dismissed',
+                  'No thanks',
+                  'Times someone closed the prompt with "No thanks".',
+                ],
+                [
+                  'sample_pdf_opened',
+                  'Sample PDF opened',
+                  'Opens of "See a sample PDF" on the free invoice page. Not counted as a download or a generated PDF.',
+                ],
+              ] as const
+            ).map(([eventName, label, detail]) => (
+              <MetricCard
+                key={eventName}
+                label={label}
+                value={report.daily
+                  .reduce((total, day) => total + (day.counts[eventName] ?? 0), 0)
+                  .toLocaleString('en-US')}
+                detail={detail}
+              />
+            ))}
+          </MetricGrid>
+
           <MetricGrid label="Invoice form problems">
             <MetricCard
               label="Download blocked (missing info)"

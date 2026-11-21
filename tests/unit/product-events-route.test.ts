@@ -103,4 +103,22 @@ describe('first-party product event route', () => {
       { userAgent: 'ExampleBot/1.0' },
     );
   });
+
+  it('marks a browser with the QA-guest cookie as QA traffic', async () => {
+    routeMocks.getSessionUser.mockResolvedValue(null);
+    const response = await POST(
+      new Request('https://paidquick.test/api/product-events', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie: 'pq_qa=1' },
+        body: JSON.stringify({ event: 'pdf_downloaded', visitorId: 'visitor_123' }),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(routeMocks.recordProductEvent).toHaveBeenCalledWith(
+      { event: 'pdf_downloaded', visitorId: 'visitor_123' },
+      undefined,
+      { qaGuest: true },
+    );
+  });
 });
