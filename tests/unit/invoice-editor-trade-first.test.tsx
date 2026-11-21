@@ -9,17 +9,23 @@ vi.mock('@/lib/auth-client', () => ({
 vi.mock('@/lib/api-client', () => ({ apiFetch: vi.fn(() => new Promise(() => {})) }));
 vi.mock('@/components/custom/invoice-send-dialog', () => ({ InvoiceSendDialog: () => null }));
 const downloads = vi.hoisted(() => ({ attempts: 0, allowed: 0 }));
-vi.mock('@/components/custom/guest-invoice-pdf-gate', () => ({
-  GuestInvoicePdfGate: ({ onValidate }: { onValidate: () => boolean }) => (
+vi.mock('@/components/custom/pdf-download-button', () => ({
+  PdfDownloadButton: ({
+    beforeDownload,
+    children,
+  }: {
+    beforeDownload?: () => boolean;
+    children: React.ReactNode;
+  }) => (
     <button
       type="button"
       data-testid="download"
       onClick={() => {
         downloads.attempts += 1;
-        if (onValidate()) downloads.allowed += 1;
+        if (!beforeDownload || beforeDownload()) downloads.allowed += 1;
       }}
     >
-      Download
+      {children}
     </button>
   ),
 }));

@@ -163,11 +163,12 @@ const en = {
     samplePdf: 'See a sample PDF',
     samplePdfNote: 'Example invoice with made-up data, not yours.',
     optInEmailLabel: 'Your email',
-    optInSave: 'Save',
-    optInSaving: 'Saving...',
-    optInSaved: 'Thanks, we saved your email.',
+    optInSave: 'Send my copy',
+    optInSaving: 'Sending...',
+    optInCheckEmail: (email: string) =>
+      `Check ${email} and tap the link in our email to get your copy. Not there? Look in Spam or Promotions.`,
     optInInvalid: 'Enter a valid email address.',
-    optInError: "We couldn't save your email. Try again.",
+    optInError: "We couldn't send your copy. Check the email address and try again.",
     missingParts: {
       client: "your client's name",
       description: 'an item description',
@@ -619,11 +620,12 @@ const es: UiCopy = {
     samplePdf: 'Ver un PDF de muestra',
     samplePdfNote: 'Factura de ejemplo con datos inventados, no es la tuya.',
     optInEmailLabel: 'Tu correo',
-    optInSave: 'Guardar',
-    optInSaving: 'Guardando...',
-    optInSaved: 'Listo, guardamos tu correo.',
+    optInSave: 'Enviar mi copia',
+    optInSaving: 'Enviando...',
+    optInCheckEmail: (email: string) =>
+      `Revisa ${email} y toca el enlace de nuestro correo para recibir tu copia. ¿No llegó? Busca en Spam o Promociones.`,
     optInInvalid: 'Escribe un correo válido.',
-    optInError: 'No pudimos guardar tu correo. Inténtalo de nuevo.',
+    optInError: 'No pudimos enviar tu copia. Revisa el correo e inténtalo de nuevo.',
     missingParts: {
       client: 'el nombre de tu cliente',
       description: 'una descripción del trabajo',

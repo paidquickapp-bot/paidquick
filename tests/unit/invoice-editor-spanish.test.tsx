@@ -51,7 +51,7 @@ describe('invoice editor in Spanish', () => {
       'Clásica',
       'Disponible con PaidQuick Pro',
       'Descargar PDF',
-      'Enviarme una copia por correo (opcional)',
+      'Envíame una copia de esta factura y unos consejos cortos para cobrar (opcional).',
       'Vista previa',
       'Neto a 15 días',
     ]) {

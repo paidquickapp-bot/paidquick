@@ -11,7 +11,6 @@ import { toast } from 'sonner';
 import { DocumentLanguageToggle } from '@/components/custom/document-language-select';
 import { FreeInvoiceEmailOptIn } from '@/components/custom/free-invoice-email-opt-in';
 import { FreeReminderMessages } from '@/components/custom/free-reminder-messages';
-import { GuestInvoicePdfGate } from '@/components/custom/guest-invoice-pdf-gate';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { InvoiceDownloadSignupPrompt } from '@/components/custom/invoice-download-signup-prompt';
 import { InvoicePaperPreview } from '@/components/custom/invoice-paper-preview';
@@ -2510,13 +2509,6 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           ) : null}
           {editorMode === 'invoice' && !sessionPending ? (
             <p className={styles.planNote}>{activePro ? t.planPro : t.planFree}</p>
-          ) : null}
-          {editorMode === 'invoice' && !sessionPending && !hasSignedInUser ? (
-            <GuestInvoicePdfGate
-              documentSpec={localizeDocumentSpec(result.documentSpec, documentLanguage, editorMode)}
-              fileName={result.fileName}
-              onValidate={validateBeforeDownload}
-            />
           ) : null}
           {editorMode === 'invoice' && downloadedOnce && inAppBrowser ? (
             <p className={styles.planNote}>{t.inAppHint}</p>
