@@ -20,7 +20,9 @@ export function GET(request: Request) {
   return new Response(null, {
     status: 303,
     headers: {
-      location: new URL(next, url.origin).toString(),
+      // Relative on purpose: behind the DigitalOcean proxy request.url is https://localhost:8080,
+      // so an absolute URL built from it sent people to a dead localhost page (seen live Nov 22).
+      location: next,
       'set-cookie': cookie,
       'cache-control': 'no-store',
       'x-robots-tag': 'noindex',

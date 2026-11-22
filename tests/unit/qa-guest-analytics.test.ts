@@ -73,12 +73,18 @@ describe('QA-guest marker', () => {
   it('sets the cookie and goes to next; off clears it', () => {
     const on = GET(new Request('https://www.paidquickapp.com/api/qa-guest?next=/es'));
     expect(on.status).toBe(303);
-    expect(on.headers.get('location')).toBe('https://www.paidquickapp.com/es');
+    expect(on.headers.get('location')).toBe('/es');
     expect(on.headers.get('set-cookie')).toContain('pq_qa=1; Path=/; Max-Age=31536000');
 
     const off = GET(new Request('https://www.paidquickapp.com/api/qa-guest?off=1&next=//x.test'));
-    expect(off.headers.get('location')).toBe('https://www.paidquickapp.com/invoice');
+    expect(off.headers.get('location')).toBe('/invoice');
     expect(off.headers.get('set-cookie')).toContain('pq_qa=; Path=/; Max-Age=0');
+  });
+
+  it('never sends the browser to the internal proxy origin', () => {
+    const res = GET(new Request('https://localhost:8080/api/qa-guest?next=/invoice'));
+    expect(res.headers.get('location')).toBe('/invoice');
+    expect(res.headers.get('location')).not.toContain('localhost');
   });
 
   it('stores a QA-guest event as test traffic', async () => {
