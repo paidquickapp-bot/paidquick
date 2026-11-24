@@ -98,7 +98,7 @@ export function EstimateToPaid() {
 
       <div className={styles.actions}>
         <Button asChild className={styles.trialButton}>
-          <Link href="/pro?plan=monthly">Get paid with one tap (Pro)</Link>
+          <Link href="/pro?plan=monthly">Pay Now buttons (Pro)</Link>
         </Button>
         <Button asChild variant="outline" className={styles.demoButton}>
           <Link href="#demo">View genuine captures currently on file</Link>

@@ -265,8 +265,9 @@ function HomeHero({ titleTag = 'h1' }: { titleTag?: 'h1' | 'p' }) {
             Invoices that look as good as <em>your work.</em>
           </Title>
           <p className={styles.heroLead}>
-            Get a deposit before the job and get paid in one tap after it, by Venmo, Cash App,
-            PayPal or Zelle. Free invoices in English or Spanish; Pro is just $5/month.
+            Free invoices in English or Spanish, with your Venmo, Cash App, PayPal or Zelle details.
+            With Pro ($5/month), ask for a deposit before the job and add Pay Now buttons so your
+            client pays you directly.
           </p>
           <div className={styles.heroActions}>
             <Cta href="/invoice">Make a free invoice — no signup</Cta>
@@ -486,7 +487,7 @@ function PhoneSection() {
         <Reveal className={styles.splitCopy} as="div">
           <p className={styles.kicker}>Hosted invoices · Pro</p>
           <h2 id="pay-page-heading" className={styles.sectionTitle}>
-            A pay page your clients can use in one tap.
+            With Pro, a pay page your clients can open from their phone.
           </h2>
           <p className={styles.sectionLead}>
             Every Pro invoice gets its own link. Clients see what they owe, tap Pay, and land in
