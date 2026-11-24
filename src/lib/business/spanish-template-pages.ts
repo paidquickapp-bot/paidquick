@@ -325,7 +325,7 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     trade: 'Jardinería y paisajismo',
     title: 'Plantilla de factura de jardinería gratis | PaidQuick',
     description:
-      'Haz una factura de jardinería con las áreas del servicio, rangos de precio de ejemplo en Florida, condiciones de pago claras y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de jardinería gratis: qué poner, líneas de ejemplo con plantas, mulch y borde, cómo mostrar un depósito y la herramienta gratis de PaidQuick. Sin registrarte.',
     intro:
       'Una factura de jardinería debe mostrar qué áreas atendiste y si fue mantenimiento recurrente o un proyecto de una sola vez. Incluye la dirección de la propiedad, la fecha del servicio y el periodo que cobras, y separa el cuidado de rutina de la siembra, el mulch, el orillado o la limpieza. Así cada visita y cada extra aprobado son fáciles de identificar.',
     details: [

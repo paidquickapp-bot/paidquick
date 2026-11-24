@@ -5,7 +5,7 @@ import { homeLanguageAlternates, seoMetadata } from '@/lib/seo';
 
 const homeTitle = 'PaidQuick – Free Invoices & Estimates for Contractors and Service Pros';
 const homeDescription =
-  'Free invoices for contractors, cleaners, painters and handymen. Collect deposits, add Venmo, Cash App, PayPal or Zelle, in English or Spanish. No signup.';
+  'Free invoices for contractors, cleaners, painters and handymen. Add Venmo, Cash App, PayPal or Zelle, in English or Spanish. No signup. Estimates and deposits with Pro.';
 
 export const dynamic = 'force-dynamic';
 

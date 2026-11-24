@@ -84,7 +84,7 @@ const steps = [
     icon: WalletCards,
   },
   {
-    title: 'Get paid',
+    title: 'Your client pays you',
     description: 'Clients tap Pay and open your own payment app. The money goes straight to you.',
     icon: HandCoins,
   },
