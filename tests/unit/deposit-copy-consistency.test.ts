@@ -24,8 +24,8 @@ describe('deposit copy matches what the free invoice maker does', () => {
     expect(en).toMatch(/With Pro, record the deposit/);
   });
 
-  it('gives the painting, cleaning and lawn care templates a short hero lead and H1', () => {
-    for (const slug of ['painting', 'cleaning', 'lawn-care'] as const) {
+  it('gives the painting, cleaning, lawn care and landscaping templates a short hero lead and H1', () => {
+    for (const slug of ['painting', 'cleaning', 'lawn-care', 'landscaping'] as const) {
       const page = invoiceTemplatePages[slug];
       expect(page.lead).toBeTruthy();
       expect(page.lead).not.toBe(page.intro);

@@ -333,13 +333,14 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
       'Anota en la descripción los cambios por clima o los cambios que aprobó el cliente. Incluye los datos de tu negocio y del cliente, el número de factura, la fecha de vencimiento, el subtotal, el impuesto que aplique y el total.',
     ],
     lineItems: [
-      { label: 'Visita semanal de césped', example: 'Rango de ejemplo: 1 visita × $35–$65' },
-      { label: 'Poda de setos', example: 'Rango de ejemplo: 1 servicio × $55–$140' },
-      { label: 'Instalación de mulch', example: 'Rango de ejemplo: 1 yarda cúbica × $45–$75' },
       {
-        label: 'Limpieza de jardineras de temporada',
-        example: 'Rango de ejemplo: 1 servicio × $150–$350',
+        label: 'Limpieza de jardineras y retiro de plantas viejas (mano de obra)',
+        example: '1 trabajo × $420.00 = $420.00',
       },
+      { label: 'Arbustos de 3 galones, plantados', example: '12 plantas × $30.00 = $360.00' },
+      { label: 'Mulch, entregado y esparcido', example: '6 yardas cúbicas × $55.00 = $330.00' },
+      { label: 'Borde de jardinera instalado', example: '60 pies × $5.00 = $300.00' },
+      { label: 'Retiro de escombros', example: '1 carga × $90.00 = $90.00' },
     ],
     terms: `Para mantenimiento de rutina, indica las fechas del servicio y si el pago vence después de cada visita o al final del periodo. Para un proyecto de una sola vez, usa las etapas y fechas de vencimiento de tu acuerdo por escrito. ${OWN_METHODS}`,
     faq: [
@@ -351,12 +352,32 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
       {
         question: '¿Cómo facturo una ruta de mantenimiento recurrente?',
         answer:
-          'Anota las fechas o el número de visitas que cubre, la frecuencia acordada y el trabajo adicional aprobado durante el periodo.',
+          'Anota las fechas o el número de visitas que cubre, la frecuencia acordada y el trabajo adicional aprobado durante el periodo. Con la factura gratis haces una factura nueva cada periodo; con PaidQuick Pro puedes programar facturas recurrentes semanales, mensuales o con tu propio calendario.',
+      },
+      {
+        question: '¿Pongo las plantas y el mulch aparte de la mano de obra?',
+        answer:
+          'Normalmente sí. Los materiales en su propia línea con la cantidad (12 arbustos, 6 yardas cúbicas de mulch) le muestran al cliente lo que pagó y facilitan compararlo con la cotización. Si acordaron un precio fijo por todo el proyecto, una sola línea está bien; describe el alcance.',
+      },
+      {
+        question: '¿Cómo muestro un depósito que el cliente ya pagó?',
+        answer:
+          'Las líneas de la factura gratis no pueden ser negativas, así que cobra el saldo en una línea (por ejemplo "Renovación de jardineras, saldo después del depósito de $500") y escribe la cuenta completa en las notas: total del trabajo, depósito recibido y saldo pendiente. Con PaidQuick Pro, el depósito que confirmas en la cotización pasa a la factura y el saldo se calcula solo.',
+      },
+      {
+        question: '¿Qué hago si el cliente pide más plantas o otra jardinera?',
+        answer:
+          'Antes de hacer el trabajo extra, dile qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea por mensaje. Luego ponlo en su propia línea con la fecha, como "Cambio aprobado (18 nov): jardinera lateral". Con PaidQuick Pro puedes enviar una orden de cambio que el cliente aprueba desde un enlace.',
+      },
+      {
+        question: '¿La plantilla de factura de jardinería es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de jardinería que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
     relatedTrades: ['cuidado-de-cesped', 'limpieza-de-piscinas'],
     priceContext:
-      'Ejemplos ilustrativos de Florida. El tamaño del jardín, el acceso, la temporada, los materiales y la ciudad pueden cambiar el precio; usa tus propios precios acordados en una factura real.',
+      'Precios de ejemplo solamente. El tamaño del jardín, el acceso, la temporada, el tamaño de las plantas, los materiales y la ciudad cambian el precio; usa tus propios precios acordados en una factura real.',
   },
   techos: {
     slug: 'techos',

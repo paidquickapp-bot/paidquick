@@ -649,9 +649,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'landscaping',
     trade: 'Landscaping',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Landscaping Invoice Template | PaidQuick',
+    title: 'Landscaping Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Landscaping Invoice Template',
+    lead: 'Bill labor, plants, mulch, edging and haul-off on separate lines, show the deposit you already received, and download a clean PDF free. No signup or account.',
     description:
-      'Make a landscaping invoice with service-area details, Florida sample price ranges, clear payment terms, and a free PaidQuick invoice maker.',
+      'Free landscaping invoice template: what to put on it, a worked $1,500 front-bed refresh with a $500 deposit, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
       'A landscaping invoice should show which outdoor areas were serviced and whether the work was recurring maintenance or a one-time project. Include the property address, service date, and billing period, then separate routine care from planting, mulch, edging, or cleanup. That makes each visit and any approved add-on easier to identify.',
     details: [
@@ -659,13 +661,14 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       'Note weather-related rescheduling or customer-approved changes in the work description. Include your business and client details, invoice number, due date, subtotal, applicable tax, and total.',
     ],
     lineItems: [
-      { label: 'Weekly lawn visit', example: 'Example range: 1 visit × $35–$65' },
-      { label: 'Hedge trimming', example: 'Example range: 1 service × $55–$140' },
-      { label: 'Mulch installation', example: 'Example range: 1 cubic yard × $45–$75' },
-      { label: 'Seasonal bed cleanup', example: 'Example range: 1 service × $150–$350' },
+      { label: 'Bed cleanup and old plant removal (labor)', example: '1 job × $420.00 = $420.00' },
+      { label: 'Shrubs, 3-gallon, planted', example: '12 plants × $30.00 = $360.00' },
+      { label: 'Mulch, delivered and spread', example: '6 cubic yards × $55.00 = $330.00' },
+      { label: 'Bed edging installed', example: '60 feet × $5.00 = $300.00' },
+      { label: 'Debris haul-off', example: '1 load × $90.00 = $90.00' },
     ],
     terms:
-      'For routine maintenance, identify the service dates and whether payment is due after each visit or by the end of the billing period. For a one-time landscape project, use the milestones and due dates in your written agreement. Show your own Venmo, Cash App, PayPal, or Zelle payment instructions only if you accept that method.',
+      'For routine maintenance, identify the service dates and whether payment is due after each visit or by the end of the billing period. For a one-time landscape project, use the deposit, milestones and due dates in your written agreement, and label the invoice as the deposit, a progress bill, or the final balance. Show your own Venmo, Cash App, PayPal, or Zelle payment instructions only if you accept that method. PaidQuick does not add any fees to this free invoice maker; your payment provider may have its own.',
     faq: [
       {
         question: 'What should a landscaping invoice include?',
@@ -675,12 +678,123 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       {
         question: 'How do I invoice a recurring maintenance route?',
         answer:
-          'List the covered visit dates or count, the agreed service frequency, and any additional work approved during the period.',
+          'List the covered visit dates or count, the agreed service frequency, and any additional work approved during the period. On the free invoice you make a new invoice each period; with PaidQuick Pro, recurring invoices can go out weekly, monthly or on your own schedule.',
+      },
+      {
+        question: 'Should I list plants and mulch separately from labor?',
+        answer:
+          'Usually, yes. Materials on their own lines with a quantity (12 shrubs, 6 cubic yards of mulch) show the client what they paid for and make it easy to compare the invoice to the estimate. If your agreement is one flat project price, one line is fine; put the scope in the description.',
+      },
+      {
+        question: 'How do I show a deposit the client already paid?',
+        answer:
+          'Free invoice lines cannot be negative, so bill the remaining balance as one line (for example "Front bed refresh, balance after $500 deposit") and write the full math in the notes: job total, deposit received, balance due. With PaidQuick Pro, a deposit you confirm on the estimate carries to the invoice and the balance is worked out for you.',
+      },
+      {
+        question: 'What if plants die after the job is finished?',
+        answer:
+          'Follow whatever plant warranty or care terms are in your written agreement. If you replace plants under that agreement, you can note it on the next invoice at no charge; if the client asks for extra plants, agree on the price first and add them as a new dated line.',
+      },
+      {
+        question: 'Is the landscaping invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with landscaping sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
+    whatToInclude: {
+      heading: 'What to put on a landscaping invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, the client name, and the property address where you did the work.',
+        },
+        {
+          label: 'Invoice number, dates and type',
+          body: 'An invoice number, the issue date, the due date as a calendar date, and whether this is the deposit, a progress bill, the final invoice, or a maintenance month.',
+        },
+        {
+          label: 'The work area',
+          body: 'Which beds, yard areas or sides of the house the work covered, such as "front beds along the driveway", so the client can match the bill to what they see.',
+        },
+        {
+          label: 'Labor on its own line',
+          body: 'Cleanup, removal, planting and installation labor, as one job price or by hours if that is how you quoted it.',
+        },
+        {
+          label: 'Materials with quantities',
+          body: 'Plants (count and pot size), mulch or soil (cubic yards), edging (feet), sod (pallets or square feet), each on its own line.',
+        },
+        {
+          label: 'Haul-off, extras, payments and how to pay you',
+          body: 'Debris or dump fees, approved extras on dated lines, any deposit already paid, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $1,500 front-bed refresh with a $500 deposit',
+      intro:
+        'Example job: a landscaper clears the old shrubs and weeds from a homeowner’s front beds, plants 12 new shrubs, spreads fresh mulch and installs new edging. The client paid a $500 deposit when they approved the estimate, to cover plants and mulch. This is the final invoice.',
+      lines: [
+        {
+          description: 'Front beds: remove old shrubs and weeds, prep soil (labor)',
+          quantity: '1 job',
+          rate: '$420.00',
+          amount: '$420.00',
+        },
+        {
+          description: 'Shrubs, 3-gallon, planted',
+          quantity: '12 plants',
+          rate: '$30.00',
+          amount: '$360.00',
+        },
+        {
+          description: 'Mulch, delivered and spread',
+          quantity: '6 cubic yards',
+          rate: '$55.00',
+          amount: '$330.00',
+        },
+        {
+          description: 'Bed edging installed along driveway and walk',
+          quantity: '60 feet',
+          rate: '$5.00',
+          amount: '$300.00',
+        },
+        {
+          description: 'Old shrubs and debris haul-off',
+          quantity: '1 load',
+          rate: '$90.00',
+          amount: '$90.00',
+        },
+      ],
+      total: '$1,500.00',
+      notes:
+        'Job total: $1,500.00. Deposit received with estimate approval: $500.00. Balance due: $1,000.00 by the due date. Water new shrubs daily for the first two weeks. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the scope and prices you agreed with your client.',
+        'On a free invoice, bill one line at the balance (for example "Front bed refresh: 12 shrubs, 6 yd mulch, 60 ft edging, balance after $500 deposit", $1,000) and keep the itemized list and the full math in the notes, because free lines cannot be negative.',
+        'Plant count, mulch yards and edging feet on their own lines let the client check the job against the estimate without calling you.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for landscaping jobs',
+      paragraphs: [
+        'Landscaping projects often mean buying plants, mulch, stone or sod before you start. Asking for a deposit when the client approves the estimate covers those materials and holds the date on your schedule. Many landscapers set it to roughly the material cost; use whatever your agreement says.',
+        'Write the deposit amount, what it covers and when it is due on the estimate, and say whether it is refundable if the client cancels after you have bought materials. On the final invoice, show the job total, the deposit received and the balance due.',
+        'Regular maintenance is usually billed after the visits, per visit or monthly, without a deposit. If a client prepays a season, put the dates it covers on each invoice.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm you received it, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: more plants, another bed, a second load',
+      paragraphs: [
+        'Landscaping scope changes on site: the client wants the side bed done too, picks a bigger plant, or the old roots fill a second trailer. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Nov 18): side bed, 4 shrubs and 2 yd mulch", instead of raising the price of the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
     relatedTrades: ['lawn-care', 'pool-cleaning'],
     priceContext:
-      'Illustrative Florida examples only. Yard size, access, season, materials, and city can change a quote; use your own agreed prices on a real invoice.',
+      'Illustrative sample prices only. Yard size, access, season, plant sizes, materials and city change a quote; use your own agreed prices on a real invoice.',
   },
   roofing: {
     slug: 'roofing',
