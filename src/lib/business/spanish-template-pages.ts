@@ -281,8 +281,10 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     enSlug: 'painting',
     trade: 'Pintura',
     title: 'Plantilla de factura de pintura gratis | PaidQuick',
+    h1: 'Plantilla de factura de pintura gratis',
+    lead: 'Cobra cada cuarto, la preparación, la pintura y los cambios aprobados en una sola factura clara, muestra el depósito y el saldo, y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de pintura detallada con el alcance, los cuartos, artículos de muestra, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de pintura gratis: qué incluir, un ejemplo de $1,850 de pintura interior con depósito de $600, consejos de depósito y órdenes de cambio, y la herramienta gratis. Sin registro.',
     intro:
       'Una factura de pintura debe ayudar al cliente a relacionar el monto final con el alcance acordado. Incluye el nombre de tu negocio y tus datos de contacto, el cliente y la dirección del proyecto, el número de factura, la fecha de emisión, la fecha de vencimiento y la referencia de la cotización si usas una. Describe las superficies o cuartos terminados, el acabado o las manos de pintura, la preparación, los materiales y los cambios aprobados. Si cobras por etapas, identifica la etapa para que la factura no se confunda con un depósito, un pago parcial o el saldo final.',
     details: [
@@ -290,10 +292,22 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
       'En un proyecto de varios cuartos o exterior, usa una línea por cuarto, fachada o etapa. Incluye cantidades como cuartos, pies cuadrados, puertas u horas solo cuando ayuden a entender el cálculo.',
     ],
     lineItems: [
-      { label: 'Preparación y pintura de la sala', example: '1 cuarto × $720.00 = $720.00' },
-      { label: 'Puertas interiores', example: '5 puertas × $85.00 = $425.00' },
-      { label: 'Preparación de molduras exteriores', example: '1 etapa × $480.00 = $480.00' },
-      { label: 'Primer y pintura', example: '1 asignación × $260.00 = $260.00' },
+      {
+        label: 'Sala: resanar, lijar, primer en partes, dos manos en paredes',
+        example: '1 cuarto × $720.00 = $720.00',
+      },
+      {
+        label: 'Pasillo: paredes y zócalos, preparación y dos manos',
+        example: '1 área × $445.00 = $445.00',
+      },
+      {
+        label: 'Puertas interiores: ambos lados, dos manos',
+        example: '5 puertas × $85.00 = $425.00',
+      },
+      {
+        label: 'Primer y pintura (asignación)',
+        example: '1 asignación × $260.00 = $260.00',
+      },
     ],
     terms: `Haz que la factura coincida con el acuerdo del proyecto: un depósito, una etapa o el saldo final deben decirlo claramente. Agrega la fecha de vencimiento, los métodos de pago y una nota corta sobre la etapa que cubre. Si se aprobaron cambios, menciona la orden de cambio en lugar de esconderla en el total. ${NO_FEES}`,
     faq: [
@@ -328,14 +342,100 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
           'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de pintura que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de pintura',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, el nombre del cliente y la dirección de la casa o el edificio que pintaste.',
+        },
+        {
+          label: 'Número de factura, fechas y cotización',
+          body: 'Un número de factura, la fecha de emisión, la fecha de vencimiento escrita como fecha de calendario y la cotización que sigue si mandaste una.',
+        },
+        {
+          label: 'Una línea por cuarto o superficie',
+          body: 'Nombra el cuarto, la pared, el juego de puertas o el lado exterior y lo que incluiste, como paredes y molduras, dos manos. Solo "pintura" es difícil de revisar.',
+        },
+        {
+          label: 'Preparación',
+          body: 'Resanar, lijar, sellar, aplicar primer y cubrir toman tiempo. Ponlos en la descripción o en su propia línea cuando fueron parte del precio.',
+        },
+        {
+          label: 'Pintura y materiales',
+          body: 'Pon la pintura, el primer y los materiales en su propia línea y di si es una asignación o el costo real. El nombre del color y el acabado ayudan al cliente después.',
+        },
+        {
+          label: 'Cambios, depósito y saldo',
+          body: 'Los cambios aprobados en líneas con fecha, el depósito ya pagado, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: pintura interior de $1,850',
+      intro:
+        'Trabajo de ejemplo: Rivera Painting Co. pinta una sala, un pasillo y cinco puertas interiores para Maria Lopez. Ella pagó un depósito de $600 al aprobar la cotización. Esta es la factura final.',
+      lines: [
+        {
+          description: 'Sala: resanar, lijar, primer en partes, dos manos en paredes',
+          quantity: '1 cuarto',
+          rate: '$720.00',
+          amount: '$720.00',
+        },
+        {
+          description: 'Pasillo: paredes y zócalos, preparación y dos manos',
+          quantity: '1 área',
+          rate: '$445.00',
+          amount: '$445.00',
+        },
+        {
+          description: 'Puertas interiores: ambos lados, dos manos',
+          quantity: '5 puertas',
+          rate: '$85.00',
+          amount: '$425.00',
+        },
+        {
+          description: 'Primer y pintura (asignación)',
+          quantity: '1',
+          rate: '$260.00',
+          amount: '$260.00',
+        },
+      ],
+      total: '$1,850.00',
+      notes:
+        'Total del trabajo: $1,850.00. Depósito recibido al aprobar la cotización: $600.00. Saldo pendiente: $1,250.00 antes de la fecha de vencimiento. Colores y acabado según la cotización aprobada. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa el trabajo y el precio que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Pintura interior: sala, pasillo, 5 puertas, saldo después de $600 de depósito", $1,250) y deja la lista de cuartos y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Marca la factura como factura final para que el cliente no la confunda con otro depósito o un cobro de avance.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de pintura',
+      paragraphs: [
+        'Los pintores muchas veces compran la pintura y apartan días antes de la primera mano. Pedir un depósito cuando el cliente aprueba la cotización cubre esos materiales y aparta las fechas, para que no pagues la pintura de tu bolsillo.',
+        'Escribe en la cotización el monto del depósito, lo que cubre y cuándo se paga antes de comprar nada. En proyectos largos, cobra por etapas con nombre (depósito, avance por cuarto o por lado de la casa, saldo final). Algunos estados limitan cuánto puede cobrar por adelantado un contratista de mejoras del hogar; revisa las reglas de tu estado.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: colores nuevos, cuartos extra, reparaciones sorpresa',
+      paragraphs: [
+        'Los trabajos de pintura cambian en el lugar: el cliente escoge otro color después de la primera mano, agrega una pared de acento o una recámara, o el drywall debajo del papel viejo necesita más reparación. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (10 nov): pared de acento en la recámara, dos manos", en vez de subir el precio del cuarto original.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   'lavado-a-presion': {
     slug: 'lavado-a-presion',
     enSlug: 'pressure-washing',
     trade: 'Lavado a presión',
     title: 'Plantilla de factura de lavado a presión gratis | PaidQuick',
+    h1: 'Plantilla de factura de lavado a presión gratis',
+    lead: 'Cobra el driveway, las banquetas, el lavado de la casa y los tratamientos de manchas en una sola factura clara, pon cómo te paga el cliente y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de lavado a presión con las áreas del servicio, artículos de muestra, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de lavado a presión gratis: qué incluir, un ejemplo de $525 de driveway y lavado de casa, consejos de depósito y trabajo extra, y la herramienta gratis. Sin registro.',
     intro:
       'Una factura de lavado a presión debe nombrar la propiedad, la fecha del servicio y las áreas que limpiaste para que el cliente confirme lo que se hizo. Agrega los datos de tu negocio y del cliente, el número de factura, la fecha de emisión, la fecha de vencimiento, el subtotal, el impuesto que aplique y el total. Usa líneas separadas para el driveway, las banquetas, el patio, la terraza, la cerca, el exterior de la casa u otras superficies. Si el precio depende de los pies cuadrados, los pies lineales, un cobro mínimo o el acceso, dilo en la descripción o en las notas.',
     details: [
@@ -343,10 +443,19 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
       'En trabajos comerciales, incluye el contacto del lugar o la orden de compra si existe. En trabajos residenciales, la dirección y una descripción corta de las superficies suelen ser suficientes.',
     ],
     lineItems: [
-      { label: 'Limpieza del driveway', example: '1 servicio × $180.00 = $180.00' },
-      { label: 'Limpieza de patio y banqueta', example: '1 servicio × $145.00 = $145.00' },
-      { label: 'Lavado del exterior de la casa', example: '1 servicio × $310.00 = $310.00' },
-      { label: 'Tratamiento contra algas', example: '1 tratamiento × $65.00 = $65.00' },
+      {
+        label: 'Limpieza del driveway, 600 pies² (limpiador de superficies)',
+        example: '600 pies² × $0.25 = $150.00',
+      },
+      {
+        label: 'Banqueta del frente y escalones, 160 pies²',
+        example: '160 pies² × $0.25 = $40.00',
+      },
+      { label: 'Lavado suave de la casa, un piso', example: '1 casa × $300.00 = $300.00' },
+      {
+        label: 'Tratamiento de manchas de aceite y óxido (driveway)',
+        example: '1 tratamiento × $35.00 = $35.00',
+      },
     ],
     terms: `Para un trabajo de una sola vez, el pago al recibir o un plazo corto acordado mantienen la factura sencilla. Para administradores de propiedades o clientes comerciales, usa el plazo Net de tu acuerdo e incluye la fecha de vencimiento real. Muestra los métodos de pago que aceptas y la referencia que debe usar el cliente. ${NO_FEES}`,
     faq: [
@@ -360,7 +469,112 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
         answer:
           'Sí. Pon los tratamientos de detergente, manchas, algas o sellador como artículos aparte, con una descripción sencilla.',
       },
+      {
+        question: '¿Cobro por pie cuadrado o por área?',
+        answer:
+          'Las dos formas funcionan si coinciden con tu cotización. Los pies cuadrados (por ejemplo "600 pies² × $0.25") explican el precio en superficies planas como el driveway; un precio fijo por área o por casa es más sencillo para paredes, terrazas y cercas. Usa en la factura la misma base que aprobó el cliente.',
+      },
+      {
+        question: '¿Cómo muestro un cobro mínimo?',
+        answer:
+          'Si un trabajo pequeño no llega a tu mínimo, pon una sola línea como "Cobro mínimo de servicio (patio, 120 pies²)" con tu precio mínimo, para que el cliente vea por qué el total es más alto que la cuenta por pie cuadrado.',
+      },
+      {
+        question: '¿Y si no salen todas las manchas?',
+        answer:
+          'Dilo antes de empezar y otra vez en las notas de la factura, por ejemplo "Manchas viejas de aceite aclaradas, no eliminadas por completo, como hablamos". Las notas claras evitan problemas de pago después.',
+      },
+      {
+        question: '¿La plantilla de factura de lavado a presión es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de lavado a presión que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
+      },
     ],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de lavado a presión',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, el nombre del cliente y la dirección de la propiedad. Para administradores de propiedades, agrega la unidad o el edificio y el número de orden de trabajo.',
+        },
+        {
+          label: 'Número de factura y fechas',
+          body: 'Un número de factura, la fecha de emisión, la fecha del servicio y la fecha de vencimiento escrita como fecha de calendario.',
+        },
+        {
+          label: 'Una línea por superficie',
+          body: 'Driveway, banqueta, patio, paredes, terraza, cerca o techo, cada uno en su línea, con el tamaño (pies cuadrados o lineales) si así calculaste el precio.',
+        },
+        {
+          label: 'Método y tratamientos',
+          body: 'Anota si fue limpieza a presión o lavado suave, y pon los tratamientos de aceite, óxido, algas o moho y el sellador en sus propias líneas.',
+        },
+        {
+          label: 'Mínimos, acceso y extras',
+          body: 'Un cobro mínimo, tiempo extra por acceso difícil o extras aprobados, cada uno con una nota corta y la fecha en que el cliente aceptó.',
+        },
+        {
+          label: 'Pagos y cómo pagarte',
+          body: 'Cualquier depósito ya pagado, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: driveway y lavado de casa por $525',
+      intro:
+        'Trabajo de ejemplo: un negocio de lavado a presión limpia un driveway de 600 pies² y la banqueta del frente, hace un lavado suave de las paredes de una casa de un piso y trata manchas de aceite y óxido en el driveway. No se cobró depósito.',
+      lines: [
+        {
+          description: 'Limpieza del driveway, 600 pies² (limpiador de superficies)',
+          quantity: '600 pies²',
+          rate: '$0.25',
+          amount: '$150.00',
+        },
+        {
+          description: 'Banqueta del frente y escalones, 160 pies²',
+          quantity: '160 pies²',
+          rate: '$0.25',
+          amount: '$40.00',
+        },
+        {
+          description: 'Lavado suave de la casa, un piso',
+          quantity: '1 casa',
+          rate: '$300.00',
+          amount: '$300.00',
+        },
+        {
+          description: 'Tratamiento de manchas de aceite y óxido (driveway)',
+          quantity: '1',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+      ],
+      total: '$525.00',
+      notes:
+        'Servicio terminado el 21 de noviembre. Manchas viejas de aceite aclaradas, no eliminadas por completo, como hablamos. Total a pagar: $525.00 antes de la fecha de vencimiento. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa los tamaños y precios que acordaste con tu cliente.',
+        'Escribir los pies cuadrados de cada superficie plana muestra cómo llegaste al precio y evita preguntas sobre el total.',
+        'Si una mancha no salió por completo, anótalo en las notas para que el cliente no se sorprenda.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de lavado a presión',
+      paragraphs: [
+        'La mayoría de los lavados de driveway y casa se pagan al terminar. Un depósito tiene sentido en trabajos grandes: estacionamientos comerciales, complejos de varios edificios o una terraza que se lava y luego se pinta, cuando compras tinte o sellador y apartas un día completo.',
+        'Escribe el monto del depósito, lo que cubre y qué pasa si la lluvia cambia la fecha cuando el cliente reserva. En trabajos comerciales largos, cobra por etapas con nombre en vez de una sola factura grande al final.',
+        'En la factura gratis no hay campo de depósito y las líneas no pueden ser negativas: escribe en las notas de pago el total del trabajo, el depósito recibido (con la fecha) y el saldo, y cobra la línea por el saldo.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Trabajo extra: superficies agregadas, manchas difíciles, canaletas',
+      paragraphs: [
+        'Los trabajos crecen en el lugar: el cliente pide que también laves el patio de atrás, la cerca necesita tratamiento contra moho o las canaletas necesitan limpieza. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Extra aprobado (21 nov): patio de atrás, 220 pies²", en vez de subir el precio de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   handyman: {
     slug: 'handyman',
@@ -744,8 +958,10 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     enSlug: 'electrician',
     trade: 'Electricista',
     title: 'Plantilla de factura de electricista gratis | PaidQuick',
+    h1: 'Plantilla de factura de electricista gratis',
+    lead: 'Cobra la visita, la mano de obra, los aparatos, los materiales y el permiso en una sola factura clara, pon cómo te paga el cliente y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de servicio el\u00e9ctrico con los detalles del trabajo, rangos de precio de ejemplo en Florida, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de electricista gratis: qué incluir, un ejemplo de $1,240 de luces y tomacorrientes de cocina con depósito, consejos de permisos y cambios, y la herramienta gratis.',
     intro:
       'Una factura de electricista debe decirle al cliente en qu\u00e9 circuitos, l\u00e1mparas o aparatos trabajaste y qu\u00e9 qued\u00f3 hecho. Pon la direcci\u00f3n del servicio y la fecha de la visita arriba, y separa la visita, la mano de obra aprobada, las l\u00e1mparas o aparatos y los materiales como cable, breakers o cajas. Si el trabajo incluy\u00f3 un permiso o una inspecci\u00f3n, ponlo en su propia l\u00ednea.',
     details: [
@@ -754,20 +970,24 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     ],
     lineItems: [
       {
-        label: 'Visita de servicio y diagn\u00f3stico',
-        example: 'Rango de ejemplo: 1 visita \u00d7 $85\u2013$175',
+        label: 'Visita de servicio: diagnóstico del circuito GFCI de la cocina que se bota',
+        example: '1 visita × $95.00 = $95.00',
       },
       {
-        label: 'Cambio de tomacorriente o interruptor',
-        example: 'Rango de ejemplo: 1 aparato \u00d7 $75\u2013$200',
+        label: 'Instalación de luces LED empotradas, cocina (mano de obra)',
+        example: '4 luces × $145.00 = $580.00',
       },
       {
-        label: 'Instalaci\u00f3n de l\u00e1mpara o ventilador de techo',
-        example: 'Rango de ejemplo: 1 l\u00e1mpara \u00d7 $125\u2013$350',
+        label: 'Cambio de tomacorrientes de la barra por GFCI (mano de obra)',
+        example: '3 tomacorrientes × $85.00 = $255.00',
       },
       {
-        label: 'Cambio de breaker con piezas',
-        example: 'Rango de ejemplo: 1 breaker \u00d7 $150\u2013$350',
+        label: 'Materiales: luces LED, tomacorrientes GFCI, cable, cajas, conectores',
+        example: '1 lote × $160.00 = $160.00',
+      },
+      {
+        label: 'Permiso eléctrico (lo que cobró la ciudad)',
+        example: '1 permiso × $150.00 = $150.00',
       },
     ],
     terms: `Indica si el pago vence al terminar el trabajo o en una fecha acordada con el cliente. En trabajos grandes, anota el depósito ya pagado y el saldo pendiente. ${OWN_METHODS} Mantén la fecha de vencimiento igual a la de tu cotización escrita.`,
@@ -784,10 +1004,118 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
         answer:
           'Nombra el cuarto, el circuito, la l\u00e1mpara o el aparato y lo que hiciste, para que el cliente relacione cada l\u00ednea con el trabajo que vio.',
       },
+      {
+        question: '¿Tengo que poner mi número de licencia en la factura?',
+        answer:
+          'Muchos estados piden que los contratistas eléctricos pongan su número de licencia en facturas, cotizaciones o anuncios, y otros no. Revisa con la junta de licencias de tu estado y agrégalo a los datos de tu negocio si aplica.',
+      },
+      {
+        question: '¿La mano de obra y los materiales van separados?',
+        answer:
+          'Sí, cuando los dos son parte del trabajo. Las líneas separadas muestran lo que pagó el cliente y facilitan contestar preguntas sobre el precio de un aparato o lámpara.',
+      },
+      {
+        question: '¿Cómo cobro una visita que termina en un trabajo más grande?',
+        answer:
+          'Deja la visita o el diagnóstico en su propia línea y agrega abajo la reparación o instalación aprobada. Si el cliente aprobó el trabajo grande en el lugar, anota la fecha en que aceptó.',
+      },
+      {
+        question: '¿La plantilla de factura de electricista es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de electricista que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
+      },
     ],
     relatedTrades: ['aire-acondicionado', 'handyman'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El acceso, los materiales, los permisos y la zona de servicio cambian el precio real; usa los precios que acordaste con tu cliente.',
+    whatToInclude: {
+      heading: 'Qué poner en una factura de electricista',
+      items: [
+        {
+          label: 'Tu negocio, licencia y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia si tu estado lo pide, el nombre del cliente y la dirección del servicio.',
+        },
+        {
+          label: 'Número de factura, fechas y cotización',
+          body: 'Un número de factura, la fecha de emisión, la fecha del trabajo, la fecha de vencimiento y la cotización que sigue si mandaste una.',
+        },
+        {
+          label: 'Visita o diagnóstico',
+          body: 'El cobro de visita o diagnóstico en su propia línea, con el problema que reportó el cliente, como "GFCI de la cocina se bota".',
+        },
+        {
+          label: 'Mano de obra por tarea y cuarto',
+          body: 'Una línea por tarea: instalar 4 luces empotradas en la cocina, cambiar 3 tomacorrientes de la barra por GFCI. Cantidad por precio muestra la cuenta.',
+        },
+        {
+          label: 'Materiales y permiso',
+          body: 'Aparatos, lámparas, cable y cajas en una línea de materiales, y el permiso o la inspección en su propia línea por lo que cobró la ciudad.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'Cualquier depósito ya pagado, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: luces y tomacorrientes de cocina por $1,240',
+      intro:
+        'Trabajo de ejemplo: un electricista atiende una llamada por un circuito de la cocina que se bota y, con la aprobación del dueño, instala cuatro luces LED empotradas y cambia tres tomacorrientes de la barra por GFCI. Se sacó permiso. El dueño pagó un depósito de $400 al aprobar la cotización.',
+      lines: [
+        {
+          description: 'Visita de servicio: diagnóstico del circuito GFCI de la cocina que se bota',
+          quantity: '1 visita',
+          rate: '$95.00',
+          amount: '$95.00',
+        },
+        {
+          description: 'Instalación de luces LED empotradas, cocina (mano de obra)',
+          quantity: '4 luces',
+          rate: '$145.00',
+          amount: '$580.00',
+        },
+        {
+          description: 'Cambio de tomacorrientes de la barra por GFCI (mano de obra)',
+          quantity: '3 tomacorrientes',
+          rate: '$85.00',
+          amount: '$255.00',
+        },
+        {
+          description: 'Materiales: luces LED, tomacorrientes GFCI, cable, cajas, conectores',
+          quantity: '1 lote',
+          rate: '$160.00',
+          amount: '$160.00',
+        },
+        {
+          description: 'Permiso eléctrico (lo que cobró la ciudad)',
+          quantity: '1 permiso',
+          rate: '$150.00',
+          amount: '$150.00',
+        },
+      ],
+      total: '$1,240.00',
+      notes:
+        'Total del trabajo: $1,240.00. Depósito recibido al aprobar la cotización: $400.00. Saldo pendiente: $840.00 antes de la fecha de vencimiento. Permiso e inspección final en archivo. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa el trabajo y los precios que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Luces y tomacorrientes de cocina, saldo después de $400 de depósito", $840) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Cobra el permiso por lo que cobró la ciudad, en su propia línea, para que no se mezcle con tu mano de obra.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos eléctricos',
+      paragraphs: [
+        'Las reparaciones pequeñas y las visitas normalmente se pagan al terminar. Un depósito tiene sentido en instalaciones y mejoras donde compras lámparas, un panel o un cargador de auto antes del trabajo, o apartas un día completo: cubre esos materiales y aparta la fecha.',
+        'Escribe en la cotización el monto del depósito, lo que cubre y cuándo se paga antes de pedir las piezas. Algunos estados limitan cuánto puede cobrar por adelantado un contratista en trabajos de mejoras del hogar; revisa las reglas de tu estado.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: aparatos extra, cambios por código, sorpresas en la pared',
+      paragraphs: [
+        'Los trabajos eléctricos cambian cuando se abren las paredes: el cliente agrega dos luces más, un circuito viejo hay que ponerlo al código o la caja que pensabas usar no está. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (18 nov): dimmer para las luces empotradas", en vez de subir el precio de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   'contratista-general': {
     slug: 'contratista-general',
@@ -870,9 +1198,11 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     slug: 'servicio-de-arboles',
     enSlug: 'tree-service',
     trade: 'Servicio de \u00e1rboles',
-    title: 'Plantilla de factura de servicio de \u00e1rboles gratis | PaidQuick',
+    title: 'Plantilla de factura de servicio de árboles gratis | PaidQuick',
+    h1: 'Plantilla de factura de servicio de árboles gratis',
+    lead: 'Cobra cada remoción, poda, tocón y retiro de ramas en su propia línea, describe cada árbol para que el cliente lo revise y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de poda, remoci\u00f3n de \u00e1rboles, molienda de tocones y retiro de ramas con rangos de ejemplo, condiciones de pago y una herramienta gratis.',
+      'Plantilla de factura de servicio de árboles gratis: qué incluir, un ejemplo de $1,700 de remoción, poda y tocón con depósito, consejos para trabajo de tormenta y extras, y la herramienta gratis.',
     intro:
       'Una factura de servicio de \u00e1rboles debe identificar cada \u00e1rbol o zona que trabajaste y lo que hiciste. Anota la direcci\u00f3n y la fecha del trabajo, y pon por separado la poda, la remoci\u00f3n, la molienda de tocones y el retiro de ramas. Describir el \u00e1rbol (por ejemplo "roble, patio de atr\u00e1s, unos 40 pies") ayuda al cliente a confirmar el trabajo sin llamarte.',
     details: [
@@ -881,20 +1211,22 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     ],
     lineItems: [
       {
-        label: 'Poda de \u00e1rbol (mediano)',
-        example: 'Rango de ejemplo: 1 \u00e1rbol \u00d7 $250\u2013$700',
+        label:
+          'Remoción de pino seco, jardín del frente (unos 45 pies, cerca de la casa, en secciones)',
+        example: '1 árbol × $950.00 = $950.00',
       },
       {
-        label: 'Remoci\u00f3n de \u00e1rbol (mediano)',
-        example: 'Rango de ejemplo: 1 \u00e1rbol \u00d7 $500\u2013$1,500',
+        label: 'Molienda del tocón del pino 6 pulgadas bajo el suelo, astillas en el hoyo',
+        example: '1 tocón × $175.00 = $175.00',
       },
       {
-        label: 'Molienda de toc\u00f3n',
-        example: 'Rango de ejemplo: 1 toc\u00f3n \u00d7 $100\u2013$300',
+        label:
+          'Poda de roble sobre el techo: despejar ramas a 10 pies del techo, quitar ramas secas',
+        example: '1 árbol × $425.00 = $425.00',
       },
       {
-        label: 'Retiro de ramas y escombros',
-        example: 'Rango de ejemplo: 1 carga \u00d7 $75\u2013$250',
+        label: 'Retiro de troncos y ramas, rastrillado y limpieza',
+        example: '1 carga × $150.00 = $150.00',
       },
     ],
     terms: `Indica si el pago vence al terminar o en otra fecha acordada. En remociones grandes, muestra el depósito ya pagado. ${OWN_METHODS} Pon la fecha de vencimiento real en la factura.`,
@@ -909,10 +1241,114 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
         answer:
           'S\u00ed, si era parte del precio acordado. Ponlo aparte para que el cliente vea que estaba incluido y no es una sorpresa.',
       },
+      {
+        question: '¿Cómo cobro la molienda de tocones?',
+        answer:
+          'Pon cada tocón en su propia línea con la profundidad y qué pasó con las astillas, por ejemplo "Molienda de tocón 6 pulgadas bajo el suelo, astillas en el hoyo". Si el cliente quiere que te lleves las astillas o que rellenes con tierra, es otra línea.',
+      },
+      {
+        question: '¿Cómo cobro un trabajo de emergencia o de tormenta?',
+        answer:
+          'Anota la fecha, que fue trabajo de emergencia o fuera de horario, y lo que hiciste (por ejemplo "retiro de rama de roble caída sobre el techo"). Si tu tarifa de emergencia es más alta, el cliente debió aceptarla antes de empezar; escríbelo en las notas.',
+      },
+      {
+        question: '¿Pongo permisos o grúa en la factura?',
+        answer:
+          'Sí, cuando fueron parte del precio acordado. Un permiso de la ciudad, una grúa o un camión canasta van cada uno en su propia línea, para que el cliente vea que el costo no fue solo mano de obra.',
+      },
+      {
+        question: '¿La plantilla de factura de servicio de árboles es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de servicio de árboles que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
+      },
     ],
     relatedTrades: ['jardineria', 'cuidado-de-cesped'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El tama\u00f1o del \u00e1rbol, la ubicaci\u00f3n, el acceso y el equipo cambian el precio real; usa tus precios cotizados.',
+    whatToInclude: {
+      heading: 'Qué poner en una factura de servicio de árboles',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, el nombre del cliente y la dirección de la propiedad. Agrega tu licencia o certificación de arborista solo si está vigente y tu estado o el trabajo lo piden.',
+        },
+        {
+          label: 'Número de factura, fechas y cotización',
+          body: 'Un número de factura, la fecha del trabajo, la fecha de vencimiento y la cotización que sigue si mandaste una.',
+        },
+        {
+          label: 'Cada árbol, descrito',
+          body: 'Especie, lugar y altura aproximada, como "pino seco, jardín del frente, unos 45 pies", y lo que hiciste: remoción, aclareo de copa, ramas secas, despeje del techo.',
+        },
+        {
+          label: 'Tocones, limpieza y retiro',
+          body: 'La molienda de cada tocón con la profundidad, y el retiro de troncos, ramas y astillas en sus propias líneas, para que el cliente vea lo que incluiste.',
+        },
+        {
+          label: 'Equipo, permisos y tormentas',
+          body: 'Una grúa, camión canasta o permiso de la ciudad en su propia línea cuando fue parte del precio, y la fecha y tarifa de cualquier trabajo de emergencia.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'Cualquier depósito ya pagado, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: remoción, poda y tocón por $1,700',
+      intro:
+        'Trabajo de ejemplo: un servicio de árboles quita en secciones un pino seco cerca de la casa, muele su tocón, poda un roble que estaba sobre el techo y se lleva todo. El dueño pagó un depósito de $400 para apartar la fecha.',
+      lines: [
+        {
+          description:
+            'Remoción de pino seco, jardín del frente (unos 45 pies, cerca de la casa, en secciones)',
+          quantity: '1 árbol',
+          rate: '$950.00',
+          amount: '$950.00',
+        },
+        {
+          description: 'Molienda del tocón del pino 6 pulgadas bajo el suelo, astillas en el hoyo',
+          quantity: '1 tocón',
+          rate: '$175.00',
+          amount: '$175.00',
+        },
+        {
+          description:
+            'Poda de roble sobre el techo: despejar ramas a 10 pies del techo, quitar ramas secas',
+          quantity: '1 árbol',
+          rate: '$425.00',
+          amount: '$425.00',
+        },
+        {
+          description: 'Retiro de troncos y ramas, rastrillado y limpieza',
+          quantity: '1 carga',
+          rate: '$150.00',
+          amount: '$150.00',
+        },
+      ],
+      total: '$1,700.00',
+      notes:
+        'Total del trabajo: $1,700.00. Depósito recibido para apartar la fecha: $400.00. Saldo pendiente: $1,300.00 antes de la fecha de vencimiento. Astillas del tocón dejadas en el hoyo, como acordamos. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa los árboles, el trabajo y los precios que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Remoción de pino, poda de roble y tocón, saldo después de $400 de depósito", $1,300) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Describir cada árbol por especie, lugar y altura deja que el cliente compare la factura con su jardín sin llamarte.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de árboles',
+      paragraphs: [
+        'Las podas pequeñas normalmente se pagan al terminar. Un depósito tiene sentido en remociones grandes, trabajos con grúa o de varios días, cuando apartas un equipo, rentas maquinaria o sacas un permiso antes del primer corte: aparta la fecha y cubre esos costos.',
+        'Escribe el monto del depósito, lo que cubre y qué pasa si el clima cambia la fecha cuando el cliente aprueba la cotización. En limpiezas de tormenta, acuerda el precio o la tarifa antes de empezar, aunque sea por mensaje.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Trabajo extra: otro árbol, más limpieza, retiro de astillas',
+      paragraphs: [
+        'Los trabajos de árboles crecen cuando el equipo ya está ahí: el cliente pide quitar un segundo árbol, quiere que te lleves las astillas en vez de dejarlas, o encuentras una rama colgando sobre la cerca del vecino. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Extra aprobado (19 nov): quitar maple seco pequeño, costado de la casa", en vez de subir el precio de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   pisos: {
     slug: 'pisos',
@@ -1012,8 +1448,10 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     enSlug: 'pest-control',
     trade: 'Control de plagas',
     title: 'Plantilla de factura de control de plagas gratis | PaidQuick',
+    h1: 'Plantilla de factura de control de plagas gratis',
+    lead: 'Cobra tratamientos, inspecciones y planes recurrentes en una sola factura clara, pon la próxima visita y cómo te paga el cliente, y descarga el PDF gratis. Sin registro.',
     description:
-      'Cobra tratamientos de control de plagas y planes recurrentes con una factura clara, rangos de ejemplo, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de control de plagas gratis: qué incluir (áreas tratadas, productos, garantía, próxima visita), un ejemplo de primera visita de $310 y consejos para planes. Sin registro.',
     intro:
       'Una factura de control de plagas debe decir qu\u00e9 se trat\u00f3 y cu\u00e1ndo. Anota la direcci\u00f3n, la fecha del tratamiento y el tipo de servicio, como tratamiento trimestral general, inspecci\u00f3n de termitas o exclusi\u00f3n de roedores. En planes recurrentes, indica el periodo de servicio que cubre la factura.',
     details: [
@@ -1022,21 +1460,15 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     ],
     lineItems: [
       {
-        label: 'Tratamiento inicial general de plagas',
-        example: 'Rango de ejemplo: 1 servicio \u00d7 $125\u2013$250',
+        label: 'Tratamiento inicial general, interior y perímetro exterior (hormigas, cucarachas)',
+        example: '1 servicio × $175.00 = $175.00',
       },
       {
-        label: 'Visita de servicio trimestral',
-        example: 'Rango de ejemplo: 1 visita \u00d7 $85\u2013$150',
+        label: 'Cebo en gel en cocina y baños (grietas y rendijas)',
+        example: '1 tratamiento × $60.00 = $60.00',
       },
-      {
-        label: 'Inspecci\u00f3n de termitas',
-        example: 'Rango de ejemplo: 1 inspecci\u00f3n \u00d7 $75\u2013$150',
-      },
-      {
-        label: 'Exclusi\u00f3n de roedores y trampas',
-        example: 'Rango de ejemplo: 1 trabajo \u00d7 $200\u2013$600',
-      },
+      { label: 'Trampas para roedores en el garaje', example: '4 trampas × $12.50 = $50.00' },
+      { label: 'Retiro de nido de avispas, alero del frente', example: '1 nido × $25.00 = $25.00' },
     ],
     terms: `Para tratamientos de una vez, indica si el pago vence al terminar o en una fecha fija. En planes recurrentes, repite el plan, el periodo de servicio y la fecha de vencimiento en cada factura. ${OWN_METHODS}`,
     faq: [
@@ -1050,10 +1482,113 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
         answer:
           'S\u00ed, cuando se cobran aparte. Si ya est\u00e1n incluidas en el precio, agrega una nota que lo diga.',
       },
+      {
+        question: '¿Pongo en la factura los productos que apliqué?',
+        answer:
+          'Muchos negocios de control de plagas anotan los productos usados (y su número de registro) en el reporte de servicio o en la factura, y algunos estados lo exigen en el registro del servicio. Revisa las reglas de tu estado; si das un reporte aparte, anota en la factura que se entregó.',
+      },
+      {
+        question: '¿Cómo muestro una garantía de re-tratamiento?',
+        answer:
+          'Escríbela en las notas tal como dice tu acuerdo de servicio, por ejemplo "Re-tratamiento sin costo si regresan las hormigas en los 30 días siguientes". No prometas en la factura más de lo que cubre el acuerdo.',
+      },
+      {
+        question: '¿Agrego la fecha del próximo servicio?',
+        answer:
+          'Sí, en los planes. Una línea en las notas como "Próxima visita trimestral: semana del 22 de febrero" le dice al cliente qué está pagando y reduce las llamadas para agendar.',
+      },
+      {
+        question: '¿La plantilla de factura de control de plagas es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de control de plagas que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
+      },
     ],
     relatedTrades: ['cuidado-de-cesped', 'limpieza'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El tama\u00f1o de la casa, el tipo de plaga y el plan de tratamiento cambian el precio real; usa tus precios acordados.',
+    whatToInclude: {
+      heading: 'Qué poner en una factura de control de plagas',
+      items: [
+        {
+          label: 'Tu negocio, licencia y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, el número de licencia o de aplicador que pide tu estado, el nombre del cliente y la dirección del servicio.',
+        },
+        {
+          label: 'Número de factura, fechas y plan',
+          body: 'Un número de factura, la fecha del servicio, la fecha de vencimiento y, en los planes, el nombre del plan y el periodo que cubre la factura.',
+        },
+        {
+          label: 'Plaga y áreas tratadas',
+          body: 'Contra qué trataste (hormigas, cucarachas, roedores, termitas) y dónde: zócalos, cocina, garaje, perímetro exterior.',
+        },
+        {
+          label: 'Tratamientos y extras en su propia línea',
+          body: 'El tratamiento principal, el cebo o las trampas, el retiro de nidos y otros extras, cada uno en su línea, para que el cliente vea por qué el total es más alto que el precio base.',
+        },
+        {
+          label: 'Productos, garantía y próxima visita',
+          body: 'Los productos usados si tu estado o tu práctica lo piden, el periodo de re-tratamiento de tu acuerdo y la próxima visita programada.',
+        },
+        {
+          label: 'Pago y cómo pagarte',
+          body: 'El total o saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: una primera visita de $310',
+      intro:
+        'Trabajo de ejemplo: un negocio de control de plagas hace la primera visita en una casa de 1,800 pies² con hormigas y cucarachas: un tratamiento general del interior y del perímetro, cebo en gel en la cocina y los baños, trampas en el garaje y el retiro de un nido de avispas del alero del frente.',
+      lines: [
+        {
+          description:
+            'Tratamiento inicial general, interior y perímetro exterior (hormigas, cucarachas)',
+          quantity: '1',
+          rate: '$175.00',
+          amount: '$175.00',
+        },
+        {
+          description: 'Cebo en gel en cocina y baños (grietas y rendijas)',
+          quantity: '1',
+          rate: '$60.00',
+          amount: '$60.00',
+        },
+        {
+          description: 'Trampas para roedores en el garaje',
+          quantity: '4 trampas',
+          rate: '$12.50',
+          amount: '$50.00',
+        },
+        {
+          description: 'Retiro de nido de avispas, alero del frente',
+          quantity: '1',
+          rate: '$25.00',
+          amount: '$25.00',
+        },
+      ],
+      total: '$310.00',
+      notes:
+        'Servicio del 20 de noviembre. Los productos aplicados están en el reporte de servicio que se dejó al cliente. Re-tratamiento sin costo si regresan las hormigas o cucarachas en los 30 días siguientes, según el acuerdo de servicio. Próxima visita trimestral: semana del 22 de febrero. Total a pagar: $310.00 al recibir. Paga por Zelle o Cash App (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa los tratamientos y precios que acordaste con tu cliente.',
+        'Poner el periodo de re-tratamiento y la próxima visita en las notas contesta las dos preguntas por las que más llaman los clientes.',
+        'Las reglas sobre lo que debe mostrar un registro de servicio cambian por estado; revisa las tuyas y mantén la factura igual a tu reporte de servicio.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de pago para planes de control de plagas',
+      paragraphs: [
+        'El servicio general normalmente se paga en cada visita o por periodo, así que los depósitos son raros. Tienen sentido en trabajos grandes de una sola vez, como tratamiento de termitas, exclusión de roedores o fauna, cuando compras materiales y apartas varias horas.',
+        'En los planes, escribe el precio del plan, cada cuánto visitas y cuándo vence cada factura cuando el cliente se inscribe, y repite el mismo formato en cada factura.',
+        'Con PaidQuick Pro, las facturas recurrentes pueden salir con un calendario, y una cotización para un trabajo grande puede pedir un depósito que el cliente aprueba desde un enlace.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Trabajo extra: plagas nuevas, áreas agregadas, visitas extra',
+      paragraphs: [
+        'Las visitas cambian en la puerta: el cliente menciona ratones en el ático, quiere que también trates el cobertizo o pide una visita extra antes de la trimestral. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Extra aprobado (20 nov): inspección del ático y 2 estaciones de cebo", en vez de subir el precio de la línea del plan.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   carpinteria: {
     slug: 'carpinteria',
@@ -1354,9 +1889,12 @@ export const spanishEstimateTemplatePages: Partial<
     intro:
       'Usa esta guía de cotización para nombrar las superficies y áreas de la propiedad que incluye el trabajo antes de agendarlo. Separa el driveway, la banqueta, el exterior de la casa, el patio o la cerca cuando el trabajo cubra materiales o métodos de limpieza distintos.',
     items: [
-      { label: 'Limpieza del driveway', example: 'Ejemplo: 1 servicio = $185.00' },
-      { label: 'Patio y banqueta', example: 'Ejemplo: 1 servicio = $145.00' },
-      { label: 'Tratamiento o productos acordados', example: 'Ejemplo: 1 asignación = $55.00' },
+      { label: 'Driveway y banqueta, 760 pies²', example: 'Ejemplo: 760 pies² × $0.25 = $190.00' },
+      { label: 'Lavado suave de la casa, un piso', example: 'Ejemplo: 1 casa = $300.00' },
+      {
+        label: 'Opcional: tratamiento de manchas de aceite y óxido',
+        example: 'Ejemplo: 1 tratamiento = $35.00',
+      },
     ],
     scope:
       'Identifica las áreas, los tamaños aproximados, el acceso y cualquier tratamiento solicitado. Indica si incluye mover muebles o enjuagar áreas cercanas y anota claramente lo que no incluye.',

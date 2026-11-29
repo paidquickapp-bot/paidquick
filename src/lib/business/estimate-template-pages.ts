@@ -29,9 +29,9 @@ export const estimateTemplatePages = {
     intro:
       'Use this pressure washing estimate outline to name the surfaces and property areas included before scheduling. Separate the driveway, walkway, siding, patio, or fence when the job covers different materials or cleaning methods.',
     items: [
-      { label: 'Driveway surface cleaning', example: 'Example: 1 service = $185.00' },
-      { label: 'Patio and walkway', example: 'Example: 1 service = $145.00' },
-      { label: 'Agreed treatment or supplies', example: 'Example: 1 allowance = $55.00' },
+      { label: 'Driveway and walkway, 760 sq ft', example: 'Example: 760 sq ft × $0.25 = $190.00' },
+      { label: 'House soft wash, 1-story siding', example: 'Example: 1 house = $300.00' },
+      { label: 'Optional: oil and rust spot treatment', example: 'Example: 1 treatment = $35.00' },
     ],
     scope:
       'Identify the areas, approximate sizes, access needs, and any requested treatment. State whether moving furniture or rinsing nearby areas is included and list any exclusions clearly.',
@@ -72,3 +72,118 @@ export const estimateTemplatePages = {
 
 export type EstimateTemplateSlug = keyof typeof estimateTemplatePages;
 export const estimateTemplateSlugs = Object.keys(estimateTemplatePages) as EstimateTemplateSlug[];
+
+/** Optional upgraded sections for an estimate template page (Nov 2026). Rendered only when set. */
+export type EstimateTemplateUpgrade = {
+  metaTitle: string;
+  h1: string;
+  lead: string;
+  description: string;
+  pricing: { heading: string; items: { label: string; body: string }[] };
+  workedExample: {
+    heading: string;
+    intro: string;
+    lines: { description: string; quantity: string; rate: string; amount: string }[];
+    total: string;
+    notes: string;
+    takeaways: string[];
+  };
+  freeOption: string;
+  faq: { question: string; answer: string }[];
+};
+
+export const estimateTemplateUpgrades: Partial<
+  Record<EstimateTemplateSlug, EstimateTemplateUpgrade>
+> = {
+  'pressure-washing': {
+    metaTitle: 'Pressure Washing Estimate Template: Free Example + How to Price | PaidQuick',
+    h1: 'Pressure Washing Estimate Template',
+    lead: 'How to price a pressure washing estimate by square foot or by area, a worked $525 driveway and house wash example, and a way to send it for approval with an optional deposit.',
+    description:
+      'Pressure washing estimate template: price by square foot or by area, a worked $525 driveway + house wash example, what to include, and how to send it for approval with PaidQuick Pro.',
+    pricing: {
+      heading: 'How to price a pressure washing estimate',
+      items: [
+        {
+          label: 'By square foot (flat surfaces)',
+          body: 'Measure driveways, walkways and patios and multiply by your rate, for example 600 sq ft × $0.25. The math on the estimate shows the client how you got the number.',
+        },
+        {
+          label: 'By area or by house (vertical surfaces)',
+          body: 'Siding, decks and fences are easier to price as one amount per area or per house, based on stories and size. Name the sides or sections included.',
+        },
+        {
+          label: 'Treatments and add-ons',
+          body: 'Oil and rust spots, algae or mildew treatment, gutter brightening and sealing each go on their own line so the client can say yes or no to each one.',
+        },
+        {
+          label: 'Minimum charge and exclusions',
+          body: 'State your minimum service charge, what is not included (stains that may not fully lift, moving heavy furniture), and that water and power access are needed.',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $525 driveway and house wash estimate',
+      intro:
+        'Example estimate: a 600 sq ft driveway and the front walkway by the square foot, a soft wash of a 1-story house as one price, and an optional oil and rust spot treatment. No deposit is asked on a job this size.',
+      lines: [
+        {
+          description: 'Driveway cleaning, 600 sq ft (surface cleaner)',
+          quantity: '600 sq ft',
+          rate: '$0.25',
+          amount: '$150.00',
+        },
+        {
+          description: 'Front walkway and steps, 160 sq ft',
+          quantity: '160 sq ft',
+          rate: '$0.25',
+          amount: '$40.00',
+        },
+        {
+          description: 'House soft wash, 1-story siding',
+          quantity: '1 house',
+          rate: '$300.00',
+          amount: '$300.00',
+        },
+        {
+          description: 'Optional: oil and rust spot treatment (driveway)',
+          quantity: '1',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+      ],
+      total: '$525.00',
+      notes:
+        'Estimate valid for 30 days. Old oil stains may lighten but not fully lift. Needs an outdoor water spigot. Rain dates rescheduled at no charge.',
+      takeaways: [
+        'Sample numbers for the format only. Measure the job and use your own rates.',
+        'Marking a line "Optional" lets the client approve the main job and decide on add-ons separately.',
+        'When the job is done, the same lines become the invoice: see the pressure washing invoice template.',
+      ],
+    },
+    freeOption:
+      'Sending estimates for client approval is part of PaidQuick Pro (7-day free trial, no card). The invoice maker stays free: after the job, open the pressure washing invoice template and bill the same lines.',
+    faq: [
+      {
+        question: 'What should a pressure washing estimate include?',
+        answer:
+          'The property address, each surface with its size or area, the cleaning method, any treatments, the price for each line, what is excluded, how long the estimate is valid, and any deposit you ask for.',
+      },
+      {
+        question: 'Should I give the price per square foot or one total?',
+        answer:
+          'Show both when you can: the square-foot math on each flat surface and a total at the bottom. Clients compare quotes, and visible math makes yours easier to trust.',
+      },
+      {
+        question: 'Do I need a deposit for a pressure washing job?',
+        answer:
+          'Usually not for a single-home driveway or house wash. A deposit makes more sense for commercial jobs or a deck clean followed by staining, where you buy materials and block a full day.',
+      },
+      {
+        question: 'Can I send this estimate for free?',
+        answer:
+          'Estimates with client approval and optional deposits are a PaidQuick Pro feature, with a 7-day free trial and no card. The invoice you send after the job is free and unlimited.',
+      },
+    ],
+  },
+};

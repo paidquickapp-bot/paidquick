@@ -33,7 +33,16 @@ describe('Spanish template pages', () => {
     const upgraded = spanishInvoiceTemplateSlugs.filter(
       (slug) => spanishInvoiceTemplatePages[slug].workedExample,
     );
-    expect(upgraded).toContain('limpieza');
+    for (const slug of [
+      'limpieza',
+      'pintura',
+      'lavado-a-presion',
+      'electricista',
+      'control-de-plagas',
+      'servicio-de-arboles',
+    ]) {
+      expect(upgraded).toContain(slug);
+    }
     for (const slug of upgraded) {
       const page = spanishInvoiceTemplatePages[slug];
       const english = invoiceTemplatePages[page.enSlug];

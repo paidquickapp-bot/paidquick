@@ -36,6 +36,21 @@ const contents = [
 
 const faqs = [
   {
+    question: 'Venmo vs Zelle: which has lower fees for business payments?',
+    answer:
+      'Zelle, in most cases. Zelle itself charges nothing to receive money (check that your bank does not charge on business accounts), while a Venmo business profile takes 1.9% + $0.10 per payment. On a $250 job that is $0 with Zelle and $4.85 with Venmo.',
+  },
+  {
+    question: 'Zelle vs Cash App: what are the fees for a business?',
+    answer:
+      'Zelle charges nothing on its side; Cash App for Business takes 2.75% per payment. On a $250 job you keep $250.00 with Zelle and $243.12 with Cash App. Cash App can still be worth offering to clients who do not have a Zelle bank.',
+  },
+  {
+    question: 'Cash App vs Venmo: which costs a business less?',
+    answer:
+      'Venmo, at 1.9% + $0.10 per payment for a business profile, versus 2.75% for Cash App for Business. On a $250 job that is $4.85 with Venmo and $6.88 with Cash App.',
+  },
+  {
     question: 'Is Zelle really free for a small business?',
     answer:
       'Zelle itself does not charge to send or receive money. Your bank sets the rules: most do not charge, but some business accounts do, and every bank sets its own daily and monthly limits. Ask your bank before you rely on it for bigger jobs.',

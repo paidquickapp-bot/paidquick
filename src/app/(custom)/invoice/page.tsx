@@ -2,8 +2,10 @@
 import type { Metadata } from 'next';
 import { InvoiceEditor } from '@/components/custom/invoice-editor';
 import { InvoicePageIntro, InvoicePageTemplatesCta } from '@/components/custom/invoice-page-copy';
+import { InvoicePageHowTo } from '@/components/custom/invoice-page-how-to';
 import { JsonLd } from '@/components/custom/seo/structured-data';
 import { UiLanguageProvider } from '@/components/custom/ui-language';
+import { INVOICE_PAGE_FAQ_EN } from '@/lib/business/invoice-page-faq';
 import { normalizeUiLanguage } from '@/lib/i18n/ui-language';
 import { getUiLanguage } from '@/lib/i18n/ui-language-server';
 import { seoMetadata } from '@/lib/seo';
@@ -49,9 +51,21 @@ export default async function InvoicePage({ searchParams }: InvoicePageProps) {
           description: invoiceDescription,
         }}
       />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: INVOICE_PAGE_FAQ_EN.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: { '@type': 'Answer', text: item.answer },
+          })),
+        }}
+      />
       <main className="invoice-page">
         <InvoicePageIntro trade={tradeParam} />
         <InvoiceEditor />
+        <InvoicePageHowTo />
         <InvoicePageTemplatesCta />
       </main>
     </UiLanguageProvider>

@@ -360,10 +360,19 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       'For a multi-room or exterior project, use one line per room, elevation, or work phase. Include quantities such as rooms, square feet, doors, or hours only when they make the calculation easier to understand.',
     ],
     lineItems: [
-      { label: 'Living room prep and paint', example: '1 room × $720.00 = $720.00' },
-      { label: 'Interior doors', example: '5 doors × $85.00 = $425.00' },
-      { label: 'Exterior trim preparation', example: '1 phase × $480.00 = $480.00' },
-      { label: 'Primer and paint materials', example: '1 allowance × $260.00 = $260.00' },
+      {
+        label: 'Living room: patch, sand, spot-prime, two coats on walls',
+        example: '1 room × $720.00 = $720.00',
+      },
+      {
+        label: 'Hallway: walls and baseboards, prep and two coats',
+        example: '1 area × $445.00 = $445.00',
+      },
+      { label: 'Interior doors: both sides, two coats', example: '5 doors × $85.00 = $425.00' },
+      {
+        label: 'Primer and paint materials (allowance)',
+        example: '1 allowance × $260.00 = $260.00',
+      },
     ],
     terms:
       "Match the invoice to the project agreement: a deposit, milestone, or final balance should be labeled plainly. Add the due date, payment methods, and a short note about the work phase covered. If changes were approved, reference the change order rather than hiding it in the total. PaidQuick doesn't add any fees to this free invoice maker; your selected payment provider may apply its own terms or charges.",
@@ -488,9 +497,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'pressure-washing',
     trade: 'Pressure washing',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Pressure Washing Invoice Template | PaidQuick',
+    title: 'Pressure Washing Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Pressure Washing Invoice Template',
+    lead: 'Bill driveways, walkways, house washes and spot treatments on one clear invoice, add how the client pays you, and download the PDF free. No signup or account.',
     description:
-      'Make a pressure washing invoice with service areas, sample line items, payment terms, and a free PaidQuick invoice maker.',
+      'Free pressure washing invoice template: what to put on it, a worked $525 driveway + house wash example, deposit and extra-work tips, and a free invoice maker. No signup.',
     intro:
       'A pressure washing invoice should name the property, service date, and areas cleaned so the client can confirm what was completed. Add your business details, the client’s details, invoice number, issue date, due date, subtotal, applicable tax, and total. Use separate lines for driveways, sidewalks, patios, decks, fences, building exteriors, or other surfaces. If the price reflects square footage, linear feet, a minimum service charge, or an access constraint, state that basis in the description or notes.',
     details: [
@@ -498,10 +509,16 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       'For commercial work, include the site contact or purchase-order reference when one exists. For residential work, a service address and a short description of the cleaned surfaces are usually enough to connect the invoice to the job.',
     ],
     lineItems: [
-      { label: 'Driveway cleaning', example: '1 service × $180.00 = $180.00' },
-      { label: 'Patio and walkway cleaning', example: '1 service × $145.00 = $145.00' },
-      { label: 'House siding wash', example: '1 service × $310.00 = $310.00' },
-      { label: 'Algae treatment', example: '1 treatment × $65.00 = $65.00' },
+      {
+        label: 'Driveway cleaning, 600 sq ft (surface cleaner)',
+        example: '600 sq ft × $0.25 = $150.00',
+      },
+      { label: 'Front walkway and steps, 160 sq ft', example: '160 sq ft × $0.25 = $40.00' },
+      { label: 'House soft wash, 1-story siding', example: '1 house × $300.00 = $300.00' },
+      {
+        label: 'Oil and rust spot treatment (driveway)',
+        example: '1 treatment × $35.00 = $35.00',
+      },
     ],
     terms:
       "For a one-time job, due on receipt or a short agreed term can keep the invoice straightforward. For property managers or commercial clients, use the Net term in your agreement and include the actual due date. Show accepted payment methods and any job reference the client should use. PaidQuick doesn't add any fees to this free invoice maker; your chosen payment provider may have its own terms or charges.",
@@ -516,7 +533,111 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         answer:
           'Yes. Show detergent, stain, algae, or sealing treatments as separate agreed line items with a plain-language description.',
       },
+      {
+        question: 'Should I bill by square foot or by area?',
+        answer:
+          'Either works if it matches your estimate. Square feet (for example "600 sq ft × $0.25") explains the price on flat surfaces like driveways; a flat price per area or per house is simpler for siding, decks and fences. Use the same basis on the invoice that the client approved.',
+      },
+      {
+        question: 'How do I show a minimum charge?',
+        answer:
+          'If a small job falls under your minimum, bill one line such as "Minimum service charge (patio, 120 sq ft)" at your minimum price, so the client sees why the total is higher than the square-foot math.',
+      },
+      {
+        question: 'What if the stains do not all come out?',
+        answer:
+          'Say so before you start and again in the invoice notes, for example "Old oil stains lightened, not fully removed, as discussed." Clear notes prevent a payment dispute later.',
+      },
+      {
+        question: 'Is the pressure washing invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with pressure washing sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
+    whatToInclude: {
+      heading: 'What to put on a pressure washing invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, the client name, and the property address. For property managers, add the unit or building and any work-order number.',
+        },
+        {
+          label: 'Invoice number and dates',
+          body: 'An invoice number, the issue date, the service date, and the due date written as a calendar date.',
+        },
+        {
+          label: 'One line per surface',
+          body: 'Driveway, walkway, patio, siding, deck, fence or roof each on its own line, with the size (square feet or linear feet) when that is how you priced it.',
+        },
+        {
+          label: 'Method and treatments',
+          body: 'Note surface cleaning versus soft wash, and put oil, rust, algae or mildew treatments and sealing on their own lines.',
+        },
+        {
+          label: 'Minimums, access and extras',
+          body: 'A minimum service charge, extra time for hard access, or approved add-ons, each with a short note and the date the client agreed.',
+        },
+        {
+          label: 'Payments and how to pay you',
+          body: 'Any deposit already paid, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $525 driveway and house wash',
+      intro:
+        'Example job: a pressure washing business cleans a 600 sq ft driveway and the front walkway, soft washes the siding of a 1-story house, and treats oil and rust spots on the driveway. No deposit was taken.',
+      lines: [
+        {
+          description: 'Driveway cleaning, 600 sq ft (surface cleaner)',
+          quantity: '600 sq ft',
+          rate: '$0.25',
+          amount: '$150.00',
+        },
+        {
+          description: 'Front walkway and steps, 160 sq ft',
+          quantity: '160 sq ft',
+          rate: '$0.25',
+          amount: '$40.00',
+        },
+        {
+          description: 'House soft wash, 1-story siding',
+          quantity: '1 house',
+          rate: '$300.00',
+          amount: '$300.00',
+        },
+        {
+          description: 'Oil and rust spot treatment (driveway)',
+          quantity: '1',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+      ],
+      total: '$525.00',
+      notes:
+        'Service completed Nov 21. Old oil stains lightened, not fully removed, as discussed. Total due: $525.00 by the due date. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the sizes and prices you agreed with your client.',
+        'Writing the square feet on each flat surface shows how you reached the price, which heads off questions about the total.',
+        'Put any stain that did not fully come out in the notes, so the client is not surprised when they look closely.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for pressure washing jobs',
+      paragraphs: [
+        'Most single-home driveway and house washes are paid when the job is done. A deposit makes sense for large jobs: commercial lots, multi-building complexes, or a deck clean followed by staining, where you buy stain or sealer and block a full day.',
+        'Write the deposit amount, what it covers, and what happens if rain pushes the date when the client books. For long commercial jobs, bill in labeled stages instead of one large invoice at the end.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Extra work: added surfaces, heavier stains, gutters on the day',
+      paragraphs: [
+        'Jobs grow on site: the client asks you to do the back patio too, the fence turns out to need a mildew treatment, or the gutters need brightening. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved extra (Nov 21): back patio, 220 sq ft", instead of raising the price of the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   handyman: {
     slug: 'handyman',
@@ -1031,9 +1152,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'electrician',
     trade: 'Electrician',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Electrician Invoice Template | PaidQuick',
+    title: 'Electrician Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Electrician Invoice Template',
+    lead: 'Bill the service call, labor, devices, materials and permit fees on one clear electrical invoice, add how the customer pays you, and download the PDF free. No signup.',
     description:
-      'Create an electrical service invoice with work details, Florida sample price ranges, payment terms, and the free PaidQuick invoice maker.',
+      'Free electrician invoice template: what to put on it, a worked $1,240 kitchen lighting and outlet job with a deposit, permit and change-order tips, and a free invoice maker. No signup.',
     intro:
       'An electrician invoice should tell the customer which circuits, fixtures, or devices you worked on and what was completed. Put the service address and visit date near the top, then separate the service call, approved labor, fixtures or devices, and materials such as wire, breakers, or boxes. If a permit or inspection was part of the job, list it on its own line.',
     details: [
@@ -1042,20 +1165,24 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     ],
     lineItems: [
       {
-        label: 'Service call and troubleshooting',
-        example: 'Example range: 1 visit \u00d7 $85\u2013$175',
+        label: 'Service call: diagnose tripping kitchen GFCI circuit',
+        example: '1 visit × $95.00 = $95.00',
       },
       {
-        label: 'Outlet or switch replacement',
-        example: 'Example range: 1 device \u00d7 $75\u2013$200',
+        label: 'Install recessed LED lights, kitchen (labor)',
+        example: '4 lights × $145.00 = $580.00',
       },
       {
-        label: 'Light fixture or ceiling fan install',
-        example: 'Example range: 1 fixture \u00d7 $125\u2013$350',
+        label: 'Replace countertop outlets with GFCI receptacles (labor)',
+        example: '3 outlets × $85.00 = $255.00',
       },
       {
-        label: 'Breaker replacement with parts',
-        example: 'Example range: 1 breaker \u00d7 $150\u2013$350',
+        label: 'Materials: LED wafer lights, GFCI receptacles, wire, boxes, connectors',
+        example: '1 lot × $160.00 = $160.00',
+      },
+      {
+        label: 'Electrical permit fee (as charged by the city)',
+        example: '1 permit × $150.00 = $150.00',
       },
     ],
     terms:
@@ -1071,10 +1198,118 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         answer:
           'Name the room, circuit, fixture, or device and what you did, so the customer can connect every line to work they saw.',
       },
+      {
+        question: 'Do I have to put my license number on the invoice?',
+        answer:
+          'Many states require electrical contractors to show a license number on invoices, estimates or advertising, and some do not. Check your state licensing board and add it to your business details if it applies.',
+      },
+      {
+        question: 'Should labor and materials be separate?',
+        answer:
+          'Yes, when both are part of the job. Separate lines show what the customer paid for and make it easier to answer questions about a device or fixture price.',
+      },
+      {
+        question: 'How do I bill a service call that turns into a bigger job?',
+        answer:
+          'Keep the service call or diagnostic fee as its own line, then add the approved repair or install below it. If the customer approved the larger job on site, note the date they agreed.',
+      },
+      {
+        question: 'Is the electrician invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with electrician sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
     relatedTrades: ['hvac', 'handyman'],
-    priceContext:
-      'Illustrative Florida examples only. Access, materials, permit requirements, and service area change actual prices; use the prices you agreed with your customer.',
+    whatToInclude: {
+      heading: 'What to put on an electrician invoice',
+      items: [
+        {
+          label: 'Your business, license and the customer',
+          body: 'Business name, phone or email, your license number where your state requires it, the customer name and the service address.',
+        },
+        {
+          label: 'Invoice number, dates and estimate',
+          body: 'An invoice number, the issue date, the date of the work, the due date as a calendar date, and the estimate it follows if you sent one.',
+        },
+        {
+          label: 'Service call or diagnostic',
+          body: 'The trip or diagnostic fee on its own line, with the problem the customer reported, such as "kitchen GFCI tripping".',
+        },
+        {
+          label: 'Labor by task and room',
+          body: 'One line per task: install 4 recessed lights in the kitchen, replace 3 countertop outlets with GFCI. Quantity times rate shows the math.',
+        },
+        {
+          label: 'Materials and permit',
+          body: 'Devices, fixtures, wire and boxes on a materials line, and the permit or inspection fee on its own line at the amount the city charged.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'Any deposit already paid, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $1,240 kitchen lighting and outlet job',
+      intro:
+        'Example job: an electrician answers a call about a tripping kitchen circuit, then, with the homeowner’s approval, installs four recessed LED lights and replaces three countertop outlets with GFCI receptacles. A permit was pulled. The homeowner paid a $400 deposit when they approved the estimate.',
+      lines: [
+        {
+          description: 'Service call: diagnose tripping kitchen GFCI circuit',
+          quantity: '1 visit',
+          rate: '$95.00',
+          amount: '$95.00',
+        },
+        {
+          description: 'Install recessed LED lights, kitchen (labor)',
+          quantity: '4 lights',
+          rate: '$145.00',
+          amount: '$580.00',
+        },
+        {
+          description: 'Replace countertop outlets with GFCI receptacles (labor)',
+          quantity: '3 outlets',
+          rate: '$85.00',
+          amount: '$255.00',
+        },
+        {
+          description: 'Materials: LED wafer lights, GFCI receptacles, wire, boxes, connectors',
+          quantity: '1 lot',
+          rate: '$160.00',
+          amount: '$160.00',
+        },
+        {
+          description: 'Electrical permit fee (as charged by the city)',
+          quantity: '1 permit',
+          rate: '$150.00',
+          amount: '$150.00',
+        },
+      ],
+      total: '$1,240.00',
+      notes:
+        'Job total: $1,240.00. Deposit received with estimate approval: $400.00. Balance due: $840.00 by the due date. Permit and final inspection on file. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the scope and prices you agreed with your customer.',
+        'On a free invoice, bill one line at the balance (for example "Kitchen lighting and outlets, balance after $400 deposit", $840) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Bill the permit at the amount the city charged, on its own line, so it is not mixed into your labor.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for electrical jobs',
+      paragraphs: [
+        'Small repairs and service calls are usually paid when the work is done. A deposit makes sense for installs and upgrades where you buy fixtures, a panel or a car charger before the job, or block a full day: it covers those materials and holds the date.',
+        'Write the deposit amount, what it covers and when it is due on the estimate before you order parts. Some states limit how much a contractor can collect up front on home improvement work, so check your state rules.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the customer approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: extra devices, code upgrades, surprises in the wall',
+      paragraphs: [
+        'Electrical scopes change once walls are open: the customer adds two more lights, an old circuit needs to be brought up to code, or the box you planned to use is not there. Before you do the extra work, tell the customer what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Nov 18): add dimmer switch for recessed lights", instead of raising the price of the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the customer approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   'general-contractor': {
     slug: 'general-contractor',
@@ -1258,9 +1493,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'tree-service',
     trade: 'Tree service',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Tree Service Invoice Template | PaidQuick',
+    title: 'Tree Service Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Tree Service Invoice Template',
+    lead: 'Bill each removal, trim, stump and haul-away on its own line, describe every tree so the customer can check it, and download the PDF free. No signup or account.',
     description:
-      'Make a tree service invoice for trimming, removal, stump grinding, and haul-away with sample ranges, payment terms, and a free invoice maker.',
+      'Free tree service invoice template: what to put on it, a worked $1,700 removal, trim and stump grinding example with a deposit, storm-work and extra-work tips, and a free invoice maker. No signup.',
     intro:
       'A tree service invoice should identify each tree or area you worked on and what you did. Note the property address and job date, then list trimming, removal, stump grinding, and debris haul-away separately. Describing the tree (for example "oak, back yard, about 40 ft") helps the customer confirm the work without a phone call.',
     details: [
@@ -1269,15 +1506,21 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     ],
     lineItems: [
       {
-        label: 'Tree trimming (medium tree)',
-        example: 'Example range: 1 tree \u00d7 $250\u2013$700',
+        label: 'Remove dead pine, front yard (about 45 ft, near house, taken down in sections)',
+        example: '1 tree × $950.00 = $950.00',
       },
       {
-        label: 'Tree removal (medium tree)',
-        example: 'Example range: 1 tree \u00d7 $500\u2013$1,500',
+        label: 'Grind pine stump 6 in below grade, chips left in the hole',
+        example: '1 stump × $175.00 = $175.00',
       },
-      { label: 'Stump grinding', example: 'Example range: 1 stump \u00d7 $100\u2013$300' },
-      { label: 'Debris haul-away', example: 'Example range: 1 load \u00d7 $75\u2013$250' },
+      {
+        label: 'Trim live oak over roof: clear limbs 10 ft from roof, remove deadwood',
+        example: '1 tree × $425.00 = $425.00',
+      },
+      {
+        label: 'Haul away logs and brush, rake and blow cleanup',
+        example: '1 load × $150.00 = $150.00',
+      },
     ],
     terms:
       'State whether payment is due when the job is finished or on a later date you agreed. For large removals, show any deposit already paid. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method, and put the actual due date on the invoice.',
@@ -1292,10 +1535,113 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         answer:
           'Yes, if it was part of the agreed price. List it separately so the customer can see it was included and not a surprise.',
       },
+      {
+        question: 'How do I invoice stump grinding?',
+        answer:
+          'Put each stump on its own line with how deep you ground it and what happened to the chips, for example "Grind stump 6 in below grade, chips left in the hole". If the customer wants the chips hauled away or the hole filled with topsoil, that is a separate line.',
+      },
+      {
+        question: 'How do I bill storm or emergency tree work?',
+        answer:
+          'Note the date, that it was emergency or after-hours work, and what you did (for example "remove fallen oak limb from roof"). If your emergency rate is higher, the customer should have agreed to it before you started; write that in the notes.',
+      },
+      {
+        question: 'Should I put permits or a crane on the invoice?',
+        answer:
+          'Yes, when they were part of the agreed price. A city removal permit, a crane or a bucket truck each go on their own line, so the customer can see the cost was not just labor.',
+      },
+      {
+        question: 'Is the tree service invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with tree service sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
     relatedTrades: ['landscaping', 'lawn-care'],
-    priceContext:
-      'Illustrative Florida examples only. Tree size, location, access, and equipment needs change actual prices; use your quoted prices.',
+    whatToInclude: {
+      heading: 'What to put on a tree service invoice',
+      items: [
+        {
+          label: 'Your business and the customer',
+          body: 'Business name, phone or email, the customer name and the property address. Add your license or arborist certification only if it is current and your state or the job calls for it.',
+        },
+        {
+          label: 'Invoice number, dates and estimate',
+          body: 'An invoice number, the job date, the due date as a calendar date, and the estimate it follows if you sent one.',
+        },
+        {
+          label: 'Each tree, described',
+          body: 'Species, location and rough height, such as "dead pine, front yard, about 45 ft", plus what you did: removal, crown thinning, deadwood, clearance from the roof.',
+        },
+        {
+          label: 'Stumps, cleanup and haul-away',
+          body: 'Stump grinding per stump with the depth, and log, brush and chip removal on their own lines, so the customer sees what was included.',
+        },
+        {
+          label: 'Equipment, permits and storm work',
+          body: 'A crane, bucket truck or city permit on its own line when it was part of the price, and the date and rate for any emergency work.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'Any deposit already paid, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $1,700 removal, trim and stump job',
+      intro:
+        'Example job: a tree service removes a dead pine near the house in sections, grinds its stump, trims a live oak away from the roof, and hauls everything away. The homeowner paid a $400 deposit to book the date.',
+      lines: [
+        {
+          description:
+            'Remove dead pine, front yard (about 45 ft, near house, taken down in sections)',
+          quantity: '1 tree',
+          rate: '$950.00',
+          amount: '$950.00',
+        },
+        {
+          description: 'Grind pine stump 6 in below grade, chips left in the hole',
+          quantity: '1 stump',
+          rate: '$175.00',
+          amount: '$175.00',
+        },
+        {
+          description: 'Trim live oak over roof: clear limbs 10 ft from roof, remove deadwood',
+          quantity: '1 tree',
+          rate: '$425.00',
+          amount: '$425.00',
+        },
+        {
+          description: 'Haul away logs and brush, rake and blow cleanup',
+          quantity: '1 load',
+          rate: '$150.00',
+          amount: '$150.00',
+        },
+      ],
+      total: '$1,700.00',
+      notes:
+        'Job total: $1,700.00. Deposit received to book the date: $400.00. Balance due: $1,300.00 by the due date. Chips from the stump left in the hole as agreed. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the trees, scope and prices you agreed with your customer.',
+        'On a free invoice, bill one line at the balance (for example "Pine removal, oak trim and stump, balance after $400 deposit", $1,300) and keep the tree list and the full math in the notes, because free lines cannot be negative.',
+        'Describing each tree by species, spot and height lets the customer match the invoice to the yard without calling you.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for tree jobs',
+      paragraphs: [
+        'Small trims are usually paid when the job is done. A deposit makes sense for big removals, crane jobs or several days of work, where you book a crew, rent equipment or pull a permit before the first cut: it holds the date and covers those costs.',
+        'Write the deposit amount, what it covers, and what happens if weather moves the date when the customer approves the estimate. For storm cleanup, agree the price or the rate before you start, even by text.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the customer approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Extra work: another tree, more cleanup, stump hauling on the day',
+      paragraphs: [
+        'Tree jobs grow once the crew is there: the customer asks you to take down a second tree, wants the chips hauled away instead of left, or you find a limb hanging over the neighbor’s fence. Before you do the extra work, tell the customer what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved extra (Nov 19): remove small dead maple, side yard", instead of raising the price of the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the customer approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   flooring: {
     slug: 'flooring',
@@ -1384,9 +1730,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'pest-control',
     trade: 'Pest control',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Pest Control Invoice Template | PaidQuick',
+    title: 'Pest Control Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Pest Control Invoice Template',
+    lead: 'Bill treatments, inspections and recurring service plans on one clear invoice, add the next visit and how the customer pays you, and download the PDF free. No signup.',
     description:
-      'Bill pest control treatments and recurring service plans with a clear invoice, sample ranges, payment terms, and the free PaidQuick invoice maker.',
+      'Free pest control invoice template: what to put on it (areas treated, products, re-treatment window, next visit), a worked $310 first-visit example, recurring-plan tips, and a free invoice maker.',
     intro:
       'A pest control invoice should say what was treated and when. List the service address, treatment date, and the type of service, such as a quarterly general pest treatment, termite inspection, or rodent exclusion. For recurring plans, state the service period the invoice covers.',
     details: [
@@ -1395,15 +1743,15 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     ],
     lineItems: [
       {
-        label: 'Initial general pest treatment',
-        example: 'Example range: 1 service \u00d7 $125\u2013$250',
+        label: 'Initial general pest treatment, interior and exterior perimeter (ants, roaches)',
+        example: '1 service × $175.00 = $175.00',
       },
-      { label: 'Quarterly service visit', example: 'Example range: 1 visit \u00d7 $85\u2013$150' },
-      { label: 'Termite inspection', example: 'Example range: 1 inspection \u00d7 $75\u2013$150' },
       {
-        label: 'Rodent exclusion and traps',
-        example: 'Example range: 1 job \u00d7 $200\u2013$600',
+        label: 'Gel bait in kitchen and bathrooms (crack and crevice)',
+        example: '1 treatment × $60.00 = $60.00',
       },
+      { label: 'Rodent snap traps placed in garage', example: '4 traps × $12.50 = $50.00' },
+      { label: 'Wasp nest removal, front eave', example: '1 nest × $25.00 = $25.00' },
     ],
     terms:
       'For one-time treatments, state whether payment is due on completion or by a set date. For recurring plans, repeat the plan, the service period, and the due date on every invoice. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
@@ -1418,10 +1766,113 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         answer:
           'Yes, when they are billed separately. If follow-ups are included in the price, add a note that says so.',
       },
+      {
+        question: 'Do I list the products I applied on the invoice?',
+        answer:
+          'Many pest control businesses list the products used (and their registration numbers) on the service report or the invoice, and some states require it on the service record. Check your state’s rules; if you keep a separate service report, note on the invoice that it was provided.',
+      },
+      {
+        question: 'How do I show a re-treatment guarantee?',
+        answer:
+          'Write it in the notes exactly as your service agreement says, for example "Free re-treatment if ants return within 30 days of service." Do not promise more on the invoice than the agreement covers.',
+      },
+      {
+        question: 'Should I add the next service date?',
+        answer:
+          'Yes, for plans. A line in the notes such as "Next quarterly visit: week of Feb 22" tells the customer what they are paying for and cuts down on scheduling calls.',
+      },
+      {
+        question: 'Is the pest control invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with pest control sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
     relatedTrades: ['lawn-care', 'cleaning'],
-    priceContext:
-      'Illustrative Florida examples only. Home size, pest type, and treatment plan change actual prices; use your agreed prices.',
+    whatToInclude: {
+      heading: 'What to put on a pest control invoice',
+      items: [
+        {
+          label: 'Your business, license and the customer',
+          body: 'Business name, phone or email, the license or applicator number your state requires, the customer name and the service address.',
+        },
+        {
+          label: 'Invoice number, dates and plan',
+          body: 'An invoice number, the service date, the due date, and for plans the plan name and the period the invoice covers.',
+        },
+        {
+          label: 'Target pest and areas treated',
+          body: 'What you treated for (ants, roaches, rodents, termites) and where: interior baseboards, kitchen, garage, exterior perimeter.',
+        },
+        {
+          label: 'Treatments and add-ons on their own lines',
+          body: 'The main treatment, bait or traps, nest removal and other add-ons each on a line, so the customer sees why the total is above the base price.',
+        },
+        {
+          label: 'Products, guarantee and next visit',
+          body: 'Products used if your state or your practice calls for it, the re-treatment window from your agreement, and the next scheduled visit.',
+        },
+        {
+          label: 'Payment and how to pay you',
+          body: 'The total or balance due and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $310 first visit',
+      intro:
+        'Example job: a pest control business does the first visit for a homeowner with ants and roaches in a 1,800 sq ft house: a general interior and perimeter treatment, gel bait in the kitchen and bathrooms, traps in the garage, and a wasp nest removed from the front eave.',
+      lines: [
+        {
+          description:
+            'Initial general pest treatment, interior and exterior perimeter (ants, roaches)',
+          quantity: '1',
+          rate: '$175.00',
+          amount: '$175.00',
+        },
+        {
+          description: 'Gel bait in kitchen and bathrooms (crack and crevice)',
+          quantity: '1',
+          rate: '$60.00',
+          amount: '$60.00',
+        },
+        {
+          description: 'Rodent snap traps placed in garage',
+          quantity: '4 traps',
+          rate: '$12.50',
+          amount: '$50.00',
+        },
+        {
+          description: 'Wasp nest removal, front eave',
+          quantity: '1',
+          rate: '$25.00',
+          amount: '$25.00',
+        },
+      ],
+      total: '$310.00',
+      notes:
+        'Service Nov 20. Products applied are listed on the service report left with the customer. Free re-treatment if ants or roaches return within 30 days, per the service agreement. Next quarterly visit: week of Feb 22. Total due: $310.00 on receipt. Pay by Zelle or Cash App (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the treatments and prices you agreed with your customer.',
+        'Putting the re-treatment window and the next visit in the notes answers the two questions customers call about most.',
+        'Rules on what a pest control service record must show vary by state; check yours and keep the invoice consistent with your service report.',
+      ],
+    },
+    depositTips: {
+      heading: 'Payment tips for pest control plans',
+      paragraphs: [
+        'General pest service is usually paid at each visit or per billing period, so deposits are rare. They make sense for larger one-time jobs, such as termite treatment, rodent exclusion or wildlife work, where you buy materials and block several hours.',
+        'For plans, write the plan price, how often you visit, and when each invoice is due when the customer signs up, and repeat the same layout on every invoice.',
+        'With PaidQuick Pro, recurring invoices can go out on a schedule, and an estimate for a bigger job can ask for a deposit the customer approves from a link.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Extra work: new pests, added areas, extra visits',
+      paragraphs: [
+        'Visits change at the door: the customer mentions mice in the attic, wants the shed treated too, or asks for an extra visit before the next quarterly one. Before you do the extra work, tell the customer what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved extra (Nov 20): attic inspection and 2 bait stations", instead of raising the price of the plan line.',
+        'With PaidQuick Pro you can send a change order from the estimate; the customer approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   carpentry: {
     slug: 'carpentry',

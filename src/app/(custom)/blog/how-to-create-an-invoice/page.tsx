@@ -1,12 +1,65 @@
 // @polsia:user-owned — public PaidQuick editorial article.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArticleStructuredData } from '@/components/custom/seo/structured-data';
+import { ArticleStructuredData, JsonLd } from '@/components/custom/seo/structured-data';
 import { seoMetadata } from '@/lib/seo';
 
-const articleTitle = 'How to Create an Invoice (Free Template)';
+const articleTitle = 'How to Create an Invoice for a Service Job (Free Template + Example)';
 const articleDescription =
-  'A practical guide for freelancers and small service providers to create, review, send, and follow up on a clear invoice.';
+  'How to create an invoice for a service job, step by step: what to include, a worked $680 handyman example, how to show a deposit, and a free invoice maker with no signup.';
+
+const linkClass =
+  'font-semibold text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+
+const exampleLines = [
+  {
+    description: 'Labor: remove old vanity, install new vanity and faucet, reconnect and test',
+    quantity: '1',
+    rate: '$380.00',
+    amount: '$380.00',
+  },
+  {
+    description: 'Materials: 36" vanity with top, faucet, supply lines, drain parts',
+    quantity: '1',
+    rate: '$300.00',
+    amount: '$300.00',
+  },
+];
+
+const tradeTemplates = [
+  { label: 'Lawn care', href: '/invoice-template/lawn-care' },
+  { label: 'Landscaping', href: '/invoice-template/landscaping' },
+  { label: 'House cleaning', href: '/invoice-template/cleaning' },
+  { label: 'Handyman', href: '/invoice-template/handyman' },
+  { label: 'Painting', href: '/invoice-template/painting' },
+  { label: 'General contractor', href: '/invoice-template/general-contractor' },
+  { label: 'Pressure washing', href: '/invoice-template/pressure-washing' },
+  { label: 'Electrician', href: '/invoice-template/electrician' },
+  { label: 'Pest control', href: '/invoice-template/pest-control' },
+];
+
+const faq = [
+  {
+    question: 'What is the easiest way to create an invoice?',
+    answer:
+      'Use a free invoice maker: type your business and client details, add one line per service or material with a quantity and price, set the due date and how to pay you, and download the PDF. PaidQuick does this in the browser with no signup.',
+  },
+  {
+    question: 'Should labor and materials be on separate lines?',
+    answer:
+      'Yes, when both are part of the job. Separate lines show the client what they paid for and make questions about the total easier to answer.',
+  },
+  {
+    question: 'How do I invoice when the client already paid a deposit?',
+    answer:
+      'Show the full job price, the deposit received with its date, and the balance due. On the free PaidQuick invoice, put that math in the payment notes and bill the line at the balance; with PaidQuick Pro you can record the deposit and the balance updates for you.',
+  },
+  {
+    question: 'When should I send the invoice?',
+    answer:
+      'As soon as the job is done, while the work is fresh for the client. For long jobs, agree on deposit and progress payments before you start and invoice each one when it is due.',
+  },
+];
 const articlePath = '/blog/how-to-create-an-invoice';
 
 export const metadata: Metadata = seoMetadata({
@@ -20,9 +73,12 @@ const contents = [
   { label: 'What an invoice does', id: 'what-an-invoice-does' },
   { label: 'What to include', id: 'what-to-include' },
   { label: 'How to create an invoice', id: 'how-to-create' },
+  { label: 'Worked example: a $680 job', id: 'worked-example' },
+  { label: 'Templates by trade', id: 'templates-by-trade' },
   { label: 'Review and send it', id: 'review-and-send' },
   { label: 'Follow up on payment', id: 'follow-up' },
   { label: 'Common invoice mistakes', id: 'common-mistakes' },
+  { label: 'FAQ', id: 'faq' },
 ];
 
 export default function InvoiceGuidePage() {
@@ -33,6 +89,17 @@ export default function InvoiceGuidePage() {
         description={articleDescription}
         path={articlePath}
       />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faq.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: { '@type': 'Answer', text: item.answer },
+          })),
+        }}
+      />
       <article className="mx-auto max-w-4xl px-5 py-16 sm:px-8 sm:py-24">
         <header className="mx-auto max-w-3xl border-b border-border pb-12 text-center sm:pb-16">
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-primary">
@@ -42,8 +109,8 @@ export default function InvoiceGuidePage() {
             {articleTitle}
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
-            Learn the essentials of a clear invoice. With PaidQuick you can make unlimited free
-            invoices and download the PDF instantly. No signup needed.
+            For plumbers, cleaners, handymen, painters, lawn care and other service businesses: what
+            to put on the invoice, a worked example, and a free invoice maker. No signup needed.
           </p>
           <Link
             href="/invoice"
@@ -55,10 +122,11 @@ export default function InvoiceGuidePage() {
 
         <div className="mx-auto mt-12 max-w-3xl">
           <p className="text-lg leading-8 sm:text-xl sm:leading-9">
-            An invoice is a clear record of the work you did and the payment you are asking for. A
-            good one gives your client the details they need to understand the charge and pay it on
-            time. You can create one from scratch or start with a template, as long as the finished
-            document is accurate and easy to follow.
+            <strong>Short answer:</strong> to create an invoice for a service job, list your
+            business and the client, give it an invoice number and a due date, put each service and
+            material on its own line with a quantity and price, show the total and any deposit
+            already paid, and say how the client can pay you. Then send it as a PDF the day the job
+            is done.
           </p>
 
           <nav
@@ -220,6 +288,93 @@ export default function InvoiceGuidePage() {
               </ol>
             </section>
 
+            <section aria-labelledby="worked-example">
+              <h2
+                id="worked-example"
+                className="font-display text-3xl leading-tight tracking-tight sm:text-4xl"
+              >
+                Worked example: a $680 handyman job
+              </h2>
+              <p className="mt-5">
+                Example job: a homeowner wants an old bathroom vanity replaced with a new one they
+                picked out. The handyman took a $300 deposit for materials before the job. Labor and
+                materials go on separate lines.
+              </p>
+              <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+                <ul className="divide-y divide-border text-base leading-7">
+                  {exampleLines.map((line) => (
+                    <li key={line.description} className="px-5 py-4 sm:px-6">
+                      <p className="font-semibold text-card-foreground">{line.description}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {line.quantity} × {line.rate} = {line.amount}
+                      </p>
+                    </li>
+                  ))}
+                  <li className="flex items-center justify-between px-5 py-4 font-semibold sm:px-6">
+                    <span>Job total</span>
+                    <span>$680.00</span>
+                  </li>
+                </ul>
+                <p className="border-t border-border bg-secondary/55 px-5 py-4 text-sm leading-6 text-muted-foreground sm:px-6">
+                  <span className="font-semibold text-card-foreground">Notes: </span>
+                  Job total: $680.00. Deposit received for materials: $300.00. Balance due: $380.00
+                  by the due date. Pay by Zelle or Venmo (details below).
+                </p>
+              </div>
+              <ul className="mt-5 list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground">
+                <li>Sample numbers for the format only. Use the scope and price you agreed.</li>
+                <li>
+                  Free invoice lines cannot be negative, so keep the deposit math in the notes and
+                  bill the balance. More on that in{' '}
+                  <Link href="/blog/how-to-show-a-deposit-on-an-invoice" className={linkClass}>
+                    how to show a deposit on an invoice
+                  </Link>
+                  .
+                </li>
+                <li>
+                  Want this job prefilled?{' '}
+                  <Link href="/invoice-template/handyman" className={linkClass}>
+                    Open the handyman invoice template
+                  </Link>
+                  .
+                </li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="templates-by-trade">
+              <h2
+                id="templates-by-trade"
+                className="font-display text-3xl leading-tight tracking-tight sm:text-4xl"
+              >
+                Start from a template for your trade
+              </h2>
+              <p className="mt-5">
+                Each template opens the free invoice maker with typical line items for that trade,
+                and shows a worked example, deposit tips and an FAQ.
+              </p>
+              <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+                {tradeTemplates.map((template) => (
+                  <li key={template.href}>
+                    <Link
+                      href={template.href}
+                      className="block rounded-2xl border border-border bg-card p-4 text-base font-semibold text-card-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {template.label} invoice template
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-base">
+                <Link href="/invoice-templates" className={linkClass}>
+                  See all invoice templates
+                </Link>{' '}
+                ·{' '}
+                <Link href="/es/plantillas" hrefLang="es" lang="es" className={linkClass}>
+                  Plantillas de factura en español
+                </Link>
+              </p>
+            </section>
+
             <section aria-labelledby="review-and-send">
               <h2
                 id="review-and-send"
@@ -261,7 +416,12 @@ export default function InvoiceGuidePage() {
               <p className="mt-5">
                 Keep a note of when you sent the invoice and check the due date you listed. If the
                 date passes without payment, send a short, professional reminder that includes the
-                invoice number, amount, original due date, and a copy or link to the invoice.
+                invoice number, amount, original due date, and a copy or link to the invoice. You
+                can copy a ready message from{' '}
+                <Link href="/blog/how-to-write-a-payment-reminder-message" className={linkClass}>
+                  our free payment reminder messages
+                </Link>
+                .
               </p>
               <p className="mt-5">
                 Keep the tone factual and give the client a simple way to confirm the status. For
@@ -309,6 +469,24 @@ export default function InvoiceGuidePage() {
               </div>
             </section>
           </div>
+
+          <section aria-labelledby="faq" className="mt-12">
+            <h2 id="faq" className="font-display text-3xl leading-tight tracking-tight sm:text-4xl">
+              Invoice FAQ
+            </h2>
+            <div className="mt-6 divide-y divide-border rounded-3xl border border-border bg-card px-6 shadow-sm sm:px-8">
+              {faq.map((item) => (
+                <details key={item.question} className="group py-5">
+                  <summary className="cursor-pointer list-none pr-8 font-semibold text-card-foreground marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4">
+                    {item.question}
+                  </summary>
+                  <p className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground">
+                    {item.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
 
           <footer className="mt-16 rounded-3xl bg-primary p-8 text-primary-foreground sm:mt-20 sm:p-12">
             <h2 className="font-display text-3xl leading-tight tracking-tight sm:text-4xl">

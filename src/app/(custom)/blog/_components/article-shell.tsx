@@ -6,6 +6,20 @@ import { ArticleStructuredData } from '@/components/custom/seo/structured-data';
 export const articleLinkClass =
   'font-semibold text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
+/** Trade templates linked from every article (internal links to the pages we want to rank). */
+const TRADE_TEMPLATE_LINKS = [
+  { label: 'Lawn care', href: '/invoice-template/lawn-care' },
+  { label: 'Landscaping', href: '/invoice-template/landscaping' },
+  { label: 'Cleaning', href: '/invoice-template/cleaning' },
+  { label: 'Handyman', href: '/invoice-template/handyman' },
+  { label: 'Painting', href: '/invoice-template/painting' },
+  { label: 'General contractor', href: '/invoice-template/general-contractor' },
+  { label: 'Pressure washing', href: '/invoice-template/pressure-washing' },
+  { label: 'Electrician', href: '/invoice-template/electrician' },
+  { label: 'Pest control', href: '/invoice-template/pest-control' },
+  { label: 'All templates', href: '/invoice-templates' },
+];
+
 export function ArticleShell({
   eyebrow,
   title,
@@ -68,6 +82,25 @@ export function ArticleShell({
           </nav>
 
           <div className="space-y-12 text-base leading-8 sm:text-lg sm:leading-9">{children}</div>
+
+          <nav
+            aria-label="Invoice templates by trade"
+            className="mt-14 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+          >
+            <h2 className="font-display text-2xl tracking-tight">Invoice templates by trade</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Each one opens the free invoice maker with that trade's typical line items.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {TRADE_TEMPLATE_LINKS.map((template) => (
+                <li key={template.href}>
+                  <Link href={template.href} className={articleLinkClass}>
+                    {template.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <footer className="mt-16 rounded-3xl bg-primary p-8 text-primary-foreground sm:mt-20 sm:p-12">
             <h2 className="font-display text-3xl leading-tight tracking-tight sm:text-4xl">

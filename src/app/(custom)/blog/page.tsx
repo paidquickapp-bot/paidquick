@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { BreadcrumbJsonLd } from '@/components/custom/seo/structured-data';
 import { seoMetadata } from '@/lib/seo';
 
-const articleTitle = 'How to Create an Invoice (Free Template)';
+const articleTitle = 'How to Create an Invoice for a Service Job (Free Template + Example)';
 const articleDescription =
-  'A practical guide for freelancers and small service providers to create, review, send, and follow up on a clear invoice.';
+  'Step by step, with a worked $680 handyman example, how to show a deposit, and templates for your trade.';
 const articlePath = '/blog/how-to-create-an-invoice';
 const budgetArticleTitle = 'How to Create a Monthly Budget as a Freelancer';
 const budgetArticleDescription =

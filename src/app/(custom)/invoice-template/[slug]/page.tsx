@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BreadcrumbJsonLd, JsonLd } from '@/components/custom/seo/structured-data';
 import { Button } from '@/components/ui/button';
+import { estimateTemplatePages } from '@/lib/business/estimate-template-pages';
 import {
   type InvoiceTemplateSlug,
   invoiceTemplatePages,
@@ -408,6 +409,33 @@ export default async function InvoiceTemplatePage({ params }: PageProps) {
             ))}
           </div>
         </section>
+
+        {page.slug in estimateTemplatePages ? (
+          <section
+            className="mt-14 rounded-3xl border border-border bg-card p-6 sm:p-8"
+            aria-labelledby="trade-estimate"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              PaidQuick Pro
+            </p>
+            <h2
+              id="trade-estimate"
+              className="mt-3 font-display text-3xl tracking-tight sm:text-4xl"
+            >
+              Need an estimate first?
+            </h2>
+            <p className="mt-4 max-w-3xl leading-7 text-muted-foreground">
+              See how to price and lay out a {tradeLower} estimate, with a worked example. Sending
+              estimates for client approval is part of Pro.
+            </p>
+            <Link
+              href={`/estimate-template/${page.slug}`}
+              className="mt-5 inline-flex font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              See the {tradeLower} estimate template
+            </Link>
+          </section>
+        ) : null}
 
         <section className="mt-14 border-t border-border pt-12" aria-labelledby="more-templates">
           <h2 id="more-templates" className="font-display text-3xl tracking-tight sm:text-4xl">
