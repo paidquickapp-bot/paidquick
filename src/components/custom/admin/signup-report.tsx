@@ -327,10 +327,10 @@ export function SignupReport() {
                           Verification
                         </th>
                         <th scope="col" className="p-3 font-medium">
-                          Plan
+                          Attribution
                         </th>
                         <th scope="col" className="p-3 font-medium">
-                          Attribution
+                          Plan
                         </th>
                         <th scope="col" className="p-3 font-medium">
                           Free PDFs / month
