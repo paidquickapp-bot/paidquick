@@ -36,4 +36,16 @@ describe('AuthNav language', () => {
     expect(headerLanguage('/invoice', 'en')).toBe('en');
     expect(headerLanguage('/pro', 'es')).toBe('en');
   });
+
+  it('follows ?lang= on bilingual pages over the saved preference (LANG-HDR-1)', () => {
+    expect(headerLanguage('/invoice', 'es', 'en')).toBe('en');
+    expect(headerLanguage('/signup', 'es', 'en')).toBe('en');
+    expect(headerLanguage('/login', 'es', 'EN')).toBe('en');
+    expect(headerLanguage('/invoice', 'en', 'es')).toBe('es');
+    expect(headerLanguage('/invoice', null, 'es-MX')).toBe('es');
+    expect(headerLanguage('/invoice', 'es', 'xx')).toBe('es');
+    expect(headerLanguage('/invoice', 'es', null)).toBe('es');
+    expect(headerLanguage('/pro', 'es', 'es')).toBe('en');
+    expect(headerLanguage('/es', 'en', 'en')).toBe('es');
+  });
 });

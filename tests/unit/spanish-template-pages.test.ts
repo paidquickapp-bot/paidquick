@@ -29,6 +29,34 @@ describe('Spanish template pages', () => {
     }
   });
 
+  it('keeps upgraded Spanish pages in step with the English worked example and sample lines', () => {
+    const upgraded = spanishInvoiceTemplateSlugs.filter(
+      (slug) => spanishInvoiceTemplatePages[slug].workedExample,
+    );
+    expect(upgraded).toContain('limpieza');
+    for (const slug of upgraded) {
+      const page = spanishInvoiceTemplatePages[slug];
+      const english = invoiceTemplatePages[page.enSlug];
+      const example = page.workedExample;
+      expect(english.workedExample).toBeDefined();
+      if (!example || !english.workedExample) continue;
+      expect(page.h1).toMatch(/^Plantilla de factura de .* gratis$/);
+      expect(page.lead).toBeTruthy();
+      expect(page.whatToInclude?.items).toHaveLength(english.whatToInclude?.items.length ?? 0);
+      expect(example.total).toBe(english.workedExample.total);
+      expect(example.lines.map((line) => line.amount)).toEqual(
+        english.workedExample.lines.map((line) => line.amount),
+      );
+      const cents = (value: string) => Math.round(Number(value.replace(/[$,]/g, '')) * 100);
+      const sum = example.lines.reduce((total, line) => total + cents(line.amount), 0);
+      expect(sum).toBe(cents(example.total));
+      expect(page.lineItems.map((item) => item.example.split('=')[1]?.trim())).toEqual(
+        english.lineItems.map((item) => item.example.split('=')[1]?.trim()),
+      );
+      expect(JSON.stringify(page)).toMatch(/Con PaidQuick Pro/);
+    }
+  });
+
   it('translates the estimate (cotización) templates', () => {
     for (const slug of spanishEstimateTemplateSlugs) {
       const page = spanishEstimateTemplatePages[slug];

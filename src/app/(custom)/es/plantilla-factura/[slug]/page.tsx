@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DocumentLang } from '@/components/custom/document-lang';
-import { BreadcrumbJsonLd } from '@/components/custom/seo/structured-data';
+import { BreadcrumbJsonLd, JsonLd } from '@/components/custom/seo/structured-data';
 import { RememberUiLanguage } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import {
@@ -55,6 +55,10 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
     page.relatedTrades ??
     spanishInvoiceTemplateSlugs.filter((relatedSlug) => relatedSlug !== page.slug).slice(0, 6);
   const estimate = spanishEstimateTemplatePage(page.slug);
+  const heading = page.h1 ?? page.title.replace(' | PaidQuick', '');
+  const lead = page.lead ?? page.description;
+  const freeInvoiceHref = `/invoice?lang=es&trade=${page.enSlug}`;
+  const tradeLower = page.trade.toLowerCase();
 
   return (
     <main lang="es" className="min-h-screen overflow-x-clip bg-background text-foreground">
@@ -70,6 +74,20 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
           },
         ]}
       />
+      {page.workedExample ? (
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            inLanguage: 'es',
+            mainEntity: page.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: { '@type': 'Answer', text: item.answer },
+            })),
+          }}
+        />
+      ) : null}
       <section className="border-b border-border bg-secondary/45">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-8 sm:py-20 lg:grid-cols-[1fr_20rem] lg:items-end lg:gap-16">
           <div className="min-w-0 max-w-3xl">
@@ -77,14 +95,12 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
               PaidQuick / plantilla por oficio
             </p>
             <h1 className="mt-5 font-display text-[2.25rem] leading-[1.06] tracking-tight text-balance break-words sm:text-6xl">
-              {page.title.replace(' | PaidQuick', '')}
+              {heading}
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-              {page.description}
-            </p>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">{lead}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" className="h-12 rounded-full px-6 text-base font-semibold">
-                <Link href={`/invoice?lang=es&trade=${page.enSlug}`}>Hacer mi factura gratis</Link>
+                <Link href={freeInvoiceHref}>Hacer mi factura gratis</Link>
               </Button>
               <Button
                 asChild
@@ -117,31 +133,59 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
           ))}
         </div>
 
-        <section
-          className="mt-14 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
-          aria-labelledby="datos-factura"
-        >
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-            Empieza con claridad
-          </p>
-          <h2 id="datos-factura" className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-            Datos que debe llevar tu factura
-          </h2>
-          <ul className="mt-6 grid gap-3 text-base leading-7 text-muted-foreground sm:grid-cols-2">
-            <li className="rounded-2xl bg-secondary/55 p-4">
-              El nombre de tu negocio y tus datos de contacto
-            </li>
-            <li className="rounded-2xl bg-secondary/55 p-4">
-              El nombre del cliente y la dirección del servicio
-            </li>
-            <li className="rounded-2xl bg-secondary/55 p-4">
-              Número de factura, fecha de emisión y fecha de vencimiento
-            </li>
-            <li className="rounded-2xl bg-secondary/55 p-4">
-              Trabajo desglosado, cantidad, precio y total
-            </li>
-          </ul>
-        </section>
+        {page.whatToInclude ? (
+          <section
+            className="mt-14 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+            aria-labelledby="datos-factura"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              Empieza con claridad
+            </p>
+            <h2
+              id="datos-factura"
+              className="mt-3 font-display text-3xl tracking-tight sm:text-4xl"
+            >
+              {page.whatToInclude.heading}
+            </h2>
+            <ul className="mt-6 grid gap-3 text-base leading-7 sm:grid-cols-2">
+              {page.whatToInclude.items.map((item) => (
+                <li key={item.label} className="rounded-2xl bg-secondary/55 p-4">
+                  <span className="block font-semibold text-card-foreground">{item.label}</span>
+                  <span className="mt-1 block text-muted-foreground">{item.body}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section
+            className="mt-14 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+            aria-labelledby="datos-factura"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              Empieza con claridad
+            </p>
+            <h2
+              id="datos-factura"
+              className="mt-3 font-display text-3xl tracking-tight sm:text-4xl"
+            >
+              Datos que debe llevar tu factura
+            </h2>
+            <ul className="mt-6 grid gap-3 text-base leading-7 text-muted-foreground sm:grid-cols-2">
+              <li className="rounded-2xl bg-secondary/55 p-4">
+                El nombre de tu negocio y tus datos de contacto
+              </li>
+              <li className="rounded-2xl bg-secondary/55 p-4">
+                El nombre del cliente y la dirección del servicio
+              </li>
+              <li className="rounded-2xl bg-secondary/55 p-4">
+                Número de factura, fecha de emisión y fecha de vencimiento
+              </li>
+              <li className="rounded-2xl bg-secondary/55 p-4">
+                Trabajo desglosado, cantidad, precio y total
+              </li>
+            </ul>
+          </section>
+        )}
 
         <section className="mt-14" aria-labelledby="articulos-muestra">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
@@ -177,6 +221,48 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
           </div>
         </section>
 
+        {page.workedExample ? (
+          <section className="mt-14" aria-labelledby="ejemplo-trabajo">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              Trabajo de ejemplo
+            </p>
+            <h2
+              id="ejemplo-trabajo"
+              className="mt-3 font-display text-3xl tracking-tight text-balance sm:text-4xl"
+            >
+              {page.workedExample.heading}
+            </h2>
+            <p className="mt-4 max-w-3xl leading-7 text-muted-foreground">
+              {page.workedExample.intro}
+            </p>
+            <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <ul className="divide-y divide-border">
+                {page.workedExample.lines.map((line) => (
+                  <li key={line.description} className="px-5 py-4 sm:px-6">
+                    <p className="font-semibold text-card-foreground">{line.description}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {line.quantity} × {line.rate} = {line.amount}
+                    </p>
+                  </li>
+                ))}
+                <li className="flex items-center justify-between px-5 py-4 font-semibold sm:px-6">
+                  <span>Total</span>
+                  <span>{page.workedExample.total}</span>
+                </li>
+              </ul>
+              <p className="border-t border-border bg-secondary/55 px-5 py-4 text-sm leading-6 text-muted-foreground sm:px-6">
+                <span className="font-semibold text-card-foreground">Notas: </span>
+                {page.workedExample.notes}
+              </p>
+            </div>
+            <ul className="mt-5 max-w-3xl list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+              {page.workedExample.takeaways.map((takeaway) => (
+                <li key={takeaway}>{takeaway}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <section
           className="mt-14 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8"
           aria-labelledby="condiciones-pago"
@@ -192,6 +278,55 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
           </h2>
           <p className="mt-4 max-w-3xl leading-8 text-primary-foreground/90">{page.terms}</p>
         </section>
+
+        {[
+          { id: 'consejos-deposito', eyebrow: 'Depósitos', tips: page.depositTips },
+          { id: 'trabajo-extra', eyebrow: 'Trabajo extra', tips: page.changeOrderTips },
+        ].map(({ id, eyebrow, tips }) =>
+          tips ? (
+            <section key={id} className="mt-14" aria-labelledby={id}>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                {eyebrow}
+              </p>
+              <h2
+                id={id}
+                className="mt-3 font-display text-3xl tracking-tight text-balance sm:text-4xl"
+              >
+                {tips.heading}
+              </h2>
+              <div className="mt-4 max-w-3xl space-y-4 leading-7 text-muted-foreground">
+                {tips.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            </section>
+          ) : null,
+        )}
+
+        {page.workedExample ? (
+          <section
+            className="mt-14 rounded-3xl border border-border bg-card p-6 text-center shadow-sm sm:p-8"
+            aria-labelledby="haz-tu-factura"
+          >
+            <h2
+              id="haz-tu-factura"
+              className="font-display text-3xl tracking-tight text-balance sm:text-4xl"
+            >
+              Haz tu factura de {tradeLower} gratis
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl leading-7 text-muted-foreground">
+              Se abre con líneas de ejemplo de {tradeLower} que puedes editar. Sin registro y con
+              descarga del PDF al instante.
+            </p>
+            <Button
+              asChild
+              size="lg"
+              className="mt-6 h-12 rounded-full px-6 text-base font-semibold"
+            >
+              <Link href={freeInvoiceHref}>Hacer mi factura gratis</Link>
+            </Button>
+          </section>
+        ) : null}
 
         <section className="mt-14" aria-labelledby="preguntas">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
@@ -258,9 +393,7 @@ export default async function SpanishInvoiceTemplatePage({ params }: PageProps) 
               <Link href="/es/plantillas">Ver todas las plantillas</Link>
             </Button>
             <Button asChild>
-              <Link href={`/invoice?lang=es&trade=${page.enSlug}`}>
-                Abrir la herramienta gratis de facturas
-              </Link>
+              <Link href={freeInvoiceHref}>Abrir la herramienta gratis de facturas</Link>
             </Button>
           </div>
           <p className="mt-8 text-sm text-muted-foreground">

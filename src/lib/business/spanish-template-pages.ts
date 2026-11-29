@@ -4,7 +4,10 @@
 // translation of src/lib/business/invoice-template-pages.ts and estimate-template-pages.ts;
 // sample amounts are formatting examples only, exactly as on the English pages.
 import type { EstimateTemplateSlug } from '@/lib/business/estimate-template-pages';
-import type { InvoiceTemplateSlug } from '@/lib/business/invoice-template-pages';
+import type {
+  InvoiceTemplatePage,
+  InvoiceTemplateSlug,
+} from '@/lib/business/invoice-template-pages';
 
 export type SpanishTradeSlug =
   | 'cuidado-de-cesped'
@@ -45,6 +48,15 @@ export type SpanishInvoiceTemplatePage = {
   faq: { question: string; answer: string }[];
   relatedTrades?: SpanishTradeSlug[];
   priceContext?: string;
+  /** H1 visible. Por defecto, el título sin la marca. */
+  h1?: string;
+  /** Resumen corto en la parte de arriba; `intro` sigue en el cuerpo del artículo. */
+  lead?: string;
+  /** Secciones opcionales de la página mejorada (igual que la versión en inglés). Solo se muestran si existen. */
+  whatToInclude?: InvoiceTemplatePage['whatToInclude'];
+  workedExample?: InvoiceTemplatePage['workedExample'];
+  depositTips?: InvoiceTemplatePage['depositTips'];
+  changeOrderTips?: InvoiceTemplatePage['changeOrderTips'];
 };
 
 export type SpanishEstimateTemplatePage = {
@@ -122,9 +134,11 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     slug: 'limpieza',
     enSlug: 'cleaning',
     trade: 'Limpieza',
-    title: 'Plantilla de factura de limpieza gratis | PaidQuick',
+    title: 'Plantilla de factura de limpieza de casas gratis | PaidQuick',
+    h1: 'Plantilla de factura de limpieza de casas gratis',
+    lead: 'Cobra una limpieza de casa, de mudanza o de oficina con la dirección, la fecha, los cuartos y los extras en una sola factura, pon cómo te paga el cliente y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de limpieza profesional con detalles por cuarto o servicio, precios de muestra, condiciones claras y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de limpieza de casas gratis: qué incluir, un ejemplo de limpieza profunda de mudanza de $340, consejos de depósito y trabajo extra, y la herramienta gratis. Sin registro.',
     intro:
       'Una factura de limpieza es más clara cuando relaciona el monto con una propiedad, una fecha de servicio y un alcance de trabajo específicos. Empieza con los datos de tu negocio y del cliente, el número de factura, la fecha de emisión, la dirección del servicio y la fecha o el periodo que cubre. Luego desglosa la limpieza regular, la limpieza profunda, la limpieza de mudanza, los cuartos adicionales, los productos y los extras aprobados. Una descripción corta como “limpieza profunda de cocina” le da al cliente más contexto que una sola línea que diga “limpieza”.',
     details: [
@@ -132,10 +146,16 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
       'Separa la mano de obra de los productos cuando esa diferencia importe. Anota pedidos especiales, como limpiar dentro del horno, ventanas por dentro o cambio de sábanas, solo cuando el cliente los pidió o los aprobó.',
     ],
     lineItems: [
-      { label: 'Limpieza regular de casa', example: '1 servicio × $165.00 = $165.00' },
+      {
+        label: 'Limpieza profunda de mudanza, 3 cuartos / 2 baños (casa vacía)',
+        example: '1 servicio × $250.00 = $250.00',
+      },
       { label: 'Extra: dentro del horno', example: '1 extra × $35.00 = $35.00' },
-      { label: 'Limpieza profunda de mudanza', example: '1 servicio × $325.00 = $325.00' },
-      { label: 'Productos de limpieza', example: '1 paquete × $18.00 = $18.00' },
+      { label: 'Extra: dentro del refrigerador', example: '1 extra × $35.00 = $35.00' },
+      {
+        label: 'Marcos y rieles de ventanas por dentro',
+        example: '1 extra × $20.00 = $20.00',
+      },
     ],
     terms: `Usa la condición de pago que acordaste con el cliente —pago al recibir para una limpieza de una sola vez, o Net 7 o Net 15 para una cuenta recurrente— y muestra la fecha de vencimiento. Incluye los métodos de pago que aceptas y cualquier aviso de pago tardío que ya esté en tu acuerdo. ${NO_FEES}`,
     faq: [
@@ -170,6 +190,91 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
           'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de limpieza que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de limpieza de casas',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, el nombre del cliente y la dirección que limpiaste. Si trabajas para un administrador de propiedades con varias unidades, pon también el número de la unidad.',
+        },
+        {
+          label: 'Número de factura y fechas',
+          body: 'Un número de factura, la fecha de emisión, la fecha o las fechas de la limpieza y la fecha de vencimiento escrita como fecha de calendario.',
+        },
+        {
+          label: 'Tipo de limpieza y tamaño',
+          body: 'Regular, profunda, de mudanza (entrada o salida) o después de construcción, y el tamaño con el que calculaste el precio, como 3 cuartos / 2 baños o los pies cuadrados.',
+        },
+        {
+          label: 'Extras en su propia línea',
+          body: 'Dentro del horno, dentro del refrigerador, ventanas por dentro, zócalos, ropa o garaje. Los extras en líneas separadas explican por qué el total es más alto que el precio base.',
+        },
+        {
+          label: 'Productos y trabajo extra',
+          body: 'Productos especiales que el cliente pidió y extras aprobados (suciedad pesada, pelo de mascota), cada uno con una nota corta y la fecha en que se acordó.',
+        },
+        {
+          label: 'Pagos y cómo pagarte',
+          body: 'Cualquier depósito ya pagado, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: una limpieza profunda de mudanza de $340',
+      intro:
+        'Trabajo de ejemplo: un negocio de limpieza hace una limpieza profunda de mudanza en una casa vacía de 3 cuartos y 2 baños, con el horno y el refrigerador limpios por dentro. No se cobró depósito.',
+      lines: [
+        {
+          description: 'Limpieza profunda de mudanza, 3 cuartos / 2 baños (casa vacía)',
+          quantity: '1',
+          rate: '$250.00',
+          amount: '$250.00',
+        },
+        {
+          description: 'Extra: dentro del horno',
+          quantity: '1',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+        {
+          description: 'Extra: dentro del refrigerador',
+          quantity: '1',
+          rate: '$35.00',
+          amount: '$35.00',
+        },
+        {
+          description: 'Marcos y rieles de ventanas por dentro',
+          quantity: '1',
+          rate: '$20.00',
+          amount: '$20.00',
+        },
+      ],
+      total: '$340.00',
+      notes:
+        'Limpieza profunda de mudanza terminada el 14 de noviembre. Total a pagar: $340.00 antes de la fecha de vencimiento. Paga por Zelle o Cash App (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa el trabajo y los precios que acordaste con tu cliente.',
+        'Escribir el tamaño de la casa en la línea principal muestra qué cubre el precio base, para que los extras no parezcan cargos sorpresa.',
+        'Si el cliente es dueño o administrador de propiedades, agrega la dirección de la unidad y la fecha de mudanza para que lo relacione con el expediente del inquilino.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de limpieza',
+      paragraphs: [
+        'La limpieza regular de casas normalmente se paga después de cada visita. Un depósito tiene más sentido en trabajos grandes de una sola vez, como limpiezas de mudanza, después de construcción o la primera limpieza profunda, cuando apartas varias horas o llevas a otra persona: un depósito de reserva aparta el horario y te protege si el cliente cancela tarde.',
+        'Escribe el monto del depósito, lo que cubre y tus condiciones de cancelación o de no poder entrar cuando el cliente reserva, antes del día de la limpieza.',
+        'En la factura gratis no hay campo de depósito y las líneas no pueden ser negativas: escribe en las notas de pago el total del trabajo, el depósito recibido (con la fecha y el método de pago) y el saldo pendiente, y cobra la línea por el saldo.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Trabajo extra: más suciedad, cuartos agregados, extras el mismo día',
+      paragraphs: [
+        'Los trabajos de limpieza cambian en la puerta: la casa está más sucia de lo que mostraban las fotos, el cliente agrega el garaje o el interior de los gabinetes, o hay pelo de mascota por todos lados. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Extra aprobado (14 nov): gabinetes de cocina por dentro", en vez de subir el precio de la limpieza principal.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   pintura: {
     slug: 'pintura',
@@ -690,7 +795,7 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     trade: 'Contratista general',
     title: 'Plantilla de factura de contratista general gratis | PaidQuick',
     description:
-      'Cobra remodelaciones y reparaciones con una factura de contratista: etapas, materiales, subcontratistas, dep\u00f3sitos y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de contratista general gratis: qué incluir, un ejemplo de remodelación de baño de $9,600 con depósito, pago de avance y orden de cambio, y la herramienta gratis. Sin registro.',
     intro:
       'Una factura de contratista general funciona mejor cuando sigue las etapas del trabajo. Nombra el proyecto y la direcci\u00f3n, y cobra cada etapa terminada o pago de avance en su propia l\u00ednea: demolici\u00f3n, estructura, instalaciones, acabados, materiales y trabajo subcontratado. Muestra el dep\u00f3sito ya recibido y el saldo pendiente para que el cliente siempre sepa c\u00f3mo va el proyecto.',
     details: [
@@ -699,38 +804,67 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     ],
     lineItems: [
       {
-        label: 'Demolici\u00f3n y retiro de escombros',
-        example: 'Rango de ejemplo: 1 etapa \u00d7 $1,200\u2013$3,500',
+        label: 'Demolición y retiro de escombros (bañera, azulejo, tocador)',
+        example: '1 etapa × $1,400.00 = $1,400.00',
       },
       {
-        label: 'Mano de obra de estructura y drywall',
-        example: 'Rango de ejemplo: 1 etapa \u00d7 $2,500\u2013$8,000',
+        label: 'Plomería: tuberías e instalación de aparatos (subcontratista de plomería)',
+        example: '1 etapa × $1,850.00 = $1,850.00',
       },
       {
-        label: 'Materiales (seg\u00fan recibos)',
-        example: 'Rango de ejemplo: 1 l\u00ednea de materiales \u00d7 $800\u2013$5,000',
+        label:
+          'Electricidad: tomacorriente GFCI, extractor y luz del tocador (subcontratista eléctrico)',
+        example: '1 etapa × $950.00 = $950.00',
       },
       {
-        label: 'Orden de cambio aprobada',
-        example: 'Rango de ejemplo: 1 cambio \u00d7 $250\u2013$2,500',
+        label: 'Placa de cemento, azulejo, parche de drywall y pintura (mano de obra)',
+        example: '1 etapa × $2,600.00 = $2,600.00',
+      },
+      {
+        label: 'Materiales según recibos (azulejo, placa de cemento, tocador, aparatos)',
+        example: '1 lote × $2,300.00 = $2,300.00',
+      },
+      {
+        label: 'Orden de cambio aprobada: nicho empotrado en la ducha',
+        example: '1 cambio × $500.00 = $500.00',
       },
     ],
     terms: `Usa las condiciones de tu contrato: depósito al firmar, pagos de avance por etapa y pago final al terminar. Muestra cada pago ya recibido y el saldo pendiente. ${OWN_METHODS} Los saldos grandes pueden necesitar un método con límites más altos.`,
     faq: [
       {
-        question: '\u00bfC\u00f3mo muestro un dep\u00f3sito en una factura de contratista?',
+        question: '¿Qué debe incluir una factura de contratista general?',
         answer:
-          'Pon el monto completo de la etapa o del contrato, luego una l\u00ednea o nota con el dep\u00f3sito ya recibido, y muestra el saldo pendiente despu\u00e9s del dep\u00f3sito.',
+          'Los datos de tu negocio (y tu número de licencia si tu estado lo exige en los documentos), el cliente y la dirección del proyecto, el número de factura y las fechas, qué pago es (depósito, pago de avance o final), cada etapa, oficio subcontratado y materiales en su propia línea, las órdenes de cambio aprobadas, los pagos ya recibidos y el saldo pendiente.',
       },
       {
-        question: '\u00bfLas \u00f3rdenes de cambio van en la factura?',
+        question: '¿Cómo muestro el depósito y los pagos de avance en una factura de contratista?',
         answer:
-          'S\u00ed. Pon cada orden de cambio aprobada en su propia l\u00ednea con una descripci\u00f3n corta para que el cliente la relacione con lo que firm\u00f3.',
+          'Las líneas de la factura gratis no pueden ser negativas, así que cobra el saldo en una línea (por ejemplo "Remodelación de baño, saldo final") y escribe la cuenta completa en las notas: total del contrato, órdenes de cambio aprobadas, cada pago recibido con su fecha y el saldo pendiente. Con PaidQuick Pro puedes registrar el depósito y cada pago que recibes, y el saldo se actualiza solo.',
+      },
+      {
+        question: '¿Las órdenes de cambio van en la factura?',
+        answer:
+          'Sí. Pon cada orden de cambio aprobada en su propia línea con fecha, con el mismo número y descripción que aprobó el cliente, y muestra el monto original del contrato y el nuevo total. No sumes el costo extra a las etapas originales. Con PaidQuick Pro, el cliente aprueba la orden de cambio desde un enlace y pasa a la factura.',
+      },
+      {
+        question: '¿Pongo aparte el trabajo de subcontratistas y los materiales?',
+        answer:
+          'Normalmente sí. Nombrar el oficio (plomería, electricidad, aire acondicionado) en su propia línea le muestra al cliente quién hizo qué, y los materiales aparte facilitan comparar la factura con el contrato. Si el contrato es un precio fijo, cobra por etapa y deja el detalle en la descripción. El precio de los materiales debe seguir lo que dice tu contrato.',
+      },
+      {
+        question: '¿Y los permisos y las renuncias de gravamen (lien waivers)?',
+        answer:
+          'Si tu contrato dice que el cliente paga los permisos, pon el costo del permiso en su propia línea. Algunos clientes o prestamistas piden una renuncia de gravamen con cada pago; las reglas y los formularios cambian según el estado, así que sigue los requisitos de tu estado y habla con un abogado con licencia si tienes dudas.',
+      },
+      {
+        question: '¿La plantilla de factura de contratista general es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de contratista general que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
-    relatedTrades: ['handyman', 'techos'],
+    relatedTrades: ['handyman', 'pintura', 'techos'],
     priceContext:
-      'Ejemplos ilustrativos de Florida. El tama\u00f1o del proyecto, los materiales, los permisos y los subcontratistas cambian mucho el precio; usa los precios de tu cotizaci\u00f3n firmada.',
+      'Precios de ejemplo solamente. El tamaño del proyecto, los materiales, los permisos, los subcontratistas y la zona cambian el precio; usa los precios de tu contrato firmado.',
   },
   'servicio-de-arboles': {
     slug: 'servicio-de-arboles',

@@ -217,10 +217,13 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       'Separate labor from pass-through supplies when that distinction matters. List special requests such as inside-oven cleaning, interior windows, linen changes, trash removal, or excess-condition work only when they were requested or agreed to.',
     ],
     lineItems: [
-      { label: 'Standard home cleaning', example: '1 service × $165.00 = $165.00' },
-      { label: 'Inside-oven add-on', example: '1 add-on × $35.00 = $35.00' },
-      { label: 'Move-out deep clean', example: '1 service × $325.00 = $325.00' },
-      { label: 'Cleaning supplies', example: '1 bundle × $18.00 = $18.00' },
+      {
+        label: 'Move-out deep clean, 3 bed / 2 bath (empty home)',
+        example: '1 service × $250.00 = $250.00',
+      },
+      { label: 'Inside oven', example: '1 add-on × $35.00 = $35.00' },
+      { label: 'Inside fridge', example: '1 add-on × $35.00 = $35.00' },
+      { label: 'Interior window sills and tracks', example: '1 add-on × $20.00 = $20.00' },
     ],
     terms:
       "Use the payment term you agreed to with the client—due on receipt for a one-time clean, or Net 7 or Net 15 for an ongoing account—and show the calendar due date. Include accepted payment methods and any late-payment language that already appears in your agreement. PaidQuick doesn't add any fees to this free invoice maker; a payment provider you choose may set its own terms or charges.",
@@ -1077,50 +1080,179 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'general-contractor',
     trade: 'General contractor',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free General Contractor Invoice Template | PaidQuick',
+    title: 'General Contractor Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free General Contractor Invoice Template',
+    lead: 'Bill each phase, subcontracted trade, materials and approved change orders on their own lines, show the payments already received, and download a clean PDF free. No signup or account.',
     description:
-      'Bill remodels and repairs with a general contractor invoice: phases, materials, subcontractor work, deposits, and the free PaidQuick invoice maker.',
+      'Free general contractor invoice template: what to include, a worked $9,600 bathroom remodel with a deposit, progress payment and change order, and a free invoice maker. No signup.',
     intro:
       'A general contractor invoice works best when it follows the phases of the job. Name the project and address, then bill each completed phase or progress payment on its own line: demolition, framing, rough-ins, finishes, materials, and subcontracted work. Show the deposit already received and the balance due so the client always knows where the project stands.',
     details: [
       'For progress billing, say which phase or percentage of the contract this invoice covers and what is still ahead. Attach or reference the signed estimate or change orders so every added cost has an approval behind it.',
-      'List materials you purchased separately from labor, and name subcontracted trades such as electrical or plumbing. Include the invoice number, issue and due dates, subtotal, applicable tax, deposit credit, and balance due.',
+      'List materials you purchased separately from labor, and name subcontracted trades such as electrical or plumbing. Include the invoice number, issue and due dates, subtotal, applicable tax, payments received, and balance due.',
     ],
     lineItems: [
       {
-        label: 'Demolition and haul-away',
-        example: 'Example range: 1 phase \u00d7 $1,200\u2013$3,500',
+        label: 'Demolition and haul-away (tub surround, tile, vanity)',
+        example: '1 phase × $1,400.00 = $1,400.00',
       },
       {
-        label: 'Framing and drywall labor',
-        example: 'Example range: 1 phase \u00d7 $2,500\u2013$8,000',
+        label: 'Plumbing rough-in and fixture set (plumbing subcontractor)',
+        example: '1 phase × $1,850.00 = $1,850.00',
       },
       {
-        label: 'Materials (per receipts)',
-        example: 'Example range: 1 materials line \u00d7 $800\u2013$5,000',
+        label: 'Electrical: GFCI outlet, exhaust fan, vanity light (electrical subcontractor)',
+        example: '1 phase × $950.00 = $950.00',
       },
       {
-        label: 'Approved change order',
-        example: 'Example range: 1 change \u00d7 $250\u2013$2,500',
+        label: 'Cement board, tile, drywall patch and paint (labor)',
+        example: '1 phase × $2,600.00 = $2,600.00',
+      },
+      {
+        label: 'Materials per receipts (tile, cement board, vanity, fixtures)',
+        example: '1 lot × $2,300.00 = $2,300.00',
+      },
+      {
+        label: 'Approved change order: recessed shower niche',
+        example: '1 change × $500.00 = $500.00',
       },
     ],
     terms:
-      'Match the terms in your contract: deposit at signing, progress payments by phase, and final payment at completion. Show every payment already received and the remaining balance. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept them; large balances may need a method with higher limits.',
+      "Match the terms in your signed contract: deposit at signing, progress payments by phase, and final payment at completion. Label each invoice as the deposit, a progress bill, or the final balance, and show every payment already received and the remaining balance. Some states limit how much a contractor can collect up front or require specific contract wording, so check your state's rules. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept them; large balances may need a method with higher limits. PaidQuick does not add any fees to this free invoice maker; your payment provider may have its own.",
     faq: [
       {
-        question: 'How do I show a deposit on a contractor invoice?',
+        question: 'What should a general contractor invoice include?',
         answer:
-          'List the full phase or contract amount, then the deposit already received (date and method) and the balance due. In the free PaidQuick invoice maker line items cannot be negative, so put those amounts in the payment notes and bill the balance; Pro records the deposit and updates the balance for you.',
+          'Your business name and contact details (and your license number if your state requires it on paperwork), the client and project address, an invoice number and dates, which payment this is (deposit, progress bill or final), each phase, subcontracted trade and materials line, approved change orders, the payments already received, and the balance due.',
+      },
+      {
+        question: 'How do I show a deposit and progress payments on a contractor invoice?',
+        answer:
+          'Free invoice lines cannot be negative, so bill the remaining balance as one line (for example "Hall bathroom remodel, final balance") and write the full math in the notes: contract total, approved change orders, each payment received with its date, and the balance due. With PaidQuick Pro, you can record the deposit and each payment you receive, and the balance updates for you.',
       },
       {
         question: 'Should change orders go on the invoice?',
         answer:
-          'Yes. Put each approved change order on its own line with a short description so the client can match it to what they signed.',
+          'Yes. Put each approved change order on its own dated line with the same number and description as the change order the client approved, and show the original contract amount and the new total. Do not fold the extra cost into the original phases. With PaidQuick Pro, the client approves a change order from a link and it carries into the invoice.',
+      },
+      {
+        question: 'Should I list subcontractor work and materials separately?',
+        answer:
+          'Usually, yes. Naming the trade (plumbing, electrical, HVAC) on its own line shows the client who did what, and materials on their own line make the invoice easy to check against the contract. If your contract is one fixed price, bill by phase and keep the detail in the descriptions. How materials are priced should follow your contract.',
+      },
+      {
+        question: 'What about permit fees and lien waivers?',
+        answer:
+          "If your contract says the client pays for permits, put the permit fee on its own line. Some clients or lenders ask for a lien waiver with each payment; the rules and forms vary by state, so follow your state's requirements and talk to a licensed attorney if you are unsure.",
+      },
+      {
+        question: 'Is the general contractor invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with general contractor sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
-    relatedTrades: ['handyman', 'roofing'],
+    whatToInclude: {
+      heading: 'What to put on a general contractor invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, your license number if your state requires it on invoices, the client name, and the project address.',
+        },
+        {
+          label: 'Invoice number, dates and type',
+          body: 'An invoice number, the issue date, the due date as a calendar date, and whether this is the deposit, a progress bill (name the phase), or the final invoice.',
+        },
+        {
+          label: 'Each phase of the job',
+          body: 'Completed phases on their own lines, such as demolition, rough-ins, drywall and tile, and finishes, so the client can match the bill to the payment schedule in the contract.',
+        },
+        {
+          label: 'Subcontracted trades',
+          body: 'Plumbing, electrical, HVAC or other work you hired out, named on its own line so the client sees who did what.',
+        },
+        {
+          label: 'Materials and permits',
+          body: 'Materials per receipts or as agreed in the contract, and permit fees on their own line if the contract says the client pays them.',
+        },
+        {
+          label: 'Change orders, payments and how to pay you',
+          body: 'Approved change orders on numbered, dated lines, the contract total, every payment received with its date, the balance due, and the payment methods you accept (Zelle, PayPal, Venmo, Cash App).',
+        },
+      ],
+    },
+    workedExample: {
+      heading:
+        'Worked example: a $9,600 bathroom remodel with a deposit, a progress payment and a change order',
+      intro:
+        'Example job: a general contractor remodels a hall bathroom: demolition, plumbing and electrical by subcontractors, cement board and tile, and new fixtures. The signed contract was $9,100. The client paid a $3,000 deposit at signing and a $3,000 progress payment after the rough-in inspection, and approved one $500 change order for a shower niche. This is the final invoice.',
+      lines: [
+        {
+          description: 'Demolition: remove tub surround, tile and vanity; haul-away',
+          quantity: '1 phase',
+          rate: '$1,400.00',
+          amount: '$1,400.00',
+        },
+        {
+          description: 'Plumbing rough-in, new valve and fixture set (plumbing subcontractor)',
+          quantity: '1 phase',
+          rate: '$1,850.00',
+          amount: '$1,850.00',
+        },
+        {
+          description:
+            'Electrical: GFCI outlet, exhaust fan and vanity light (electrical subcontractor)',
+          quantity: '1 phase',
+          rate: '$950.00',
+          amount: '$950.00',
+        },
+        {
+          description: 'Cement board, wall and floor tile, drywall patch and paint (labor)',
+          quantity: '1 phase',
+          rate: '$2,600.00',
+          amount: '$2,600.00',
+        },
+        {
+          description: 'Materials per receipts: tile, cement board, vanity, fixtures',
+          quantity: '1 lot',
+          rate: '$2,300.00',
+          amount: '$2,300.00',
+        },
+        {
+          description: 'Change order #1 (approved Nov 12): recessed shower niche',
+          quantity: '1 change',
+          rate: '$500.00',
+          amount: '$500.00',
+        },
+      ],
+      total: '$9,600.00',
+      notes:
+        'Contract: $9,100.00. Change order #1 (shower niche): $500.00. Job total: $9,600.00. Paid: deposit $3,000.00 (Oct 27) and progress payment $3,000.00 (Nov 10). Balance due: $3,600.00 by the due date. Pay by Zelle (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the scope, payment schedule and prices in your signed contract.',
+        'On a free invoice, bill one line at the balance (for example "Hall bathroom remodel, final balance after $6,000 paid", $3,600) and keep the itemized phases and the full math in the notes, because free lines cannot be negative.',
+        'The change order sits on its own numbered, dated line, so the client can see exactly why the job total is $500 more than the contract.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit and progress payment tips for general contractors',
+      paragraphs: [
+        'Remodels and repairs usually mean ordering materials and booking subcontractors before work starts. A deposit at signing covers that and holds your place on the schedule. Write the amount, what it covers and when it is due in the contract.',
+        "Some states cap how much a home improvement contractor can collect before work starts, or require specific contract wording about deposits. Check your state's rules (often through the state contractor licensing board) before you set the amount.",
+        'For longer jobs, tie progress payments to milestones the client can see (demolition done, rough-in inspection passed, tile set) rather than to dates. Each progress invoice should name the milestone, the amount, everything paid so far, and what is left.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm you received it, it carries to the invoice, and you can record each progress payment so the balance stays current.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: get the yes before the extra work',
+      paragraphs: [
+        "On a remodel, scope changes are normal: a niche in the shower, a different vanity, rotted subfloor found under the old tub. Before you do the extra work, write down what changes, the price and any schedule impact, and get the client's approval in writing.",
+        'Number your change orders and put each one on the invoice as its own dated line ("Change order #1 (Nov 12): recessed shower niche") instead of raising the price of the original phases. Show the original contract amount and the new total so the math is easy to follow.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
+    relatedTrades: ['handyman', 'painting', 'roofing'],
     priceContext:
-      'Illustrative Florida examples only. Project size, materials, permits, and subcontractor costs vary widely; use the prices in your signed estimate.',
+      'Illustrative sample prices only. Project size, materials, permits, subcontractor rates and location change a quote; use the prices in your signed contract.',
   },
   'tree-service': {
     slug: 'tree-service',

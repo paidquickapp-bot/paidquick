@@ -5,6 +5,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { AuthNav } from '@/components/custom/auth-nav';
 import { PaidQuickAppHeader } from '@/components/custom/paidquick-app-header';
 import { ProtectedEmailLink } from '@/components/custom/protected-email-link';
@@ -12,7 +13,7 @@ import { ThemeToggle } from '@/components/custom/theme-toggle';
 import { PrivacyChoicesLink } from '@/components/custom/tiktok-pixel';
 import { useSavedUiLanguage } from '@/components/custom/ui-language';
 import { useSession } from '@/lib/auth-client';
-import { writeUiLanguageCookie } from '@/lib/i18n/ui-language';
+import { normalizeUiLanguage, writeUiLanguageCookie } from '@/lib/i18n/ui-language';
 import { type NavGroup, type NavItem, navItems } from '@/lib/nav';
 
 // Footer links marked requiresAuth stay hidden until the installed auth session exists.
@@ -56,9 +57,31 @@ function isSpanishPath(pathname: string) {
   return pathname === '/es' || pathname.startsWith('/es/');
 }
 
-/** Language the header shows: Spanish on /es pages, and on bilingual pages when Spanish is saved. */
-export function headerLanguage(pathname: string, saved: string | null): 'en' | 'es' {
-  return isSpanishPath(pathname) || (followsUiLanguage(pathname) && saved === 'es') ? 'es' : 'en';
+/**
+ * Language the header and footer show: Spanish on /es pages; on bilingual pages the same
+ * language the page itself uses (`?lang=` first, then the saved preference), English elsewhere.
+ */
+export function headerLanguage(
+  pathname: string,
+  saved: string | null,
+  langParam: string | null = null,
+): 'en' | 'es' {
+  if (isSpanishPath(pathname)) return 'es';
+  if (!followsUiLanguage(pathname)) return 'en';
+  return (normalizeUiLanguage(langParam) ?? normalizeUiLanguage(saved)) === 'es' ? 'es' : 'en';
+}
+
+/** `?lang=` of the current address (after hydration), so the header matches the page. */
+function usePageLangParam(): string | null {
+  const [lang, setLang] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      setLang(new URLSearchParams(window.location.search).get('lang'));
+    } catch {
+      setLang(null);
+    }
+  }, []);
+  return lang;
 }
 
 /**
@@ -67,7 +90,8 @@ export function headerLanguage(pathname: string, saved: string | null): 'en' | '
  */
 function LanguageNavLink({ pathname }: { pathname: string }) {
   const saved = useSavedUiLanguage();
-  const showingSpanish = headerLanguage(pathname, saved) === 'es';
+  const langParam = usePageLangParam();
+  const showingSpanish = headerLanguage(pathname, saved, langParam) === 'es';
   const target = showingSpanish ? 'en' : 'es';
   const href = followsUiLanguage(pathname)
     ? pathname
@@ -98,7 +122,7 @@ function LanguageNavLink({ pathname }: { pathname: string }) {
 
 export function SiteNav() {
   const pathname = usePathname();
-  const language = headerLanguage(pathname, useSavedUiLanguage());
+  const language = headerLanguage(pathname, useSavedUiLanguage(), usePageLangParam());
   if (hasOwnNavigation(pathname)) return null;
   // The configured landing supplies its own header and footer.
   if (pathname === '/' || pathname === '/start' || pathname === '/tiktok') return null;
@@ -207,13 +231,14 @@ export function SiteFooter() {
   const isAuthenticated = useIsAuthenticated();
   const pathname = usePathname();
   const saved = useSavedUiLanguage();
+  const langParam = usePageLangParam();
   if (hasOwnNavigation(pathname)) return null;
 
   const footer = visibleItems('footer', isAuthenticated);
   if (pathname === '/' || pathname === '/start') return null;
   if (footer.length === 0) return null;
 
-  const spanish = isSpanishPath(pathname) || (followsUiLanguage(pathname) && saved === 'es');
+  const spanish = headerLanguage(pathname, saved, langParam) === 'es';
   const text = footerCopy[spanish ? 'es' : 'en'];
 
   const ungrouped: FooterLink[] = spanish ? [] : footer.filter((item) => !item.footerGroup);
