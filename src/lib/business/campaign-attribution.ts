@@ -15,6 +15,9 @@ export type CampaignAttribution = {
   fbclid?: string;
   /** Google Ads click id (auto-tagging). Recorded, not used for TikTok/Meta verification. */
   gclid?: string;
+  /** Google Ads click ids used instead of gclid on iOS app/web traffic. Recorded only. */
+  gbraid?: string;
+  wbraid?: string;
 };
 
 export type VerifiedCampaignAttribution = CampaignAttribution & {
@@ -59,6 +62,8 @@ export function attributionFromSearch(search: string): CampaignAttribution | und
   const ttclid = cleanValue(params.get('ttclid'), 256);
   const fbclid = cleanValue(params.get('fbclid'), 256);
   const gclid = cleanValue(params.get('gclid'), 256);
+  const gbraid = cleanValue(params.get('gbraid'), 256);
+  const wbraid = cleanValue(params.get('wbraid'), 256);
   const attribution: CampaignAttribution = {
     ...(utmSource ? { utmSource } : {}),
     ...(utmMedium ? { utmMedium } : {}),
@@ -68,6 +73,8 @@ export function attributionFromSearch(search: string): CampaignAttribution | und
     ...(ttclid ? { ttclid } : {}),
     ...(fbclid ? { fbclid } : {}),
     ...(gclid ? { gclid } : {}),
+    ...(gbraid ? { gbraid } : {}),
+    ...(wbraid ? { wbraid } : {}),
   };
   return Object.keys(attribution).length > 0 ? attribution : undefined;
 }
@@ -96,6 +103,8 @@ export function attributionFromCookieHeader(cookieHeader: string): CampaignAttri
     const ttclid = typeof record.ttclid === 'string' ? cleanValue(record.ttclid, 256) : undefined;
     const fbclid = typeof record.fbclid === 'string' ? cleanValue(record.fbclid, 256) : undefined;
     const gclid = typeof record.gclid === 'string' ? cleanValue(record.gclid, 256) : undefined;
+    const gbraid = typeof record.gbraid === 'string' ? cleanValue(record.gbraid, 256) : undefined;
+    const wbraid = typeof record.wbraid === 'string' ? cleanValue(record.wbraid, 256) : undefined;
     const attribution: CampaignAttribution = {
       ...(utmSource ? { utmSource } : {}),
       ...(utmMedium ? { utmMedium } : {}),
@@ -105,6 +114,8 @@ export function attributionFromCookieHeader(cookieHeader: string): CampaignAttri
       ...(ttclid ? { ttclid } : {}),
       ...(fbclid ? { fbclid } : {}),
       ...(gclid ? { gclid } : {}),
+      ...(gbraid ? { gbraid } : {}),
+      ...(wbraid ? { wbraid } : {}),
     };
     return Object.values(attribution).some(Boolean) ? attribution : undefined;
   } catch {
@@ -131,6 +142,8 @@ export function campaignAttributionMetadata(
     ['ttclid', attribution?.ttclid],
     ['fbclid', attribution?.fbclid],
     ['gclid', attribution?.gclid],
+    ['gbraid', attribution?.gbraid],
+    ['wbraid', attribution?.wbraid],
   ];
   for (const [key, value] of values) {
     if (value) metadata[key] = value;

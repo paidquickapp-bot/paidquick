@@ -40,6 +40,7 @@ describe('Spanish template pages', () => {
       'electricista',
       'control-de-plagas',
       'servicio-de-arboles',
+      'techos',
     ]) {
       expect(upgraded).toContain(slug);
     }

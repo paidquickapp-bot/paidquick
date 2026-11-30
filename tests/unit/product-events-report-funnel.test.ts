@@ -88,7 +88,7 @@ describe('page report', () => {
       (source) => source.source === 'Facebook / Instagram',
     );
     expect(facebook).toMatchObject({ visitors: 1, spanishVisitors: 1 });
-    expect(trafficSource({ utm_source: 'google' })).toBe('Google');
+    expect(trafficSource({ utm_source: 'google' })).toBe('Google (other)');
     expect(trafficSource({})).toBe('Direct / unknown');
     expect(normalizeLandingPath('https://x')).toBeNull();
   });

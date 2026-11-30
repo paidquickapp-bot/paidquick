@@ -59,7 +59,7 @@ export const productEventMetadataSchema = z
   .refine(
     (metadata) =>
       Object.keys(metadata).every((key) =>
-        /^(surface|source|variant|reason|status|invoice_id|account_id|landing_path|referrer|utm_source|utm_medium|utm_campaign|utm_content|utm_term|ttclid|fbclid|gclid|attribution_verified|attribution_method)$/.test(
+        /^(surface|source|variant|reason|status|invoice_id|account_id|landing_path|referrer|utm_source|utm_medium|utm_campaign|utm_content|utm_term|ttclid|fbclid|gclid|gbraid|wbraid|attribution_verified|attribution_method)$/.test(
           key,
         ),
       ),

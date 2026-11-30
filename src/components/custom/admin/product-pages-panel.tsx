@@ -88,7 +88,7 @@ export function ProductPagesPanel({ pages }: { pages: ProductPageReport }) {
 
       <Panel
         title="Where visitors came from"
-        description="First from the tracking tags on the link (ads add ttclid, fbclid or gclid; other links can add utm_source). Without a tag, from the app the link was opened in (TikTok, Facebook, Instagram) or the referring site; these show as (no ad tag), for example organic posts, bio links and group posts. Visitors counts people who started a session, so it can be higher than page views. App and referrer detection started Nov 3, 2026; older untagged visits show as Direct / unknown."
+        description="First from the tracking tags on the link (ads add ttclid, fbclid or gclid/gbraid/wbraid; other links can add utm_source). Without a tag, from the app the link was opened in (TikTok, Facebook, Instagram) or the referring site; these show as (no ad tag), for example organic posts, bio links and group posts. Visitors counts people who started a session, so it can be higher than page views. App and referrer detection started Nov 3, 2026; older untagged visits show as Direct / unknown."
       >
         {pages.sources.length === 0 ? (
           <p className="text-sm text-muted-foreground">No page views in this range.</p>
@@ -122,6 +122,12 @@ export function ProductPagesPanel({ pages }: { pages: ProductPageReport }) {
                 ))}
               </tbody>
             </table>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Google is split three ways: Google Ads (ad click id or paid tag), Google organic
+              search (untagged visit from a google.* search page) and Google (other: Gmail, Docs,
+              Discover, the Google app, untagged google links). For organic search, Search Console
+              is the reference.
+            </p>
           </div>
         )}
       </Panel>

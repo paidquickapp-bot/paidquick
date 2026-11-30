@@ -254,6 +254,23 @@ function referrerHostOrApp(value: unknown): string {
   }
 }
 
+/** A Google Ads click: auto-tagging ids (gclid, or gbraid/wbraid on iOS) or a paid utm tag. */
+function isGoogleAdsVisit(record: Record<string, unknown>, utm: string): boolean {
+  if (['gclid', 'gbraid', 'wbraid'].some((key) => typeof record[key] === 'string')) return true;
+  if (/^(google[-_ ]?ads|adwords)$/.test(utm)) return true;
+  const medium = typeof record.utm_medium === 'string' ? record.utm_medium.toLowerCase() : '';
+  return /google/.test(utm) && /^(cpc|ppc|paid|paid[-_ ]?search|sem)$/.test(medium);
+}
+
+/**
+ * Untagged visits from Google's search pages (www.google.com, google.co.uk, …). Gmail, Docs,
+ * News/Discover and the Android Google app are "Google (other)". Search Console stays the
+ * reference for organic clicks: an ad click that lost its gclid also lands here.
+ */
+function isGoogleSearchReferrer(referrer: string): boolean {
+  return /^(www\.)?google\.[a-z.]{2,8}$/.test(referrer);
+}
+
 /** Where a visit came from, from the trusted campaign metadata on the page_view. */
 export function trafficSource(metadata: unknown): string {
   const record = metadataRecord(metadata);
@@ -268,8 +285,8 @@ export function trafficSource(metadata: unknown): string {
   ) {
     return 'Facebook / Instagram';
   }
-  if (typeof record.gclid === 'string') return 'Google Ads';
-  if (/google/.test(utm)) return 'Google';
+  if (isGoogleAdsVisit(record, utm)) return 'Google Ads';
+  if (/google/.test(utm)) return 'Google (other)';
   if (utm) return `Other (${utm.slice(0, 30)})`;
   // No click id or utm tag: fall back to the in-app browser marker or the referring site.
   const referrer = referrerHostOrApp(record.referrer);
@@ -281,7 +298,8 @@ export function trafficSource(metadata: unknown): string {
   ) {
     return 'Facebook / Instagram (no ad tag)';
   }
-  if (/(^|\.)google\./.test(referrer)) return 'Google search';
+  if (isGoogleSearchReferrer(referrer)) return 'Google organic search';
+  if (/(^|\.)google\.|googlequicksearchbox/.test(referrer)) return 'Google (other)';
   if (/(^|\.)bing\.com$|(^|\.)duckduckgo\.com$|(^|\.)yahoo\./.test(referrer)) return 'Other search';
   if (referrer.startsWith('app:')) return `App (${referrer.slice(4, 30)})`;
   if (referrer === 'paidquickapp.com') return 'Direct / unknown';

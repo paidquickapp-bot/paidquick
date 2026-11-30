@@ -1,7 +1,11 @@
 // @polsia:user-owned — traffic source labels for untagged app and referrer visits.
 
 import { describe, expect, it } from 'vitest';
-import { inAppBrowserSource } from '@/lib/business/campaign-attribution';
+import {
+  attributionFromSearch,
+  campaignAttributionMetadata,
+  inAppBrowserSource,
+} from '@/lib/business/campaign-attribution';
 import { buildProductEventReport, trafficSource } from '@/lib/business/product-events-report';
 import { reportEventIsExcluded } from '@/lib/business/report-exclusion-rules';
 
@@ -29,7 +33,7 @@ describe('trafficSource fallbacks', () => {
     expect(trafficSource({ referrer: 'www.tiktok.com' })).toBe('TikTok (no ad tag)');
     expect(trafficSource({ referrer: 'app:facebook' })).toBe('Facebook / Instagram (no ad tag)');
     expect(trafficSource({ referrer: 'l.facebook.com' })).toBe('Facebook / Instagram (no ad tag)');
-    expect(trafficSource({ referrer: 'www.google.com' })).toBe('Google search');
+    expect(trafficSource({ referrer: 'www.google.com' })).toBe('Google organic search');
     expect(trafficSource({})).toBe('Direct / unknown');
     expect(trafficSource({ referrer: 'http://m.facebook.com/' })).toBe(
       'Facebook / Instagram (no ad tag)',
@@ -37,6 +41,41 @@ describe('trafficSource fallbacks', () => {
     expect(trafficSource({ referrer: 'https://www.tiktok.com/' })).toBe('TikTok (no ad tag)');
     expect(trafficSource({ referrer: 'https://www.paidquickapp.com/' })).toBe('Direct / unknown');
     expect(trafficSource({ referrer: 'https://www.reddit.com/' })).toBe('Website (reddit.com)');
+  });
+});
+
+describe('Google source split', () => {
+  it('labels Google Ads clicks from click ids and paid tags', () => {
+    expect(trafficSource({ gclid: 'abc', referrer: 'www.google.com' })).toBe('Google Ads');
+    expect(trafficSource({ gbraid: 'abc' })).toBe('Google Ads');
+    expect(trafficSource({ wbraid: 'abc' })).toBe('Google Ads');
+    expect(trafficSource({ utm_source: 'google-ads' })).toBe('Google Ads');
+    expect(trafficSource({ utm_source: 'google', utm_medium: 'cpc' })).toBe('Google Ads');
+  });
+
+  it('records gbraid and wbraid from the landing URL as event metadata', () => {
+    const attribution = attributionFromSearch('?gbraid=0AAAAA_x&wbraid=Cj0K_y');
+    expect(attribution).toMatchObject({ gbraid: '0AAAAA_x', wbraid: 'Cj0K_y' });
+    expect(campaignAttributionMetadata(attribution)).toMatchObject({
+      gbraid: '0AAAAA_x',
+      wbraid: 'Cj0K_y',
+    });
+  });
+
+  it('keeps organic search to untagged google.* search referrers', () => {
+    expect(trafficSource({ referrer: 'https://www.google.com/' })).toBe('Google organic search');
+    expect(trafficSource({ referrer: 'google.co.uk' })).toBe('Google organic search');
+    expect(trafficSource({ referrer: 'www.google.com.mx' })).toBe('Google organic search');
+  });
+
+  it('puts other Google surfaces and untagged google links in Google (other)', () => {
+    expect(trafficSource({ referrer: 'mail.google.com' })).toBe('Google (other)');
+    expect(trafficSource({ referrer: 'docs.google.com' })).toBe('Google (other)');
+    expect(trafficSource({ referrer: 'news.google.com' })).toBe('Google (other)');
+    expect(
+      trafficSource({ referrer: 'android-app://com.google.android.googlequicksearchbox/' }),
+    ).toBe('Google (other)');
+    expect(trafficSource({ utm_source: 'google', utm_medium: 'organic' })).toBe('Google (other)');
   });
 });
 

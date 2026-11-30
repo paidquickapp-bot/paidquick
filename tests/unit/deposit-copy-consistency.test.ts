@@ -35,6 +35,7 @@ describe('deposit copy matches what the free invoice maker does', () => {
       'electrician',
       'pest-control',
       'tree-service',
+      'roofing',
     ] as const) {
       const page = invoiceTemplatePages[slug];
       expect(page.lead).toBeTruthy();

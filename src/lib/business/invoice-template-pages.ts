@@ -924,23 +924,45 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'roofing',
     trade: 'Roofing',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Roofing Invoice Template | PaidQuick',
+    title: 'Roofing Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Roofing Invoice Template',
+    lead: 'Bill tear-off, shingles, flashing, decking and the permit on their own lines, show the squares and the deposit already paid, and download the PDF free. No signup or account.',
     description:
-      'Build a roofing invoice with property and work-area details, Florida sample price ranges, payment terms, and the free PaidQuick invoice maker.',
+      'Free roofing invoice template: what to put on it, a worked $10,450 re-roof example with squares, a $3,000 deposit and an approved decking change, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
-      'A roofing invoice should identify the property, roof area, and repair or installation phase it covers. Reference the signed estimate or change order, describe the materials and labor supplied, and distinguish an inspection, a repair, and a progress invoice. Clear line items help the customer connect the bill to the documented scope.',
+      'A roofing invoice should identify the property, the roof area and the phase of work it covers. Reference the signed estimate or change order, show quantities in squares (1 square = 100 sq ft) or linear feet, and keep tear-off, materials, flashing, decking and the permit on separate lines. Clear line items help the homeowner connect the bill to the documented scope.',
     details: [
       'For repair work, describe the affected area and the specific repair completed without implying that an inspection guarantees future performance. For a larger project, label each invoice as the agreed deposit, progress milestone, or final balance.',
-      'List material quantities and disposal separately when they are part of the agreed scope. Include the job address, invoice number, issue date, due date, subtotal, applicable tax, and total.',
+      'Include the job address, invoice number, issue date, due date, subtotal, applicable tax, and total. Mention a warranty only in the words and for the term you actually give in writing, and your license number where your state requires it.',
     ],
     lineItems: [
-      { label: 'Roof inspection visit', example: 'Example range: 1 visit × $125–$300' },
-      { label: 'Small shingle repair', example: 'Example range: 1 repair area × $250–$800' },
-      { label: 'Flashing repair', example: 'Example range: 1 area × $300–$900' },
-      { label: 'Haul-away and disposal', example: 'Example range: 1 load × $75–$250' },
+      {
+        label: 'Tear off existing shingles (1 layer) and dispose, incl. dumpster',
+        example: '18 squares × $90.00 = $1,620.00',
+      },
+      {
+        label: 'Install architectural shingles with synthetic underlayment',
+        example: '18 squares × $380.00 = $6,840.00',
+      },
+      {
+        label: 'Replace drip edge, pipe boots and step flashing at chimney',
+        example: '1 roof × $650.00 = $650.00',
+      },
+      {
+        label: 'Install ridge vent',
+        example: '40 ft × $12.00 = $480.00',
+      },
+      {
+        label: 'Approved change: replace rotted roof decking (1/2 in plywood)',
+        example: '6 sheets × $85.00 = $510.00',
+      },
+      {
+        label: 'Roofing permit (city)',
+        example: '1 permit × $350.00 = $350.00',
+      },
     ],
     terms:
-      'Use the deposit, milestone, and final-payment schedule in the signed roofing agreement, and identify the phase covered by this invoice. Put the agreed due date and your own Venmo, Cash App, PayPal, or Zelle instructions on the invoice only when you accept that method. Do not use a sample amount as a project quote.',
+      'Use the deposit, milestone, and final-payment schedule in the signed roofing agreement, and identify the phase covered by this invoice. Show any deposit already paid and the balance due. Put the agreed due date and your own Venmo, Cash App, PayPal, or Zelle instructions on the invoice only when you accept that method. Sample amounts are not a quote.',
     faq: [
       {
         question: 'Should a roofing invoice reference the estimate?',
@@ -948,14 +970,128 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
           'Yes. Include the estimate, work-order, or change-order reference so the billed phase can be matched to the approved scope.',
       },
       {
+        question: 'Should I bill by the square on a roofing invoice?',
+        answer:
+          'For tear-off and shingles, yes: most roofers quote by the square (100 sq ft), so showing "18 squares × rate" lets the homeowner check the invoice against the estimate. Flashing, vents and drip edge can go by the linear foot or as one line for the whole roof.',
+      },
+      {
+        question: 'How do I bill rotted decking found during tear-off?',
+        answer:
+          'Agree on a per-sheet price in the estimate if you can. When you find bad decking, show the homeowner (photos help), get a yes in writing, even a text, and bill it on its own line, such as "Approved change: replace rotted decking, 6 sheets × $85".',
+      },
+      {
         question: 'How do I describe a progress invoice?',
         answer:
-          'Name the milestone, work area, and materials covered, then show the balance and next due date stated in your agreement.',
+          'Name the milestone, work area, and materials covered, then show the deposit already paid, the balance, and the next due date stated in your agreement.',
+      },
+      {
+        question: 'Can I put an insurance claim number on a roofing invoice?',
+        answer:
+          'Yes, if the homeowner asks for it: add the claim number in the notes and bill only the work you actually did, at the agreed price. Rules about insurance work and deductibles differ by state, so check your state’s rules before you agree to anything beyond that.',
+      },
+      {
+        question: 'Is the roofing invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with roofing sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
-    relatedTrades: ['hvac', 'handyman'],
-    priceContext:
-      'Illustrative Florida examples only. Roof type, access, storm damage, materials, permits, and work scope can materially change a quote; replace these ranges with your agreed prices.',
+    relatedTrades: ['general-contractor', 'handyman', 'hvac'],
+    whatToInclude: {
+      heading: 'What to put on a roofing invoice',
+      items: [
+        {
+          label: 'Your business and the homeowner',
+          body: 'Business name, phone or email, your license number where your state requires it, the homeowner’s name and the property address.',
+        },
+        {
+          label: 'Invoice number, dates and estimate',
+          body: 'An invoice number, the date the work was done, the due date as a calendar date, and the signed estimate or contract it follows.',
+        },
+        {
+          label: 'Tear-off and the new roof, in squares',
+          body: 'How many squares you tore off and how many layers, then the shingles and underlayment installed, each with its quantity and rate.',
+        },
+        {
+          label: 'Flashing, vents and edges',
+          body: 'Drip edge, pipe boots, step or chimney flashing and ridge vent on their own lines, so the homeowner sees what was replaced, not just "materials".',
+        },
+        {
+          label: 'Decking, permit and disposal',
+          body: 'Replaced decking per sheet (marked as an approved change if it was found during tear-off), the permit, and the dumpster or haul-away if it is not already in the tear-off price.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'The deposit or progress payments already received, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $10,450 re-roof with a decking change',
+      intro:
+        'Example job: a roofer tears off one layer of shingles on an 18-square house and installs architectural shingles. During tear-off the crew finds 6 sheets of rotted decking; the homeowner approves the change by text before it is replaced. The homeowner paid a $3,000 deposit when signing.',
+      lines: [
+        {
+          description: 'Tear off existing shingles (1 layer) and dispose, incl. dumpster',
+          quantity: '18 squares',
+          rate: '$90.00',
+          amount: '$1,620.00',
+        },
+        {
+          description: 'Install architectural shingles with synthetic underlayment',
+          quantity: '18 squares',
+          rate: '$380.00',
+          amount: '$6,840.00',
+        },
+        {
+          description: 'Replace drip edge, pipe boots and step flashing at chimney',
+          quantity: '1 roof',
+          rate: '$650.00',
+          amount: '$650.00',
+        },
+        {
+          description: 'Install ridge vent',
+          quantity: '40 ft',
+          rate: '$12.00',
+          amount: '$480.00',
+        },
+        {
+          description: 'Approved change: replace rotted roof decking (1/2 in plywood)',
+          quantity: '6 sheets',
+          rate: '$85.00',
+          amount: '$510.00',
+        },
+        {
+          description: 'Roofing permit (city)',
+          quantity: '1 permit',
+          rate: '$350.00',
+          amount: '$350.00',
+        },
+      ],
+      total: '$10,450.00',
+      notes:
+        'Job total: $10,450.00. Deposit received at signing: $3,000.00. Balance due: $7,450.00 by the due date. Decking change approved by text before the work. Pay by Zelle or check (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the squares, materials and prices you agreed with your customer.',
+        'On a free invoice, bill one line at the balance (for example "Re-roof per estimate, balance after $3,000 deposit", $7,450) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Showing squares and the approved decking change on their own lines answers the two questions homeowners ask most: "how much roof?" and "why is it more than the estimate?"',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit and progress-payment tips for roofing jobs',
+      paragraphs: [
+        'Small repairs are usually paid when the job is done. On a re-roof you often order materials, a dumpster and the permit before the crew shows up, so many roofers ask for a deposit at signing and the balance at completion, or add a progress payment on larger jobs. Some states limit how much a contractor can collect up front, so check your state’s rules.',
+        'Write the deposit amount, what it covers, and when the balance is due in the estimate the homeowner signs, and repeat it on every invoice so the math is easy to follow.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the customer approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: rotted decking, extra layers, more flashing',
+      paragraphs: [
+        'Roofs hide surprises until the old shingles come off: soft decking, a second layer nobody mentioned, or flashing that has to be replaced. Put a per-sheet or per-square price for the likely ones in your estimate, and before you do the extra work, tell the homeowner what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Nov 19): replace rotted decking, 6 sheets", instead of raising the price of the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the customer approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   hvac: {
     slug: 'hvac',

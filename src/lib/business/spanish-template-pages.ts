@@ -703,27 +703,43 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     enSlug: 'roofing',
     trade: 'Techos',
     title: 'Plantilla de factura de techos gratis | PaidQuick',
+    h1: 'Plantilla de factura de techos gratis',
+    lead: 'Cobra el retiro del techo viejo, las tejas, los tapajuntas, el entablado y el permiso en líneas separadas, muestra los cuadros (squares) y el depósito ya pagado, y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de techos con los datos de la propiedad y del área de trabajo, rangos de precio de ejemplo en Florida, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de techos gratis: qué incluir, un ejemplo de $10,450 de techo nuevo por cuadros con depósito de $3,000 y un cambio aprobado de entablado, consejos de depósito y órdenes de cambio, y la herramienta gratis.',
     intro:
-      'Una factura de techos debe identificar la propiedad, el área del techo y la etapa de reparación o instalación que cubre. Menciona la cotización firmada o la orden de cambio, describe los materiales y la mano de obra, y distingue entre una inspección, una reparación y una factura de avance. Los artículos claros ayudan al cliente a relacionar el cobro con el alcance documentado.',
+      'Una factura de techos debe identificar la propiedad, el área del techo y la etapa del trabajo que cubre. Menciona la cotización firmada o la orden de cambio, muestra las cantidades en cuadros (1 cuadro o "square" = 100 pies cuadrados) o en pies lineales, y pon el retiro, los materiales, los tapajuntas, el entablado y el permiso en líneas separadas. Los artículos claros ayudan al dueño a relacionar el cobro con el alcance acordado.',
     details: [
       'Para una reparación, describe el área afectada y la reparación específica sin dar a entender que una inspección garantiza el desempeño futuro. En un proyecto grande, marca cada factura como el depósito, el avance o el saldo final acordado.',
-      'Anota por separado las cantidades de material y el retiro de desechos cuando sean parte del alcance acordado. Incluye la dirección del trabajo, el número de factura, la fecha de emisión, la fecha de vencimiento, el subtotal, el impuesto que aplique y el total.',
+      'Incluye la dirección del trabajo, el número de factura, la fecha de emisión, la fecha de vencimiento, el subtotal, el impuesto que aplique y el total. Menciona una garantía solo con las palabras y el plazo que de verdad das por escrito, y tu número de licencia donde tu estado lo pida.',
     ],
     lineItems: [
       {
-        label: 'Visita de inspección del techo',
-        example: 'Rango de ejemplo: 1 visita × $125–$300',
+        label: 'Retiro de tejas existentes (1 capa) y desecho, incluye contenedor',
+        example: '18 cuadros × $90.00 = $1,620.00',
       },
-      { label: 'Reparación menor de tejas', example: 'Rango de ejemplo: 1 área × $250–$800' },
       {
-        label: 'Reparación de tapajuntas (flashing)',
-        example: 'Rango de ejemplo: 1 área × $300–$900',
+        label: 'Instalación de tejas arquitectónicas con membrana sintética',
+        example: '18 cuadros × $380.00 = $6,840.00',
       },
-      { label: 'Retiro y desecho de escombros', example: 'Rango de ejemplo: 1 carga × $75–$250' },
+      {
+        label: 'Cambio de goterón (drip edge), botas de tubo y tapajuntas de la chimenea',
+        example: '1 techo × $650.00 = $650.00',
+      },
+      {
+        label: 'Instalación de ventilación de cumbrera',
+        example: '40 pies × $12.00 = $480.00',
+      },
+      {
+        label: 'Cambio aprobado: reemplazo de entablado podrido (plywood de 1/2 pulgada)',
+        example: '6 hojas × $85.00 = $510.00',
+      },
+      {
+        label: 'Permiso de techo (ciudad)',
+        example: '1 permiso × $350.00 = $350.00',
+      },
     ],
-    terms: `Usa el calendario de depósito, avances y pago final del contrato firmado, e indica la etapa que cubre esta factura. Pon la fecha de vencimiento acordada. ${OWN_METHODS} No uses un monto de ejemplo como cotización del proyecto.`,
+    terms: `Usa el calendario de depósito, avances y pago final del contrato firmado, e indica la etapa que cubre esta factura. Muestra el depósito ya pagado y el saldo pendiente, y pon la fecha de vencimiento acordada. ${OWN_METHODS} Los montos de ejemplo no son una cotización.`,
     faq: [
       {
         question: '¿La factura de techos debe mencionar la cotización?',
@@ -731,14 +747,128 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
           'Sí. Incluye la referencia de la cotización, la orden de trabajo o la orden de cambio para relacionar la etapa cobrada con el alcance aprobado.',
       },
       {
+        question: '¿Debo cobrar por cuadro (square) en la factura de techos?',
+        answer:
+          'Para el retiro y las tejas, sí: la mayoría de los techeros cotizan por cuadro (100 pies cuadrados), así que mostrar "18 cuadros × tarifa" deja que el dueño compare la factura con la cotización. Los tapajuntas, la ventilación y el goterón pueden ir por pie lineal o en una línea para todo el techo.',
+      },
+      {
+        question: '¿Cómo cobro el entablado podrido que encontré al quitar el techo?',
+        answer:
+          'Si puedes, acuerda un precio por hoja en la cotización. Cuando encuentres entablado malo, enséñaselo al dueño (las fotos ayudan), consigue un sí por escrito, aunque sea un mensaje de texto, y cóbralo en su propia línea, por ejemplo "Cambio aprobado: reemplazo de entablado podrido, 6 hojas × $85".',
+      },
+      {
         question: '¿Cómo describo una factura de avance?',
         answer:
-          'Nombra la etapa, el área de trabajo y los materiales que cubre, y muestra el saldo y la siguiente fecha de vencimiento de tu acuerdo.',
+          'Nombra la etapa, el área de trabajo y los materiales que cubre, y muestra el depósito ya pagado, el saldo y la siguiente fecha de vencimiento de tu acuerdo.',
+      },
+      {
+        question: '¿Puedo poner el número de reclamo del seguro en la factura?',
+        answer:
+          'Sí, si el dueño lo pide: agrega el número de reclamo en las notas y cobra solo el trabajo que hiciste, al precio acordado. Las reglas sobre trabajos de seguro y deducibles cambian según el estado, así que revisa las reglas de tu estado antes de aceptar algo más.',
+      },
+      {
+        question: '¿La plantilla de factura de techos es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de techos que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
-    relatedTrades: ['aire-acondicionado', 'handyman'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El tipo de techo, el acceso, los daños por tormenta, los materiales, los permisos y el alcance pueden cambiar mucho el precio; usa tus propios precios acordados.',
+    relatedTrades: ['contratista-general', 'handyman', 'aire-acondicionado'],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de techos',
+      items: [
+        {
+          label: 'Tu negocio y el dueño',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia donde tu estado lo pida, el nombre del dueño y la dirección de la propiedad.',
+        },
+        {
+          label: 'Número de factura, fechas y cotización',
+          body: 'Un número de factura, la fecha del trabajo, la fecha de vencimiento y la cotización o contrato firmado que sigue.',
+        },
+        {
+          label: 'El retiro y el techo nuevo, en cuadros',
+          body: 'Cuántos cuadros quitaste y cuántas capas, y luego las tejas y la membrana que instalaste, cada una con su cantidad y tarifa.',
+        },
+        {
+          label: 'Tapajuntas, ventilación y bordes',
+          body: 'El goterón, las botas de tubo, los tapajuntas y la ventilación de cumbrera en sus propias líneas, para que el dueño vea lo que se cambió y no solo "materiales".',
+        },
+        {
+          label: 'Entablado, permiso y desecho',
+          body: 'El entablado reemplazado por hoja (marcado como cambio aprobado si salió al quitar el techo), el permiso, y el contenedor o retiro si no está incluido en el precio del retiro.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'El depósito o los pagos de avance ya recibidos, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: techo nuevo de $10,450 con un cambio de entablado',
+      intro:
+        'Trabajo de ejemplo: un techero quita una capa de tejas en una casa de 18 cuadros e instala tejas arquitectónicas. Al quitar el techo, el equipo encuentra 6 hojas de entablado podrido; el dueño aprueba el cambio por mensaje antes del reemplazo. El dueño pagó un depósito de $3,000 al firmar.',
+      lines: [
+        {
+          description: 'Retiro de tejas existentes (1 capa) y desecho, incluye contenedor',
+          quantity: '18 cuadros',
+          rate: '$90.00',
+          amount: '$1,620.00',
+        },
+        {
+          description: 'Instalación de tejas arquitectónicas con membrana sintética',
+          quantity: '18 cuadros',
+          rate: '$380.00',
+          amount: '$6,840.00',
+        },
+        {
+          description: 'Cambio de goterón (drip edge), botas de tubo y tapajuntas de la chimenea',
+          quantity: '1 techo',
+          rate: '$650.00',
+          amount: '$650.00',
+        },
+        {
+          description: 'Instalación de ventilación de cumbrera',
+          quantity: '40 pies',
+          rate: '$12.00',
+          amount: '$480.00',
+        },
+        {
+          description: 'Cambio aprobado: reemplazo de entablado podrido (plywood de 1/2 pulgada)',
+          quantity: '6 hojas',
+          rate: '$85.00',
+          amount: '$510.00',
+        },
+        {
+          description: 'Permiso de techo (ciudad)',
+          quantity: '1 permiso',
+          rate: '$350.00',
+          amount: '$350.00',
+        },
+      ],
+      total: '$10,450.00',
+      notes:
+        'Total del trabajo: $10,450.00. Depósito recibido al firmar: $3,000.00. Saldo pendiente: $7,450.00 antes de la fecha de vencimiento. Cambio de entablado aprobado por mensaje antes del trabajo. Paga por Zelle o cheque (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa los cuadros, materiales y precios que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Techo nuevo según cotización, saldo después de $3,000 de depósito", $7,450) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Mostrar los cuadros y el cambio aprobado de entablado en sus propias líneas contesta las dos preguntas que más hacen los dueños: "¿cuánto techo?" y "¿por qué es más que la cotización?"',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito y pagos de avance para techos',
+      paragraphs: [
+        'Las reparaciones pequeñas normalmente se pagan al terminar. En un techo nuevo muchas veces pides materiales, contenedor y permiso antes de que llegue el equipo, así que muchos techeros piden un depósito al firmar y el saldo al terminar, o agregan un pago de avance en trabajos grandes. Algunos estados limitan cuánto puede cobrar un contratista por adelantado; revisa las reglas de tu estado.',
+        'Escribe el monto del depósito, lo que cubre y cuándo vence el saldo en la cotización que firma el dueño, y repítelo en cada factura para que la cuenta sea fácil de seguir.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: entablado podrido, capas extra, más tapajuntas',
+      paragraphs: [
+        'Los techos esconden sorpresas hasta que salen las tejas viejas: entablado blando, una segunda capa que nadie mencionó o tapajuntas que hay que cambiar. Pon en tu cotización un precio por hoja o por cuadro para los más probables y, antes de hacer el trabajo extra, dile al dueño qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (19 nov): reemplazo de entablado podrido, 6 hojas", en vez de subir el precio de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   'aire-acondicionado': {
     slug: 'aire-acondicionado',

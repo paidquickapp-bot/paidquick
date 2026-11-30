@@ -64,6 +64,8 @@ function verifiedAttributionMetadata(
     'ttclid',
     'fbclid',
     'gclid',
+    'gbraid',
+    'wbraid',
   ]) {
     if (typeof record[key] === 'string') values[key] = record[key] as string;
   }
