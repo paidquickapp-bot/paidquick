@@ -5,6 +5,7 @@ import 'server-only';
 import { getBillingStatus } from '@/lib/business/billing-status';
 import { invoiceUsageIdentityForUser } from '@/lib/business/invoice-pdf-usage';
 import { marketingConsentState } from '@/lib/business/owner-lead-alert';
+import { firstTouchByPerson } from '@/lib/business/product-events-report';
 import { getReportExclusionContext } from '@/lib/business/report-exclusions';
 import {
   failedSignupBillingLookup,
@@ -15,6 +16,7 @@ import {
   signupBillingDetails,
   withNoCardTrial,
 } from '@/lib/business/signup-report-rules';
+import type { ProductEventName } from '@/lib/contracts/product-events';
 import {
   type SignupReport,
   signupReportQuerySchema,
@@ -78,6 +80,65 @@ function dateWhere(range: ReturnType<typeof resolveReportDateRange>) {
     : undefined;
 }
 
+/**
+ * First touch per account, with the same rule as Admin > Event analytics "Funnel by source":
+ * the browser(s) the account used, then the earliest event with a known source (any date).
+ */
+async function lookupFirstTouch(
+  userIds: readonly string[],
+): Promise<Map<string, { source: string; tags: string | null }>> {
+  const result = new Map<string, { source: string; tags: string | null }>();
+  if (userIds.length === 0) return result;
+  const accountEvents = await prisma.productEvent.findMany({
+    where: { userId: { in: [...userIds] } },
+    select: { eventName: true, visitorId: true, userId: true, metadata: true, occurredAt: true },
+  });
+  const visitorIds = [
+    ...new Set(
+      accountEvents.flatMap((event: { visitorId: string | null }) =>
+        event.visitorId ? [event.visitorId] : [],
+      ),
+    ),
+  ];
+  const visitorEvents =
+    visitorIds.length > 0
+      ? await prisma.productEvent.findMany({
+          where: {
+            visitorId: { in: visitorIds },
+            userId: null,
+            eventName: { in: ['page_view', 'visitor_session_started', 'visitor_seen'] },
+            isBotTraffic: false,
+          },
+          select: {
+            eventName: true,
+            visitorId: true,
+            userId: true,
+            metadata: true,
+            occurredAt: true,
+          },
+        })
+      : [];
+  const events = [...accountEvents, ...visitorEvents].map((event) => ({
+    ...event,
+    eventName: event.eventName as ProductEventName,
+  }));
+  const { personOf, touches } = firstTouchByPerson(events);
+  for (const userId of userIds) {
+    const person = personOf({
+      eventName: 'signup',
+      visitorId: null,
+      userId,
+      metadata: null,
+      occurredAt: new Date(0),
+    });
+    const touch = person ? touches.get(person) : undefined;
+    if (!touch) continue;
+    const tags = [touch.utmSource, touch.utmMedium, touch.utmCampaign].filter(Boolean).join(' / ');
+    result.set(userId, { source: touch.source, tags: tags || null });
+  }
+  return result;
+}
+
 export async function getSignupReport(input: unknown, now = new Date()): Promise<SignupReport> {
   const query = signupReportQuerySchema.parse(input);
   const range = resolveReportDateRange({ start: query.start, end: query.end });
@@ -127,6 +188,7 @@ export async function getSignupReport(input: unknown, now = new Date()): Promise
       select: { userId: true, metadata: true },
     }),
   ]);
+  const firstTouchByUser = await lookupFirstTouch(users.map((user) => user.id));
   const consentByUser = new Map(consents.map((consent) => [consent.userId, consent]));
   const usageByIdentity = new Map(usageRows.map((row) => [row.identityKey, row.generationCount]));
   // First signal per account (signup first, then trial_started); a later event only fills gaps.
@@ -163,6 +225,8 @@ export async function getSignupReport(input: unknown, now = new Date()): Promise
       emailVerified: user.emailVerified,
       attributionSource: attributionByUser.get(user.id)?.source ?? null,
       attributionDetail: attributionByUser.get(user.id)?.detail ?? null,
+      firstTouchSource: firstTouchByUser.get(user.id)?.source ?? null,
+      firstTouchTags: firstTouchByUser.get(user.id)?.tags ?? null,
       plan: billing.plan,
       billingPlan: billing.billingPlan,
       billingStatusReason: billing.billingStatusReason,

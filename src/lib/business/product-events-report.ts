@@ -15,6 +15,7 @@ import {
   type ProductEventRequest,
   type ProductFunnelStep,
   type ProductPageReport,
+  type SourceFunnelRow,
 } from '@/lib/contracts/product-events';
 
 export const PRODUCT_EVENT_REPORT_DAYS = 30;
@@ -124,7 +125,9 @@ export function buildProductEventDedupeKey(
   return null;
 }
 
-function funnelIdentity(event: EventForReport): string | null {
+function funnelIdentity(
+  event: Pick<EventForReport, 'eventName' | 'visitorId' | 'userId' | 'dedupeKey'>,
+): string | null {
   if (event.visitorId) return `visitor:${event.visitorId}`;
   if (event.userId) return `user:${event.userId}`;
 
@@ -307,6 +310,154 @@ export function trafficSource(metadata: unknown): string {
   return 'Direct / unknown';
 }
 
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
+const SOURCE_FUNNEL_ROWS = 60;
+
+function utmValue(record: Record<string, unknown>, key: (typeof UTM_KEYS)[number]): string {
+  const value = record[key];
+  return typeof value === 'string' ? value.trim().toLowerCase().slice(0, 64) : '';
+}
+
+/** One person's first known source: the trafficSource label plus the utm tags it came with. */
+export type FirstTouch = {
+  source: string;
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+};
+
+const DIRECT_TOUCH: FirstTouch = {
+  source: 'Direct / unknown',
+  utmSource: '',
+  utmMedium: '',
+  utmCampaign: '',
+};
+
+export function firstTouchFromMetadata(metadata: unknown): FirstTouch {
+  const record = metadataRecord(metadata);
+  return {
+    source: trafficSource(record),
+    utmSource: utmValue(record, 'utm_source'),
+    utmMedium: utmValue(record, 'utm_medium'),
+    utmCampaign: utmValue(record, 'utm_campaign'),
+  };
+}
+
+type AttributableEvent = Pick<
+  EventForReport,
+  'eventName' | 'visitorId' | 'userId' | 'dedupeKey' | 'metadata' | 'occurredAt'
+>;
+
+/**
+ * Accounts and browsers are one person when any event carries both ids, so a server-side
+ * trial_started (account only) joins the visitor who signed up in that browser.
+ */
+function personResolver(events: readonly AttributableEvent[]) {
+  const visitorByUser = new Map<string, string>();
+  for (const event of [...events].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())) {
+    if (event.userId && event.visitorId && !visitorByUser.has(event.userId)) {
+      visitorByUser.set(event.userId, event.visitorId);
+    }
+  }
+  return (event: AttributableEvent): string | null => {
+    if (event.visitorId) return `visitor:${event.visitorId}`;
+    if (event.userId) {
+      const visitor = visitorByUser.get(event.userId);
+      return visitor ? `visitor:${visitor}` : `user:${event.userId}`;
+    }
+    return funnelIdentity(event);
+  };
+}
+
+/**
+ * First touch per person: the earliest event (in time order) whose source is known, i.e. not
+ * "Direct / unknown". The attribution cookie keeps the first campaign tags (a paid ad click
+ * replaces an earlier organic visit), so tagged people keep their tags on later events too.
+ * People with no known source on any event are "Direct / unknown".
+ */
+export function firstTouchByPerson(events: readonly AttributableEvent[]): {
+  personOf: (event: AttributableEvent) => string | null;
+  touches: Map<string, FirstTouch>;
+} {
+  const personOf = personResolver(events);
+  const touches = new Map<string, FirstTouch>();
+  const sorted = [...events].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
+  for (const event of sorted) {
+    const person = personOf(event);
+    if (!person) continue;
+    const current = touches.get(person);
+    if (current && current.source !== DIRECT_TOUCH.source) continue;
+    const touch = firstTouchFromMetadata(event.metadata);
+    if (touch.source !== DIRECT_TOUCH.source) touches.set(person, touch);
+    else if (!current) touches.set(person, DIRECT_TOUCH);
+  }
+  return { personOf, touches };
+}
+
+/**
+ * Funnel by first-touch source and utm tags: distinct people who visited, started an invoice,
+ * downloaded a PDF, signed up and started a trial. Each person counts in one row only, unlike
+ * "Where visitors came from" (which classifies every session on its own).
+ */
+export function buildSourceFunnel(events: readonly EventForReport[]): SourceFunnelRow[] {
+  const { personOf, touches } = firstTouchByPerson(events);
+  type Row = FirstTouch & {
+    visitors: Set<string>;
+    invoiceStarted: Set<string>;
+    pdfDownloaded: Set<string>;
+    signups: Set<string>;
+    trials: Set<string>;
+  };
+  const rows = new Map<string, Row>();
+  const step = (name: ProductEventName): keyof Row | null => {
+    if (name === 'page_view' || name === 'visitor_session_started') return 'visitors';
+    if (name === 'invoice_started') return 'invoiceStarted';
+    if (name === 'pdf_downloaded') return 'pdfDownloaded';
+    if (name === 'signup') return 'signups';
+    if (name === 'trial_started') return 'trials';
+    return null;
+  };
+  for (const event of events) {
+    const key = step(event.eventName);
+    if (!key) continue;
+    const person = personOf(event);
+    if (!person) continue;
+    const touch = touches.get(person) ?? DIRECT_TOUCH;
+    const rowKey = [touch.source, touch.utmSource, touch.utmMedium, touch.utmCampaign].join('|');
+    const row = rows.get(rowKey) ?? {
+      ...touch,
+      visitors: new Set<string>(),
+      invoiceStarted: new Set<string>(),
+      pdfDownloaded: new Set<string>(),
+      signups: new Set<string>(),
+      trials: new Set<string>(),
+    };
+    (row[key] as Set<string>).add(person);
+    rows.set(rowKey, row);
+  }
+  return [...rows.values()]
+    .map((row) => ({
+      source: row.source,
+      utmSource: row.utmSource || null,
+      utmMedium: row.utmMedium || null,
+      utmCampaign: row.utmCampaign || null,
+      visitors: row.visitors.size,
+      invoiceStarted: row.invoiceStarted.size,
+      pdfDownloaded: row.pdfDownloaded.size,
+      signups: row.signups.size,
+      trials: row.trials.size,
+    }))
+    .sort(
+      (a, b) =>
+        b.signups - a.signups ||
+        b.pdfDownloaded - a.pdfDownloaded ||
+        b.visitors - a.visitors ||
+        a.source.localeCompare(b.source) ||
+        (a.utmCampaign ?? '').localeCompare(b.utmCampaign ?? ''),
+    )
+    .slice(0, SOURCE_FUNNEL_ROWS);
+}
+
 function buildPageReport(events: readonly EventForReport[]): ProductPageReport {
   type Bucket = { views: number; visitors: Set<string> };
   const bucket = (): Bucket => ({ views: 0, visitors: new Set() });
@@ -416,6 +567,7 @@ export function buildProductEventReport(
     funnel: buildFunnel(normalizedInRange),
     mainFunnel: buildMainFunnel(normalizedInRange),
     pages: buildPageReport(normalizedInRange),
+    sourceFunnel: buildSourceFunnel(normalizedInRange),
     blockedReasons: buildBlockedReasons(normalizedInRange),
   };
 }

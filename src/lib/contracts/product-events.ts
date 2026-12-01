@@ -216,6 +216,19 @@ export const productPageReportSchema = z.object({
   ),
 });
 
+/** One row of the first-touch source funnel (each person counts once, in their first known source). */
+export const sourceFunnelRowSchema = z.object({
+  source: z.string(),
+  utmSource: z.string().nullable(),
+  utmMedium: z.string().nullable(),
+  utmCampaign: z.string().nullable(),
+  visitors: z.number().int().nonnegative(),
+  invoiceStarted: z.number().int().nonnegative(),
+  pdfDownloaded: z.number().int().nonnegative(),
+  signups: z.number().int().nonnegative(),
+  trials: z.number().int().nonnegative(),
+});
+
 export const productEventReportSchema = z.object({
   range: z.object({
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -226,6 +239,8 @@ export const productEventReportSchema = z.object({
   funnel: z.array(productFunnelStepSchema).length(11),
   mainFunnel: z.array(mainFunnelStepSchema).length(6).optional(),
   pages: productPageReportSchema.optional(),
+  /** Visit -> invoice started -> PDF -> sign-up -> trial by first-touch source / utm tags. */
+  sourceFunnel: z.array(sourceFunnelRowSchema).optional(),
   /** Why Download was blocked: reason code (client, description, price, example_price…) -> sessions. */
   blockedReasons: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
@@ -241,3 +256,4 @@ export type ProductFunnelStep = z.infer<typeof productFunnelStepSchema>;
 export type MainFunnelStep = z.infer<typeof mainFunnelStepSchema>;
 export type ProductEventReport = z.infer<typeof productEventReportSchema>;
 export type ProductPageReport = z.infer<typeof productPageReportSchema>;
+export type SourceFunnelRow = z.infer<typeof sourceFunnelRowSchema>;

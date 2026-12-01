@@ -361,6 +361,12 @@ export function SignupReport() {
                                 {account.attributionDetail}
                               </p>
                             ) : null}
+                            {account.firstTouchSource ? (
+                              <p className="mt-1 max-w-xs break-words text-xs">
+                                First touch: {account.firstTouchSource}
+                                {account.firstTouchTags ? ` (${account.firstTouchTags})` : ''}
+                              </p>
+                            ) : null}
                           </td>
                           <td className="p-3">
                             <StatusBadge tone={planTone(account.plan)}>

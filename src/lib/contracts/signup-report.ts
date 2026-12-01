@@ -26,6 +26,10 @@ export const signupAccountSchema = z.object({
   attributionSource: signupAttributionSourceSchema,
   /** First-touch utm tags (source / medium / campaign · content · term · gclid). */
   attributionDetail: z.string().max(200).nullable().optional(),
+  /** First known source, same rule as Event analytics "Funnel by source" (e.g. Google Ads). */
+  firstTouchSource: z.string().max(80).nullable().optional(),
+  /** utm_source / utm_medium / utm_campaign of that first touch. */
+  firstTouchTags: z.string().max(200).nullable().optional(),
   plan: signupPlanSchema,
   billingPlan: z.string().min(1).nullable(),
   billingStatusReason: z.string().min(1).nullable(),
