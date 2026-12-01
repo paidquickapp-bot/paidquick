@@ -8,21 +8,26 @@ vi.mock('@/lib/auth-client', () => ({
 }));
 vi.mock('@/lib/api-client', () => ({ apiFetch: vi.fn(() => new Promise(() => {})) }));
 vi.mock('@/components/custom/invoice-send-dialog', () => ({ InvoiceSendDialog: () => null }));
-const downloads = vi.hoisted(() => ({ attempts: 0, allowed: 0 }));
+const downloads = vi.hoisted(() => ({ attempts: 0, allowed: 0, spec: null as unknown }));
 vi.mock('@/components/custom/pdf-download-button', () => ({
   PdfDownloadButton: ({
     beforeDownload,
     children,
+    documentSpec,
   }: {
     beforeDownload?: () => boolean;
     children: React.ReactNode;
+    documentSpec?: unknown;
   }) => (
     <button
       type="button"
       data-testid="download"
       onClick={() => {
         downloads.attempts += 1;
-        if (!beforeDownload || beforeDownload()) downloads.allowed += 1;
+        if (!beforeDownload || beforeDownload()) {
+          downloads.allowed += 1;
+          downloads.spec = documentSpec;
+        }
       }}
     >
       {children}
@@ -50,6 +55,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
   downloads.attempts = 0;
   downloads.allowed = 0;
+  downloads.spec = null;
   tracked.events = [];
   Element.prototype.scrollIntoView = vi.fn();
   container = document.createElement('div');
@@ -117,7 +123,7 @@ describe('invoice editor phase 1', () => {
     expect(container.querySelector('#trade-starter')?.textContent).toContain('More trades');
   });
 
-  it('marks trade prices as examples and asks to confirm them before download', async () => {
+  it('marks trade prices as examples and downloads with them as shown (E12)', async () => {
     await render('en');
     await act(async () => buttonByText('Painting').click());
     await flush();
@@ -132,27 +138,26 @@ describe('invoice editor phase 1', () => {
       'Ana',
     );
     await flush();
+    expect(container.textContent).toContain('Using the example price. Tap any price to change it.');
     await act(async () =>
       (container.querySelector('[data-testid="download"]') as HTMLElement).click(),
     );
-    expect(downloads.allowed).toBe(0);
-    expect(container.textContent).toContain('Check the example prices before you download');
+    // E12: no block; the example prices go on the PDF as shown.
+    expect(downloads.allowed).toBe(1);
+    expect(container.textContent).not.toContain('Check the example prices before you download');
+    expect(tracked.events.some((entry) => entry.event === 'download_blocked')).toBe(false);
     expect(
-      tracked.events.find((entry) => entry.event === 'download_blocked')?.metadata,
-    ).toMatchObject({
-      reason: 'example_price',
-    });
+      tracked.events.find((entry) => entry.event === 'download_with_defaults')?.metadata,
+    ).toMatchObject({ reason: 'example_price' });
 
+    // "Keep this price" still works and removes the example label.
     for (const keep of [...container.querySelectorAll('button')].filter(
       (button) => button.textContent === 'Keep this price',
     )) {
       await act(async () => keep.click());
     }
     expect(container.textContent).not.toContain('Example price. Confirm or change it.');
-    await act(async () =>
-      (container.querySelector('[data-testid="download"]') as HTMLElement).click(),
-    );
-    expect(downloads.allowed).toBe(1);
+    expect(container.textContent).not.toContain('Using the example price.');
   });
 
   it('shows the invoice language switch first in Spanish and switches untouched trade lines', async () => {
@@ -209,7 +214,7 @@ describe('invoice editor phase 1', () => {
     );
   });
 
-  it('names exactly what is missing at Download and keeps what was typed', async () => {
+  it('downloads without a client name, printing "Client" (E12), and shows a tip', async () => {
     await render('en');
     const business = container.querySelector<HTMLInputElement>('#businessName');
     if (!business) throw new Error('no business field');
@@ -219,22 +224,53 @@ describe('invoice editor phase 1', () => {
     if (!description || !price) throw new Error('no line fields');
     await typeInto(description, 'Interior repaint');
     await typeInto(price, '1850');
+    await flush();
+    expect(container.textContent).toContain(
+      "Tip: add your client's name so the invoice looks finished.",
+    );
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[data-testid="download"]')?.click(),
     );
     await flush();
-    const alerts = [...container.querySelectorAll('[role="alert"]')].map(
-      (node) => node.textContent,
-    );
-    // One plain line at Download, plus the message under the field it jumps to.
-    expect(alerts).toContain("Add your client's name.");
-    expect(alerts).toContain('Enter your client name.');
-    await act(
-      async () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve())),
-    );
-    expect(document.activeElement?.id).toBe('clientName');
+    expect(downloads.allowed).toBe(1);
+    expect(container.querySelectorAll('[role="alert"]').length).toBe(0);
+    expect(JSON.stringify(downloads.spec)).toContain('"name":"Client"');
+    expect(
+      tracked.events.find((entry) => entry.event === 'download_with_defaults')?.metadata,
+    ).toMatchObject({ reason: 'client' });
     expect(business.value).toBe('Rivera Painting Co.');
     expect(description.value).toBe('Interior repaint');
+  });
+
+  it('prints "Cliente" on a Spanish invoice with no client name', async () => {
+    await render('es');
+    const description = container.querySelector<HTMLInputElement>('input[id$="-description"]');
+    const price = container.querySelector<HTMLInputElement>('input[id$="-rate"]');
+    if (!description || !price) throw new Error('no line fields');
+    await typeInto(description, 'Limpieza profunda');
+    await typeInto(price, '340');
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-testid="download"]')?.click(),
+    );
+    await flush();
+    expect(downloads.allowed).toBe(1);
+    expect(JSON.stringify(downloads.spec)).toContain('"name":"Cliente"');
+  });
+
+  it('still names a missing price at Download and keeps what was typed', async () => {
+    await render('en');
+    const description = container.querySelector<HTMLInputElement>('input[id$="-description"]');
+    const price = container.querySelector<HTMLInputElement>('input[id$="-rate"]');
+    if (!description || !price) throw new Error('no line fields');
+    await typeInto(description, 'Interior repaint');
+    await typeInto(price, '');
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-testid="download"]')?.click(),
+    );
+    await flush();
     expect(downloads.allowed).toBe(0);
+    const blocked = tracked.events.find((entry) => entry.event === 'download_blocked');
+    expect(blocked?.metadata).toMatchObject({ reason: 'price' });
+    expect(description.value).toBe('Interior repaint');
   });
 });

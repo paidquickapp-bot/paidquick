@@ -219,6 +219,35 @@ interface InvoiceEditorProps {
 type EditorCopy = ReturnType<typeof uiCopy>['editor'];
 
 /** "your client name, an item description and a price" from the current errors (null if none). */
+/** E12: the client name printed on an invoice PDF when the field is left empty. */
+export function defaultClientName(language: DocumentLanguage): string {
+  return language === 'es' ? 'Cliente' : 'Client';
+}
+
+/** E12: invoice drafts download with "Client" instead of being blocked for an empty name. */
+export function withDefaultClientName<T extends { clientName: string }>(
+  draft: T,
+  mode: 'invoice' | 'estimate',
+  language: DocumentLanguage,
+): T {
+  if (mode !== 'invoice' || draft.clientName.trim()) return draft;
+  return { ...draft, clientName: defaultClientName(language) };
+}
+
+/**
+ * E12: download checks for the free invoice. Client name is never required for the invoice PDF
+ * (it prints "Client"); estimates keep requiring it. Line items still need a description and a price.
+ */
+export function downloadErrors(
+  errors: InvoiceValidationErrors,
+  mode: 'invoice' | 'estimate',
+): InvoiceValidationErrors {
+  if (mode !== 'invoice' || !errors.clientName) return errors;
+  const next = { ...errors };
+  delete next.clientName;
+  return next;
+}
+
 export function missingInfoList(
   errors: InvoiceValidationErrors,
   t: Pick<EditorCopy, 'missingParts' | 'missingAnd'>,
@@ -364,6 +393,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const [missingInfoShown, setMissingInfoShown] = useState(false);
   const [focusErrorTick, setFocusErrorTick] = useState(0);
   const downloadBlockedTracked = useRef(false);
+  const downloadDefaultsTracked = useRef(false);
   const downloadSourceRef = useRef<'main' | 'sticky'>('main');
   const previewPanelRef = useRef<HTMLElement>(null);
   const formPanelRef = useRef<HTMLElement>(null);
@@ -412,12 +442,17 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         : { ...invoiceBranding, invoiceAccentColor: null, logoDataUrl: null },
     [activePro, invoiceBranding],
   );
+  // E12 (Dec 2026): an empty client name never blocks the invoice PDF; it prints "Client".
+  const pdfDraft = useMemo(
+    () => withDefaultClientName(draft, editorMode, documentLanguage),
+    [draft, editorMode, documentLanguage],
+  );
   const result = useMemo(
     () =>
-      buildInvoiceDocument(draft, effectiveTemplate, effectiveBranding, effectiveOptions, {
+      buildInvoiceDocument(pdfDraft, effectiveTemplate, effectiveBranding, effectiveOptions, {
         paymentTermsDays,
       }),
-    [draft, effectiveOptions, effectiveTemplate, effectiveBranding, paymentTermsDays],
+    [pdfDraft, effectiveOptions, effectiveTemplate, effectiveBranding, paymentTermsDays],
   );
   const totals = calculateInvoiceTotals(draft, invoiceOptions);
   // Same localized layout the PDF gets, so the preview matches the download.
@@ -1357,13 +1392,18 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   };
 
   const validateBeforeDownload = () => {
-    const missingErrors = validateInvoice(draft, effectiveOptions);
-    // Sample prices from a trade starter must be confirmed (typed or kept) before export.
+    const missingErrors = downloadErrors(validateInvoice(draft, effectiveOptions), editorMode);
     const nextErrors: InvoiceValidationErrors = { ...missingErrors };
     let exampleCount = 0;
+    let examplesUsed = 0;
     draft.lineItems.forEach((item, index) => {
       const key = `lineItems.${index}.rate`;
-      if (isExamplePrice(item) && !nextErrors[key]) {
+      if (!isExamplePrice(item) || nextErrors[key]) return;
+      if (editorMode === 'invoice') {
+        // E12: the invoice PDF uses the example price as shown (the preview already shows it).
+        examplesUsed += 1;
+      } else {
+        // Estimates still ask for the sample price to be confirmed (typed or kept).
         nextErrors[key] = t.examplePriceError;
         exampleCount += 1;
       }
@@ -1376,6 +1416,19 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     revealMoreOptionsErrors(nextErrors);
     const valid = Object.keys(nextErrors).length === 0;
     setMissingInfoShown(!valid);
+    if (valid && editorMode === 'invoice' && !downloadDefaultsTracked.current) {
+      const defaults = [
+        draft.clientName.trim() ? null : 'client',
+        examplesUsed > 0 ? 'example_price' : null,
+      ].filter(Boolean);
+      if (defaults.length > 0) {
+        downloadDefaultsTracked.current = true;
+        void trackProductEvent('download_with_defaults', {
+          dedupeHint: 'download-with-defaults',
+          metadata: { reason: defaults.join(','), surface: downloadSourceRef.current },
+        });
+      }
+    }
     if (!valid) {
       // Jump to the first field that needs attention (effect below) and count the block once.
       setFocusErrorTick((tick) => tick + 1);
@@ -1578,9 +1631,13 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     : null;
   // Live checklist for the phone Download bar and the hint above Download (no errors shown yet).
   const liveErrors = useMemo(
-    () => validateInvoice(draft, effectiveOptions),
-    [draft, effectiveOptions],
+    () => downloadErrors(validateInvoice(draft, effectiveOptions), editorMode),
+    [draft, effectiveOptions, editorMode],
   );
+  // E12: gentle, non-blocking notes under Download when a default will be used.
+  const clientNameTipShown = editorMode === 'invoice' && !draft.clientName.trim();
+  const exampleNoteShown =
+    editorMode === 'invoice' && draft.lineItems.some((item) => isExamplePrice(item));
   const liveMissingList = missingInfoList(liveErrors, t);
 
   return (
@@ -1639,7 +1696,10 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           <h3>{t.billTo}</h3>
           <div className={styles.field}>
             <label htmlFor="clientName">
-              {t.clientName} <span className={styles.requiredMark}>({t.requiredMark})</span>
+              {t.clientName}{' '}
+              {editorMode === 'invoice' ? null : (
+                <span className={styles.requiredMark}>({t.requiredMark})</span>
+              )}
             </label>
             <input
               id="clientName"
@@ -2480,6 +2540,12 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           ) : null}
           {!missingInfoMessage && liveMissingList && editorMode === 'invoice' ? (
             <p className={styles.readyHint}>{t.readyHint(liveMissingList)}</p>
+          ) : null}
+          {!missingInfoMessage && !liveMissingList && clientNameTipShown ? (
+            <p className={styles.readyHint}>{t.clientNameDefaultTip}</p>
+          ) : null}
+          {!missingInfoMessage && !liveMissingList && exampleNoteShown ? (
+            <p className={styles.readyHint}>{t.examplePriceUsedNote}</p>
           ) : null}
           {liveMissingList && editorMode === 'invoice' ? (
             <p className={styles.samplePdf}>

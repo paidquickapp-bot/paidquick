@@ -361,7 +361,14 @@ export function ProductFunnelDashboard() {
               value={report.daily
                 .reduce((total, day) => total + (day.counts.download_blocked ?? 0), 0)
                 .toLocaleString('en-US')}
-              detail="Browser sessions where someone pressed Download with a required field missing (client name, item or price) or an unconfirmed example price. Counted once per session."
+              detail="Browser sessions where someone pressed Download with a required field missing (item or price; before Dec 2026 also client name or an unconfirmed example price). Counted once per session."
+            />
+            <MetricCard
+              label="Downloaded with defaults (E12)"
+              value={report.daily
+                .reduce((total, day) => total + (day.counts.download_with_defaults ?? 0), 0)
+                .toLocaleString('en-US')}
+              detail='Free invoice downloads that went through instead of being blocked: empty client name printed as "Client", or the example price used as shown. Counted once per session.'
             />
             {Object.entries(report.blockedReasons ?? {})
               .sort((a, b) => b[1] - a[1])

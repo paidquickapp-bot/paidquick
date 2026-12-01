@@ -136,6 +136,8 @@ const en = {
     examplePriceError: 'Type your price or tap “Keep this price”.',
     examplePriceMessage:
       'Check the example prices before you download: type your price or tap “Keep this price”.',
+    clientNameDefaultTip: "Tip: add your client's name so the invoice looks finished.",
+    examplePriceUsedNote: 'Using the example price. Tap any price to change it.',
     languageTopLabel: 'Invoice for your client in',
     languageKeptNote: 'Your own descriptions stay as you typed them.',
     translateLanguage: { en: 'English', es: 'Spanish' },
@@ -593,6 +595,9 @@ const es: UiCopy = {
     examplePriceError: 'Escribe tu precio o toca “Dejar este precio”.',
     examplePriceMessage:
       'Revisa los precios de ejemplo antes de descargar: escribe tu precio o toca “Dejar este precio”.',
+    clientNameDefaultTip:
+      'Consejo: agrega el nombre de tu cliente para que la factura se vea completa.',
+    examplePriceUsedNote: 'Usando el precio de ejemplo. Toca cualquier precio para cambiarlo.',
     languageTopLabel: 'Factura para tu cliente en',
     languageKeptNote: 'Tus descripciones se quedan como las escribiste.',
     translateLanguage: { en: 'inglés', es: 'español' },

@@ -21,6 +21,7 @@ enum ProductEventName {
   invoice_paid
   reminder_sent
   download_blocked
+  download_with_defaults
   pdf_generated
   signup_prompt_shown
   signup_prompt_clicked

@@ -7,7 +7,10 @@ vi.mock('@/lib/auth-client', () => ({
 vi.mock('@/lib/api-client', () => ({ apiFetch: vi.fn() }));
 
 import {
+  defaultClientName,
   describeMissingInfo,
+  downloadErrors,
+  withDefaultClientName,
   missingInfoList,
   missingInfoReason,
   missingInfoShortList,
@@ -59,5 +62,23 @@ describe('one plain line for a single missing field', () => {
     expect(describeMissingInfo(errors, uiCopy('es').editor)).toBe(
       'Agrega el nombre de tu cliente.',
     );
+  });
+});
+
+describe('E12 no-block download helpers', () => {
+  it('uses Client / Cliente for an empty invoice client name only', () => {
+    expect(defaultClientName('en')).toBe('Client');
+    expect(defaultClientName('es')).toBe('Cliente');
+    expect(withDefaultClientName({ clientName: '  ' }, 'invoice', 'en').clientName).toBe('Client');
+    expect(withDefaultClientName({ clientName: '' }, 'invoice', 'es').clientName).toBe('Cliente');
+    expect(withDefaultClientName({ clientName: 'Ana' }, 'invoice', 'en').clientName).toBe('Ana');
+    expect(withDefaultClientName({ clientName: '' }, 'estimate', 'en').clientName).toBe('');
+  });
+
+  it('drops only the client-name error for invoice downloads', () => {
+    const errors = { clientName: 'x', 'lineItems.0.rate': 'y' };
+    expect(downloadErrors(errors, 'invoice')).toEqual({ 'lineItems.0.rate': 'y' });
+    expect(downloadErrors(errors, 'estimate')).toEqual(errors);
+    expect(downloadErrors({ clientName: 'x' }, 'invoice')).toEqual({});
   });
 });

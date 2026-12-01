@@ -23,6 +23,7 @@ export const PRODUCT_EVENT_NAMES = [
   'invoice_paid',
   'reminder_sent',
   'download_blocked',
+  'download_with_defaults',
   'pdf_generated',
   'signup_prompt_shown',
   'signup_prompt_clicked',
@@ -43,6 +44,7 @@ export const PRODUCT_EVENT_BROWSER_NAMES = [
   'pdf_downloaded',
   'budget_saved',
   'download_blocked',
+  'download_with_defaults',
   'signup_prompt_shown',
   'signup_prompt_clicked',
   'signup_prompt_dismissed',
@@ -147,6 +149,8 @@ export const productEventCountsSchema = z.object({
   reminder_sent: z.number().int().nonnegative(),
   /** Download pressed with required fields missing (once per browser session). */
   download_blocked: z.number().int().nonnegative(),
+  /** E12: Download went through with a default (empty client name -> "Client", example price kept). */
+  download_with_defaults: z.number().int().nonnegative(),
   /** Server count: a free or account invoice PDF was generated and returned (ad-blocker proof). */
   pdf_generated: z.number().int().nonnegative(),
   /** After-download sign-up prompt (once per browser session): shown, button clicked, dismissed. */
