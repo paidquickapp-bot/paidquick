@@ -2671,7 +2671,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                 ...previewLayout.client,
                 name:
                   draft.clientName.trim() ||
-                  (documentLanguage === 'es' ? 'Su cliente' : 'Your client'),
+                  (editorMode === 'invoice'
+                    ? defaultClientName(documentLanguage)
+                    : documentLanguage === 'es'
+                      ? 'Su cliente'
+                      : 'Your client'),
               },
             }}
             kind={editorMode}

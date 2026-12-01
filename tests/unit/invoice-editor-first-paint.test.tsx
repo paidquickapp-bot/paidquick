@@ -32,7 +32,8 @@ describe('invoice editor first paint', () => {
     expect(markup).toContain('Invoice details');
     expect(markup).toContain('Live preview');
     expect(markup).toContain('Your business');
-    expect(markup).toContain('Your client');
+    // E12: an empty client name previews as it prints on the invoice PDF.
+    expect(markup).toContain('>Client</p>');
     expect(markup).toContain('Checking PDF access');
   });
 

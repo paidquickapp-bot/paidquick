@@ -29,11 +29,11 @@ const COPY: Record<'en' | 'es', HowToCopy> = {
     steps: [
       {
         title: 'Add your business and your client',
-        body: 'Type your business name and phone or email, then the client name and the address where you did the work. The client name is required before you can download.',
+        body: 'Type your business name and phone or email, then the client name and the address where you did the work. If you leave the client name empty, the PDF says “Client”, but adding the name makes the invoice look finished.',
       },
       {
         title: 'List the work, one line per item',
-        body: 'Add each service, add-on or material on its own line with a quantity and a price. Picking your trade starts you with sample lines; type your own price or tap “Keep this price” on each example.',
+        body: 'Add each service, add-on or material on its own line with a quantity and a price. Picking your trade starts you with sample lines; type your own price on each example, or keep it and the PDF uses the example price as shown.',
       },
       {
         title: 'Set the dates and how to pay you',
@@ -61,11 +61,11 @@ const COPY: Record<'en' | 'es', HowToCopy> = {
     steps: [
       {
         title: 'Pon tu negocio y tu cliente',
-        body: 'Escribe el nombre de tu negocio y tu teléfono o correo, y luego el nombre del cliente y la dirección donde hiciste el trabajo. Necesitas el nombre del cliente para descargar.',
+        body: 'Escribe el nombre de tu negocio y tu teléfono o correo, y luego el nombre del cliente y la dirección donde hiciste el trabajo. Si dejas el nombre del cliente vacío, el PDF dice “Cliente”, pero con el nombre la factura se ve completa.',
       },
       {
         title: 'Anota el trabajo, una línea por concepto',
-        body: 'Pon cada servicio, extra o material en su propia línea con cantidad y precio. Si eliges tu oficio, empiezas con líneas de ejemplo; escribe tu precio o toca “Dejar este precio” en cada ejemplo.',
+        body: 'Pon cada servicio, extra o material en su propia línea con cantidad y precio. Si eliges tu oficio, empiezas con líneas de ejemplo; escribe tu precio en cada ejemplo, o déjalo y el PDF usa el precio de ejemplo tal como se ve.',
       },
       {
         title: 'Revisa las fechas y cómo te pagan',
