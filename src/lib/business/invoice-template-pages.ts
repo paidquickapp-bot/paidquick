@@ -1783,44 +1783,174 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'flooring',
     trade: 'Flooring',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Flooring Invoice Template | PaidQuick',
+    title: 'Flooring Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Flooring Invoice Template',
+    lead: 'Bill removal, subfloor prep, flooring material, install labor and trim by the square foot on separate lines, show the deposit already paid, and download the PDF free. No signup or account.',
     description:
-      'Invoice flooring installs with square footage, materials, removal, and prep lines, Florida sample ranges, and the free PaidQuick invoice maker.',
+      'Free flooring invoice template: what to put on it, a worked $5,000 LVP install example by the square foot with waste, a $1,500 deposit and an approved subfloor change, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
-      'A flooring invoice is clearest when it is built on square footage. Name the rooms and the flooring type, then list removal of the old floor, subfloor prep, installation labor per square foot, materials, and trim or transitions on separate lines. Customers can check the math when the area and rate are both shown.',
+      'A flooring invoice is clearest when it is built on square footage. Name the rooms and the flooring type, then list removal of the old floor, subfloor prep, the flooring material, installation labor per square foot, and trim or transitions on separate lines. Customers can check the math when the area and rate are both shown.',
     details: [
-      'Say who supplied the flooring. If the customer bought the material, bill only your labor and supplies; if you supplied it, list the product and quantity. Note furniture moving or disposal fees only if they were part of the estimate.',
+      'Say who supplied the flooring. If the customer bought the material, bill only your labor and supplies; if you supplied it, list the product, the square footage ordered (including the waste allowance), and the rate. Note furniture moving or disposal fees only if they were part of the estimate.',
       'Include the invoice number, issue and due dates, subtotal, applicable tax, deposit received, and balance due. Keep the square footage consistent with your estimate or explain any difference.',
     ],
     lineItems: [
-      { label: 'Old flooring removal', example: 'Example: 400 sq ft \u00d7 $1.75 = $700.00' },
-      { label: 'LVP installation labor', example: 'Example: 400 sq ft \u00d7 $3.00 = $1,200.00' },
       {
-        label: 'Subfloor leveling and prep',
-        example: 'Example range: 1 job \u00d7 $150\u2013$600',
+        label: 'Remove and haul away old carpet and pad',
+        example: '600 sq ft × $1.00 = $600.00',
       },
       {
-        label: 'Baseboard and transition trim',
-        example: 'Example range: 1 job \u00d7 $150\u2013$500',
+        label: 'Subfloor prep: clean, patch and level low spots',
+        example: '1 job × $300.00 = $300.00',
+      },
+      {
+        label: 'LVP flooring, contractor-supplied (600 sq ft + 10% waste)',
+        example: '660 sq ft × $3.00 = $1,980.00',
+      },
+      {
+        label: 'Install LVP floating floor with underlayment',
+        example: '600 sq ft × $2.50 = $1,500.00',
+      },
+      {
+        label: 'Quarter round trim, installed',
+        example: '200 ft × $2.00 = $400.00',
+      },
+      {
+        label: 'Approved change: replace water-damaged subfloor (3/4 in plywood)',
+        example: '2 sheets × $110.00 = $220.00',
       },
     ],
     terms:
-      'Match the deposit and final payment terms in your estimate, and show any deposit already received. State when the balance is due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+      'Match the deposit and final payment terms in your estimate, and show any deposit already received. State when the balance is due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method. Sample amounts are not a quote.',
     faq: [
       {
         question: 'Should a flooring invoice show square footage?',
         answer:
-          'Yes. Showing the square footage and the rate per square foot lets the customer verify the total quickly.',
+          'Yes. Showing the square footage and the rate per square foot lets the customer verify the total quickly. Use the same square footage as your estimate, or explain the difference in the notes.',
+      },
+      {
+        question: 'How do I show the waste allowance on a flooring invoice?',
+        answer:
+          'Bill installation labor on the measured area and the material on the amount you ordered, and say so in the description, for example "LVP flooring (600 sq ft + 10% waste)", 660 sq ft. That way the customer sees why the material quantity is higher than the room size.',
       },
       {
         question: 'What if the customer supplied the flooring?',
         answer:
-          'Note that the customer supplied the material and bill only your installation labor, prep, and any supplies you provided.',
+          'Note that the customer supplied the material and bill only your installation labor, prep, trim, and any supplies you provided, such as underlayment or adhesive.',
+      },
+      {
+        question: 'How do I bill subfloor damage found after the old floor comes up?',
+        answer:
+          'Show the customer the damage (photos help), agree on the price before you fix it, and get a yes in writing, even a text. Then bill it on its own line, such as "Approved change: replace water-damaged subfloor, 2 sheets × $110", instead of raising the install price.',
+      },
+      {
+        question: 'Should I charge for moving furniture or appliances?',
+        answer:
+          'Only if it was in your estimate or the customer agreed to it before the job. If you charge for it, give it its own line so it is not hidden inside the install rate.',
+      },
+      {
+        question: 'Is the flooring invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with flooring sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
-    relatedTrades: ['painting', 'general-contractor'],
-    priceContext:
-      'Illustrative Florida examples only. Material type, room layout, subfloor condition, and service area change actual prices; use your agreed rates.',
+    relatedTrades: ['painting', 'general-contractor', 'handyman'],
+    whatToInclude: {
+      heading: 'What to put on a flooring invoice',
+      items: [
+        {
+          label: 'Your business and the customer',
+          body: 'Business name, phone or email, your license number where your state requires it, the customer’s name and the job address.',
+        },
+        {
+          label: 'Invoice number, dates and estimate',
+          body: 'An invoice number, the date the floor was installed, the due date as a calendar date, and the estimate it follows.',
+        },
+        {
+          label: 'Rooms, flooring type and square footage',
+          body: 'Which rooms you did, the product (LVP, laminate, hardwood, tile) and the measured square footage, so the customer can match it to the estimate.',
+        },
+        {
+          label: 'Removal, prep and install on separate lines',
+          body: 'Tear-out and haul-away, subfloor prep or leveling, and install labor per square foot each get their own line instead of one lump sum.',
+        },
+        {
+          label: 'Material, waste and trim',
+          body: 'Who supplied the flooring, the square footage ordered including the waste allowance, plus quarter round, baseboard and transition strips.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'The deposit already received, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $5,000 LVP install with a subfloor change',
+      intro:
+        'Example job: a flooring installer replaces carpet with luxury vinyl plank (LVP) in a living room, hallway and two bedrooms, 600 sq ft measured. The installer supplies the flooring and orders 10% extra for cuts and waste. When the carpet comes up, two sheets of subfloor near the bathroom are water-damaged; the customer approves the repair by text before it is done. The customer paid a $1,500 deposit so the material could be ordered.',
+      lines: [
+        {
+          description: 'Remove and haul away old carpet and pad',
+          quantity: '600 sq ft',
+          rate: '$1.00',
+          amount: '$600.00',
+        },
+        {
+          description: 'Subfloor prep: clean, patch and level low spots',
+          quantity: '1 job',
+          rate: '$300.00',
+          amount: '$300.00',
+        },
+        {
+          description: 'LVP flooring, contractor-supplied (600 sq ft + 10% waste)',
+          quantity: '660 sq ft',
+          rate: '$3.00',
+          amount: '$1,980.00',
+        },
+        {
+          description: 'Install LVP floating floor with underlayment',
+          quantity: '600 sq ft',
+          rate: '$2.50',
+          amount: '$1,500.00',
+        },
+        {
+          description: 'Quarter round trim, installed',
+          quantity: '200 ft',
+          rate: '$2.00',
+          amount: '$400.00',
+        },
+        {
+          description: 'Approved change: replace water-damaged subfloor (3/4 in plywood)',
+          quantity: '2 sheets',
+          rate: '$110.00',
+          amount: '$220.00',
+        },
+      ],
+      total: '$5,000.00',
+      notes:
+        'Job total: $5,000.00. Deposit received for materials: $1,500.00. Balance due: $3,500.00 by the due date. Subfloor repair approved by text before the work. Leftover planks left with the customer for future repairs. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the square footage, product and prices you agreed with your customer.',
+        'On a free invoice, bill one line at the balance (for example "LVP install per estimate, balance after $1,500 deposit", $3,500) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Showing the measured area for labor and the ordered area (with waste) for material answers the question customers ask most: "why is the material more square feet than my rooms?"',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for flooring jobs',
+      paragraphs: [
+        'When you supply the flooring, you usually pay for it before install day, so many installers ask for a deposit that covers the material when the customer signs, and the balance when the floor is done. When the customer buys the flooring, a smaller deposit or none at all is common. Some states limit how much a contractor can collect up front, so check your state’s rules.',
+        'Write the deposit amount, what it covers, and when the balance is due in the estimate the customer approves, and repeat it on the invoice so the math is easy to follow.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the customer approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: subfloor damage, extra leveling, added rooms',
+      paragraphs: [
+        'You often cannot see the subfloor until the old floor is up: soft or water-damaged spots, low areas that need more leveler, or a second layer of old flooring. Put a per-sheet or per-bag price for the likely ones in your estimate, and before you do the extra work, tell the customer what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Dec 2): replace water-damaged subfloor, 2 sheets", instead of raising the price of the original lines. Do the same if the customer adds a closet or another room.',
+        'With PaidQuick Pro you can send a change order from the estimate; the customer approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   moving: {
     slug: 'moving',

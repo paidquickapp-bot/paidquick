@@ -1483,47 +1483,175 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
   pisos: {
     slug: 'pisos',
     enSlug: 'flooring',
-    trade: 'Instalaci\u00f3n de pisos',
-    title: 'Plantilla de factura de instalaci\u00f3n de pisos gratis | PaidQuick',
+    trade: 'Instalación de pisos',
+    title: 'Plantilla de factura de pisos gratis | PaidQuick',
+    h1: 'Plantilla de factura de pisos gratis',
+    lead: 'Cobra el retiro, la preparación del subsuelo, el material, la mano de obra y los remates por pie cuadrado en líneas separadas, muestra el depósito ya pagado y descarga el PDF gratis. Sin registro.',
     description:
-      'Factura instalaciones de pisos con pies cuadrados, materiales, retiro y preparaci\u00f3n, rangos de ejemplo en Florida y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de pisos gratis: qué incluir, un ejemplo de $5,000 de instalación de LVP por pie cuadrado con desperdicio, depósito de $1,500 y un cambio aprobado de subsuelo, consejos de depósito y órdenes de cambio, y la herramienta gratis.',
     intro:
-      'Una factura de pisos es m\u00e1s clara cuando se basa en los pies cuadrados. Nombra los cuartos y el tipo de piso, y pon por separado el retiro del piso viejo, la preparaci\u00f3n del subsuelo, la mano de obra por pie cuadrado, los materiales y los remates o transiciones. El cliente puede revisar la cuenta cuando ve el \u00e1rea y el precio.',
+      'Una factura de pisos es más clara cuando se basa en los pies cuadrados. Nombra los cuartos y el tipo de piso, y pon por separado el retiro del piso viejo, la preparación del subsuelo, el material, la mano de obra por pie cuadrado y los remates o transiciones. El cliente puede revisar la cuenta cuando ve el área y el precio.',
     details: [
-      'Di qui\u00e9n compr\u00f3 el piso. Si el cliente compr\u00f3 el material, cobra solo tu mano de obra y suministros; si t\u00fa lo compraste, anota el producto y la cantidad. Anota mover muebles o la disposici\u00f3n del piso viejo solo si estaba en la cotizaci\u00f3n.',
-      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el subtotal, el impuesto que aplique, el dep\u00f3sito recibido y el saldo pendiente. Usa los mismos pies cuadrados de la cotizaci\u00f3n o explica la diferencia.',
+      'Di quién compró el piso. Si el cliente compró el material, cobra solo tu mano de obra y suministros; si tú lo compraste, anota el producto, los pies cuadrados que pediste (con el desperdicio incluido) y el precio. Anota mover muebles o la disposición del piso viejo solo si estaba en la cotización.',
+      'Incluye el número de factura, las fechas de emisión y vencimiento, el subtotal, el impuesto que aplique, el depósito recibido y el saldo pendiente. Usa los mismos pies cuadrados de la cotización o explica la diferencia.',
     ],
     lineItems: [
-      { label: 'Retiro del piso viejo', example: 'Ejemplo: 400 pies\u00b2 \u00d7 $1.75 = $700.00' },
       {
-        label: 'Mano de obra de instalaci\u00f3n de LVP',
-        example: 'Ejemplo: 400 pies\u00b2 \u00d7 $3.00 = $1,200.00',
+        label: 'Retiro y desecho de alfombra y acolchado viejos',
+        example: '600 pies² × $1.00 = $600.00',
       },
       {
-        label: 'Nivelaci\u00f3n y preparaci\u00f3n del subsuelo',
-        example: 'Rango de ejemplo: 1 trabajo \u00d7 $150\u2013$600',
+        label: 'Preparación del subsuelo: limpiar, parchar y nivelar partes bajas',
+        example: '1 trabajo × $300.00 = $300.00',
       },
       {
-        label: 'Z\u00f3calos y remates de transici\u00f3n',
-        example: 'Rango de ejemplo: 1 trabajo \u00d7 $150\u2013$500',
+        label: 'Piso LVP, material del contratista (600 pies² + 10% de desperdicio)',
+        example: '660 pies² × $3.00 = $1,980.00',
+      },
+      {
+        label: 'Instalación de piso flotante LVP con base (underlayment)',
+        example: '600 pies² × $2.50 = $1,500.00',
+      },
+      {
+        label: 'Moldura de cuarto de caña (quarter round), instalada',
+        example: '200 pies × $2.00 = $400.00',
+      },
+      {
+        label: 'Cambio aprobado: reemplazo de subsuelo dañado por agua (plywood de 3/4 pulgada)',
+        example: '2 hojas × $110.00 = $220.00',
       },
     ],
-    terms: `Usa las condiciones de depósito y pago final de tu cotización, y muestra el depósito ya recibido. Indica cuándo vence el saldo. ${OWN_METHODS}`,
+    terms: `Usa las condiciones de depósito y pago final de tu cotización, y muestra el depósito ya recibido. Indica cuándo vence el saldo. ${OWN_METHODS} Los montos de ejemplo no son una cotización.`,
     faq: [
       {
-        question: '\u00bfLa factura de pisos debe mostrar los pies cuadrados?',
+        question: '¿La factura de pisos debe mostrar los pies cuadrados?',
         answer:
-          'S\u00ed. Mostrar los pies cuadrados y el precio por pie cuadrado le permite al cliente revisar el total r\u00e1pido.',
+          'Sí. Mostrar los pies cuadrados y el precio por pie cuadrado le permite al cliente revisar el total rápido. Usa los mismos pies cuadrados de la cotización o explica la diferencia en las notas.',
       },
       {
-        question: '\u00bfY si el cliente compr\u00f3 el piso?',
+        question: '¿Cómo muestro el desperdicio en la factura de pisos?',
         answer:
-          'Anota que el cliente puso el material y cobra solo tu mano de obra, la preparaci\u00f3n y los suministros que pusiste t\u00fa.',
+          'Cobra la mano de obra por el área medida y el material por la cantidad que pediste, y dilo en la descripción, por ejemplo "Piso LVP (600 pies² + 10% de desperdicio)", 660 pies². Así el cliente entiende por qué el material tiene más pies cuadrados que sus cuartos.',
+      },
+      {
+        question: '¿Y si el cliente compró el piso?',
+        answer:
+          'Anota que el cliente puso el material y cobra solo tu mano de obra, la preparación, los remates y los suministros que pusiste tú, como la base o el pegamento.',
+      },
+      {
+        question: '¿Cómo cobro el subsuelo dañado que encontré al quitar el piso viejo?',
+        answer:
+          'Enséñale el daño al cliente (las fotos ayudan), acuerden el precio antes de arreglarlo y consigue un sí por escrito, aunque sea un mensaje de texto. Luego cóbralo en su propia línea, por ejemplo "Cambio aprobado: reemplazo de subsuelo dañado por agua, 2 hojas × $110", en vez de subir el precio de la instalación.',
+      },
+      {
+        question: '¿Debo cobrar por mover muebles o electrodomésticos?',
+        answer:
+          'Solo si estaba en tu cotización o el cliente lo aceptó antes del trabajo. Si lo cobras, ponlo en su propia línea para que no quede escondido en el precio de instalación.',
+      },
+      {
+        question: '¿La plantilla de factura de pisos es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de pisos que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
-    relatedTrades: ['pintura', 'contratista-general'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El tipo de material, la forma del cuarto, el estado del subsuelo y la zona cambian el precio real; usa tus precios acordados.',
+    relatedTrades: ['pintura', 'contratista-general', 'handyman'],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de pisos',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia donde tu estado lo pida, el nombre del cliente y la dirección del trabajo.',
+        },
+        {
+          label: 'Número de factura, fechas y cotización',
+          body: 'Un número de factura, la fecha de la instalación, la fecha de vencimiento y la cotización que sigue.',
+        },
+        {
+          label: 'Cuartos, tipo de piso y pies cuadrados',
+          body: 'Qué cuartos hiciste, el producto (LVP, laminado, madera, cerámica) y los pies cuadrados medidos, para que el cliente lo compare con la cotización.',
+        },
+        {
+          label: 'Retiro, preparación e instalación por separado',
+          body: 'El retiro y desecho, la preparación o nivelación del subsuelo y la mano de obra por pie cuadrado, cada uno en su propia línea y no en un solo total.',
+        },
+        {
+          label: 'Material, desperdicio y remates',
+          body: 'Quién compró el piso, los pies cuadrados pedidos con el desperdicio incluido, y las molduras, zócalos y transiciones.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'El depósito ya recibido, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: instalación de LVP de $5,000 con un cambio de subsuelo',
+      intro:
+        'Trabajo de ejemplo: un instalador cambia la alfombra por piso de vinil de lujo (LVP) en la sala, el pasillo y dos cuartos, 600 pies² medidos. El instalador pone el material y pide 10% extra para cortes y desperdicio. Al quitar la alfombra aparecen dos hojas de subsuelo dañadas por agua cerca del baño; el cliente aprueba la reparación por mensaje antes de hacerla. El cliente pagó un depósito de $1,500 para poder pedir el material.',
+      lines: [
+        {
+          description: 'Retiro y desecho de alfombra y acolchado viejos',
+          quantity: '600 pies²',
+          rate: '$1.00',
+          amount: '$600.00',
+        },
+        {
+          description: 'Preparación del subsuelo: limpiar, parchar y nivelar partes bajas',
+          quantity: '1 trabajo',
+          rate: '$300.00',
+          amount: '$300.00',
+        },
+        {
+          description: 'Piso LVP, material del contratista (600 pies² + 10% de desperdicio)',
+          quantity: '660 pies²',
+          rate: '$3.00',
+          amount: '$1,980.00',
+        },
+        {
+          description: 'Instalación de piso flotante LVP con base (underlayment)',
+          quantity: '600 pies²',
+          rate: '$2.50',
+          amount: '$1,500.00',
+        },
+        {
+          description: 'Moldura de cuarto de caña (quarter round), instalada',
+          quantity: '200 pies',
+          rate: '$2.00',
+          amount: '$400.00',
+        },
+        {
+          description:
+            'Cambio aprobado: reemplazo de subsuelo dañado por agua (plywood de 3/4 pulgada)',
+          quantity: '2 hojas',
+          rate: '$110.00',
+          amount: '$220.00',
+        },
+      ],
+      total: '$5,000.00',
+      notes:
+        'Total del trabajo: $5,000.00. Depósito recibido para materiales: $1,500.00. Saldo pendiente: $3,500.00 antes de la fecha de vencimiento. Reparación del subsuelo aprobada por mensaje antes del trabajo. Las tablas sobrantes se quedan con el cliente para reparaciones futuras. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa los pies cuadrados, el producto y los precios que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Instalación de LVP según cotización, saldo después de $1,500 de depósito", $3,500) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Mostrar el área medida para la mano de obra y el área pedida (con desperdicio) para el material contesta la pregunta que más hacen los clientes: "¿por qué el material tiene más pies cuadrados que mis cuartos?"',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de pisos',
+      paragraphs: [
+        'Cuando tú pones el piso, normalmente lo pagas antes del día de instalación, así que muchos instaladores piden al firmar un depósito que cubre el material y el saldo al terminar. Cuando el cliente compra el piso, es común pedir un depósito más chico o ninguno. Algunos estados limitan cuánto puede cobrar un contratista por adelantado; revisa las reglas de tu estado.',
+        'Escribe el monto del depósito, lo que cubre y cuándo vence el saldo en la cotización que aprueba el cliente, y repítelo en la factura para que la cuenta sea fácil de seguir.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: subsuelo dañado, más nivelación, cuartos extra',
+      paragraphs: [
+        'Muchas veces no ves el subsuelo hasta que sale el piso viejo: partes blandas o dañadas por agua, zonas bajas que necesitan más nivelador o una segunda capa de piso viejo. Pon en tu cotización un precio por hoja o por bolsa para los casos más probables y, antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (2 dic): reemplazo de subsuelo dañado por agua, 2 hojas", en vez de subir el precio de las líneas originales. Haz lo mismo si el cliente agrega un clóset u otro cuarto.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   mudanzas: {
     slug: 'mudanzas',
