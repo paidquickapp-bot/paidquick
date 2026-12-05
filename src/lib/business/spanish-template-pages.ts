@@ -1899,47 +1899,144 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
   cercas: {
     slug: 'cercas',
     enSlug: 'fencing',
-    trade: 'Instalaci\u00f3n de cercas',
-    title: 'Plantilla de factura de instalaci\u00f3n de cercas gratis | PaidQuick',
+    trade: 'Instalación de cercas',
+    title: 'Plantilla de factura de cercas gratis | PaidQuick',
+    h1: 'Plantilla de factura de cercas gratis',
+    lead: 'Cobra instalaciones y reparaciones de cercas por pie lineal, pon los portones y el retiro de la cerca vieja en sus propias líneas, muestra el depósito ya pagado y descarga el PDF gratis. Sin registro.',
     description:
-      'Factura instalaciones y reparaciones de cercas con pies lineales, portones, retiro y materiales, rangos de ejemplo en Florida y una herramienta gratis.',
+      'Plantilla de factura de cercas gratis: qué incluir, un ejemplo de $5,220 de cerca de privacidad de madera por pie lineal con retiro de la cerca vieja, un portón agregado a mitad del trabajo y depósito de $1,500, consejos de depósito y órdenes de cambio, y la herramienta gratis.',
     intro:
-      'Una factura de cercas es m\u00e1s f\u00e1cil de revisar cuando usa pies lineales. Nombra la propiedad y el tipo de cerca, y pon por separado la instalaci\u00f3n por pie, los portones, el retiro de la cerca vieja y los materiales o concreto. Anota la altura y el material, por ejemplo "madera de privacidad de 6 pies" o "aluminio de 4 pies".',
+      'Una factura de cercas es más fácil de revisar cuando usa pies lineales. Nombra la propiedad y el tipo de cerca, y pon por separado la instalación por pie, los portones, el retiro de la cerca vieja y cualquier extra. Anota la altura y el material, por ejemplo "madera de privacidad de 6 pies" o "aluminio de 4 pies".',
     details: [
-      'Si el trabajo incluy\u00f3 un permiso o la aprobaci\u00f3n de la asociaci\u00f3n (HOA), pon el costo del permiso aparte. Para reparaciones, describe la secci\u00f3n reparada y cu\u00e1ntos postes o paneles cambiaste.',
-      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el dep\u00f3sito recibido, el subtotal, el impuesto que aplique y el saldo pendiente.',
+      'Di quién puso los materiales y cómo se pusieron los postes (por ejemplo, en concreto). Si el trabajo incluyó un permiso o la aprobación de la asociación (HOA), pon el costo del permiso aparte. Para reparaciones, describe la sección reparada y cuántos postes o paneles cambiaste.',
+      'Incluye el número de factura, las fechas de emisión y vencimiento, el depósito recibido, el subtotal, el impuesto que aplique y el saldo pendiente. Usa los mismos pies lineales de la cotización o explica la diferencia.',
     ],
     lineItems: [
       {
-        label: 'Cerca de privacidad de madera de 6 pies, instalada',
-        example: 'Ejemplo: 150 pies lineales \u00d7 $35.00 = $5,250.00',
+        label: 'Retiro y desecho de cerca vieja de malla (chain-link)',
+        example: '120 pies lineales × $5.00 = $600.00',
       },
       {
-        label: 'Port\u00f3n peatonal con herrajes',
-        example: 'Rango de ejemplo: 1 port\u00f3n \u00d7 $250\u2013$600',
+        label: 'Cerca de privacidad de madera de 6 pies, instalada (postes en concreto)',
+        example: '120 pies lineales × $35.00 = $4,200.00',
       },
       {
-        label: 'Retiro de cerca vieja y escombros',
-        example: 'Ejemplo: 150 pies lineales \u00d7 $5.00 = $750.00',
+        label: 'Cambio aprobado: portón peatonal de 4 pies con bisagras y pestillo',
+        example: '1 portón × $420.00 = $420.00',
       },
-      { label: 'Cambio de poste', example: 'Rango de ejemplo: 1 poste \u00d7 $75\u2013$175' },
     ],
-    terms: `Los trabajos de cercas muchas veces piden un depósito antes de pedir los materiales. Muestra el depósito ya recibido y el saldo que vence al terminar. ${OWN_METHODS}`,
+    terms: `Los trabajos de cercas muchas veces piden un depósito antes de pedir los materiales. Muestra el depósito ya recibido y el saldo que vence al terminar. ${OWN_METHODS} Los montos de ejemplo no son una cotización.`,
     faq: [
       {
-        question: '\u00bfLa factura de cercas debe mostrar pies lineales?',
+        question: '¿La factura de cercas debe mostrar pies lineales?',
         answer:
-          'S\u00ed. Los pies lineales por la tarifa es como se calcula la mayor\u00eda de las cercas, as\u00ed que mostrar ambos le permite al cliente revisar el total.',
+          'Sí. Los pies lineales por la tarifa es como se calcula la mayoría de las cercas, así que mostrar ambos le permite al cliente revisar el total. Usa los mismos pies de la cotización o explica la diferencia en las notas.',
       },
       {
-        question: '\u00bfLos portones van en l\u00edneas separadas?',
+        question: '¿Los portones van en líneas separadas?',
         answer:
-          'S\u00ed. Un port\u00f3n normalmente cuesta m\u00e1s que una secci\u00f3n de cerca, as\u00ed que una l\u00ednea aparte mantiene el total f\u00e1cil de entender.',
+          'Sí. Un portón lleva sus propios herrajes y normalmente cuesta más que una sección de cerca del mismo ancho, así que pon cada portón (peatonal o doble para carro) en su propia línea para que el total sea fácil de entender.',
+      },
+      {
+        question: '¿Debo separar materiales y mano de obra?',
+        answer:
+          'Las dos formas funcionan si coinciden con tu cotización. Un precio instalado por pie lineal es lo más fácil de leer; separar material y mano de obra ayuda cuando el cliente puso parte de los materiales o pregunta cuánto cuesta la madera.',
+      },
+      {
+        question: '¿Cómo cobro un portón o trabajo extra que el cliente pide a mitad del trabajo?',
+        answer:
+          'Dile al cliente qué es y cuánto cuesta antes de hacerlo, y consigue un sí por escrito, aunque sea un mensaje de texto. Luego cóbralo en su propia línea, por ejemplo "Cambio aprobado: portón peatonal de 4 pies, 1 × $420", en vez de subir el precio por pie.',
+      },
+      {
+        question: '¿Cómo hago la factura de una reparación de cerca?',
+        answer:
+          'Describe la sección que reparaste y pon lo que cambiaste con cantidad y precio en cada línea, por ejemplo cuántos postes enderezaste o cambiaste, los paneles o tablas, y el retiro de escombros. Agrega un cargo por visita o mínimo solo si estaba en tu cotización.',
+      },
+      {
+        question: '¿La plantilla de factura de cercas es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de cercas que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
-    relatedTrades: ['jardineria', 'contratista-general'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El material, la altura, el terreno y los permisos cambian el precio real; usa tus precios cotizados.',
+    relatedTrades: ['jardineria', 'contratista-general', 'handyman'],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de cercas',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia donde tu estado lo pida, el nombre del cliente y la dirección del trabajo.',
+        },
+        {
+          label: 'Número de factura, fechas y cotización',
+          body: 'Un número de factura, la fecha en que terminaste la cerca, la fecha de vencimiento y la cotización que sigue.',
+        },
+        {
+          label: 'Tipo de cerca, altura y largo',
+          body: 'El material y el estilo (madera de privacidad, aluminio, vinil, malla), la altura y los pies lineales instalados, para que el cliente lo compare con la cotización.',
+        },
+        {
+          label: 'Portones, retiro y extras por separado',
+          body: 'Cada portón, el retiro y desecho de la cerca vieja y los extras como postes adicionales, cada uno en su propia línea y no en un solo total.',
+        },
+        {
+          label: 'Permiso, HOA y línea de la cerca',
+          body: 'El costo del permiso si tú lo sacaste, y una nota breve de la aprobación de la HOA y de dónde confirmó el cliente que va la cerca.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'El depósito ya recibido, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: cerca de privacidad de $5,220 con un portón agregado',
+      intro:
+        'Trabajo de ejemplo: un instalador cambia 120 pies lineales de cerca vieja de malla por una cerca de privacidad de madera de 6 pies, con los postes en concreto. El cliente pagó un depósito de $1,500 para poder pedir los materiales. A mitad del trabajo, el cliente pregunta: "Ya que estás aquí, ¿me pones una puerta?" El instalador le cotiza $420 por un portón peatonal de 4 pies y consigue un sí por mensaje antes de hacerlo.',
+      lines: [
+        {
+          description: 'Retiro y desecho de cerca vieja de malla (chain-link)',
+          quantity: '120 pies lineales',
+          rate: '$5.00',
+          amount: '$600.00',
+        },
+        {
+          description: 'Cerca de privacidad de madera de 6 pies, instalada (postes en concreto)',
+          quantity: '120 pies lineales',
+          rate: '$35.00',
+          amount: '$4,200.00',
+        },
+        {
+          description: 'Cambio aprobado: portón peatonal de 4 pies con bisagras y pestillo',
+          quantity: '1 portón',
+          rate: '$420.00',
+          amount: '$420.00',
+        },
+      ],
+      total: '$5,220.00',
+      notes:
+        'Total del trabajo: $5,220.00. Depósito recibido para materiales: $1,500.00. Saldo pendiente: $3,720.00 antes de la fecha de vencimiento. Portón agregado a pedido del cliente, aprobado por mensaje antes del trabajo. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa los pies, los materiales y los precios que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Cerca de privacidad según cotización, saldo después de $1,500 de depósito", $3,720) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Poner el portón agregado en su propia línea de "Cambio aprobado", en vez de subir el precio por pie, le muestra al cliente exactamente qué cambió y cuándo lo aprobó.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de cercas',
+      paragraphs: [
+        'Los postes, rieles, tablas, el concreto y los herrajes de los portones normalmente se compran antes del día de instalación, así que muchos instaladores piden al firmar un depósito que cubre los materiales y el saldo al terminar la cerca. Algunos estados limitan cuánto puede cobrar un contratista por adelantado; revisa las reglas de tu estado.',
+        'Escribe el monto del depósito, lo que cubre y cuándo vence el saldo en la cotización que aprueba el cliente, y repítelo en la factura para que la cuenta sea fácil de seguir.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: portones extra, más pies, piedra en los hoyos',
+      paragraphs: [
+        'Los trabajos de cercas cambian en el sitio: el cliente quiere agregar un portón, la cerca tiene que llegar más lejos hasta la casa, o el equipo encuentra piedra o raíces donde va un poste. Pon en tu cotización un precio para los extras más probables (por portón, por pie lineal extra, por hoyo difícil de cavar) y, antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (4 dic): portón peatonal de 4 pies con bisagras y pestillo", en vez de subir el precio de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   drywall: {
     slug: 'drywall',

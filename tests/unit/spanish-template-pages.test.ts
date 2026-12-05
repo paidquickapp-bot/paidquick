@@ -42,6 +42,7 @@ describe('Spanish template pages', () => {
       'servicio-de-arboles',
       'techos',
       'pisos',
+      'cercas',
     ]) {
       expect(upgraded).toContain(slug);
     }

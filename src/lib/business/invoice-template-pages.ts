@@ -2187,44 +2187,144 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'fencing',
     trade: 'Fencing',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Fence Installation Invoice Template | PaidQuick',
+    title: 'Fence Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Fence Invoice Template',
+    lead: 'Bill fence installs and repairs by the linear foot, put gates and old-fence removal on their own lines, show the deposit already paid, and download the PDF free. No signup or account.',
     description:
-      'Invoice fence installs and repairs with linear footage, gates, removal, and materials, Florida sample ranges, and a free invoice maker.',
+      'Free fence invoice template: what to put on it, a worked $5,220 wood privacy fence example by the linear foot with old-fence removal, a gate added mid-job and a $1,500 deposit, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
-      'A fence invoice is easiest to check when it uses linear feet. Name the property and fence type, then list installation by the foot, gates, removal of the old fence, and materials or concrete on separate lines. Note the fence height and material, such as "6 ft wood privacy" or "4 ft aluminum."',
+      'A fence invoice is easiest to check when it uses linear feet. Name the property and fence type, then list installation by the foot, gates, removal of the old fence, and any extras on separate lines. Note the fence height and material, such as "6 ft wood privacy" or "4 ft aluminum."',
     details: [
-      'If a permit or HOA approval was part of the job, list the permit fee separately. For repairs, describe the section repaired and the number of posts or panels replaced.',
-      'Include the invoice number, issue and due dates, deposit received, subtotal, applicable tax, and balance due.',
+      'Say who supplied the materials and how the posts were set (for example in concrete). If a permit or HOA approval was part of the job, list the permit fee separately. For repairs, describe the section repaired and the number of posts or panels replaced.',
+      'Include the invoice number, issue and due dates, deposit received, subtotal, applicable tax, and balance due. Keep the linear footage consistent with your estimate or explain any difference.',
     ],
     lineItems: [
       {
-        label: '6 ft wood privacy fence, installed',
-        example: 'Example: 150 linear ft \u00d7 $35.00 = $5,250.00',
+        label: 'Remove and haul away old chain-link fence',
+        example: '120 linear ft × $5.00 = $600.00',
       },
-      { label: 'Walk gate with hardware', example: 'Example range: 1 gate \u00d7 $250\u2013$600' },
       {
-        label: 'Old fence removal and haul-away',
-        example: 'Example: 150 linear ft \u00d7 $5.00 = $750.00',
+        label: '6 ft wood privacy fence, installed (posts set in concrete)',
+        example: '120 linear ft × $35.00 = $4,200.00',
       },
-      { label: 'Post replacement', example: 'Example range: 1 post \u00d7 $75\u2013$175' },
+      {
+        label: 'Approved change: 4 ft walk gate with hinges and latch',
+        example: '1 gate × $420.00 = $420.00',
+      },
     ],
     terms:
-      'Fence jobs often take a deposit before materials are ordered. Show the deposit already received and the balance due at completion. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+      'Fence jobs often take a deposit before materials are ordered. Show the deposit already received and the balance due at completion. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method. Sample amounts are not a quote.',
     faq: [
       {
         question: 'Should a fence invoice show linear feet?',
         answer:
-          'Yes. Linear feet times the rate is how most fence prices are built, so showing both lets the client check the total.',
+          'Yes. Linear feet times the rate is how most fence prices are built, so showing both lets the client check the total. Use the same footage as your estimate, or explain the difference in the notes.',
       },
       {
         question: 'Do gates go on separate lines?',
         answer:
-          'Yes. Gates usually cost more than a fence section, so a separate line keeps the total easy to follow.',
+          'Yes. Gates take their own hardware and usually cost more than a fence section of the same width, so give each gate (walk gate, double drive gate) its own line to keep the total easy to follow.',
+      },
+      {
+        question: 'Should I split fence materials and labor?',
+        answer:
+          'Either works if it matches your estimate. An installed price per linear foot is simplest to read; separate material and labor lines help when the client supplied some of the materials or asks what the wood itself costs.',
+      },
+      {
+        question: 'How do I bill a gate or extra work the client asks for mid-job?',
+        answer:
+          'Tell the client what it is and what it costs before you build it, and get a yes in writing, even a text. Then bill it on its own line, such as "Approved change: 4 ft walk gate, 1 × $420", instead of raising the price per foot.',
+      },
+      {
+        question: 'How do I invoice a fence repair?',
+        answer:
+          'Describe the section you repaired and list what you replaced with a quantity and rate on each line, for example the number of posts reset or replaced, the panels or pickets, and any haul-away. Add a trip or minimum charge only if it was in your quote.',
+      },
+      {
+        question: 'Is the fence invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with fence sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
-    relatedTrades: ['landscaping', 'general-contractor'],
-    priceContext:
-      'Illustrative Florida examples only. Material, height, terrain, and permits change actual prices; use your quoted prices.',
+    relatedTrades: ['landscaping', 'general-contractor', 'handyman'],
+    whatToInclude: {
+      heading: 'What to put on a fence invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, your license number where your state requires it, the client’s name and the job address.',
+        },
+        {
+          label: 'Invoice number, dates and estimate',
+          body: 'An invoice number, the date the fence was finished, the due date as a calendar date, and the estimate it follows.',
+        },
+        {
+          label: 'Fence type, height and length',
+          body: 'The material and style (wood privacy, aluminum, vinyl, chain-link), the height, and the linear feet installed, so the client can match it to the estimate.',
+        },
+        {
+          label: 'Gates, removal and extras on separate lines',
+          body: 'Each gate, tear-out and haul-away of the old fence, and extras like added posts each get their own line instead of one lump sum.',
+        },
+        {
+          label: 'Permit, HOA and fence line notes',
+          body: 'The permit fee if you pulled one, and a short note of any HOA approval and where the client confirmed the fence line should go.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'The deposit already received, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $5,220 privacy fence with a gate added mid-job',
+      intro:
+        'Example job: a fence installer replaces 120 linear feet of old chain-link with a 6 ft wood privacy fence, posts set in concrete. The client paid a $1,500 deposit so the materials could be ordered. Halfway through, the client asks, "While you’re out here, can you add a gate?" The installer quotes $420 for a 4 ft walk gate and gets a yes by text before building it.',
+      lines: [
+        {
+          description: 'Remove and haul away old chain-link fence',
+          quantity: '120 linear ft',
+          rate: '$5.00',
+          amount: '$600.00',
+        },
+        {
+          description: '6 ft wood privacy fence, installed (posts set in concrete)',
+          quantity: '120 linear ft',
+          rate: '$35.00',
+          amount: '$4,200.00',
+        },
+        {
+          description: 'Approved change: 4 ft walk gate with hinges and latch',
+          quantity: '1 gate',
+          rate: '$420.00',
+          amount: '$420.00',
+        },
+      ],
+      total: '$5,220.00',
+      notes:
+        'Job total: $5,220.00. Deposit received for materials: $1,500.00. Balance due: $3,720.00 by the due date. Walk gate added at the client’s request, approved by text before the work. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the footage, materials and prices you agreed with your client.',
+        'On a free invoice, bill one line at the balance (for example "Privacy fence per estimate, balance after $1,500 deposit", $3,720) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Putting the added gate on its own "Approved change" line, instead of raising the price per foot, shows the client exactly what changed and when they agreed to it.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for fence jobs',
+      paragraphs: [
+        'Posts, rails, pickets, concrete and gate hardware are usually bought before install day, so many installers ask for a deposit that covers materials when the client signs, and the balance when the fence is done. Some states limit how much a contractor can collect up front, so check your state’s rules.',
+        'Write the deposit amount, what it covers, and when the balance is due in the estimate the client approves, and repeat it on the invoice so the math is easy to follow.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: added gates, extra footage, rock in the post holes',
+      paragraphs: [
+        'Fence jobs change on site: the client wants a gate added, the line gets longer to reach the house, or the crew hits rock or roots where a post goes. Put a price for the likely extras in your estimate (per gate, per extra linear foot, per hard-digging post hole), and before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Dec 4): 4 ft walk gate with hinges and latch", instead of raising the price of the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   drywall: {
     slug: 'drywall',
