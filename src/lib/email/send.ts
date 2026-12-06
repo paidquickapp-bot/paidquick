@@ -1,3 +1,4 @@
+// @polsia:user-owned — PaidQuick replaced the framework email transport; keep framework upgrades from overwriting it.
 // PaidQuick email transport — sends through Resend (RESEND_API_KEY, EMAIL_FROM).
 // Import from server route handlers only; compose content in @/lib/email/templates.
 

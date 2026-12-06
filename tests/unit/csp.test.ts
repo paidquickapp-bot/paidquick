@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsp } from '@/lib/csp';
+import { buildCsp, R2_UPLOAD_HOST } from '@/lib/csp';
 
 // Locks the platform CSP posture so a future edit can't silently re-tighten
 // style-src (breaks Radix/shadcn in prod) or loosen script-src (XSS regression).
@@ -54,11 +54,12 @@ describe('buildCsp — extra sources seam', () => {
       .find((d) => d.trim().startsWith(`${name} `))
       ?.trim() ?? '';
 
-  it('stays same-origin-only when no extras are given', () => {
+  it('uses only the built-in sources when no extras are given', () => {
     const csp = buildCsp('n', false);
     expect(directive(csp, 'frame-src')).toBe("frame-src 'self'");
-    expect(directive(csp, 'media-src')).toBe("media-src 'self'");
-    expect(directive(csp, 'connect-src')).toBe("connect-src 'self'");
+    // Homepage videos play from blob:/https: sources; receipt uploads go to the R2 host.
+    expect(directive(csp, 'media-src')).toBe("media-src 'self' blob: https:");
+    expect(directive(csp, 'connect-src')).toBe(`connect-src 'self' ${R2_UPLOAD_HOST}`);
   });
 
   it('appends extras to their own resource directives', () => {
@@ -69,8 +70,12 @@ describe('buildCsp — extra sources seam', () => {
       fontSrc: ['https://fonts.gstatic.com'],
     });
     expect(directive(csp, 'frame-src')).toBe("frame-src 'self' https://js.stripe.com");
-    expect(directive(csp, 'connect-src')).toBe("connect-src 'self' https://api.supabase.co");
-    expect(directive(csp, 'media-src')).toBe("media-src 'self' https://cdn.example.com");
+    expect(directive(csp, 'connect-src')).toBe(
+      `connect-src 'self' ${R2_UPLOAD_HOST} https://api.supabase.co`,
+    );
+    expect(directive(csp, 'media-src')).toBe(
+      "media-src 'self' blob: https: https://cdn.example.com",
+    );
     expect(directive(csp, 'font-src')).toContain('https://fonts.gstatic.com');
   });
 
@@ -79,7 +84,7 @@ describe('buildCsp — extra sources seam', () => {
       connectSrc: ['wss://realtime.example.com'],
     });
     expect(directive(csp, 'connect-src')).toBe(
-      "connect-src 'self' https://api.example.com wss://realtime.example.com",
+      `connect-src 'self' https://api.example.com ${R2_UPLOAD_HOST} wss://realtime.example.com`,
     );
   });
 
@@ -89,14 +94,18 @@ describe('buildCsp — extra sources seam', () => {
       connectSrc: ["'unsafe-inline'", "'strict-dynamic'", 'https://fine.example.com'],
     });
     expect(directive(csp, 'frame-src')).toBe("frame-src 'self' https://ok.example.com");
-    expect(directive(csp, 'connect-src')).toBe("connect-src 'self' https://fine.example.com");
+    expect(directive(csp, 'connect-src')).toBe(
+      `connect-src 'self' ${R2_UPLOAD_HOST} https://fine.example.com`,
+    );
   });
 
   it('deduplicates repeated source tokens', () => {
     const csp = buildCsp('n', false, 'https://api.example.com', {
       connectSrc: ['https://api.example.com', "'self'"],
     });
-    expect(directive(csp, 'connect-src')).toBe("connect-src 'self' https://api.example.com");
+    expect(directive(csp, 'connect-src')).toBe(
+      `connect-src 'self' https://api.example.com ${R2_UPLOAD_HOST}`,
+    );
   });
 
   it('never lets extras reach script-src or style-src (XSS rampart intact)', () => {

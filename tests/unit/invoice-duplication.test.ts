@@ -72,6 +72,9 @@ describe('invoice duplication route', () => {
       senderName: 'PaidQuick Studio',
       clientName: 'Client Co.',
       clientEmail: 'billing@example.test',
+      // Database rows always carry these columns (null when unset).
+      savedClientId: null,
+      language: 'en',
       invoiceNumber: 'INV-014',
       createdAt: new Date('2026-10-01T12:00:00.000Z'),
       documentSpec,
@@ -123,6 +126,9 @@ describe('invoice duplication route', () => {
       senderName: 'PaidQuick Studio',
       clientName: 'Client Co.',
       clientEmail: 'billing@example.test',
+      // Database rows always carry these columns (null when unset).
+      savedClientId: null,
+      language: 'en',
       invoiceNumber: 'INV-014',
       createdAt: new Date('2026-10-01T12:00:00.000Z'),
       documentSpec,

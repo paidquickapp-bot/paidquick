@@ -10,7 +10,7 @@ import { Reveal } from '../motion-kit/reveal';
 import { DemoVideo } from './demo-video';
 import styles from './demo-video-grid.module.css';
 
-const TAB_LABELS = ['Invoice & get paid', 'Existing capture', 'Budget'] as const;
+const TAB_LABELS = ['Invoice & get paid', 'Estimate → invoice', 'Budget'] as const;
 
 const FRAME_SIZES: Record<
   string,

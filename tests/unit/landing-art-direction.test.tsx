@@ -153,7 +153,21 @@ describe('optional art direction', () => {
     expect(element.querySelector('#welcome img')?.getAttribute('loading')).toBe('eager');
   });
   it('leaves legacy compositions without new attributes, wrappers or section styles', () => {
-    const element = render(landingConfig.sections);
+    // The live config now opts into composition and framing, so build the legacy shape from it
+    // by removing those optional settings.
+    const legacy = structuredClone(landingConfig.sections).map((section) => {
+      const { composition: _composition, ...rest } = section as typeof section & {
+        composition?: unknown;
+      };
+      const media = (rest as { media?: { framing?: unknown } }).media;
+      if (media) delete media.framing;
+      for (const key of ['desktopMedia', 'phoneMedia'] as const) {
+        const item = (rest as unknown as Record<string, { framing?: unknown } | undefined>)[key];
+        if (item) delete item.framing;
+      }
+      return rest as typeof section;
+    });
+    const element = render(legacy);
     expect(
       element.querySelector('[data-composition-width], [data-composition-tone], picture'),
     ).toBeNull();
