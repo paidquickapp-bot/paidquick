@@ -55,7 +55,13 @@ const session = {
   resendCount: 0,
   createdAt: new Date('2026-10-19T00:00:00.000Z'),
   updatedAt: new Date('2026-10-19T00:00:00.000Z'),
-  documentSpec: { title: 'Invoice', lineItems: [] },
+  // A complete invoice: the route rejects PDFs without a number, line items and a total.
+  documentSpec: {
+    title: 'Invoice',
+    meta: [{ label: 'Invoice number', value: 'INV-1001' }],
+    lineItems: [{ description: 'Lawn mowing', quantity: 1, unitAmountCents: 5000 }],
+    totalCents: 5000,
+  },
   fileName: 'invoice.pdf',
 };
 

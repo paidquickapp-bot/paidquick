@@ -376,7 +376,7 @@
     },
     {
       "path": "src/lib/email/send.ts",
-      "tier": "framework_owned",
+      "tier": "user_owned",
       "owner_module": "email"
     },
     {
@@ -491,7 +491,7 @@
     },
     {
       "path": "src/lib/stripe-billing/client.ts",
-      "tier": "framework_owned",
+      "tier": "user_owned",
       "owner_module": "stripe-billing"
     },
     {

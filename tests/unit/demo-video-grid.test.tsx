@@ -34,6 +34,7 @@ vi.mock('next/image', () => ({
     priority: _priority,
     unoptimized: _unoptimized,
     ...props
+    // biome-ignore lint/a11y/useAltText: the mocked next/image passes alt through props
   }: Record<string, unknown>) => <img {...props} />,
 }));
 
@@ -145,7 +146,8 @@ describe('homepage demo player', () => {
       'demo-tab-estimate-to-invoice',
     );
     expect(container.querySelector('input[type="range"]')?.getAttribute('value')).toBe('0');
-    expect(container.textContent).toContain('Build and send Website design for Sample Client');
+    // Step one of the estimate demo is showing (its caption comes from the landing config).
+    expect(container.textContent).toContain(videos[1]?.sequence?.[0]?.caption ?? 'missing caption');
     act(() => root.unmount());
   });
 

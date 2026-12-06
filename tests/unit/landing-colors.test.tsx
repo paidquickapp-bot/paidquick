@@ -19,7 +19,12 @@ describe('landing custom colors', () => {
   it('accepts partial colors and preserves them through a JSON round trip', () => {
     const config = {
       ...landingConfig,
-      theme: { ...landingConfig.theme, colors: { primary: '#f90', background: '#181818' } },
+      // Partial colors layer over a named palette (without one, all four colors are required).
+      theme: {
+        ...landingConfig.theme,
+        palette: 'cobalt' as const,
+        colors: { primary: '#f90', background: '#181818' },
+      },
     };
     expect(landingConfigSchema.parse(JSON.parse(JSON.stringify(config)))).toEqual(config);
   });

@@ -36,9 +36,13 @@ vi.mock('@/lib/pdf/client', () => ({
     codePoint = 0;
   },
 }));
-vi.mock('@/lib/pdf/schema', () => ({
-  documentSpecSchema: { safeParse: routeMocks.safeParse },
-}));
+vi.mock('@/lib/pdf/schema', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/pdf/schema')>();
+  // Keep the real zod schema (other modules extend it) but let the test control parsing.
+  const documentSpecSchema = actual.documentSpecSchema.extend({});
+  documentSpecSchema.safeParse = routeMocks.safeParse as typeof documentSpecSchema.safeParse;
+  return { ...actual, documentSpecSchema };
+});
 vi.mock('@/lib/require-auth', () => ({
   getSessionUser: routeMocks.getSessionUser,
 }));

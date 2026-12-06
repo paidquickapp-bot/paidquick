@@ -18,7 +18,13 @@ describe('saved-client contract', () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data).toEqual({ name: 'Acme Studio', company: null, email: null, phone: null });
+      expect(result.data).toEqual({
+        name: 'Acme Studio',
+        company: null,
+        email: null,
+        phone: null,
+        language: 'en',
+      });
     }
   });
 
@@ -40,6 +46,7 @@ describe('saved-client contract', () => {
       company: null,
       email: 'billing@example.com',
       phone: null,
+      language: 'es' as const,
       createdAt: '2026-10-04T00:00:00.000Z',
       updatedAt: '2026-10-04T00:00:00.000Z',
     };

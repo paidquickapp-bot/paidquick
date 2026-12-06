@@ -1,3 +1,4 @@
+// @polsia:user-owned — PaidQuick replaced the framework billing proxy; keep framework upgrades from overwriting it.
 // PaidQuick-owned Stripe billing client (replaces the Polsia billing proxy).
 //
 // Talks to the Stripe REST API directly with the owner's STRIPE_SECRET_KEY.

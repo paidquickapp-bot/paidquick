@@ -18,6 +18,16 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('server-only', () => ({}));
+vi.mock('@/lib/business/pro-trial-usage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/business/pro-trial-usage')>()),
+  // No trial in these scenarios: sending is never limited by the Pro trial.
+  reserveTrialUsage: vi.fn(async (_userId: string, kind: 'send' | 'reminder') => ({
+    trialId: null,
+    kind,
+    reserved: false,
+  })),
+  releaseTrialUsage: vi.fn(async () => undefined),
+}));
 vi.mock('@/lib/db', () => ({
   prisma: {
     hostedInvoice: {
@@ -29,6 +39,7 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 vi.mock('@/lib/business/canonical-url', () => ({
+  CANONICAL_ORIGIN: 'https://paidquick.test',
   canonicalUrl: (path: string) => `https://paidquick.test${path}`,
   hostedInvoicePath: (token: string, suffix?: string) =>
     `/invoice/${token}${suffix ? `/${suffix}` : ''}`,

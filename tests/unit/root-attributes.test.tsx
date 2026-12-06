@@ -14,7 +14,11 @@ vi.mock('@/lib/root-attributes', () => ({
 }));
 // No request scope in a unit test: no nonce header, a public pathname for the nav.
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/pricing' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/pricing',
+  useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {}, prefetch: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 // Next's PostCSS plugin format is not consumed by Vitest; the cascade is checked in the browser.
 vi.mock('@/app/globals.css', () => ({}));
 // jsdom has a window but no matchMedia; next-themes reads the color-scheme query on render.

@@ -38,7 +38,10 @@ describe('PaidQuick canonical URL redirects', () => {
         redirect.destination === 'https://www.paidquickapp.com/:path*' &&
         redirect.has?.some(
           (condition) => condition.type === 'host' && condition.value === 'paidquickapp.com',
-        ),
+        ) &&
+        // The http-to-https upgrade rules come first on purpose: they keep the path and query,
+        // so the /lander rules still run on the https request. This finds the catch-all.
+        !redirect.has?.some((condition) => condition.type === 'header'),
     );
     const lastLanderIndex = redirects?.reduce(
       (lastIndex, redirect, index) => (redirect.source === '/lander' ? index : lastIndex),

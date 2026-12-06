@@ -34,6 +34,7 @@ vi.mock('@/lib/business/pro-trial-usage', () => ({
   reserveTrialUsage: vi.fn(),
 }));
 vi.mock('@/lib/business/saved-client-recipient', () => ({
+  resolveSavedClientLanguage: vi.fn(async () => 'en'),
   resolveSavedClientRecipient: vi.fn(
     async (input: { snapshotEmail: string; savedClientId?: string | null }) => ({
       email: input.snapshotEmail,

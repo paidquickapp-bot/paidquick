@@ -198,7 +198,11 @@ describe('landing visual variants', () => {
           tabs.map((_, at) => (at === index ? 0 : -1)),
         );
         const panels = [...container.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
-        expect(panels.filter((panel) => !panel.hidden)).toHaveLength(1);
+        // Inactive panels stay in the DOM for the cross-fade but are hidden from assistive tech.
+        expect(panels.filter((panel) => panel.getAttribute('aria-hidden') !== 'true')).toHaveLength(
+          1,
+        );
+        expect(requiredAt(panels, index).dataset.active).toBe('true');
         expect(requiredAt(panels, index).id).toBe(
           requiredAt(tabs, index).getAttribute('aria-controls'),
         );
@@ -225,9 +229,9 @@ describe('landing visual variants', () => {
       }
       await act(async () => requiredAt(tabs, 1).click());
       assertSelected(1);
-      expect(container.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain(
-        'A glaze made for daily use.',
-      );
+      expect(
+        container.querySelector('[role="tabpanel"][data-active="true"]')?.textContent,
+      ).toContain('A glaze made for daily use.');
     });
   });
 

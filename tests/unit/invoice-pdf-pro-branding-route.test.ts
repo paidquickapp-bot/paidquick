@@ -49,7 +49,8 @@ import { POST } from '@/app/api/invoice-pdf/route';
 
 const documentSpec = {
   title: 'INVOICE',
-  footer: 'No account required. Made with PaidQuick',
+  // The current attribution line; the route leaves it unchanged for these accounts.
+  footer: 'No account required. Made with PaidQuick · paidquickapp.com',
 };
 
 function request() {
