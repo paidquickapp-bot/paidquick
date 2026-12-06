@@ -19,6 +19,7 @@ import type { ReactNode } from 'react';
 import { FounderStory } from '@/components/custom/founder-story';
 import { HomeDemoVideo } from '@/components/custom/home-demo-video';
 import { HowToLink } from '@/components/custom/how-to-link';
+import { InvoiceFanTilt } from '@/components/custom/invoice-fan-tilt';
 import { Reveal } from '@/components/custom/motion-kit/reveal';
 import { PaidQuickHomeHeader } from '@/components/custom/paidquick-home-header';
 import { PaymentProviderLogo } from '@/components/custom/payment-provider-logo';
@@ -215,7 +216,7 @@ function Cta({
 function InvoiceFan() {
   return (
     <figure className={styles.fan}>
-      <div className={styles.fanStage}>
+      <InvoiceFanTilt className={styles.fanStage}>
         <div className={`${styles.fanCard} ${styles.fanBack}`}>
           <Image
             src="/assets/invoices/invoice-classic.webp"
@@ -248,7 +249,7 @@ function InvoiceFan() {
           <span>Balance due</span>
           <strong>$640.93</strong>
         </div>
-      </div>
+      </InvoiceFanTilt>
       <figcaption className={styles.fanCaption}>Real PaidQuick invoices, sample data.</figcaption>
     </figure>
   );

@@ -178,7 +178,7 @@ export function TikTokPixel({ nonce }: { nonce?: string }) {
       className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 text-card-foreground shadow-[0_-6px_18px_rgb(0_0_0/0.06)] backdrop-blur supports-[backdrop-filter]:bg-card/85"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-1 text-[0.72rem] sm:gap-3 sm:px-4 sm:py-1.5 sm:text-sm">
+      <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-1 text-[0.8125rem] sm:gap-3 sm:px-4 sm:py-1.5 sm:text-sm">
         <p
           className="min-w-0 flex-1 truncate"
           title="Optional TikTok and Meta measurement stays off unless you allow it. Google Ads only gets basic cookieless signals until you choose."

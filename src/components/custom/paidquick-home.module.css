@@ -120,7 +120,7 @@
 }
 
 .navLinks a.navHighlight {
-  color: var(--pq-orange, var(--primary));
+  color: var(--pq-orange-strong, var(--primary));
   font-weight: 700;
 }
 
@@ -534,12 +534,18 @@
   display: grid;
   justify-items: center;
   gap: 1rem;
+  perspective: 1400px;
 }
 
 .fanStage {
+  --fan-rx: 0deg;
+  --fan-ry: 0deg;
   position: relative;
   width: min(100%, 30rem);
   aspect-ratio: 1 / 1.08;
+  transform: rotateX(var(--fan-rx)) rotateY(var(--fan-ry));
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fanCard {
@@ -562,19 +568,19 @@
 }
 
 .fanBack {
-  transform: translateX(-92%) rotate(-8deg);
+  transform: translateX(-92%) translateZ(-40px) rotate(-8deg);
   box-shadow: var(--shadow);
 }
 
 .fanMiddle {
-  transform: translateX(-8%) rotate(7deg);
+  transform: translateX(-8%) translateZ(-12px) rotate(7deg);
   box-shadow: var(--shadow);
 }
 
 .fanFront {
   z-index: 2;
   top: 2%;
-  transform: translateX(-50%) rotate(-1deg);
+  transform: translateX(-50%) translateZ(36px) rotate(-1deg);
   box-shadow:
     0 2px 6px rgb(11 27 51 / 0.06),
     0 36px 80px rgb(11 27 51 / 0.2);
@@ -583,6 +589,7 @@
 .fanBadge {
   position: absolute;
   z-index: 3;
+  transform: translateZ(72px);
   right: 2%;
   bottom: 6%;
   display: grid;
@@ -613,7 +620,7 @@
 }
 
 .fanCaption {
-  color: var(--slate);
+  color: var(--ink-soft);
   font-size: 0.8125rem;
 }
 
