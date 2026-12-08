@@ -325,11 +325,21 @@ const en = {
       `Send this invoice as a pay link and PaidQuick sends an automatic reminder if it isn't paid. ${clientName.trim() || 'Your client'} taps Venmo, Cash App, PayPal or Zelle and pays you directly.`,
     nextCta: 'Send it as a pay link',
     nextNote: `Free for ${TRIAL_DAYS} days, no card. Then ${MONTHLY}/month or ${YEARLY}/year. Your invoice stays filled in.`,
+    downloadedTitle: 'Invoice downloaded',
     saveClientTitle: 'Save this client and see who still owes you',
-    saveClientBody: `Create a free account and your business and client details are ready next time, no retyping. It starts with ${TRIAL_DAYS} days of Pro free, no card, so Money owed shows who still owes you.`,
-    saveClientCta: 'Create free account',
-    saveClientNote: `After ${TRIAL_DAYS} days, choose a plan (${MONTHLY}/month or ${YEARLY}/year paid once) or keep using the free invoice tools. Your invoice stays filled in.`,
-    noThanks: 'No thanks',
+    clientFallback: 'Your client',
+    notPaidYet: 'Not paid yet',
+    benefitOwed: 'See who paid and who still owes you',
+    benefitReminders: 'Payment reminders sent for you',
+    benefitNoRetyping: (clientName: string) =>
+      clientName.trim()
+        ? `${clientName.trim()}'s info is ready next time, no retyping`
+        : "Your client's info is ready next time, no retyping",
+    emailLabel: 'Your email',
+    emailPlaceholder: 'you@yourbusiness.com',
+    saveClientCta: "Save client — it's free",
+    saveClientNote: `No credit card. Starts with ${TRIAL_DAYS} days of Pro free, no card, then choose a plan (${MONTHLY}/month or ${YEARLY}/year paid once) or keep using the free invoice tools. Your invoice stays filled in.`,
+    noThanks: 'No thanks, make another invoice',
   },
   startPage: {
     brandDescriptor: 'Free invoice maker',
@@ -790,11 +800,21 @@ const es: UiCopy = {
       `Envía esta factura como enlace de pago y PaidQuick manda un recordatorio automático si no la pagan. ${clientName.trim() || 'Tu cliente'} toca Venmo, Cash App, PayPal o Zelle y te paga directamente.`,
     nextCta: 'Enviarla como enlace de pago',
     nextNote: `Gratis por ${TRIAL_DAYS} días, sin tarjeta. Después, ${MONTHLY} al mes o ${YEARLY} al año. Tu factura se queda llena.`,
+    downloadedTitle: 'Factura descargada',
     saveClientTitle: 'Guarda este cliente y ve quién todavía te debe',
-    saveClientBody: `Crea una cuenta gratis y los datos de tu negocio y de tu cliente quedan listos para la próxima, sin volver a escribirlos. Empieza con ${TRIAL_DAYS} días de Pro gratis, sin tarjeta, para que veas en tu panel quién todavía te debe.`,
-    saveClientCta: 'Crear cuenta gratis',
-    saveClientNote: `Después de ${TRIAL_DAYS} días, elige un plan (${MONTHLY} al mes o ${YEARLY} al año en un solo pago) o sigue usando las herramientas gratis de facturas. Tu factura se queda llena.`,
-    noThanks: 'No, gracias',
+    clientFallback: 'Tu cliente',
+    notPaidYet: 'Sin pagar',
+    benefitOwed: 'Ve quién ya pagó y quién todavía te debe',
+    benefitReminders: 'Recordatorios de pago enviados por ti',
+    benefitNoRetyping: (clientName: string) =>
+      clientName.trim()
+        ? `Los datos de ${clientName.trim()} quedan listos para la próxima, sin volver a escribirlos`
+        : 'Los datos de tu cliente quedan listos para la próxima, sin volver a escribirlos',
+    emailLabel: 'Tu correo electrónico',
+    emailPlaceholder: 'tu@tunegocio.com',
+    saveClientCta: 'Guardar cliente — es gratis',
+    saveClientNote: `Sin tarjeta de crédito. Empieza con ${TRIAL_DAYS} días de Pro gratis, sin tarjeta; después elige un plan (${MONTHLY} al mes o ${YEARLY} al año en un solo pago) o sigue usando las herramientas gratis de facturas. Tu factura se queda llena.`,
+    noThanks: 'No, gracias, hacer otra factura',
   },
   startPage: {
     brandDescriptor: 'Facturas gratis',
