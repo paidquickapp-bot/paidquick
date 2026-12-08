@@ -49,8 +49,30 @@ describe('POST /api/contact', () => {
     const sent = mocks.sendLoggedEmail.mock.calls[0]?.[0];
     expect(sent.to).toBe('owner@example.test');
     expect(sent.replyTo).toBe('qa-visitor@example.test');
-    expect(sent.subject).toContain('QA Visitor');
+    expect(sent.subject).toBe('PaidQuick contact form: QA Visitor');
     expect(sent.html).toContain('https://www.paidquickapp.com/admin/contact-messages');
+  });
+
+  it('emails every inbox listed in CONTACT_NOTIFY_EMAIL, once each', async () => {
+    vi.stubEnv(
+      'CONTACT_NOTIFY_EMAIL',
+      'support@example.test, owner@example.test; SUPPORT@example.test, not-an-address',
+    );
+    const response = await postContact(contactRequest(visitor));
+    expect(response.status).toBe(201);
+    const recipients = mocks.sendLoggedEmail.mock.calls.map((call) => call[0].to);
+    expect(recipients).toEqual(['support@example.test', 'owner@example.test']);
+  });
+
+  it('keeps sending to the other inboxes when one send fails', async () => {
+    vi.stubEnv('CONTACT_NOTIFY_EMAIL', 'first@example.test,second@example.test');
+    mocks.sendLoggedEmail
+      .mockRejectedValueOnce(new Error('bad address'))
+      .mockResolvedValueOnce({ id: 'email_2', status: 'sent' });
+    const response = await postContact(contactRequest(visitor));
+    expect(response.status).toBe(201);
+    expect(mocks.sendLoggedEmail).toHaveBeenCalledTimes(2);
+    expect(mocks.sendLoggedEmail.mock.calls[1]?.[0].to).toBe('second@example.test');
   });
 
   it('still succeeds for the visitor when the email fails', async () => {

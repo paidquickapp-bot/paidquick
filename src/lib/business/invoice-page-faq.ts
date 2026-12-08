@@ -20,7 +20,7 @@ export const INVOICE_PAGE_FAQ_EN: { question: string; answer: string }[] = [
   {
     question: 'Can I make the invoice in Spanish?',
     answer:
-      'Yes. Switch the invoice language to Spanish and the invoice labels change (Factura, Total, Fecha de vencimiento). The descriptions you type are not translated, so write them in the language your client reads.',
+      'Yes. Switch the invoice language to Spanish and the invoice labels change (Factura, Total, Fecha de vencimiento). The descriptions you type stay as you wrote them. After you switch the language, you can tap "Translate my descriptions" (free, 3 times a day) and check the result before you download.',
   },
   {
     question: 'How does my client pay me?',

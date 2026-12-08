@@ -96,7 +96,7 @@ const COPY: Record<'en' | 'es', HowToCopy> = {
       {
         question: '¿Puedo hacer la factura en español?',
         answer:
-          'Sí. Cambia el idioma de la factura a español y cambian las etiquetas (Factura, Total, Fecha de vencimiento). Lo que tú escribes no se traduce, así que escribe las descripciones en el idioma de tu cliente.',
+          'Sí. Cambia el idioma de la factura a español y cambian las etiquetas (Factura, Total, Fecha de vencimiento). Lo que tú escribes se queda como lo escribiste. Después de cambiar el idioma, puedes tocar "Traducir mis descripciones" (gratis, 3 veces al día) y revisar el resultado antes de descargar.',
       },
       {
         question: '¿Cómo me paga el cliente?',

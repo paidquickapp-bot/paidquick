@@ -61,11 +61,27 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true }, { status: 201 });
 }
 
-/** Inbox that receives website contact messages (set in DigitalOcean app settings). */
-function contactNotifyAddress(): string | undefined {
-  return (
-    process.env.CONTACT_NOTIFY_EMAIL?.trim() || process.env.EMAIL_REPLY_TO?.trim() || undefined
-  );
+/**
+ * Inboxes that receive website contact messages (set in DigitalOcean app settings).
+ * CONTACT_NOTIFY_EMAIL may list several addresses separated by commas or semicolons,
+ * e.g. "wwallace66@gmail.com, william.wallace4@me.com". Duplicates are dropped.
+ */
+function contactNotifyAddresses(
+  raw: string | undefined = process.env.CONTACT_NOTIFY_EMAIL?.trim() ||
+    process.env.EMAIL_REPLY_TO?.trim() ||
+    undefined,
+): string[] {
+  if (!raw) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of raw.split(/[,;]/)) {
+    const address = part.trim();
+    const key = address.toLowerCase();
+    if (!address || !address.includes('@') || seen.has(key)) continue;
+    seen.add(key);
+    out.push(address);
+  }
+  return out;
 }
 
 /**
@@ -73,29 +89,31 @@ function contactNotifyAddress(): string | undefined {
  * source of truth (Admin > Contact messages lists it), so this is best-effort: a
  * failing send must never turn a captured message into an error for the visitor.
  * Reply-To is the visitor, so "Reply" in the inbox answers them directly.
+ * One email per inbox, each best-effort on its own, so one bad address
+ * cannot stop the others. Subject starts "PaidQuick contact form:" so the
+ * support inbox can search for it.
  */
 async function notifyOwner(input: { name: string; email: string; message: string }) {
-  const to = contactNotifyAddress();
-  if (!to) return;
+  const recipients = contactNotifyAddresses();
+  if (recipients.length === 0) return;
   const shortName = input.name.length > 60 ? `${input.name.slice(0, 57)}...` : input.name;
+  const appUrl = new URL(env.BETTER_AUTH_URL || 'https://www.paidquickapp.com').origin;
+  const message = notificationEmail({
+    subject: `PaidQuick contact form: ${shortName}`,
+    title: 'New contact message',
+    lines: [
+      `From: ${input.name} <${input.email}>`,
+      input.message,
+      'Reply to this email to answer them directly.',
+    ],
+    cta: { label: 'Open Contact messages', url: `${appUrl}/admin/contact-messages` },
+  });
 
-  try {
-    const appUrl = new URL(env.BETTER_AUTH_URL || 'https://www.paidquickapp.com').origin;
-    await sendLoggedEmail({
-      to,
-      replyTo: input.email,
-      ...notificationEmail({
-        subject: `New website message from ${shortName}`,
-        title: 'New contact message',
-        lines: [
-          `From: ${input.name} <${input.email}>`,
-          input.message,
-          'Reply to this email to answer them directly.',
-        ],
-        cta: { label: 'Open Contact messages', url: `${appUrl}/admin/contact-messages` },
-      }),
-    });
-  } catch {
-    // Deliberately swallowed — see the best-effort note above.
+  for (const to of recipients) {
+    try {
+      await sendLoggedEmail({ to, replyTo: input.email, ...message });
+    } catch {
+      // Deliberately swallowed — see the best-effort note above.
+    }
   }
 }
