@@ -21,7 +21,8 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "indexnow": "node scripts/indexnow-ping.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/noto-sans-jp": "0.4.3",
