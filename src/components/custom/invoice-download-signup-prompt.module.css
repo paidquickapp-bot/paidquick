@@ -138,3 +138,167 @@
 .noThanks:focus-visible {
   color: var(--foreground);
 }
+
+/* v2 "Save this client" card (approved design, Dec 8, 2026). */
+.downloaded {
+  align-items: center;
+  background: color-mix(in srgb, #16a34a 10%, var(--background));
+  border: 1px solid color-mix(in srgb, #16a34a 35%, var(--border));
+  border-radius: 0.7rem;
+  color: var(--foreground);
+  display: flex;
+  flex: 1 1 auto;
+  font-size: 0.85rem;
+  gap: 0.5rem;
+  line-height: 1.35;
+  margin: 0;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+}
+
+.downloadedIcon {
+  color: #15803d;
+  flex: 0 0 auto;
+  height: 1.2rem;
+  width: 1.2rem;
+}
+
+.heroTitle {
+  color: var(--foreground);
+  font-size: clamp(1.45rem, 5.5cqi, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0.15rem 0 0;
+}
+
+.clientCard {
+  align-items: center;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.8rem 0.9rem;
+}
+
+.clientInfo {
+  min-width: 0;
+}
+
+.clientName {
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.clientMeta {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  margin: 0.1rem 0 0;
+}
+
+.clientAmount {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.2rem;
+  justify-items: end;
+}
+
+.clientTotal {
+  color: var(--foreground);
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.unpaid {
+  background: #ffedd5;
+  border-radius: 999px;
+  color: #9a3412;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+}
+
+.benefits {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.benefits li {
+  align-items: flex-start;
+  color: var(--foreground);
+  display: flex;
+  font-size: 0.92rem;
+  gap: 0.55rem;
+  line-height: 1.35;
+}
+
+.benefitIcon {
+  color: var(--primary);
+  flex: 0 0 auto;
+  height: 1.15rem;
+  margin-top: 0.05rem;
+  stroke-width: 2.6;
+  width: 1.15rem;
+}
+
+.signupForm {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+}
+
+.emailLabel {
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.emailInput {
+  background: var(--background);
+  border: 1.5px solid var(--border);
+  border-radius: 0.7rem;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+  min-height: 3rem;
+  padding: 0 0.85rem;
+  width: 100%;
+}
+
+.emailInput:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.saveButton {
+  font-size: 1.05rem;
+  font-weight: 700;
+  min-height: 3.25rem;
+  white-space: normal;
+  width: 100%;
+}
+
+.saveNote {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  margin: 0;
+  text-align: center;
+}
+
+.signupForm .noThanks {
+  justify-self: center;
+  min-height: 2.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

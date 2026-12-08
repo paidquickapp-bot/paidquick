@@ -2584,6 +2584,11 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
               downloaded={downloadedOnce}
               invoiceNumber={draft.invoiceNumber}
               clientName={draft.clientName}
+              amount={
+                totals.totalCents > 0
+                  ? formatInvoiceMoney(totals.totalCents, invoiceOptions.currency)
+                  : undefined
+              }
               businessName={draft.businessName}
               businessContact={draft.businessContact}
             />
