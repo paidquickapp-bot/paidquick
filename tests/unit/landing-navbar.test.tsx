@@ -15,6 +15,22 @@ vi.mock('@/components/custom/landing/campaign-sections.module.css', () => ({ def
 vi.mock('@/components/custom/landing/editorial-showcase.module.css', () => ({ default: {} }));
 vi.mock('@/components/custom/landing/personal-sections.module.css', () => ({ default: {} }));
 vi.mock('@/components/custom/landing/commerce-sections.module.css', () => ({ default: {} }));
+// jsdom has no matchMedia; the landing reads the reduced-motion query on mount.
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }),
+  });
+}
 
 // Accessible name of a link: its aria-label, else its text plus image alt text,
 // ignoring aria-hidden decoration such as the monogram.

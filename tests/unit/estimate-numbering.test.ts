@@ -34,6 +34,7 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/require-auth', () => ({ requireAuth: vi.fn(async () => ({ id: 'user-1' })) }));
 vi.mock('@/lib/business/saved-client-recipient', () => ({
   resolveSavedClientRecipient: mocks.resolveRecipient,
+  resolveSavedClientLanguage: vi.fn(async () => 'en'),
   SavedClientRecipientUnavailableError: class SavedClientRecipientUnavailableError extends Error {},
 }));
 vi.mock('@/lib/business/pro-trial-usage', () => ({

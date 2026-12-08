@@ -16,12 +16,28 @@ const routeMocks = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/require-auth', () => ({ requireAuth: routeMocks.requireAuth }));
 vi.mock('@/lib/business/pro-access', () => ({
+  isOwnerAccount: (user: { role?: string | null }) => user.role === 'admin',
   isQaProBusiness: routeMocks.isQaProBusiness,
 }));
 vi.mock('@/lib/business/product-events', () => ({
   getCampaignAttributionFromHeaders: routeMocks.getCampaignAttributionFromHeaders,
   getVisitorIdFromHeaders: routeMocks.getVisitorIdFromHeaders,
   recordProLifecycleEvent: routeMocks.recordProLifecycleEvent,
+}));
+// The status route reads billing through billing-status and checks trial and holiday records;
+// these scenarios have neither, so only the Stripe-backed status decides access.
+vi.mock('@/lib/business/billing-status', () => ({
+  getBillingStatus: (input: { email: string }) => routeMocks.getSubscriptionStatus(input),
+}));
+vi.mock('@/lib/business/pro-trial', () => ({
+  getProTrial: vi.fn(async () => null),
+  hasPreviousProTrial: vi.fn(async () => false),
+}));
+vi.mock('@/lib/db', () => ({
+  prisma: {
+    proHolidayAnnualPurchase: { findUnique: vi.fn(async () => null) },
+    proTrialScreening: { findUnique: vi.fn(async () => null) },
+  },
 }));
 vi.mock('@/lib/stripe-billing/client', () => ({
   getSubscriptionStatus: routeMocks.getSubscriptionStatus,

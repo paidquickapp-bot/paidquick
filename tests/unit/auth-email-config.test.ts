@@ -6,8 +6,18 @@ const { getVisitorIdFromHeaders, recordProductEvent, sendEmail } = vi.hoisted(()
   sendEmail: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
+// The signup hook also records consent, referrals and analytics; none of that may reach a real
+// database here. Every model method resolves to null, so those side effects stay fail-open.
+vi.mock('@/lib/db', () => {
+  const model = new Proxy({}, { get: () => vi.fn(async () => null) });
+  return { prisma: new Proxy({}, { get: () => model }) };
+});
 vi.mock('@/lib/email/send', () => ({ sendEmail }));
-vi.mock('@/lib/business/product-events', () => ({ getVisitorIdFromHeaders, recordProductEvent }));
+vi.mock('@/lib/business/product-events', () => ({
+  getCampaignAttributionFromHeaders: () => undefined,
+  getVisitorIdFromHeaders,
+  recordProductEvent,
+}));
 
 import { authConfig } from '@/lib/auth-config';
 import { PASSWORD_RESET_PUBLIC_MESSAGE } from '@/lib/password-reset';

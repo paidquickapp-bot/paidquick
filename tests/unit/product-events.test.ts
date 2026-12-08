@@ -10,7 +10,9 @@ const productEvent = vi.hoisted(() => ({
 const qaUserAccount = vi.hoisted(() => ({ findUnique: vi.fn() }));
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/db', () => ({ prisma: { productEvent, qaUserAccount } }));
+// A confirmed paid status also marks the trial converted.
+const proTrial = vi.hoisted(() => ({ updateMany: vi.fn(async () => ({ count: 1 })) }));
+vi.mock('@/lib/db', () => ({ prisma: { productEvent, qaUserAccount, proTrial } }));
 
 import {
   recordInvoiceCreatedEvent,

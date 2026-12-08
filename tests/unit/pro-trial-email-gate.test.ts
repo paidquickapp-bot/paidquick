@@ -32,8 +32,9 @@ import { TRIAL_EMAIL_VERIFICATION_MESSAGE } from '@/lib/contracts/pro-trial';
 const activeTrial = {
   id: 'trial-1',
   userId: 'qa-user',
-  startedAt: new Date('2026-10-20T00:00:00.000Z'),
-  endsAt: new Date('2026-11-20T00:00:00.000Z'),
+  // Relative to now so the trial is always in progress whenever the suite runs.
+  startedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+  endsAt: new Date(Date.now() + 25 * 24 * 60 * 60 * 1000),
   sendCount: 0,
   reminderCount: 0,
   convertedAt: null,

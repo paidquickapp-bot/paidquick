@@ -47,6 +47,7 @@ describe('hosted invoice contracts', () => {
     expect(
       hostedInvoicePublicResponseSchema.parse({
         id: 'invoice-id',
+        language: 'en',
         hostedUrl: 'https://www.paidquickapp.com/invoice/token',
         qr: {
           value: 'https://www.paidquickapp.com/invoice/token',
@@ -60,7 +61,8 @@ describe('hosted invoice contracts', () => {
         dueDate: '2026-10-18',
         totalCents: 27062,
         lateFeeCents: 0,
-        status: 'draft',
+        status: 'sent',
+        estimateDepositPaidCents: null,
         documentSpec,
         payments: {
           summary: {
@@ -78,6 +80,7 @@ describe('hosted invoice contracts', () => {
     ).toBe('INV-1042');
     const parsed = hostedInvoicePublicResponseSchema.parse({
       id: 'invoice-id',
+      language: 'en',
       hostedUrl: 'https://www.paidquickapp.com/invoice/token',
       qr: {
         value: 'https://www.paidquickapp.com/invoice/token',
@@ -91,7 +94,8 @@ describe('hosted invoice contracts', () => {
       dueDate: '2026-10-18',
       totalCents: 27062,
       lateFeeCents: 0,
-      status: 'draft',
+      status: 'sent',
+      estimateDepositPaidCents: null,
       documentSpec,
       payments: {
         summary: {

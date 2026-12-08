@@ -1,7 +1,7 @@
 // @polsia:user-owned — confirmed-only invoice revenue reporting coverage.
 
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const routeMocks = vi.hoisted(() => ({
   invoices: vi.fn(),
@@ -80,7 +80,14 @@ describe('income route reported-payment accounting', () => {
     routeMocks.requireProAccess.mockReset().mockResolvedValue(user);
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('reports only confirmed manual payments as revenue and keeps the reported balance outstanding', async () => {
+    // The report is relative to today; pin the clock to the month the sample payment was made.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-25T12:00:00.000Z'));
     const response = await GET(new Request('https://paidquick.test/api/income'));
 
     expect(response.status).toBe(200);

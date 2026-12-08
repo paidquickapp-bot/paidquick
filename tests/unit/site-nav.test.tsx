@@ -66,7 +66,9 @@ describe('marketing navigation alongside routes with their own shell', () => {
     const html = renderToStaticMarkup(<Navigation />);
     expect(html).toContain('<header');
     expect(html).toContain('<footer');
-    expect(html).toContain('href="/pricing"');
+    // The marketing header is the PaidQuick homepage header; its Pricing link jumps to the
+    // homepage section. Footer links still come from navItems.
+    expect(html).toContain('href="/#pricing"');
     expect(html).toContain('href="/privacy"');
   });
 
