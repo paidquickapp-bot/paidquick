@@ -2330,38 +2330,158 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'drywall',
     trade: 'Drywall',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Drywall Invoice Template | PaidQuick',
+    title: 'Drywall Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Drywall Invoice Template',
+    lead: 'Bill drywall hanging and finishing by the square foot, put texture, patches and haul-away on their own lines, show the deposit already paid, and download the PDF free. No signup or account.',
     description:
-      'Bill drywall hanging, finishing, and patch repairs with a clear invoice, sample ranges, payment terms, and the free PaidQuick invoice maker.',
+      'Free drywall invoice template: what to put on it, a worked $3,202 garage hang-and-finish example by the square foot with Level 4 finish, ceiling texture, an approved patch and a $900 deposit, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
       'A drywall invoice should show the area and the level of finish. Name the rooms, then list hanging, taping and finishing, texture, and patch repairs on separate lines. For new work, square footage or sheet count makes the total easy to check; for repairs, describe each patch and its size.',
     details: [
       'Say whether priming or painting is included or left for another trade. If you removed damaged drywall, list demolition and disposal separately when they were part of the estimate.',
-      'Include the invoice number, issue and due dates, deposit received, subtotal, applicable tax, and balance due.',
+      'Include the invoice number, issue and due dates, deposit received, subtotal, applicable tax, and balance due. Keep the square footage consistent with your estimate or explain any difference.',
     ],
     lineItems: [
-      { label: 'Hang drywall (labor)', example: 'Example: 500 sq ft \u00d7 $1.00 = $500.00' },
-      { label: 'Tape, mud and finish', example: 'Example: 500 sq ft \u00d7 $1.25 = $625.00' },
-      { label: 'Small patch repair', example: 'Example range: 1 patch \u00d7 $100\u2013$250' },
-      { label: 'Texture match', example: 'Example range: 1 room \u00d7 $150\u2013$450' },
+      {
+        label: 'Hang 5/8 in drywall, garage walls and ceiling (board and labor)',
+        example: '960 sq ft × $1.60 = $1,536.00',
+      },
+      {
+        label: 'Tape, mud and finish to Level 4 (smooth, ready for paint)',
+        example: '960 sq ft × $1.10 = $1,056.00',
+      },
+      { label: 'Knockdown texture, ceiling', example: '440 sq ft × $0.75 = $330.00' },
+      {
+        label: 'Approved change: cut out and patch water-damaged wall section',
+        example: '1 patch × $185.00 = $185.00',
+      },
+      { label: 'Jobsite cleanup and scrap haul-away', example: '1 load × $95.00 = $95.00' },
     ],
     terms:
-      'State whether payment is due on completion or by a later date agreed with the client, and show any deposit already received. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method.',
+      'Drywall jobs often take a deposit before board and mud are delivered. Show the deposit already received and the balance due at completion. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method. Sample amounts are not a quote.',
     faq: [
+      {
+        question: 'Should I bill drywall by the square foot or by the sheet?',
+        answer:
+          'Either works if it matches your estimate. Square feet of board hung is common for new work because the client can check it against the room sizes; sheet count works too, as long as you say the sheet size (for example 4 x 12 ft). Use the same unit on the estimate and the invoice.',
+      },
+      {
+        question: 'Should hanging and finishing be separate lines?',
+        answer:
+          'Yes, when you price them separately. Hanging, taping and finishing, and texture are different steps, often done on different days, so separate lines show what each costs and make a partial invoice easy if the job is billed in stages.',
+      },
+      {
+        question: 'Should I write the level of finish on the invoice?',
+        answer:
+          'Yes. Writing "Level 4, smooth, ready for paint" or "Level 5 skim coat" on the finishing line tells the client exactly what they paid for and heads off questions when the painter shows up. Use the same finish level as your estimate.',
+      },
       {
         question: 'How do I invoice drywall repairs?',
         answer:
-          'List each repair with its location and rough size, such as "ceiling patch, hallway, about 2 x 2 ft," and its price.',
+          'List each repair with its location and rough size, such as "ceiling patch, hallway, about 2 x 2 ft," and its price. If you also matched the texture or primed the patch, say so on the line. Add a trip or minimum charge only if it was in your quote.',
       },
       {
         question: 'Should painting be on a drywall invoice?',
         answer:
-          'Only if you did the painting. Otherwise, add a note that the walls are finished and ready for paint.',
+          'Only if you did the painting. Otherwise, add a note that the walls are finished and ready for paint, so the client knows painting is a separate job.',
+      },
+      {
+        question: 'Is the drywall invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with drywall sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
-    relatedTrades: ['painting', 'handyman'],
-    priceContext:
-      'Illustrative Florida examples only. Area, finish level, and access change actual prices; use your agreed prices.',
+    relatedTrades: ['painting', 'general-contractor', 'handyman'],
+    whatToInclude: {
+      heading: 'What to put on a drywall invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, your license number where your state requires it, the client’s name and the job address.',
+        },
+        {
+          label: 'Invoice number, dates and estimate',
+          body: 'An invoice number, the date the work was finished, the due date as a calendar date, and the estimate it follows.',
+        },
+        {
+          label: 'Rooms, board and square feet',
+          body: 'Which rooms or areas you worked in, the board type and thickness (for example 1/2 in, 5/8 in, moisture-resistant), and the square feet or sheets hung.',
+        },
+        {
+          label: 'Finish level and texture',
+          body: 'The level of finish (for example Level 4, ready for paint) and any texture, such as knockdown or orange peel, each on its own line.',
+        },
+        {
+          label: 'Patches, tear-out and haul-away on separate lines',
+          body: 'Each repair with its location and size, removal of damaged drywall, and cleanup or haul-away, instead of one lump sum.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'The deposit already received, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $3,202 garage hang and finish with a patch added mid-job',
+      intro:
+        'Example job: a drywall contractor hangs and finishes an attached two-car garage, 960 square feet of 5/8 in board on the walls and ceiling, finished to Level 4 so the client’s painter can start right away, with knockdown texture on the 440 sq ft ceiling. The client paid a $900 deposit so the board and mud could be delivered. While hanging, the crew finds a water-stained, soft wall section behind the water heater. The contractor shows the client, quotes $185 to cut it out and patch it, and gets a yes by text before doing it.',
+      lines: [
+        {
+          description: 'Hang 5/8 in drywall, garage walls and ceiling (board and labor)',
+          quantity: '960 sq ft',
+          rate: '$1.60',
+          amount: '$1,536.00',
+        },
+        {
+          description: 'Tape, mud and finish to Level 4 (smooth, ready for paint)',
+          quantity: '960 sq ft',
+          rate: '$1.10',
+          amount: '$1,056.00',
+        },
+        {
+          description: 'Knockdown texture, ceiling',
+          quantity: '440 sq ft',
+          rate: '$0.75',
+          amount: '$330.00',
+        },
+        {
+          description: 'Approved change: cut out and patch water-damaged wall section',
+          quantity: '1 patch',
+          rate: '$185.00',
+          amount: '$185.00',
+        },
+        {
+          description: 'Jobsite cleanup and scrap haul-away',
+          quantity: '1 load',
+          rate: '$95.00',
+          amount: '$95.00',
+        },
+      ],
+      total: '$3,202.00',
+      notes:
+        'Job total: $3,202.00. Deposit received for materials: $900.00. Balance due: $2,302.00 by the due date. Walls finished to Level 4, ready for paint; painting not included. Wall patch behind the water heater approved by text before the work. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the square footage, finish level and prices you agreed with your client.',
+        'On a free invoice, bill one line at the balance (for example "Garage drywall per estimate, balance after $900 deposit", $2,302) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Putting the patch on its own "Approved change" line, instead of raising the square-foot price, shows the client exactly what changed and when they agreed to it.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for drywall jobs',
+      paragraphs: [
+        'Board, mud, tape and corner bead are usually delivered before the crew starts, so many drywall contractors ask for a deposit that covers materials when the client signs, and the balance when the finish is done. Some states limit how much a contractor can collect up front, so check your state’s rules.',
+        'Write the deposit amount, what it covers, and when the balance is due in the estimate the client approves, and repeat it on the invoice so the math is easy to follow. On bigger jobs, a payment after hanging and the balance after finishing keeps both sides even.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: hidden damage, extra rooms, a higher finish level',
+      paragraphs: [
+        'Drywall jobs change once the walls are open: the crew finds water-damaged or soft board, the client adds a closet or a ceiling, or asks for a smoother Level 5 finish than the estimate. Put a price for the likely extras in your estimate (per patch, per extra square foot, per finish level), and before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Dec 7): cut out and patch water-damaged wall section", instead of raising the price of the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   'appliance-repair': {
     slug: 'appliance-repair',

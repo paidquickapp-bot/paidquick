@@ -2043,42 +2043,157 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     enSlug: 'drywall',
     trade: 'Drywall',
     title: 'Plantilla de factura de drywall gratis | PaidQuick',
+    h1: 'Plantilla de factura de drywall gratis',
+    lead: 'Cobra la instalación y el acabado de drywall (sheetrock) por pie cuadrado, pon la textura, los parches y el retiro de escombros en sus propias líneas, muestra el depósito ya pagado y descarga el PDF gratis. Sin registro.',
     description:
-      'Cobra instalaci\u00f3n, acabado y parches de drywall con una factura clara, rangos de ejemplo, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de drywall gratis: qué incluir, un ejemplo de $3,202 de un garaje con drywall instalado y terminado por pie cuadrado, acabado nivel 4, textura en el techo, un parche aprobado y depósito de $900, consejos de depósito y órdenes de cambio, y la herramienta gratis.',
     intro:
-      'Una factura de drywall debe mostrar el \u00e1rea y el nivel de acabado. Nombra los cuartos, y pon por separado la instalaci\u00f3n, la cinta y el acabado, la textura y los parches. En trabajo nuevo, los pies cuadrados o las l\u00e1minas hacen f\u00e1cil revisar el total; en reparaciones, describe cada parche y su tama\u00f1o.',
+      'Una factura de drywall debe mostrar el área y el nivel de acabado. Nombra los cuartos, y pon por separado la instalación, la cinta y el acabado, la textura y los parches. En trabajo nuevo, los pies cuadrados o las láminas hacen fácil revisar el total; en reparaciones, describe cada parche y su tamaño.',
     details: [
-      'Di si el primer o la pintura est\u00e1n incluidos o los har\u00e1 otro oficio. Si quitaste drywall da\u00f1ado, pon la demolici\u00f3n y el retiro aparte cuando estaban en la cotizaci\u00f3n.',
-      'Incluye el n\u00famero de factura, las fechas de emisi\u00f3n y vencimiento, el dep\u00f3sito recibido, el subtotal, el impuesto que aplique y el saldo pendiente.',
+      'Di si el primer o la pintura están incluidos o los hará otro oficio. Si quitaste drywall dañado, pon la demolición y el retiro aparte cuando estaban en la cotización.',
+      'Incluye el número de factura, las fechas de emisión y vencimiento, el depósito recibido, el subtotal, el impuesto que aplique y el saldo pendiente. Usa los mismos pies cuadrados de la cotización o explica la diferencia.',
     ],
     lineItems: [
       {
-        label: 'Instalar drywall (mano de obra)',
-        example: 'Ejemplo: 500 pies\u00b2 \u00d7 $1.00 = $500.00',
+        label: 'Instalar drywall de 5/8, paredes y techo del garaje (material y mano de obra)',
+        example: '960 pies² × $1.60 = $1,536.00',
       },
       {
-        label: 'Cinta, masilla y acabado',
-        example: 'Ejemplo: 500 pies\u00b2 \u00d7 $1.25 = $625.00',
+        label: 'Cinta, masilla y acabado nivel 4 (liso, listo para pintar)',
+        example: '960 pies² × $1.10 = $1,056.00',
       },
-      { label: 'Parche peque\u00f1o', example: 'Rango de ejemplo: 1 parche \u00d7 $100\u2013$250' },
-      { label: 'Igualar textura', example: 'Rango de ejemplo: 1 cuarto \u00d7 $150\u2013$450' },
+      { label: 'Textura knockdown en el techo', example: '440 pies² × $0.75 = $330.00' },
+      {
+        label: 'Cambio aprobado: cortar y parchar sección de pared dañada por agua',
+        example: '1 parche × $185.00 = $185.00',
+      },
+      { label: 'Limpieza y retiro de desperdicio', example: '1 carga × $95.00 = $95.00' },
     ],
-    terms: `Indica si el pago vence al terminar o en otra fecha acordada con el cliente, y muestra el depósito ya recibido. ${OWN_METHODS}`,
+    terms: `Los trabajos de drywall muchas veces piden un depósito antes de que llegue el material. Muestra el depósito ya recibido y el saldo que vence al terminar. ${OWN_METHODS} Los montos de ejemplo no son una cotización.`,
     faq: [
       {
-        question: '\u00bfC\u00f3mo facturo reparaciones de drywall?',
+        question: '¿Cobro el drywall por pie cuadrado o por lámina?',
         answer:
-          'Anota cada reparaci\u00f3n con su ubicaci\u00f3n y tama\u00f1o aproximado, por ejemplo "parche en el techo del pasillo, unos 2 x 2 pies", y su precio.',
+          'Las dos formas funcionan si coinciden con tu cotización. Los pies cuadrados de drywall instalado son comunes en trabajo nuevo porque el cliente los puede comparar con el tamaño de los cuartos; por lámina también sirve, si dices el tamaño (por ejemplo 4 x 12 pies). Usa la misma unidad en la cotización y en la factura.',
       },
       {
-        question: '\u00bfLa pintura va en la factura de drywall?',
+        question: '¿La instalación y el acabado van en líneas separadas?',
         answer:
-          'Solo si t\u00fa pintaste. Si no, agrega una nota que diga que las paredes quedaron listas para pintar.',
+          'Sí, cuando los cobras por separado. Colgar, encintar y dar acabado, y la textura son pasos distintos, muchas veces en días distintos, así que líneas separadas muestran cuánto cuesta cada uno y facilitan una factura parcial si cobras por etapas.',
+      },
+      {
+        question: '¿Debo poner el nivel de acabado en la factura?',
+        answer:
+          'Sí. Escribir "nivel 4, liso, listo para pintar" o "nivel 5, capa completa de masilla" en la línea de acabado le dice al cliente exactamente qué pagó y evita preguntas cuando llega el pintor. Usa el mismo nivel de la cotización.',
+      },
+      {
+        question: '¿Cómo facturo reparaciones de drywall?',
+        answer:
+          'Anota cada reparación con su ubicación y tamaño aproximado, por ejemplo "parche en el techo del pasillo, unos 2 x 2 pies", y su precio. Si también igualaste la textura o pusiste primer, dilo en la línea. Agrega un cargo por visita o mínimo solo si estaba en tu cotización.',
+      },
+      {
+        question: '¿La pintura va en la factura de drywall?',
+        answer:
+          'Solo si tú pintaste. Si no, agrega una nota que diga que las paredes quedaron listas para pintar, para que el cliente sepa que la pintura es otro trabajo.',
+      },
+      {
+        question: '¿La plantilla de factura de drywall es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de drywall que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
-    relatedTrades: ['pintura', 'handyman'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El \u00e1rea, el nivel de acabado y el acceso cambian el precio real; usa tus precios acordados.',
+    relatedTrades: ['pintura', 'contratista-general', 'handyman'],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de drywall',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia donde tu estado lo pida, el nombre del cliente y la dirección del trabajo.',
+        },
+        {
+          label: 'Número de factura, fechas y cotización',
+          body: 'Un número de factura, la fecha en que terminaste el trabajo, la fecha de vencimiento y la cotización que sigue.',
+        },
+        {
+          label: 'Cuartos, tipo de drywall y pies cuadrados',
+          body: 'En qué cuartos o áreas trabajaste, el tipo y grosor de la lámina (por ejemplo 1/2, 5/8 o resistente a la humedad) y los pies cuadrados o láminas instaladas.',
+        },
+        {
+          label: 'Nivel de acabado y textura',
+          body: 'El nivel de acabado (por ejemplo nivel 4, listo para pintar) y la textura, como knockdown o cáscara de naranja, cada uno en su propia línea.',
+        },
+        {
+          label: 'Parches, demolición y retiro por separado',
+          body: 'Cada reparación con su ubicación y tamaño, el retiro del drywall dañado y la limpieza o retiro de escombros, cada uno en su línea y no en un solo total.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'El depósito ya recibido, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: garaje de $3,202 con drywall terminado y un parche agregado',
+      intro:
+        'Trabajo de ejemplo: un contratista de drywall instala y termina un garaje para dos carros, 960 pies cuadrados de lámina de 5/8 en paredes y techo, con acabado nivel 4 para que el pintor del cliente pueda empezar de una vez, y textura knockdown en los 440 pies² del techo. El cliente pagó un depósito de $900 para que llegaran las láminas y la masilla. Al colgar, el equipo encuentra una sección de pared manchada y blanda detrás del calentador de agua. El contratista se la enseña al cliente, le cotiza $185 para cortarla y parcharla, y consigue un sí por mensaje antes de hacerlo.',
+      lines: [
+        {
+          description:
+            'Instalar drywall de 5/8, paredes y techo del garaje (material y mano de obra)',
+          quantity: '960 pies²',
+          rate: '$1.60',
+          amount: '$1,536.00',
+        },
+        {
+          description: 'Cinta, masilla y acabado nivel 4 (liso, listo para pintar)',
+          quantity: '960 pies²',
+          rate: '$1.10',
+          amount: '$1,056.00',
+        },
+        {
+          description: 'Textura knockdown en el techo',
+          quantity: '440 pies²',
+          rate: '$0.75',
+          amount: '$330.00',
+        },
+        {
+          description: 'Cambio aprobado: cortar y parchar sección de pared dañada por agua',
+          quantity: '1 parche',
+          rate: '$185.00',
+          amount: '$185.00',
+        },
+        {
+          description: 'Limpieza y retiro de desperdicio',
+          quantity: '1 carga',
+          rate: '$95.00',
+          amount: '$95.00',
+        },
+      ],
+      total: '$3,202.00',
+      notes:
+        'Total del trabajo: $3,202.00. Depósito recibido para materiales: $900.00. Saldo pendiente: $2,302.00 antes de la fecha de vencimiento. Paredes con acabado nivel 4, listas para pintar; la pintura no está incluida. Parche detrás del calentador aprobado por mensaje antes del trabajo. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa los pies cuadrados, el nivel de acabado y los precios que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Drywall del garaje según cotización, saldo después de $900 de depósito", $2,302) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Poner el parche en su propia línea de "Cambio aprobado", en vez de subir el precio por pie cuadrado, le muestra al cliente exactamente qué cambió y cuándo lo aprobó.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de drywall',
+      paragraphs: [
+        'Las láminas, la masilla, la cinta y las esquineras normalmente se entregan antes de que empiece el equipo, así que muchos contratistas de drywall piden al firmar un depósito que cubre los materiales y el saldo al terminar el acabado. Algunos estados limitan cuánto puede cobrar un contratista por adelantado; revisa las reglas de tu estado.',
+        'Escribe el monto del depósito, lo que cubre y cuándo vence el saldo en la cotización que aprueba el cliente, y repítelo en la factura para que la cuenta sea fácil de seguir. En trabajos grandes, un pago después de colgar y el saldo después del acabado mantiene parejas las dos partes.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: daño escondido, cuartos extra, un acabado más fino',
+      paragraphs: [
+        'Los trabajos de drywall cambian cuando se abren las paredes: el equipo encuentra láminas dañadas por agua o blandas, el cliente agrega un clóset o un techo, o pide un acabado nivel 5 más liso que el de la cotización. Pon en tu cotización un precio para los extras más probables (por parche, por pie cuadrado extra, por nivel de acabado) y, antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (7 dic): cortar y parchar sección de pared dañada por agua", en vez de subir el precio de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   'reparacion-de-electrodomesticos': {
     slug: 'reparacion-de-electrodomesticos',
