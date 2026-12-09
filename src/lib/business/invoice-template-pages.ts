@@ -1134,9 +1134,11 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'plumbing',
     trade: 'Plumbing',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free Plumbing Invoice Template | PaidQuick',
+    title: 'Plumbing Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Plumbing Invoice Template',
+    lead: 'Bill the service call, labor, parts and permit on their own lines, put extra work the client approved on an "Approved change" line, show the deposit already paid, and download the PDF free. No signup or account.',
     description:
-      'Send a plumbing invoice with fixture and repair details, Florida sample price ranges, payment terms, and the free PaidQuick invoice maker.',
+      'Free plumbing invoice template: what to put on it, a worked $2,210 water heater replacement example with service call, labor hours, parts, permit, an approved shutoff-valve change and a $600 deposit, deposit and change-order tips, and a free invoice maker. No signup.',
     intro:
       'A plumbing invoice should tell the customer which fixture or line was serviced and what work was completed. Note the visit date and address, then separate diagnosis, labor, replacement parts, and any approved follow-up. If the work covered more than one issue, use a separate line for each so the total is easy to review.',
     details: [
@@ -1144,31 +1146,163 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
       'Include the work-order reference if one exists, your invoice number, due date, subtotal, applicable tax, and total. Keep any warranty or future-service language consistent with your actual agreement.',
     ],
     lineItems: [
-      { label: 'Service call and diagnostic', example: 'Example range: 1 visit × $75–$175' },
-      { label: 'Basic drain clearing', example: 'Example range: 1 drain × $125–$450' },
+      { label: 'Service call and leak diagnosis', example: '1 visit × $95.00 = $95.00' },
       {
-        label: 'Faucet or fixture replacement labor',
-        example: 'Example range: 1 fixture × $150–$450',
+        label: '50-gallon gas water heater (supplied by plumber)',
+        example: '1 heater × $1,150.00 = $1,150.00',
       },
-      { label: 'Common replacement parts', example: 'Example range: 1 parts line × $20–$150' },
+      {
+        label: 'Remove old heater, install new, connect gas and water, test (labor)',
+        example: '4 hr × $125.00 = $500.00',
+      },
+      {
+        label: 'Install kit: expansion tank, flex connectors, vent fittings',
+        example: '1 kit × $185.00 = $185.00',
+      },
+      {
+        label: 'Approved change: replace corroded cold-water shutoff valve',
+        example: '1 valve × $140.00 = $140.00',
+      },
+      { label: 'Water heater permit (city fee)', example: '1 permit × $80.00 = $80.00' },
+      { label: 'Haul away and dispose of old heater', example: '1 haul-away × $60.00 = $60.00' },
     ],
     terms:
-      'State whether payment is due when the repair is complete or by a later date agreed with the customer. For multi-visit work, identify the service phase and the balance carried forward. Show your own Venmo, Cash App, PayPal, or Zelle instructions only when accepted, and keep the due date consistent with your written terms.',
+      'Small repairs are usually paid when the work is done; bigger jobs such as a water heater or repipe often take a deposit before equipment is ordered. Show any deposit already received and the balance due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method. Sample amounts are not a quote.',
     faq: [
       {
-        question: 'How can a plumbing invoice explain a repair?',
+        question: 'Should I put a service call fee on a plumbing invoice?',
         answer:
-          'Name the fixture, drain, or line, then list diagnosis, approved labor, and parts so the customer can connect the charge to the work.',
+          'Only if you quoted one. Put it on its own line, such as "Service call and leak diagnosis". If you waive it when the client approves the repair, say so in the line description and set that line to $0 or leave it off, because free invoice lines cannot be negative.',
+      },
+      {
+        question: 'Should I bill plumbing labor by the hour or a flat rate?',
+        answer:
+          'Use whichever you quoted. For hourly work, show the hours and rate on the labor line (for example 4 hr × $125). For flat-rate work, name the job on the line, such as "Replace kitchen faucet, flat rate", so the client can match it to your estimate.',
+      },
+      {
+        question: 'How do I list parts on a plumbing invoice?',
+        answer:
+          'Give each major part its own line with its size or model, such as the water heater or a shutoff valve, and group small fittings into one materials or install-kit line. Show the price you charge the client; you do not have to show your cost.',
+      },
+      {
+        question: 'How do I add an after-hours or emergency charge?',
+        answer:
+          'Put it on its own line, for example "After-hours call, Saturday 9 PM", and only charge it if the client was told the rate before you came out. Keep the rest of the job on normal lines so the extra is easy to see.',
       },
       {
         question: 'Should customer-supplied fixtures appear on the invoice?',
         answer:
           'Yes. Note that the customer supplied the fixture and list any installation labor or other agreed work separately.',
       },
+      {
+        question: 'Is the plumbing invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with plumbing sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
     ],
-    relatedTrades: ['hvac', 'handyman'],
-    priceContext:
-      'Illustrative Florida examples only. The issue, access, parts, emergency timing, and local service area can change actual prices; replace ranges with your agreed prices.',
+    relatedTrades: ['hvac', 'handyman', 'general-contractor'],
+    whatToInclude: {
+      heading: 'What to put on a plumbing invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, your plumbing license number where your state requires it, the client’s name and the service address.',
+        },
+        {
+          label: 'Invoice number, dates and work order',
+          body: 'An invoice number, the date of the visit or the date the work was finished, the due date as a calendar date, and the estimate or work order it follows.',
+        },
+        {
+          label: 'What you serviced and where',
+          body: 'The fixture, drain or line and its location (for example "water heater, garage" or "kitchen sink drain"), and what you found, in plain words.',
+        },
+        {
+          label: 'Labor and parts on separate lines',
+          body: 'Labor as hours × rate or a named flat rate, and each major part with its size or model. Small fittings can share one materials line.',
+        },
+        {
+          label: 'Fees on their own lines',
+          body: 'Service call, after-hours charge, permit and disposal, each on its own line, and only when they were part of your quote.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'The deposit already received, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $2,210 water heater replacement with a valve added mid-job',
+      intro:
+        'Example job: a homeowner calls about water pooling under a 12-year-old gas water heater in the garage. The plumber finds the tank itself leaking, quotes a replacement with a 50-gallon gas heater, and the client pays a $600 deposit so the heater can be picked up from the supply house. On install day the plumber finds the cold-water shutoff valve corroded and seeping. They show the client, quote $140 to replace it, and get a yes by text before doing it. The city permit was quoted as its own line.',
+      lines: [
+        {
+          description: 'Service call and leak diagnosis',
+          quantity: '1 visit',
+          rate: '$95.00',
+          amount: '$95.00',
+        },
+        {
+          description: '50-gallon gas water heater (supplied by plumber)',
+          quantity: '1 heater',
+          rate: '$1,150.00',
+          amount: '$1,150.00',
+        },
+        {
+          description: 'Remove old heater, install new, connect gas and water, test (labor)',
+          quantity: '4 hr',
+          rate: '$125.00',
+          amount: '$500.00',
+        },
+        {
+          description: 'Install kit: expansion tank, flex connectors, vent fittings',
+          quantity: '1 kit',
+          rate: '$185.00',
+          amount: '$185.00',
+        },
+        {
+          description: 'Approved change: replace corroded cold-water shutoff valve',
+          quantity: '1 valve',
+          rate: '$140.00',
+          amount: '$140.00',
+        },
+        {
+          description: 'Water heater permit (city fee)',
+          quantity: '1 permit',
+          rate: '$80.00',
+          amount: '$80.00',
+        },
+        {
+          description: 'Haul away and dispose of old heater',
+          quantity: '1 haul-away',
+          rate: '$60.00',
+          amount: '$60.00',
+        },
+      ],
+      total: '$2,210.00',
+      notes:
+        'Job total: $2,210.00. Deposit received to buy the water heater: $600.00. Balance due: $1,610.00 by the due date. Shutoff valve replacement approved by text before the work. Manufacturer warranty papers for the new heater left with the client. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the parts, hours and prices you agreed with your client, and add a permit line only if you pulled one.',
+        'On a free invoice, bill one line at the balance (for example "Water heater replacement per estimate, balance after $600 deposit", $1,610) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Putting the valve on its own "Approved change" line, instead of folding it into labor, shows the client exactly what changed and when they agreed to it.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for plumbing jobs',
+      paragraphs: [
+        'Most small repairs, like a clog or a leaking faucet, are paid when the work is done. For bigger jobs such as a water heater, a repipe or sewer line work, many plumbers ask for a deposit that covers the equipment before they order it, and the balance when the job passes inspection or is finished. Some states limit how much a contractor can collect up front, so check your state’s rules.',
+        'Write the deposit amount, what it covers, and when the balance is due in the estimate the client approves, and repeat it on the invoice so the math is easy to follow.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: corroded valves, hidden leaks, an extra fixture',
+      paragraphs: [
+        'Plumbing jobs change once you open things up: a shutoff valve crumbles when you turn it, a drain line behind the wall is cracked, or the client asks you to swap a second faucet while you are there. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Dec 9): replace corroded cold-water shutoff valve", instead of raising the labor hours or parts on the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   'junk-removal': {
     slug: 'junk-removal',

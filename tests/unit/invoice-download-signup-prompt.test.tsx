@@ -91,6 +91,7 @@ describe('InvoiceDownloadSignupPrompt', () => {
     expect(text).toContain('Your invoice stays filled in.');
     expect(text).toContain('No thanks, make another invoice');
     expect(text).not.toContain('free reminder');
+    expect(text).toContain('Payment reminders sent for you (Pro, free for 7 days)');
     expect(hrefs()).toEqual(['/signup?plan=monthly&from=invoice-save-client&next=%2Finvoice']);
     expect(container.querySelector('a')?.getAttribute('data-paidquick-funnel')).toBe(
       'free-trial-cta',
@@ -123,6 +124,9 @@ describe('InvoiceDownloadSignupPrompt', () => {
     expect(container.textContent).toContain('Guardar cliente — es gratis');
     expect(container.textContent).toContain('Sin pagar');
     expect(container.textContent).toContain('No, gracias, hacer otra factura');
+    expect(container.textContent).toContain(
+      'Te enviamos los recordatorios de pago (Pro, gratis 7 días)',
+    );
   });
 
   it('records a click on the button', async () => {

@@ -920,8 +920,10 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     enSlug: 'plumbing',
     trade: 'Plomería',
     title: 'Plantilla de factura de plomería gratis | PaidQuick',
+    h1: 'Plantilla de factura de plomería gratis',
+    lead: 'Cobra la visita, la mano de obra, las piezas y el permiso en sus propias líneas, pon el trabajo extra que aprobó el cliente en una línea de "Cambio aprobado", muestra el depósito ya pagado y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de plomería con los datos del accesorio y la reparación, rangos de precio de ejemplo en Florida, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de plomería gratis: qué incluir, un ejemplo de $2,210 del cambio de un calentador de agua con visita, horas de mano de obra, piezas, permiso, una válvula de cierre aprobada y depósito de $600, consejos de depósito y órdenes de cambio, y la herramienta gratis.',
     intro:
       'Una factura de plomería debe decirle al cliente qué accesorio o tubería atendiste y qué trabajo hiciste. Anota la fecha de la visita y la dirección, y separa el diagnóstico, la mano de obra, las piezas de reemplazo y el trabajo adicional aprobado. Si el trabajo cubrió más de un problema, usa una línea para cada uno para que el total sea fácil de revisar.',
     details: [
@@ -930,35 +932,174 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     ],
     lineItems: [
       {
-        label: 'Visita de servicio y diagnóstico',
-        example: 'Rango de ejemplo: 1 visita × $75–$175',
-      },
-      { label: 'Destape básico de drenaje', example: 'Rango de ejemplo: 1 drenaje × $125–$450' },
-      {
-        label: 'Mano de obra para cambio de llave o accesorio',
-        example: 'Rango de ejemplo: 1 accesorio × $150–$450',
+        label: 'Visita de servicio y diagnóstico de la fuga',
+        example: '1 visita × $95.00 = $95.00',
       },
       {
-        label: 'Piezas de reemplazo comunes',
-        example: 'Rango de ejemplo: 1 línea de piezas × $20–$150',
+        label: 'Calentador de agua a gas de 50 galones (lo compra el plomero)',
+        example: '1 calentador × $1,150.00 = $1,150.00',
+      },
+      {
+        label:
+          'Quitar el calentador viejo, instalar el nuevo, conectar gas y agua, probar (mano de obra)',
+        example: '4 horas × $125.00 = $500.00',
+      },
+      {
+        label:
+          'Kit de instalación: tanque de expansión, conectores flexibles, piezas de ventilación',
+        example: '1 kit × $185.00 = $185.00',
+      },
+      {
+        label: 'Cambio aprobado: reemplazar válvula de cierre de agua fría corroída',
+        example: '1 válvula × $140.00 = $140.00',
+      },
+      {
+        label: 'Permiso para calentador de agua (cuota de la ciudad)',
+        example: '1 permiso × $80.00 = $80.00',
+      },
+      {
+        label: 'Retirar y desechar el calentador viejo',
+        example: '1 retiro × $60.00 = $60.00',
       },
     ],
-    terms: `Indica si el pago vence al terminar la reparación o en otra fecha acordada con el cliente. En trabajos de varias visitas, identifica la etapa del servicio y el saldo pendiente. ${OWN_METHODS} Mantén la fecha de vencimiento igual a tus condiciones por escrito.`,
+    terms: `Las reparaciones pequeñas normalmente se pagan al terminar; los trabajos grandes, como un calentador de agua o cambiar tubería, muchas veces piden un depósito antes de comprar el equipo. Muestra el depósito ya recibido y el saldo pendiente. ${OWN_METHODS} Los montos de ejemplo no son una cotización.`,
     faq: [
       {
-        question: '¿Cómo explica una reparación la factura de plomería?',
+        question: '¿Pongo un cargo por visita en la factura de plomería?',
         answer:
-          'Nombra el accesorio, drenaje o tubería, y anota el diagnóstico, la mano de obra aprobada y las piezas para que el cliente relacione el cobro con el trabajo.',
+          'Solo si lo cotizaste. Ponlo en su propia línea, por ejemplo "Visita de servicio y diagnóstico de la fuga". Si no lo cobras cuando el cliente aprueba la reparación, dilo en la descripción y pon esa línea en $0 o quítala, porque las líneas de la factura gratis no pueden ser negativas.',
+      },
+      {
+        question: '¿Cobro la mano de obra de plomería por hora o a precio fijo?',
+        answer:
+          'Usa la forma que cotizaste. Si es por hora, muestra las horas y la tarifa en la línea de mano de obra (por ejemplo 4 horas × $125). Si es precio fijo, nombra el trabajo en la línea, como "Cambiar llave de la cocina, precio fijo", para que el cliente lo compare con tu cotización.',
+      },
+      {
+        question: '¿Cómo pongo las piezas en una factura de plomería?',
+        answer:
+          'Dale a cada pieza grande su propia línea con su tamaño o modelo, como el calentador de agua o una válvula de cierre, y junta las conexiones pequeñas en una línea de materiales o kit de instalación. Muestra el precio que le cobras al cliente; no tienes que mostrar lo que te costó.',
+      },
+      {
+        question: '¿Cómo agrego un cargo de emergencia o fuera de horario?',
+        answer:
+          'Ponlo en su propia línea, por ejemplo "Visita fuera de horario, sábado 9 PM", y cóbralo solo si le dijiste la tarifa al cliente antes de ir. Deja el resto del trabajo en las líneas normales para que el cargo extra se vea claro.',
       },
       {
         question: '¿Los accesorios que compró el cliente deben aparecer en la factura?',
         answer:
           'Sí. Anota que el cliente compró el accesorio y pon la mano de obra de instalación u otro trabajo acordado por separado.',
       },
+      {
+        question: '¿La plantilla de factura de plomería es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de plomería que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
+      },
     ],
-    relatedTrades: ['aire-acondicionado', 'handyman'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El problema, el acceso, las piezas, la urgencia y la zona de servicio pueden cambiar el precio real; usa tus propios precios acordados.',
+    relatedTrades: ['aire-acondicionado', 'handyman', 'contratista-general'],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de plomería',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia de plomería donde tu estado lo pida, el nombre del cliente y la dirección del servicio.',
+        },
+        {
+          label: 'Número de factura, fechas y orden de trabajo',
+          body: 'Un número de factura, la fecha de la visita o del trabajo terminado, la fecha de vencimiento y la cotización u orden de trabajo que sigue.',
+        },
+        {
+          label: 'Qué atendiste y dónde',
+          body: 'El accesorio, drenaje o tubería y dónde está (por ejemplo "calentador de agua, garaje" o "drenaje del fregadero de la cocina"), y lo que encontraste, en palabras sencillas.',
+        },
+        {
+          label: 'Mano de obra y piezas por separado',
+          body: 'La mano de obra como horas × tarifa o un precio fijo con nombre, y cada pieza grande con su tamaño o modelo. Las conexiones pequeñas pueden ir juntas en una línea de materiales.',
+        },
+        {
+          label: 'Cargos en su propia línea',
+          body: 'La visita, el cargo fuera de horario, el permiso y el desecho, cada uno en su línea, y solo cuando estaban en tu cotización.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'El depósito ya recibido, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: cambio de calentador de agua de $2,210 con una válvula agregada',
+      intro:
+        'Trabajo de ejemplo: un cliente llama porque hay agua debajo de un calentador de agua a gas de 12 años en el garaje. El plomero encuentra que el tanque mismo tiene fuga, cotiza el cambio por un calentador a gas de 50 galones y el cliente paga un depósito de $600 para recoger el calentador en la tienda de suministros. El día de la instalación, el plomero ve que la válvula de cierre del agua fría está corroída y gotea. Se la enseña al cliente, le cotiza $140 para cambiarla y consigue un sí por mensaje antes de hacerlo. El permiso de la ciudad estaba cotizado en su propia línea.',
+      lines: [
+        {
+          description: 'Visita de servicio y diagnóstico de la fuga',
+          quantity: '1 visita',
+          rate: '$95.00',
+          amount: '$95.00',
+        },
+        {
+          description: 'Calentador de agua a gas de 50 galones (lo compra el plomero)',
+          quantity: '1 calentador',
+          rate: '$1,150.00',
+          amount: '$1,150.00',
+        },
+        {
+          description:
+            'Quitar el calentador viejo, instalar el nuevo, conectar gas y agua, probar (mano de obra)',
+          quantity: '4 horas',
+          rate: '$125.00',
+          amount: '$500.00',
+        },
+        {
+          description:
+            'Kit de instalación: tanque de expansión, conectores flexibles, piezas de ventilación',
+          quantity: '1 kit',
+          rate: '$185.00',
+          amount: '$185.00',
+        },
+        {
+          description: 'Cambio aprobado: reemplazar válvula de cierre de agua fría corroída',
+          quantity: '1 válvula',
+          rate: '$140.00',
+          amount: '$140.00',
+        },
+        {
+          description: 'Permiso para calentador de agua (cuota de la ciudad)',
+          quantity: '1 permiso',
+          rate: '$80.00',
+          amount: '$80.00',
+        },
+        {
+          description: 'Retirar y desechar el calentador viejo',
+          quantity: '1 retiro',
+          rate: '$60.00',
+          amount: '$60.00',
+        },
+      ],
+      total: '$2,210.00',
+      notes:
+        'Total del trabajo: $2,210.00. Depósito recibido para comprar el calentador: $600.00. Saldo pendiente: $1,610.00 antes de la fecha de vencimiento. Cambio de la válvula de cierre aprobado por mensaje antes del trabajo. Papeles de garantía del fabricante del calentador nuevo entregados al cliente. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa las piezas, las horas y los precios que acordaste con tu cliente, y agrega la línea del permiso solo si lo sacaste.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Cambio de calentador según cotización, saldo después de $600 de depósito", $1,610) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Poner la válvula en su propia línea de "Cambio aprobado", en vez de sumarla a la mano de obra, le muestra al cliente exactamente qué cambió y cuándo lo aprobó.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de plomería',
+      paragraphs: [
+        'La mayoría de las reparaciones pequeñas, como un tapón o una llave que gotea, se pagan al terminar. En trabajos grandes, como un calentador de agua, cambiar tubería o trabajo en la línea de drenaje, muchos plomeros piden un depósito que cubre el equipo antes de comprarlo, y el saldo cuando el trabajo pasa la inspección o se termina. Algunos estados limitan cuánto puede cobrar un contratista por adelantado; revisa las reglas de tu estado.',
+        'Escribe el monto del depósito, lo que cubre y cuándo vence el saldo en la cotización que aprueba el cliente, y repítelo en la factura para que la cuenta sea fácil de seguir.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: válvulas corroídas, fugas escondidas, un accesorio extra',
+      paragraphs: [
+        'Los trabajos de plomería cambian cuando abres: una válvula de cierre se deshace al girarla, una tubería de drenaje detrás de la pared está rota, o el cliente te pide cambiar otra llave ya que estás ahí. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (9 dic): reemplazar válvula de cierre de agua fría corroída", en vez de subir las horas o las piezas de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   'retiro-de-basura': {
     slug: 'retiro-de-basura',

@@ -330,7 +330,7 @@ const en = {
     clientFallback: 'Your client',
     notPaidYet: 'Not paid yet',
     benefitOwed: 'See who paid and who still owes you',
-    benefitReminders: 'Payment reminders sent for you',
+    benefitReminders: `Payment reminders sent for you (Pro, free for ${TRIAL_DAYS} days)`,
     benefitNoRetyping: (clientName: string) =>
       clientName.trim()
         ? `${clientName.trim()}'s info is ready next time, no retyping`
@@ -805,7 +805,7 @@ const es: UiCopy = {
     clientFallback: 'Tu cliente',
     notPaidYet: 'Sin pagar',
     benefitOwed: 'Ve quién ya pagó y quién todavía te debe',
-    benefitReminders: 'Recordatorios de pago enviados por ti',
+    benefitReminders: `Te enviamos los recordatorios de pago (Pro, gratis ${TRIAL_DAYS} días)`,
     benefitNoRetyping: (clientName: string) =>
       clientName.trim()
         ? `Los datos de ${clientName.trim()} quedan listos para la próxima, sin volver a escribirlos`
