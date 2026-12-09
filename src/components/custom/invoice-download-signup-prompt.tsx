@@ -1,10 +1,10 @@
 // @polsia:user-owned — friendly, dismissible next-step offers after a free PDF download.
 'use client';
 
-import { ArrowRight, UserPlus, X, Zap } from 'lucide-react';
+import { ArrowRight, Check, CircleCheck, UserPlus, X, Zap } from 'lucide-react';
 import Link from 'next/link';
 import posthog from 'posthog-js';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
@@ -38,8 +38,8 @@ function trackSignupPromptEvent(event: SignupPromptEvent): void {
   }
 }
 
-/** E5 wording William approved Nov 14, 2026 ("Save this client and see who still owes you"). */
-export const SIGNUP_PROMPT_VARIANT = 'save_client_v1';
+/** E5 wording approved Nov 14, 2026; v2 = full-card layout William approved Dec 8, 2026. */
+export const SIGNUP_PROMPT_VARIANT = 'save_client_v2';
 const SESSION_SHOWN_STORAGE_KEY = 'paidquick:invoice-download-signup-shown';
 
 /** True once the prompt was already shown earlier in this browser session (at most once). */
@@ -125,16 +125,23 @@ export function InvoiceUpgradeOffers({ compact = false }: { compact?: boolean })
 /**
  * Shown under the download button after a guest's successful download: ONE next step, a free
  * account that saves this client (with the no-card Pro trial so Money owed shows who still owes).
+ * Shows the invoice just made as a "Not paid yet" card, three plain benefits, and an email box
+ * that carries the address to /signup through sessionStorage (never the URL).
  * Never blocks or delays the download; at most once per browser session; never for signed-in users.
  */
 export function InvoiceDownloadSignupPrompt({
   downloaded,
+  invoiceNumber,
+  clientName,
+  amount,
   businessName,
   businessContact,
 }: {
   downloaded: boolean;
   invoiceNumber?: string;
   clientName?: string;
+  /** The invoice total, already formatted with its currency (e.g. "$2,450.00"). */
+  amount?: string;
   /** Typed on the invoice; carried to /signup through sessionStorage (never the URL). */
   businessName?: string;
   businessContact?: string;
@@ -142,6 +149,10 @@ export function InvoiceDownloadSignupPrompt({
   const { data: session, isPending } = useSession();
   const copy = useUiCopy().signupPrompt;
   const [dismissed, setDismissed] = useState(true);
+  const initialEmail = buildSignupPrefill({ businessContact }).email ?? '';
+  const [email, setEmail] = useState(initialEmail);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
+  const emailId = useId();
 
   useEffect(() => {
     let sessionStore: Storage | null = null;
@@ -171,6 +182,19 @@ export function InvoiceDownloadSignupPrompt({
     setDismissed(true);
   }
 
+  function saveAndContinue() {
+    trackSignupPromptEvent('signup_prompt_clicked');
+    let sessionStore: Storage | null = null;
+    try {
+      sessionStore = window.sessionStorage;
+    } catch {
+      sessionStore = null;
+    }
+    const typed = buildSignupPrefill({ businessName, businessContact: email });
+    const fromInvoice = buildSignupPrefill({ businessName, businessContact });
+    saveSignupPrefill(sessionStore, { ...fromInvoice, ...typed });
+  }
+
   const visible = downloaded && !isPending && !session?.user && !dismissed;
   useEffect(() => {
     if (!visible) return;
@@ -184,10 +208,28 @@ export function InvoiceDownloadSignupPrompt({
 
   if (!visible) return null;
 
+  const client = clientName?.trim() || copy.clientFallback;
+  const number = invoiceNumber?.trim();
+  const total = amount?.trim();
+  const downloadedDetails = [number ? `#${number.replace(/^#/, '')}` : '', total]
+    .filter(Boolean)
+    .join(' · ');
+  const benefits = [
+    copy.benefitOwed,
+    copy.benefitReminders,
+    copy.benefitNoRetyping(clientName ?? ''),
+  ];
+
   return (
     <section className={styles.prompt} aria-label={copy.aria}>
       <div className={styles.header}>
-        <p className={styles.title}>{copy.title}</p>
+        <p className={styles.downloaded}>
+          <CircleCheck aria-hidden="true" className={styles.downloadedIcon} />
+          <span>
+            <strong>{copy.downloadedTitle}</strong>
+            {downloadedDetails ? ` · ${downloadedDetails}` : null}
+          </span>
+        </p>
         <button
           type="button"
           className={styles.dismiss}
@@ -197,39 +239,64 @@ export function InvoiceDownloadSignupPrompt({
           <X aria-hidden="true" className="size-4" />
         </button>
       </div>
-      <div className={`${styles.offer} ${styles.offerPro}`}>
-        <p className={styles.offerTitle}>
-          <UserPlus aria-hidden="true" className={styles.offerIcon} />
-          {copy.saveClientTitle}
-        </p>
-        <p className={styles.offerBody}>{copy.saveClientBody}</p>
-        <Button asChild size="sm" className={styles.offerButton}>
+
+      <h2 className={styles.heroTitle}>{copy.saveClientTitle}</h2>
+
+      <div className={styles.clientCard}>
+        <div className={styles.clientInfo}>
+          <p className={styles.clientName}>{client}</p>
+          {number ? <p className={styles.clientMeta}>#{number.replace(/^#/, '')}</p> : null}
+        </div>
+        <div className={styles.clientAmount}>
+          {total ? <p className={styles.clientTotal}>{total}</p> : null}
+          <span className={styles.unpaid}>{copy.notPaidYet}</span>
+        </div>
+      </div>
+
+      <ul className={styles.benefits}>
+        {benefits.map((benefit) => (
+          <li key={benefit}>
+            <Check aria-hidden="true" className={styles.benefitIcon} />
+            <span>{benefit}</span>
+          </li>
+        ))}
+      </ul>
+
+      <form
+        className={styles.signupForm}
+        onSubmit={(event) => {
+          event.preventDefault();
+          ctaRef.current?.click();
+        }}
+      >
+        <label htmlFor={emailId} className={styles.emailLabel}>
+          {copy.emailLabel}
+        </label>
+        <input
+          id={emailId}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          className={styles.emailInput}
+          placeholder={copy.emailPlaceholder}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Button asChild className={styles.saveButton}>
           <Link
+            ref={ctaRef}
             href={INVOICE_SAVE_CLIENT_SIGNUP_HREF}
             data-paidquick-funnel="free-trial-cta"
-            onClick={() => {
-              trackSignupPromptEvent('signup_prompt_clicked');
-              let sessionStore: Storage | null = null;
-              try {
-                sessionStore = window.sessionStorage;
-              } catch {
-                sessionStore = null;
-              }
-              saveSignupPrefill(
-                sessionStore,
-                buildSignupPrefill({ businessName, businessContact }),
-              );
-            }}
+            onClick={saveAndContinue}
           >
             {copy.saveClientCta}
-            <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
-        <p className={styles.offerNote}>{copy.saveClientNote}</p>
+        <p className={styles.saveNote}>{copy.saveClientNote}</p>
         <button type="button" className={styles.noThanks} onClick={dismiss}>
           {copy.noThanks}
         </button>
-      </div>
+      </form>
     </section>
   );
 }

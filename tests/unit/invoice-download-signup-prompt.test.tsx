@@ -49,7 +49,12 @@ describe('InvoiceDownloadSignupPrompt', () => {
   async function render(
     downloaded: boolean,
     language: 'en' | 'es' = 'en',
-    invoice: { invoiceNumber?: string; clientName?: string } = {},
+    invoice: {
+      invoiceNumber?: string;
+      clientName?: string;
+      amount?: string;
+      businessContact?: string;
+    } = {},
   ) {
     await act(async () =>
       root.render(
@@ -70,26 +75,54 @@ describe('InvoiceDownloadSignupPrompt', () => {
   });
 
   it('offers one next step: save this client with a free account (no-card trial, back to /invoice)', async () => {
-    await render(true, 'en', { invoiceNumber: 'INV-1050', clientName: 'Maria Lopez' });
+    await render(true, 'en', {
+      invoiceNumber: 'INV-1050',
+      clientName: 'Maria Lopez',
+      amount: '$2,450.00',
+    });
     const text = container.textContent ?? '';
-    expect(text).toContain('Your PDF is downloading.');
+    expect(text).toContain('Invoice downloaded · #INV-1050 · $2,450.00');
     expect(text).toContain('Save this client and see who still owes you');
-    expect(text).toContain('Create free account');
+    expect(text).toContain('Maria Lopez');
+    expect(text).toContain('Not paid yet');
+    expect(text).toContain("Maria Lopez's info is ready next time, no retyping");
+    expect(text).toContain("Save client — it's free");
     expect(text).toContain('7 days of Pro free, no card');
-    expect(text).toContain('No thanks');
+    expect(text).toContain('Your invoice stays filled in.');
+    expect(text).toContain('No thanks, make another invoice');
     expect(text).not.toContain('free reminder');
     expect(hrefs()).toEqual(['/signup?plan=monthly&from=invoice-save-client&next=%2Finvoice']);
     expect(container.querySelector('a')?.getAttribute('data-paidquick-funnel')).toBe(
       'free-trial-cta',
     );
+    expect(container.querySelector('label')?.textContent).toBe('Your email');
     expect(tracked.events).toEqual(['signup_prompt_shown']);
+  });
+
+  it('works without a client name or total', async () => {
+    await render(true);
+    const text = container.textContent ?? '';
+    expect(text).toContain('Invoice downloaded');
+    expect(text).toContain('Your client');
+    expect(text).toContain("Your client's info is ready next time, no retyping");
+  });
+
+  it('prefills the email from the invoice and carries the typed email to /signup', async () => {
+    await render(true, 'en', { businessContact: 'Pat@Example.com' });
+    const input = container.querySelector<HTMLInputElement>('input[type="email"]');
+    expect(input?.value).toBe('pat@example.com');
+    await act(async () => container.querySelector('a')?.click());
+    expect(JSON.parse(window.sessionStorage.getItem('paidquick:signup-prefill') ?? '{}')).toEqual({
+      email: 'pat@example.com',
+    });
   });
 
   it('shows the prompt in Spanish when the page language is Spanish', async () => {
     await render(true, 'es');
     expect(container.textContent).toContain('Guarda este cliente y ve quién todavía te debe');
-    expect(container.textContent).toContain('Crear cuenta gratis');
-    expect(container.textContent).toContain('No, gracias');
+    expect(container.textContent).toContain('Guardar cliente — es gratis');
+    expect(container.textContent).toContain('Sin pagar');
+    expect(container.textContent).toContain('No, gracias, hacer otra factura');
   });
 
   it('records a click on the button', async () => {
@@ -101,7 +134,7 @@ describe('InvoiceDownloadSignupPrompt', () => {
   it('"No thanks" dismisses it and records the dismissal', async () => {
     await render(true);
     const noThanks = [...container.querySelectorAll('button')].find(
-      (button) => button.textContent === 'No thanks',
+      (button) => button.textContent === 'No thanks, make another invoice',
     );
     await act(async () => noThanks?.click());
     expect(container.textContent).toBe('');
