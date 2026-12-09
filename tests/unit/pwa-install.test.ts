@@ -5,6 +5,8 @@ import {
   isPromptDismissed,
   isStandaloneMode,
   PWA_DISMISSAL_COOLDOWN_MS,
+  pwaInstallCopy,
+  pwaInstallLanguage,
   shouldSuppressInstallPrompt,
   supportsIosAddToHomeScreen,
 } from '../../src/lib/business/pwa';
@@ -48,5 +50,33 @@ describe('PWA install state', () => {
       true,
     );
     expect(supportsIosAddToHomeScreen('Mozilla/5.0 (X11; Linux x86_64)', 0)).toBe(false);
+  });
+});
+
+describe('PWA install prompt language', () => {
+  it('follows the page language from <html lang>', () => {
+    expect(pwaInstallLanguage('es')).toBe('es');
+    expect(pwaInstallLanguage('es-US')).toBe('es');
+    expect(pwaInstallLanguage('en')).toBe('en');
+    expect(pwaInstallLanguage('')).toBe('en');
+    expect(pwaInstallLanguage(null)).toBe('en');
+  });
+
+  it('shows Spanish text on Spanish pages and keeps the English text unchanged', () => {
+    expect(pwaInstallCopy('es').title).toBe('Agrega PaidQuick a tu pantalla de inicio');
+    expect(pwaInstallCopy('es').notNow).toBe('Ahora no');
+    expect(pwaInstallCopy('es').install).toBe('Instalar');
+    expect(pwaInstallCopy('en').title).toBe('Add PaidQuick to your home screen');
+    expect(pwaInstallCopy('en').notNow).toBe('Not now');
+  });
+
+  it('has every English string translated', () => {
+    const en = pwaInstallCopy('en');
+    const es = pwaInstallCopy('es');
+    for (const key of Object.keys(en) as (keyof typeof en)[]) {
+      if (key === 'iosSafariLabel') continue;
+      if (typeof en[key] === 'string') expect(es[key]).not.toBe(en[key]);
+    }
+    expect(es.notNowHint(14)).toContain('14 días');
   });
 });

@@ -12,6 +12,9 @@ import {
   isStandaloneMode,
   PWA_DISMISSAL_COOLDOWN_MS,
   PWA_DISMISSAL_STORAGE_KEY,
+  type PwaInstallLanguage,
+  pwaInstallCopy,
+  pwaInstallLanguage,
   readPwaInstallEligible,
   shouldSuppressInstallPrompt,
   supportsIosAddToHomeScreen,
@@ -52,6 +55,18 @@ export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
   const [isDismissed, setIsDismissed] = useState(true);
   const [iosGuide, setIosGuide] = useState(false);
   const [canInstall, setCanInstall] = useState(false);
+  // This prompt mounts outside the pages' language providers, so follow <html lang>, which the
+  // Spanish pages (and /invoice?lang=es) set, and keep following it if the visitor switches.
+  const [language, setLanguage] = useState<PwaInstallLanguage>('en');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setLanguage(pwaInstallLanguage(root.getAttribute('lang')));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['lang'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (pathname !== null) setHasDownloadedInvoice(readPwaInstallEligible());
@@ -125,6 +140,8 @@ export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
     return null;
   }
 
+  const copy = pwaInstallCopy(language);
+
   return (
     <aside
       className="fixed inset-x-4 bottom-4 z-50 rounded-2xl border border-primary/20 bg-card p-4 text-card-foreground shadow-2xl sm:left-auto sm:right-6 sm:max-w-sm"
@@ -142,19 +159,18 @@ export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
         </span>
         <div className="min-w-0 flex-1">
           <h2 id="pwa-install-title" className="text-sm font-semibold">
-            Add PaidQuick to your home screen
+            {copy.title}
           </h2>
           <p className="mt-1 text-sm leading-5 text-muted-foreground">
-            {iosGuide
-              ? 'Tap Share, then choose Add to Home Screen to create invoices and check payments faster.'
-              : 'Create invoices and check payments faster.'}
+            {iosGuide ? copy.iosBody : copy.body}
           </p>
         </div>
       </div>
       {iosGuide ? (
         <div className="mt-3 rounded-xl bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Safari:</span> use the Share button, then
-          select <span className="font-medium text-foreground">Add to Home Screen</span>.
+          <span className="font-medium text-foreground">{copy.iosSafariLabel}</span>{' '}
+          {copy.iosSafariSteps}{' '}
+          <span className="font-medium text-foreground">{copy.addToHomeScreen}</span>.
         </div>
       ) : null}
       <div className="mt-4 flex gap-2">
@@ -164,7 +180,7 @@ export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
             className="min-h-11 flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
             onClick={() => void install()}
           >
-            Install
+            {copy.install}
           </button>
         ) : null}
         <button
@@ -172,11 +188,11 @@ export function PwaInstallPrompt({ pathname }: PwaInstallPromptProps) {
           className="min-h-11 flex-1 rounded-lg border border-border px-4 py-2 text-sm font-semibold outline-offset-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
           onClick={dismiss}
         >
-          Not now
+          {copy.notNow}
         </button>
       </div>
       <p className="sr-only">
-        Not now hides this prompt for {Math.round(PWA_DISMISSAL_COOLDOWN_MS / 86400000)} days.
+        {copy.notNowHint(Math.round(PWA_DISMISSAL_COOLDOWN_MS / 86400000))}
       </p>
     </aside>
   );

@@ -68,3 +68,52 @@ export function shouldSuppressInstallPrompt(pathname: string | null | undefined)
 export function supportsIosAddToHomeScreen(userAgent: string, maxTouchPoints = 0) {
   return /iPad|iPhone|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 }
+
+export type PwaInstallLanguage = 'en' | 'es';
+
+export interface PwaInstallCopy {
+  title: string;
+  body: string;
+  iosBody: string;
+  iosSafariLabel: string;
+  iosSafariSteps: string;
+  addToHomeScreen: string;
+  install: string;
+  notNow: string;
+  notNowHint: (days: number) => string;
+}
+
+const PWA_INSTALL_COPY: Record<PwaInstallLanguage, PwaInstallCopy> = {
+  en: {
+    title: 'Add PaidQuick to your home screen',
+    body: 'Create invoices and check payments faster.',
+    iosBody: 'Tap Share, then choose Add to Home Screen to create invoices and check payments faster.',
+    iosSafariLabel: 'Safari:',
+    iosSafariSteps: 'use the Share button, then select',
+    addToHomeScreen: 'Add to Home Screen',
+    install: 'Install',
+    notNow: 'Not now',
+    notNowHint: (days) => `Not now hides this prompt for ${days} days.`,
+  },
+  es: {
+    title: 'Agrega PaidQuick a tu pantalla de inicio',
+    body: 'Crea facturas y revisa tus pagos más rápido.',
+    iosBody:
+      'Toca Compartir y elige Agregar a inicio para crear facturas y revisar tus pagos más rápido.',
+    iosSafariLabel: 'Safari:',
+    iosSafariSteps: 'usa el botón Compartir y luego elige',
+    addToHomeScreen: 'Agregar a inicio',
+    install: 'Instalar',
+    notNow: 'Ahora no',
+    notNowHint: (days) => `"Ahora no" oculta este aviso por ${days} días.`,
+  },
+};
+
+/** The page's language as the <html lang> attribute states it (es, es-US -> Spanish; anything else English). */
+export function pwaInstallLanguage(htmlLang: string | null | undefined): PwaInstallLanguage {
+  return (htmlLang ?? '').toLowerCase().startsWith('es') ? 'es' : 'en';
+}
+
+export function pwaInstallCopy(language: PwaInstallLanguage): PwaInstallCopy {
+  return PWA_INSTALL_COPY[language];
+}
