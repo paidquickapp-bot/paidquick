@@ -642,9 +642,11 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     slug: 'jardineria',
     enSlug: 'landscaping',
     trade: 'Jardinería y paisajismo',
-    title: 'Plantilla de factura de jardinería gratis | PaidQuick',
+    title: 'Plantilla de factura de jardinería y yarda gratis | PaidQuick',
+    h1: 'Plantilla de factura de jardinería y yarda gratis',
+    lead: 'Cobra la mano de obra, las plantas, el mulch, el borde y el retiro de escombros en líneas separadas, muestra el depósito que ya recibiste y descarga el PDF gratis. Sin registro.',
     description:
-      'Plantilla de factura de jardinería gratis: qué poner, líneas de ejemplo con plantas, mulch y borde, cómo mostrar un depósito y la herramienta gratis de PaidQuick. Sin registrarte.',
+      'Plantilla de factura de jardinería y trabajos de yarda gratis: qué poner, un ejemplo de $1,500 de renovación de jardineras con depósito de $500, consejos de depósito y órdenes de cambio, y la herramienta gratis. Sin registrarte.',
     intro:
       'Una factura de jardinería debe mostrar qué áreas atendiste y si fue mantenimiento recurrente o un proyecto de una sola vez. Incluye la dirección de la propiedad, la fecha del servicio y el periodo que cobras, y separa el cuidado de rutina de la siembra, el mulch, el orillado o la limpieza. Así cada visita y cada extra aprobado son fáciles de identificar.',
     details: [
@@ -664,9 +666,9 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     terms: `Para mantenimiento de rutina, indica las fechas del servicio y si el pago vence después de cada visita o al final del periodo. Para un proyecto de una sola vez, usa las etapas y fechas de vencimiento de tu acuerdo por escrito. ${OWN_METHODS}`,
     faq: [
       {
-        question: '¿Qué debe incluir una factura de jardinería?',
+        question: '¿Qué debe incluir una factura de jardinería o de trabajos de yarda?',
         answer:
-          'La propiedad, las fechas o el periodo, las áreas de trabajo, la frecuencia del servicio, los extras aprobados y los materiales que cobras aparte.',
+          'La dirección de la propiedad, las fechas o el periodo, las áreas de trabajo (por ejemplo "jardineras del frente"), la frecuencia del servicio, la mano de obra, los materiales con su cantidad, los extras aprobados, el depósito ya pagado y el saldo pendiente.',
       },
       {
         question: '¿Cómo facturo una ruta de mantenimiento recurrente?',
@@ -684,9 +686,9 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
           'Las líneas de la factura gratis no pueden ser negativas, así que cobra el saldo en una línea (por ejemplo "Renovación de jardineras, saldo después del depósito de $500") y escribe la cuenta completa en las notas: total del trabajo, depósito recibido y saldo pendiente. Con PaidQuick Pro, el depósito que confirmas en la cotización pasa a la factura y el saldo se calcula solo.',
       },
       {
-        question: '¿Qué hago si el cliente pide más plantas o otra jardinera?',
+        question: '¿Qué hago si se mueren plantas después del trabajo?',
         answer:
-          'Antes de hacer el trabajo extra, dile qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea por mensaje. Luego ponlo en su propia línea con la fecha, como "Cambio aprobado (18 nov): jardinera lateral". Con PaidQuick Pro puedes enviar una orden de cambio que el cliente aprueba desde un enlace.',
+          'Sigue la garantía de plantas o las instrucciones de cuidado que pusiste en tu acuerdo por escrito. Si reemplazas plantas bajo ese acuerdo, puedes anotarlo en la siguiente factura sin costo; si el cliente pide plantas extra, acuerden el precio primero y agrégalas en una línea nueva con la fecha.',
       },
       {
         question: '¿La plantilla de factura de jardinería es gratis?',
@@ -694,6 +696,98 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
           'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de jardinería que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de jardinería',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, el nombre del cliente y la dirección de la propiedad donde hiciste el trabajo.',
+        },
+        {
+          label: 'Número de factura, fechas y tipo',
+          body: 'Un número de factura, la fecha de emisión, la fecha de vencimiento como fecha de calendario y si es el depósito, un pago de avance, la factura final o un mes de mantenimiento.',
+        },
+        {
+          label: 'El área de trabajo',
+          body: 'Qué jardineras, partes de la yarda o lados de la casa cubrió el trabajo, por ejemplo "jardineras del frente junto a la entrada", para que el cliente relacione el cobro con lo que ve.',
+        },
+        {
+          label: 'La mano de obra en su propia línea',
+          body: 'La limpieza, el retiro, la siembra y la instalación, como precio por trabajo o por horas si así lo cotizaste.',
+        },
+        {
+          label: 'Materiales con cantidades',
+          body: 'Plantas (cantidad y tamaño de maceta), mulch o tierra (yardas cúbicas), borde (pies), grama o sod (paletas o pies cuadrados), cada uno en su propia línea.',
+        },
+        {
+          label: 'Retiro, extras, pagos y cómo pagarte',
+          body: 'El retiro de escombros o cargos del basurero, los extras aprobados en líneas con fecha, el depósito ya pagado, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: renovación de jardineras de $1,500 con depósito de $500',
+      intro:
+        'Trabajo de ejemplo: un jardinero quita los arbustos viejos y la maleza de las jardineras del frente de una casa, siembra 12 arbustos nuevos, esparce mulch nuevo e instala borde. El cliente pagó un depósito de $500 al aprobar la cotización, para cubrir las plantas y el mulch. Esta es la factura final.',
+      lines: [
+        {
+          description:
+            'Jardineras del frente: retiro de arbustos viejos y maleza, preparación de tierra (mano de obra)',
+          quantity: '1 trabajo',
+          rate: '$420.00',
+          amount: '$420.00',
+        },
+        {
+          description: 'Arbustos de 3 galones, plantados',
+          quantity: '12 plantas',
+          rate: '$30.00',
+          amount: '$360.00',
+        },
+        {
+          description: 'Mulch, entregado y esparcido',
+          quantity: '6 yardas cúbicas',
+          rate: '$55.00',
+          amount: '$330.00',
+        },
+        {
+          description: 'Borde de jardinera instalado junto a la entrada y el camino',
+          quantity: '60 pies',
+          rate: '$5.00',
+          amount: '$300.00',
+        },
+        {
+          description: 'Retiro de arbustos viejos y escombros',
+          quantity: '1 carga',
+          rate: '$90.00',
+          amount: '$90.00',
+        },
+      ],
+      total: '$1,500.00',
+      notes:
+        'Total del trabajo: $1,500.00. Depósito recibido al aprobar la cotización: $500.00. Saldo pendiente: $1,000.00 antes de la fecha de vencimiento. Riega los arbustos nuevos todos los días las primeras dos semanas. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa el alcance y los precios que acordaste con tu cliente.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Renovación de jardineras: 12 arbustos, 6 yardas de mulch, 60 pies de borde, saldo después del depósito de $500", $1,000) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'La cantidad de plantas, las yardas de mulch y los pies de borde en sus propias líneas dejan que el cliente compare el trabajo con la cotización sin tener que llamarte.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de jardinería',
+      paragraphs: [
+        'En un proyecto de jardinería muchas veces compras plantas, mulch, piedra o grama antes de empezar. Pedir un depósito cuando el cliente aprueba la cotización cubre esos materiales y aparta la fecha en tu calendario. Muchos jardineros lo ponen más o menos al costo de los materiales; usa lo que diga tu acuerdo.',
+        'Escribe en la cotización el monto del depósito, lo que cubre y cuándo vence, y di si se devuelve o no si el cliente cancela después de que compraste los materiales. En la factura final, muestra el total del trabajo, el depósito recibido y el saldo pendiente.',
+        'El mantenimiento de rutina normalmente se cobra después de las visitas, por visita o por mes, sin depósito. Si un cliente paga una temporada por adelantado, pon en cada factura las fechas que cubre.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas que lo recibiste, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: más plantas, otra jardinera, una segunda carga',
+      paragraphs: [
+        'En jardinería el trabajo cambia en el lugar: el cliente quiere también la jardinera del lado, escoge una planta más grande, o las raíces viejas llenan un segundo tráiler. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (18 nov): jardinera lateral, 4 arbustos y 2 yardas de mulch", en vez de subir el precio de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
     relatedTrades: ['cuidado-de-cesped', 'limpieza-de-piscinas'],
     priceContext:
       'Precios de ejemplo solamente. El tamaño del jardín, el acceso, la temporada, el tamaño de las plantas, los materiales y la ciudad cambian el precio; usa tus propios precios acordados en una factura real.',
