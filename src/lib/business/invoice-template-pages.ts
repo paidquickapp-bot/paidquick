@@ -1097,38 +1097,167 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
     slug: 'hvac',
     trade: 'HVAC',
     eyebrow: 'PaidQuick / trade template',
-    title: 'Free HVAC Invoice Template | PaidQuick',
+    title: 'HVAC Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free HVAC Invoice Template',
+    lead: 'Bill the equipment, labor hours, install materials and permit on their own lines, put extra work the client approved on an "Approved change" line, show the deposit already paid, and download the PDF free. No signup or account.',
     description:
-      'Create an HVAC service invoice with equipment and work details, Florida sample price ranges, payment terms, and a free PaidQuick invoice maker.',
+      'Free HVAC invoice template: what to put on it, a worked $3,130 ductless mini-split install example with equipment, labor hours, install kit, permit, an approved condensate-pump change and a $1,500 deposit, tips on diagnostic fees, refrigerant and maintenance visits, and a free invoice maker. No signup.',
     intro:
-      'An HVAC invoice is clearer when it identifies the system serviced and the reason for the visit. Include the service address, equipment or system reference, visit date, and work performed. Separate a diagnostic visit from approved repair labor, replacement parts, and any maintenance service so the customer can follow the charge.',
+      'An HVAC invoice is clearer when it identifies the system you worked on and why you were there. Include the service address, the equipment (make, model and serial where you have them), the visit date and the work performed. Separate the diagnostic visit, labor, equipment, parts and refrigerant, and any extra work the customer approved, so the customer can follow the charge.',
     details: [
-      'For recurring maintenance, name the visit and the covered system. For a repair, describe the reported issue, work completed, and parts installed without promising a future outcome. Add a work-order number if a property manager or customer supplied one.',
-      'Show the invoice number, issue and due dates, labor, parts, subtotal, applicable tax, and total. If a repair was declined, do not include it as completed work.',
+      'For a repair, describe the reported problem, what you found and the parts you installed, without promising a future outcome. For maintenance, name the visit and the system it covered. Add a work-order number if a property manager or customer gave you one.',
+      'Show the invoice number, issue and due dates, subtotal, applicable tax and total. If the customer declined a recommended repair, do not bill it as completed work; you can note it as "recommended, declined" in the notes.',
     ],
     lineItems: [
-      { label: 'Single-system AC tune-up', example: 'Example range: 1 visit × $100–$250' },
-      { label: 'Condensate drain-line service', example: 'Example range: 1 service × $125–$300' },
-      { label: 'Thermostat replacement labor', example: 'Example range: 1 task × $90–$325' },
-      { label: 'Replacement filter', example: 'Example range: 1 filter × $15–$65' },
+      {
+        label:
+          '12,000 BTU ductless mini-split heat pump (outdoor + indoor unit, supplied by contractor)',
+        example: '1 system × $1,650.00 = $1,650.00',
+      },
+      {
+        label:
+          'Install labor: mount indoor unit, set outdoor unit, run line set and drain, vacuum, start-up test',
+        example: '8 hr × $110.00 = $880.00',
+      },
+      {
+        label:
+          'Install kit: 25 ft line set, line-hide cover, wall sleeve, pad and mounting hardware',
+        example: '1 kit × $295.00 = $295.00',
+      },
+      {
+        label: 'Approved change: condensate pump and 15 ft of drain line',
+        example: '1 pump × $185.00 = $185.00',
+      },
+      { label: 'Mechanical permit (city fee)', example: '1 permit × $120.00 = $120.00' },
     ],
     terms:
-      'For a completed service call, state whether the balance is due on completion or on a later date agreed with the customer. List the diagnostic, approved repair, and parts separately. Include your own Venmo, Cash App, PayPal, or Zelle payment instructions only when you accept that method, and use the due date in your service agreement.',
+      'Service calls and repairs are usually paid when the work is done; installs and replacements often take a deposit before equipment is ordered. Show any deposit already received and the balance due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method. Sample amounts are not a quote.',
     faq: [
       {
-        question: 'What equipment detail belongs on an HVAC invoice?',
+        question: 'Should I charge a diagnostic fee on an HVAC invoice?',
         answer:
-          'Identify the system or equipment serviced and include the visit date, service type, and any approved parts or repair work.',
+          'Only if you quoted one. Put it on its own line, such as "Diagnostic visit: no cooling". If you credit it toward the repair once the customer says yes, say so in the line description and set that line to $0 or leave it off, because free invoice lines cannot be negative.',
       },
       {
-        question: 'Should diagnostics and repairs be separate lines?',
+        question: 'How do I bill refrigerant on an HVAC invoice?',
         answer:
-          'Separate lines help distinguish the service visit from additional repair work and parts approved by the customer.',
+          'Give it its own line with the refrigerant type and the amount added, for example "Refrigerant added (R-410A), 2 lb × your price per lb". Bill only what you actually added, and keep your own service record of it. Leak search or repair labor goes on a separate line.',
+      },
+      {
+        question: 'Should I bill HVAC labor by the hour or a flat rate?',
+        answer:
+          'Use whichever you quoted. For hourly work, show the hours and rate on the labor line (for example 8 hr × $110). For flat-rate work, name the job on the line, such as "Replace run capacitor, flat rate", so the customer can match it to your estimate.',
+      },
+      {
+        question: 'How do I invoice a maintenance plan or seasonal tune-up?',
+        answer:
+          'Name the visit and the system on the line, such as "Spring AC tune-up, upstairs system", and note anything you recommended. On the free invoice maker, make a new invoice for each visit. With PaidQuick Pro, recurring invoices can repeat a maintenance plan on a schedule.',
+      },
+      {
+        question: 'What equipment details belong on an HVAC invoice?',
+        answer:
+          'The make, model and serial number of the unit you serviced or installed, and where it is (for example "air handler, attic"). It helps the customer with warranty paperwork and helps you on the next visit.',
+      },
+      {
+        question: 'Is the HVAC invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with HVAC sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
       },
     ],
-    relatedTrades: ['plumbing', 'roofing'],
-    priceContext:
-      'Illustrative Florida examples only. System size, equipment condition, parts, access, and service area affect actual pricing; use your own agreed prices.',
+    relatedTrades: ['plumbing', 'electrician', 'roofing'],
+    whatToInclude: {
+      heading: 'What to put on an HVAC invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, your HVAC or mechanical license number where your state requires it, the client’s name and the service address.',
+        },
+        {
+          label: 'Invoice number, dates and work order',
+          body: 'An invoice number, the date of the visit or the date the work was finished, the due date as a calendar date, and the estimate or work order it follows.',
+        },
+        {
+          label: 'The equipment and what you found',
+          body: 'The system or unit (make, model and serial where you have them) and where it is, the problem reported, and what you found, in plain words.',
+        },
+        {
+          label: 'Labor, equipment, parts and refrigerant on separate lines',
+          body: 'Labor as hours × rate or a named flat rate, each major part or unit on its own line, and refrigerant by type and amount added.',
+        },
+        {
+          label: 'Fees on their own lines',
+          body: 'Diagnostic fee, after-hours charge, permit and disposal of old equipment, each on its own line, and only when they were part of your quote.',
+        },
+        {
+          label: 'Deposit, balance and how to pay you',
+          body: 'The deposit already received, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Worked example: a $3,130 mini-split install with a condensate pump added',
+      intro:
+        'Example job: a homeowner wants heating and cooling in a garage that was turned into a home office. The HVAC contractor quotes a 12,000 BTU ductless mini-split heat pump, and the client pays a $1,500 deposit so the equipment can be ordered. The client’s electrician runs the dedicated circuit and bills for it separately. On install day the contractor finds the condensate drain cannot run downhill to the outside, shows the client, quotes $185 for a condensate pump and extra drain line, and gets a yes by text before doing it. The city mechanical permit was quoted as its own line.',
+      lines: [
+        {
+          description:
+            '12,000 BTU ductless mini-split heat pump (outdoor + indoor unit, supplied by contractor)',
+          quantity: '1 system',
+          rate: '$1,650.00',
+          amount: '$1,650.00',
+        },
+        {
+          description:
+            'Install labor: mount indoor unit, set outdoor unit, run line set and drain, vacuum, start-up test',
+          quantity: '8 hr',
+          rate: '$110.00',
+          amount: '$880.00',
+        },
+        {
+          description:
+            'Install kit: 25 ft line set, line-hide cover, wall sleeve, pad and mounting hardware',
+          quantity: '1 kit',
+          rate: '$295.00',
+          amount: '$295.00',
+        },
+        {
+          description: 'Approved change: condensate pump and 15 ft of drain line',
+          quantity: '1 pump',
+          rate: '$185.00',
+          amount: '$185.00',
+        },
+        {
+          description: 'Mechanical permit (city fee)',
+          quantity: '1 permit',
+          rate: '$120.00',
+          amount: '$120.00',
+        },
+      ],
+      total: '$3,130.00',
+      notes:
+        'Job total: $3,130.00. Deposit received to order the equipment: $1,500.00. Balance due: $1,630.00 by the due date. Condensate pump approved by text before the work. Dedicated electrical circuit by the client’s electrician, billed separately. Unit model and serial numbers and the manufacturer warranty papers left with the client. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the equipment, hours and prices you agreed with your client, and add a permit line only if you pulled one.',
+        'On a free invoice, bill one line at the balance (for example "Mini-split install per estimate, balance after $1,500 deposit", $1,630) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Putting the condensate pump on its own "Approved change" line, instead of folding it into labor, shows the client exactly what changed and when they agreed to it.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit tips for HVAC jobs',
+      paragraphs: [
+        'Most service calls and repairs, like a capacitor or a clogged drain line, are paid when the work is done. For installs and replacements, such as a mini-split, a new condenser or a full system, many HVAC contractors ask for a deposit that covers the equipment before they order it, and the balance when the system is running and the job is finished. Some states limit how much a contractor can collect up front, so check your state’s rules.',
+        'Write the deposit amount, what it covers, and when the balance is due in the estimate the client approves, and repeat it on the invoice so the math is easy to follow.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link; once you confirm the deposit, it carries over to the invoice and the balance is already worked out.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: drain problems, extra line set, a part that failed on start-up',
+      paragraphs: [
+        'HVAC jobs change once you are on site: the condensate drain has nowhere to go, the line set run is longer than measured, or a second part fails when you start the system back up. Before you do the extra work, tell the client what it is and what it costs, and get a yes in writing, even a text.',
+        'On the invoice, list it as its own line, for example "Approved change (Dec 14): condensate pump and 15 ft of drain line", instead of raising the labor hours or parts on the original lines.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   plumbing: {
     slug: 'plumbing',

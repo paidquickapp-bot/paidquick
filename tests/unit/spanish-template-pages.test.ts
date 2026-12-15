@@ -46,6 +46,7 @@ describe('Spanish template pages', () => {
       'drywall',
       'plomeria',
       'jardineria',
+      'aire-acondicionado',
     ]) {
       expect(upgraded).toContain(slug);
     }

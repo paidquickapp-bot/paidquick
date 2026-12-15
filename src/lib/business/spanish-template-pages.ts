@@ -969,45 +969,169 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
     enSlug: 'hvac',
     trade: 'Aire acondicionado y calefacción (HVAC)',
     title: 'Plantilla de factura de aire acondicionado (HVAC) gratis | PaidQuick',
+    h1: 'Plantilla de factura de aire acondicionado (HVAC) gratis',
+    lead: 'Cobra el equipo, las horas de mano de obra, los materiales de instalación y el permiso en sus propias líneas, pon el trabajo extra que aprobó el cliente en una línea de "Cambio aprobado", muestra el depósito ya pagado y descarga el PDF gratis. Sin registro.',
     description:
-      'Haz una factura de servicio de HVAC con los datos del equipo y del trabajo, rangos de precio de ejemplo en Florida, condiciones de pago y la herramienta gratis de PaidQuick.',
+      'Plantilla de factura de aire acondicionado (HVAC) gratis: qué incluir, un ejemplo de $3,130 de la instalación de un minisplit con equipo, horas de mano de obra, kit de instalación, permiso, una bomba de condensado aprobada y depósito de $1,500, consejos de diagnóstico, refrigerante y mantenimiento, y la herramienta gratis.',
     intro:
-      'Una factura de HVAC es más clara cuando identifica el sistema que atendiste y el motivo de la visita. Incluye la dirección del servicio, la referencia del equipo o sistema, la fecha de la visita y el trabajo realizado. Separa la visita de diagnóstico de la mano de obra de reparación aprobada, las piezas de reemplazo y el mantenimiento para que el cliente entienda el cobro.',
+      'Una factura de HVAC es más clara cuando identifica el sistema que atendiste y el motivo de la visita. Incluye la dirección del servicio, el equipo (marca, modelo y número de serie si los tienes), la fecha de la visita y el trabajo realizado. Separa la visita de diagnóstico, la mano de obra, el equipo, las piezas y el refrigerante, y el trabajo extra que aprobó el cliente, para que entienda el cobro.',
     details: [
-      'Para mantenimiento recurrente, nombra la visita y el sistema que cubre. Para una reparación, describe el problema reportado, el trabajo hecho y las piezas instaladas sin prometer un resultado futuro. Agrega el número de orden de trabajo si el cliente o el administrador te dio uno.',
-      'Muestra el número de factura, las fechas de emisión y vencimiento, la mano de obra, las piezas, el subtotal, el impuesto que aplique y el total. Si el cliente rechazó una reparación, no la incluyas como trabajo hecho.',
+      'En una reparación, describe el problema reportado, lo que encontraste y las piezas que instalaste, sin prometer un resultado futuro. En un mantenimiento, nombra la visita y el sistema que cubre. Agrega el número de orden de trabajo si el cliente o el administrador te dio uno.',
+      'Muestra el número de factura, las fechas de emisión y vencimiento, el subtotal, el impuesto que aplique y el total. Si el cliente rechazó una reparación recomendada, no la cobres como trabajo hecho; puedes anotarla como "recomendada, no aprobada" en las notas.',
     ],
     lineItems: [
       {
-        label: 'Mantenimiento de A/C de un sistema',
-        example: 'Rango de ejemplo: 1 visita × $100–$250',
+        label:
+          'Minisplit sin ductos de 12,000 BTU con bomba de calor (unidad exterior + interior, la compra el contratista)',
+        example: '1 sistema × $1,650.00 = $1,650.00',
       },
       {
-        label: 'Servicio de la línea de drenaje',
-        example: 'Rango de ejemplo: 1 servicio × $125–$300',
+        label:
+          'Mano de obra de instalación: montar unidad interior, colocar unidad exterior, tender tubería y drenaje, vacío, prueba de arranque',
+        example: '8 horas × $110.00 = $880.00',
       },
       {
-        label: 'Mano de obra para cambio de termostato',
-        example: 'Rango de ejemplo: 1 tarea × $90–$325',
+        label:
+          'Kit de instalación: tubería de 25 pies, cubierta de tubería, pasamuros, base y soportes',
+        example: '1 kit × $295.00 = $295.00',
       },
-      { label: 'Filtro de reemplazo', example: 'Rango de ejemplo: 1 filtro × $15–$65' },
+      {
+        label: 'Cambio aprobado: bomba de condensado y 15 pies de manguera de drenaje',
+        example: '1 bomba × $185.00 = $185.00',
+      },
+      {
+        label: 'Permiso mecánico (cuota de la ciudad)',
+        example: '1 permiso × $120.00 = $120.00',
+      },
     ],
-    terms: `Para una visita de servicio terminada, indica si el saldo se paga al terminar o en otra fecha acordada con el cliente. Anota por separado el diagnóstico, la reparación aprobada y las piezas. ${OWN_METHODS} Usa la fecha de vencimiento de tu acuerdo de servicio.`,
+    terms: `Las visitas de servicio y reparaciones normalmente se pagan al terminar; las instalaciones y reemplazos muchas veces piden un depósito antes de pedir el equipo. Muestra el depósito ya recibido y el saldo pendiente. ${OWN_METHODS} Los montos de ejemplo no son una cotización.`,
     faq: [
+      {
+        question: '¿Cobro un cargo por diagnóstico en la factura de HVAC?',
+        answer:
+          'Solo si lo cotizaste. Ponlo en su propia línea, por ejemplo "Visita de diagnóstico: no enfría". Si lo descuentas de la reparación cuando el cliente dice que sí, dilo en la descripción y pon esa línea en $0 o quítala, porque las líneas de la factura gratis no pueden ser negativas.',
+      },
+      {
+        question: '¿Cómo cobro el refrigerante en una factura de HVAC?',
+        answer:
+          'Ponlo en su propia línea con el tipo de refrigerante y la cantidad que agregaste, por ejemplo "Refrigerante agregado (R-410A), 2 lb × tu precio por libra". Cobra solo lo que de verdad agregaste y guarda tu propio registro del servicio. La búsqueda o reparación de la fuga va en otra línea.',
+      },
+      {
+        question: '¿Cobro la mano de obra de HVAC por hora o a precio fijo?',
+        answer:
+          'Usa la forma que cotizaste. Si es por hora, muestra las horas y la tarifa en la línea de mano de obra (por ejemplo 8 horas × $110). Si es precio fijo, nombra el trabajo en la línea, como "Cambio de capacitor, precio fijo", para que el cliente lo compare con tu cotización.',
+      },
+      {
+        question: '¿Cómo facturo un plan de mantenimiento o una revisión de temporada?',
+        answer:
+          'Nombra la visita y el sistema en la línea, como "Mantenimiento de A/C de primavera, sistema de arriba", y anota lo que recomendaste. En la factura gratis, haz una factura nueva para cada visita. Con PaidQuick Pro, las facturas recurrentes pueden repetir un plan de mantenimiento según un calendario.',
+      },
       {
         question: '¿Qué datos del equipo van en una factura de HVAC?',
         answer:
-          'Identifica el sistema o equipo que atendiste e incluye la fecha de la visita, el tipo de servicio y las piezas o reparaciones aprobadas.',
+          'La marca, el modelo y el número de serie de la unidad que atendiste o instalaste, y dónde está (por ejemplo "manejadora de aire, ático"). Le ayuda al cliente con los papeles de garantía y a ti en la próxima visita.',
       },
       {
-        question: '¿El diagnóstico y la reparación deben ir en líneas separadas?',
+        question: '¿La plantilla de factura de HVAC es gratis?',
         answer:
-          'Las líneas separadas ayudan a distinguir la visita de servicio del trabajo de reparación y las piezas que aprobó el cliente.',
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de HVAC que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
-    relatedTrades: ['plomeria', 'techos'],
-    priceContext:
-      'Ejemplos ilustrativos de Florida. El tamaño del sistema, el estado del equipo, las piezas, el acceso y la zona de servicio afectan el precio real; usa tus propios precios acordados.',
+    relatedTrades: ['plomeria', 'electricista', 'techos'],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de aire acondicionado (HVAC)',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia de HVAC o mecánica donde tu estado lo pida, el nombre del cliente y la dirección del servicio.',
+        },
+        {
+          label: 'Número de factura, fechas y orden de trabajo',
+          body: 'Un número de factura, la fecha de la visita o del trabajo terminado, la fecha de vencimiento y la cotización u orden de trabajo que sigue.',
+        },
+        {
+          label: 'El equipo y lo que encontraste',
+          body: 'El sistema o la unidad (marca, modelo y número de serie si los tienes) y dónde está, el problema reportado y lo que encontraste, en palabras sencillas.',
+        },
+        {
+          label: 'Mano de obra, equipo, piezas y refrigerante por separado',
+          body: 'La mano de obra como horas × tarifa o un precio fijo con nombre, cada pieza grande o unidad en su línea, y el refrigerante por tipo y cantidad agregada.',
+        },
+        {
+          label: 'Cargos en su propia línea',
+          body: 'El diagnóstico, el cargo fuera de horario, el permiso y el desecho del equipo viejo, cada uno en su línea, y solo cuando estaban en tu cotización.',
+        },
+        {
+          label: 'Depósito, saldo y cómo pagarte',
+          body: 'El depósito ya recibido, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading: 'Ejemplo: instalación de minisplit de $3,130 con una bomba de condensado agregada',
+      intro:
+        'Trabajo de ejemplo: un cliente quiere aire y calefacción en un garaje que convirtió en oficina. El contratista de HVAC cotiza un minisplit sin ductos de 12,000 BTU con bomba de calor y el cliente paga un depósito de $1,500 para pedir el equipo. El electricista del cliente pone el circuito dedicado y lo cobra aparte. El día de la instalación, el contratista ve que el drenaje del condensado no puede bajar hacia afuera, se lo enseña al cliente, le cotiza $185 por una bomba de condensado y manguera extra, y consigue un sí por mensaje antes de hacerlo. El permiso mecánico de la ciudad estaba cotizado en su propia línea.',
+      lines: [
+        {
+          description:
+            'Minisplit sin ductos de 12,000 BTU con bomba de calor (unidad exterior + interior, la compra el contratista)',
+          quantity: '1 sistema',
+          rate: '$1,650.00',
+          amount: '$1,650.00',
+        },
+        {
+          description:
+            'Mano de obra de instalación: montar unidad interior, colocar unidad exterior, tender tubería y drenaje, vacío, prueba de arranque',
+          quantity: '8 horas',
+          rate: '$110.00',
+          amount: '$880.00',
+        },
+        {
+          description:
+            'Kit de instalación: tubería de 25 pies, cubierta de tubería, pasamuros, base y soportes',
+          quantity: '1 kit',
+          rate: '$295.00',
+          amount: '$295.00',
+        },
+        {
+          description: 'Cambio aprobado: bomba de condensado y 15 pies de manguera de drenaje',
+          quantity: '1 bomba',
+          rate: '$185.00',
+          amount: '$185.00',
+        },
+        {
+          description: 'Permiso mecánico (cuota de la ciudad)',
+          quantity: '1 permiso',
+          rate: '$120.00',
+          amount: '$120.00',
+        },
+      ],
+      total: '$3,130.00',
+      notes:
+        'Total del trabajo: $3,130.00. Depósito recibido para pedir el equipo: $1,500.00. Saldo pendiente: $1,630.00 antes de la fecha de vencimiento. Bomba de condensado aprobada por mensaje antes del trabajo. Circuito eléctrico dedicado por el electricista del cliente, cobrado aparte. Modelo y números de serie de las unidades y papeles de garantía del fabricante entregados al cliente. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa el equipo, las horas y los precios que acordaste con tu cliente, y agrega la línea del permiso solo si lo sacaste.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Instalación de minisplit según cotización, saldo después de $1,500 de depósito", $1,630) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Poner la bomba de condensado en su propia línea de "Cambio aprobado", en vez de sumarla a la mano de obra, le muestra al cliente exactamente qué cambió y cuándo lo aprobó.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito para trabajos de HVAC',
+      paragraphs: [
+        'La mayoría de las visitas de servicio y reparaciones, como un capacitor o una línea de drenaje tapada, se pagan al terminar. En instalaciones y reemplazos, como un minisplit, un condensador nuevo o un sistema completo, muchos contratistas de HVAC piden un depósito que cubre el equipo antes de pedirlo, y el saldo cuando el sistema funciona y el trabajo está terminado. Algunos estados limitan cuánto puede cobrar un contratista por adelantado; revisa las reglas de tu estado.',
+        'Escribe el monto del depósito, lo que cubre y cuándo vence el saldo en la cotización que aprueba el cliente, y repítelo en la factura para que la cuenta sea fácil de seguir.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace; cuando confirmas el depósito, pasa a la factura y el saldo ya aparece calculado.',
+      ],
+    },
+    changeOrderTips: {
+      heading:
+        'Órdenes de cambio: problemas de drenaje, tubería extra, una pieza que falla al arrancar',
+      paragraphs: [
+        'Los trabajos de HVAC cambian cuando estás en el sitio: el drenaje del condensado no tiene salida, la tubería es más larga de lo que mediste, o otra pieza falla cuando vuelves a arrancar el sistema. Antes de hacer el trabajo extra, dile al cliente qué es y cuánto cuesta, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, ponlo en su propia línea, por ejemplo "Cambio aprobado (14 dic): bomba de condensado y 15 pies de manguera de drenaje", en vez de subir las horas o las piezas de las líneas originales.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   plomeria: {
     slug: 'plomeria',
