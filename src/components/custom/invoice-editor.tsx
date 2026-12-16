@@ -48,6 +48,7 @@ import {
   type PaymentInstructionMethod,
   parseInvoiceDraft,
   parseMoneyToCents,
+  refreshRestoredDraftDates,
   resolvePaymentInstruction,
   SUPPORTED_CURRENCIES,
   serializeInvoiceDraft,
@@ -739,11 +740,13 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
         const parsed = parseInvoiceDraft(storedDraft);
         if (parsed) {
           const restoredLanguage = parsed.language ?? uiLanguage;
+          const fresh = initialDraft();
+          const restoredDraft = refreshRestoredDraftDates(parsed.draft, fresh);
           setDraft({
-            ...parsed.draft,
+            ...restoredDraft,
             invoiceNumber: invoiceNumberForRestoredDraft(
-              parsed.draft.invoiceNumber,
-              initialDraft().invoiceNumber,
+              restoredDraft.invoiceNumber,
+              fresh.invoiceNumber,
             ),
           });
           setDocumentLanguage(restoredLanguage);
@@ -773,8 +776,8 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
           setInvoiceOptions(parsed.options);
           setWasRestored(true);
           const restoredTerms = paymentTermsDaysBetween(
-            parsed.draft.issueDate,
-            parsed.draft.dueDate,
+            restoredDraft.issueDate,
+            restoredDraft.dueDate,
           );
           if (restoredTerms !== null) setPaymentTermsDays(restoredTerms);
           const highestLineNumber = parsed.draft.lineItems.reduce((highest, item) => {

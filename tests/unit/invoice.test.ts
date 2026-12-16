@@ -13,6 +13,7 @@ import {
   PAYMENT_INSTRUCTION_TEMPLATES,
   parseInvoiceDraft,
   parseMoneyToCents,
+  refreshRestoredDraftDates,
   resolvePaymentInstruction,
   serializeInvoiceDraft,
   validateInvoice,
@@ -416,5 +417,41 @@ describe('restored guest draft numbering', () => {
     expect(invoiceNumberForRestoredDraft('INV-1042', 'INV-20261120')).toBe('INV-1042');
     expect(invoiceNumberForRestoredDraft('2026-07', 'INV-20261120')).toBe('2026-07');
     expect(invoiceNumberForRestoredDraft('BEST-9', 'INV-20261120')).toBe('BEST-9');
+  });
+});
+
+describe('restored guest draft dates', () => {
+  const fresh = { issueDate: '2026-12-14', invoiceNumber: 'INV-20261214' };
+  const old: InvoiceDraft = {
+    ...draft,
+    invoiceNumber: 'INV-20261208',
+    issueDate: '2026-12-08',
+    dueDate: '2026-12-22',
+  };
+
+  it('moves an older draft to today with the same terms and a fresh automatic number', () => {
+    const result = refreshRestoredDraftDates(old, fresh);
+    expect(result.issueDate).toBe('2026-12-14');
+    expect(result.dueDate).toBe('2026-12-28');
+    expect(result.invoiceNumber).toBe('INV-20261214');
+    expect(result.clientName).toBe(old.clientName);
+    expect(result.lineItems).toEqual(old.lineItems);
+  });
+
+  it('keeps a number the user typed', () => {
+    expect(
+      refreshRestoredDraftDates({ ...old, invoiceNumber: 'INV-1042' }, fresh).invoiceNumber,
+    ).toBe('INV-1042');
+  });
+
+  it('keeps today and future dates as they are', () => {
+    const today = { ...old, issueDate: '2026-12-14', dueDate: '2026-12-21' };
+    expect(refreshRestoredDraftDates(today, fresh)).toBe(today);
+    const future = { ...old, issueDate: '2026-12-20', dueDate: '2027-01-03' };
+    expect(refreshRestoredDraftDates(future, fresh)).toBe(future);
+  });
+
+  it('falls back to 14-day terms when the old due date is unusable', () => {
+    expect(refreshRestoredDraftDates({ ...old, dueDate: '' }, fresh).dueDate).toBe('2026-12-28');
   });
 });

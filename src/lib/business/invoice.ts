@@ -321,6 +321,31 @@ export function invoiceNumberForRestoredDraft(
   return /^EST-/i.test(invoiceNumber.trim()) ? freshInvoiceNumber : invoiceNumber;
 }
 
+/**
+ * A guest draft restored on a later day keeps its typed details, but its dates move to today
+ * (same payment terms) and an untouched automatic number (INV-<old issue date>) gets today's
+ * number, so a returning visitor doesn't send a back-dated invoice with a repeated number.
+ * Dates in the future (the user picked them) and numbers the user typed are kept.
+ */
+export function refreshRestoredDraftDates(
+  draft: InvoiceDraft,
+  fresh: { issueDate: string; invoiceNumber: string },
+): InvoiceDraft {
+  const today = fresh.issueDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.issueDate) || draft.issueDate >= today) return draft;
+  const terms = paymentTermsDaysBetween(draft.issueDate, draft.dueDate) ?? 14;
+  const due = new Date(`${today}T00:00:00.000Z`);
+  due.setUTCDate(due.getUTCDate() + terms);
+  const autoNumber = `INV-${draft.issueDate.replaceAll('-', '')}`;
+  return {
+    ...draft,
+    issueDate: today,
+    dueDate: due.toISOString().slice(0, 10),
+    invoiceNumber:
+      draft.invoiceNumber.trim() === autoNumber ? fresh.invoiceNumber : draft.invoiceNumber,
+  };
+}
+
 export function hasMeaningfulInvoiceDraft(
   draft: InvoiceDraft,
   template: InvoiceTemplate,
