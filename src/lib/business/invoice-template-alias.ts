@@ -21,6 +21,10 @@ const tradeAliases: Record<string, InvoiceTemplateSlug> = {
   plumber: 'plumbing',
   contractor: 'general-contractor',
   contractors: 'general-contractor',
+  remodel: 'remodeling',
+  remodeler: 'remodeling',
+  remodelers: 'remodeling',
+  renovation: 'remodeling',
 };
 
 /** Returns the template slug for an exact slug or a known alias, otherwise null. */

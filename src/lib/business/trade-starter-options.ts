@@ -21,6 +21,7 @@ export const TRADE_STARTER_OPTIONS: readonly TradeStarterOption[] = [
   { slug: 'roofing', en: 'Roofing', es: 'Techos' },
   { slug: 'electrician', en: 'Electrician', es: 'Electricista' },
   { slug: 'general-contractor', en: 'General contractor', es: 'Contratista general' },
+  { slug: 'remodeling', en: 'Remodeling', es: 'Remodelaci\u00f3n' },
   { slug: 'tree-service', en: 'Tree service', es: 'Servicio de \u00e1rboles' },
   { slug: 'flooring', en: 'Flooring', es: 'Instalaci\u00f3n de pisos' },
   { slug: 'moving', en: 'Moving', es: 'Mudanzas' },

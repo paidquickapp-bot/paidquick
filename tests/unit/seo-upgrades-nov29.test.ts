@@ -38,6 +38,7 @@ describe('Nov 29 SEO upgrades', () => {
       'drywall',
       'plumbing',
       'hvac',
+      'remodeling',
     ] as const) {
       const page = invoiceTemplatePages[slug];
       const sampleSum = page.lineItems.reduce(

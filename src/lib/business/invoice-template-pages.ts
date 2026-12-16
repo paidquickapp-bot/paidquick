@@ -15,6 +15,7 @@ export type InvoiceTemplateSlug =
   | 'mobile-detailing'
   | 'electrician'
   | 'general-contractor'
+  | 'remodeling'
   | 'tree-service'
   | 'flooring'
   | 'moving'
@@ -1884,9 +1885,200 @@ export const invoiceTemplatePages: Record<InvoiceTemplateSlug, InvoiceTemplatePa
         'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
       ],
     },
-    relatedTrades: ['handyman', 'painting', 'roofing'],
+    relatedTrades: ['remodeling', 'handyman', 'painting'],
     priceContext:
       'Illustrative sample prices only. Project size, materials, permits, subcontractor rates and location change a quote; use the prices in your signed contract.',
+  },
+  remodeling: {
+    slug: 'remodeling',
+    trade: 'Remodeling',
+    eyebrow: 'PaidQuick / trade template',
+    title: 'Remodeling Invoice Template: Free PDF, No Signup | PaidQuick',
+    h1: 'Free Remodeling Invoice Template',
+    lead: 'Bill demolition, cabinets, countertops, tile, the client’s allowance selections, subcontracted work and the permit on their own lines, put extra work the client approved on an "Approved change" line, show the deposit and progress payments already paid, and download the PDF free. No signup or account.',
+    description:
+      'Free remodeling invoice template: what to put on it, a worked $14,270 kitchen remodel example with cabinets by the linear foot, countertop by the square foot, a tile allowance, an approved lighting change, a $4,000 deposit and a $5,000 progress payment, tips on allowances and progress payments, and a free invoice maker. No signup.',
+    intro:
+      'A remodeling invoice has to show a lot of work in a way the client can check against the contract. Include the project address, the contract or estimate it follows, and the rooms or phases covered. Break the job into demolition, each major trade or material (cabinets, countertops, tile, flooring, fixtures), subcontracted work, permits, allowance selections and approved changes, instead of one big "kitchen remodel" line.',
+    details: [
+      'If the contract has allowances, show what the client actually picked and what it cost, and note the allowance amount next to it so the difference is easy to see. Name the subcontracted work (plumbing, electrical) on its own lines, because you are the one billing the client for it.',
+      'Show the invoice number, issue and due dates, the original contract amount, the approved changes, payments already received and the balance due. On a job paid in stages, say which payment this invoice is, for example "Progress payment 2 of 3: cabinets installed".',
+    ],
+    lineItems: [
+      {
+        label: 'Demolition and haul-away: remove old cabinets, countertop and backsplash',
+        example: '1 job × $1,150.00 = $1,150.00',
+      },
+      {
+        label: 'Cabinets supplied and installed, base and wall, per approved layout',
+        example: '22 linear ft × $310.00 = $6,820.00',
+      },
+      {
+        label: 'Quartz countertop: templated, fabricated and installed, with sink cutout',
+        example: '42 sq ft × $85.00 = $3,570.00',
+      },
+      {
+        label: 'Backsplash tile installation (labor and setting materials)',
+        example: '30 sq ft × $28.00 = $840.00',
+      },
+      {
+        label: 'Backsplash tile, client’s selection (allowance $450; selection $620)',
+        example: '1 selection × $620.00 = $620.00',
+      },
+      {
+        label: 'Plumbing (subcontracted): reconnect sink, faucet, disposal and dishwasher',
+        example: '1 job × $480.00 = $480.00',
+      },
+      {
+        label: 'Approved change: under-cabinet LED lights on a new switch',
+        example: '3 lights × $180.00 = $540.00',
+      },
+      { label: 'Building permit (city fee)', example: '1 permit × $250.00 = $250.00' },
+    ],
+    terms:
+      'Remodels are usually paid in stages that the signed contract spells out: a deposit, one or more progress payments tied to milestones, and the balance at completion. Show every payment already received and the balance due. Add your own Venmo, Cash App, PayPal, or Zelle instructions only when you accept that method. Sample amounts are not a quote.',
+    faq: [
+      {
+        question: 'How do I invoice progress payments on a remodel?',
+        answer:
+          'Send one invoice per milestone in your contract and name it on the invoice, for example "Progress payment 2 of 3: cabinets installed", $5,000. The final invoice lists the whole job and shows the deposit and progress payments already received in the notes, so the balance is easy to check. With PaidQuick Pro, partial payments are tracked on one invoice and the balance updates as you confirm each payment.',
+      },
+      {
+        question: 'How do I show an allowance on a remodeling invoice?',
+        answer:
+          'Put the client’s selection on its own line at its price and write the allowance next to it, such as "Backsplash tile, client’s selection (allowance $450; selection $620)". If the selection came in under the allowance, bill the lower price and say so in the notes. Free invoice lines cannot be negative, so do not add a credit line.',
+      },
+      {
+        question: 'Should subcontractor work go on my remodeling invoice?',
+        answer:
+          'Yes, if it is part of your contract with the client. Give it its own line by trade, for example "Plumbing (subcontracted): reconnect sink, faucet, disposal and dishwasher". Your subcontractor bills you; you bill the client.',
+      },
+      {
+        question: 'Do I bill materials at cost or with markup?',
+        answer:
+          'Bill the way your contract says. On a fixed-price contract, show the agreed price for each part of the job. On a cost-plus contract, show the material cost and your markup or fee as the contract describes them, and keep the supplier receipts in case the client asks.',
+      },
+      {
+        question: 'When should I send the final remodeling invoice?',
+        answer:
+          'When the work in the contract is finished, usually after a final walkthrough with the client. If a small punch-list item is still open, list it in the notes with the date it will be done, and only hold back money for it if your contract says so.',
+      },
+      {
+        question: 'Is the remodeling invoice template free?',
+        answer:
+          'Yes. The invoice maker is free, needs no signup, and downloads a PDF. Open it from this page and it starts with remodeling sample lines you can edit or delete. PaidQuick does not add fees; your payment app may have its own.',
+      },
+    ],
+    relatedTrades: ['general-contractor', 'flooring', 'plumbing'],
+    whatToInclude: {
+      heading: 'What to put on a remodeling invoice',
+      items: [
+        {
+          label: 'Your business and the client',
+          body: 'Business name, phone or email, your contractor license number where your state requires it, the client’s name and the project address.',
+        },
+        {
+          label: 'Invoice number, dates and the contract it follows',
+          body: 'An invoice number, the issue date, the due date as a calendar date, the contract or estimate number, and which payment this is (deposit, progress payment 2 of 3, final).',
+        },
+        {
+          label: 'The work by phase or trade',
+          body: 'Demolition, cabinets, countertops, tile, flooring and fixtures on separate lines, with the unit you priced by (linear feet, square feet, each) so the client can match them to the contract.',
+        },
+        {
+          label: 'Allowances and subcontracted work',
+          body: 'Each allowance selection with the allowance amount next to it, and subcontracted plumbing or electrical work on its own named lines.',
+        },
+        {
+          label: 'Approved changes and permits',
+          body: 'Each change the client approved on its own dated "Approved change" line, and the permit fee as its own line if you pulled one.',
+        },
+        {
+          label: 'Payments received, balance and how to pay you',
+          body: 'The deposit and progress payments already received, the balance due, and the payment methods you accept (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading:
+        'Worked example: a $14,270 kitchen remodel with a tile allowance and an approved lighting change',
+      intro:
+        'Example job: a homeowner hires a remodeler to replace the cabinets, countertop and backsplash in a small kitchen. The signed contract sets a $4,000 deposit to order cabinets, a $5,000 progress payment once the cabinets are installed, and the balance at completion. It includes a $450 allowance for backsplash tile; the client picks a tile that costs $620 and approves the difference before it is ordered. Halfway through, the client asks for under-cabinet lights; the remodeler quotes $540 for three LED lights on a new switch and gets a yes in writing before the work. The plumbing reconnect is done by the remodeler’s plumbing subcontractor and the city permit was quoted as its own line.',
+      lines: [
+        {
+          description: 'Demolition and haul-away: remove old cabinets, countertop and backsplash',
+          quantity: '1 job',
+          rate: '$1,150.00',
+          amount: '$1,150.00',
+        },
+        {
+          description: 'Cabinets supplied and installed, base and wall, per approved layout',
+          quantity: '22 linear ft',
+          rate: '$310.00',
+          amount: '$6,820.00',
+        },
+        {
+          description: 'Quartz countertop: templated, fabricated and installed, with sink cutout',
+          quantity: '42 sq ft',
+          rate: '$85.00',
+          amount: '$3,570.00',
+        },
+        {
+          description: 'Backsplash tile installation (labor and setting materials)',
+          quantity: '30 sq ft',
+          rate: '$28.00',
+          amount: '$840.00',
+        },
+        {
+          description: 'Backsplash tile, client’s selection (allowance $450; selection $620)',
+          quantity: '1 selection',
+          rate: '$620.00',
+          amount: '$620.00',
+        },
+        {
+          description: 'Plumbing (subcontracted): reconnect sink, faucet, disposal and dishwasher',
+          quantity: '1 job',
+          rate: '$480.00',
+          amount: '$480.00',
+        },
+        {
+          description: 'Approved change: under-cabinet LED lights on a new switch',
+          quantity: '3 lights',
+          rate: '$180.00',
+          amount: '$540.00',
+        },
+        {
+          description: 'Building permit (city fee)',
+          quantity: '1 permit',
+          rate: '$250.00',
+          amount: '$250.00',
+        },
+      ],
+      total: '$14,270.00',
+      notes:
+        'Job total: $14,270.00 (original contract $13,560.00 + $170.00 tile over the allowance + $540.00 approved lighting change). Deposit received at signing: $4,000.00. Progress payment received after cabinets were installed: $5,000.00. Balance due: $5,270.00 by the due date. Tile selection and lighting change approved in writing before the work. Pay by Zelle or Venmo (details below).',
+      takeaways: [
+        'Sample numbers for the format only. Use the scope, units and prices in your signed contract, and add a permit line only if you pulled one.',
+        'On a free invoice, bill one line at the balance (for example "Kitchen remodel per contract, balance after $9,000 received", $5,270) and keep the full list and math in the notes, because free lines cannot be negative.',
+        'Writing the allowance next to the tile line, and putting the lights on their own "Approved change" line, shows the client exactly why the total moved from the contract price.',
+      ],
+    },
+    depositTips: {
+      heading: 'Deposit and progress-payment tips for remodeling jobs',
+      paragraphs: [
+        'Most remodels are paid in stages: a deposit at signing that covers ordering materials like cabinets, progress payments tied to clear milestones (cabinets installed, rough-in inspection passed), and the balance at completion. Tie each payment to something the client can see is done, not to a date alone. Some states limit how much a contractor can collect up front, so check your state’s rules.',
+        'Write the payment schedule into the contract the client signs, and repeat it on every invoice: the contract amount, what has been paid, and what this invoice is for.',
+        'With PaidQuick Pro, an estimate can ask for a deposit the client approves from a link, and partial payments are tracked on the invoice; each payment counts once you confirm you received it, and the balance updates.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Change orders: new requests, hidden damage, upgraded selections',
+      paragraphs: [
+        'Remodels change once the walls are open and the client sees the room come together: a request for lighting or an extra outlet, rot behind the old sink, or a nicer tile than the allowance covers. Before you do the extra work or order the upgrade, tell the client what it is, what it costs and how it affects the schedule, and get a yes in writing, even a text.',
+        'On the invoice, list each change on its own dated line, for example "Approved change (Dec 10): under-cabinet LED lights on a new switch", instead of raising the price of the original lines. Show the original contract amount and the new total so the math is easy to follow.',
+        'With PaidQuick Pro you can send a change order from the estimate; the client approves or declines it from a link, and approved changes carry into the invoice.',
+      ],
+    },
   },
   'tree-service': {
     slug: 'tree-service',

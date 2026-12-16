@@ -24,6 +24,7 @@ export type SpanishTradeSlug =
   | 'detallado-de-autos'
   | 'electricista'
   | 'contratista-general'
+  | 'remodelacion'
   | 'servicio-de-arboles'
   | 'pisos'
   | 'mudanzas'
@@ -1679,9 +1680,209 @@ export const spanishInvoiceTemplatePages: Record<SpanishTradeSlug, SpanishInvoic
           'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de contratista general que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
       },
     ],
-    relatedTrades: ['handyman', 'pintura', 'techos'],
+    relatedTrades: ['remodelacion', 'handyman', 'pintura'],
     priceContext:
       'Precios de ejemplo solamente. El tamaño del proyecto, los materiales, los permisos, los subcontratistas y la zona cambian el precio; usa los precios de tu contrato firmado.',
+  },
+  remodelacion: {
+    slug: 'remodelacion',
+    enSlug: 'remodeling',
+    trade: 'Remodelación',
+    title: 'Plantilla de factura de remodelación gratis | PaidQuick',
+    h1: 'Plantilla de factura de remodelación gratis',
+    lead: 'Cobra la demolición, los gabinetes, la encimera, el azulejo, lo que el cliente escogió con su asignación, el trabajo de subcontratistas y el permiso en sus propias líneas, pon el trabajo extra que aprobó el cliente en una línea de "Cambio aprobado", muestra el depósito y los pagos de avance ya recibidos y descarga el PDF gratis. Sin registro.',
+    description:
+      'Plantilla de factura de remodelación gratis: qué incluir, un ejemplo de $14,270 de la remodelación de una cocina con gabinetes por pie lineal, encimera por pie cuadrado, una asignación para azulejo, un cambio aprobado de luces, depósito de $4,000 y pago de avance de $5,000, consejos de asignaciones y pagos por etapas, y la herramienta gratis.',
+    intro:
+      'Una factura de remodelación tiene que mostrar mucho trabajo de una forma que el cliente pueda comparar con el contrato. Incluye la dirección de la obra, el contrato o la cotización que sigue y los cuartos o etapas que cubre. Separa el trabajo en demolición, cada oficio o material grande (gabinetes, encimeras, azulejo, pisos, accesorios), el trabajo de subcontratistas, los permisos, lo que el cliente escogió con sus asignaciones y los cambios aprobados, en vez de una sola línea de "remodelación de cocina".',
+    details: [
+      'Si el contrato tiene asignaciones (allowances), muestra lo que el cliente escogió y cuánto costó, y pon el monto de la asignación al lado para que la diferencia se vea fácil. Nombra el trabajo subcontratado (plomería, electricidad) en sus propias líneas, porque tú eres quien se lo cobra al cliente.',
+      'Muestra el número de factura, las fechas de emisión y vencimiento, el monto original del contrato, los cambios aprobados, los pagos ya recibidos y el saldo pendiente. En un trabajo que se paga por etapas, di qué pago es esta factura, por ejemplo "Pago de avance 2 de 3: gabinetes instalados".',
+    ],
+    lineItems: [
+      {
+        label: 'Demolición y retiro de escombros: quitar gabinetes, encimera y salpicadero viejos',
+        example: '1 trabajo × $1,150.00 = $1,150.00',
+      },
+      {
+        label: 'Gabinetes suministrados e instalados, bajos y de pared, según el diseño aprobado',
+        example: '22 pies lineales × $310.00 = $6,820.00',
+      },
+      {
+        label:
+          'Encimera de cuarzo: plantilla, fabricación e instalación, con corte para el fregadero',
+        example: '42 pies cuadrados × $85.00 = $3,570.00',
+      },
+      {
+        label: 'Instalación de azulejo del salpicadero (mano de obra y materiales de colocación)',
+        example: '30 pies cuadrados × $28.00 = $840.00',
+      },
+      {
+        label: 'Azulejo del salpicadero escogido por el cliente (asignación $450; selección $620)',
+        example: '1 selección × $620.00 = $620.00',
+      },
+      {
+        label: 'Plomería (subcontratada): reconectar fregadero, llave, triturador y lavaplatos',
+        example: '1 trabajo × $480.00 = $480.00',
+      },
+      {
+        label: 'Cambio aprobado: luces LED debajo de los gabinetes con interruptor nuevo',
+        example: '3 luces × $180.00 = $540.00',
+      },
+      {
+        label: 'Permiso de construcción (cuota de la ciudad)',
+        example: '1 permiso × $250.00 = $250.00',
+      },
+    ],
+    terms: `Las remodelaciones normalmente se pagan por etapas que el contrato firmado explica: un depósito, uno o más pagos de avance ligados a etapas terminadas y el saldo al final. Muestra cada pago ya recibido y el saldo pendiente. ${OWN_METHODS} Los montos de ejemplo no son una cotización.`,
+    faq: [
+      {
+        question: '¿Cómo facturo los pagos de avance de una remodelación?',
+        answer:
+          'Manda una factura por cada etapa de tu contrato y nómbrala en la factura, por ejemplo "Pago de avance 2 de 3: gabinetes instalados", $5,000. La factura final pone todo el trabajo y muestra en las notas el depósito y los pagos de avance ya recibidos, para que el saldo sea fácil de revisar. Con PaidQuick Pro, los pagos parciales se llevan en una sola factura y el saldo se actualiza cuando confirmas cada pago.',
+      },
+      {
+        question: '¿Cómo muestro una asignación (allowance) en la factura de remodelación?',
+        answer:
+          'Pon lo que escogió el cliente en su propia línea con su precio y escribe la asignación al lado, como "Azulejo del salpicadero escogido por el cliente (asignación $450; selección $620)". Si la selección costó menos que la asignación, cobra el precio menor y dilo en las notas. Las líneas de la factura gratis no pueden ser negativas, así que no agregues una línea de crédito.',
+      },
+      {
+        question: '¿El trabajo de los subcontratistas va en mi factura de remodelación?',
+        answer:
+          'Sí, si es parte de tu contrato con el cliente. Ponlo en su propia línea por oficio, por ejemplo "Plomería (subcontratada): reconectar fregadero, llave, triturador y lavaplatos". Tu subcontratista te cobra a ti; tú le cobras al cliente.',
+      },
+      {
+        question: '¿Cobro los materiales al costo o con ganancia?',
+        answer:
+          'Cóbralos como dice tu contrato. En un contrato de precio fijo, muestra el precio acordado de cada parte del trabajo. En un contrato de costo más ganancia (cost-plus), muestra el costo del material y tu ganancia o cargo como los describe el contrato, y guarda los recibos del proveedor por si el cliente los pide.',
+      },
+      {
+        question: '¿Cuándo mando la factura final de la remodelación?',
+        answer:
+          'Cuando el trabajo del contrato está terminado, normalmente después de un recorrido final con el cliente. Si queda un detalle pequeño pendiente, anótalo en las notas con la fecha en que lo harás, y solo retén dinero por eso si tu contrato lo dice.',
+      },
+      {
+        question: '¿La plantilla de factura de remodelación es gratis?',
+        answer:
+          'Sí. El creador de facturas es gratis, no pide registro y descarga un PDF. Ábrelo desde esta página y empieza con líneas de ejemplo de remodelación que puedes editar o borrar. PaidQuick no cobra comisiones; tu app de pago puede tener las suyas.',
+      },
+    ],
+    relatedTrades: ['contratista-general', 'pisos', 'plomeria'],
+    whatToInclude: {
+      heading: 'Qué poner en una factura de remodelación',
+      items: [
+        {
+          label: 'Tu negocio y el cliente',
+          body: 'Nombre del negocio, teléfono o correo, tu número de licencia de contratista donde tu estado lo pida, el nombre del cliente y la dirección de la obra.',
+        },
+        {
+          label: 'Número de factura, fechas y el contrato que sigue',
+          body: 'Un número de factura, la fecha de emisión, la fecha de vencimiento, el número del contrato o la cotización, y qué pago es (depósito, pago de avance 2 de 3, final).',
+        },
+        {
+          label: 'El trabajo por etapa u oficio',
+          body: 'Demolición, gabinetes, encimeras, azulejo, pisos y accesorios en líneas separadas, con la unidad con la que cotizaste (pies lineales, pies cuadrados, piezas) para que el cliente los compare con el contrato.',
+        },
+        {
+          label: 'Asignaciones y trabajo subcontratado',
+          body: 'Cada selección del cliente con el monto de la asignación al lado, y la plomería o electricidad subcontratada en sus propias líneas con nombre.',
+        },
+        {
+          label: 'Cambios aprobados y permisos',
+          body: 'Cada cambio que aprobó el cliente en su propia línea de "Cambio aprobado" con fecha, y el permiso en su línea si lo sacaste.',
+        },
+        {
+          label: 'Pagos recibidos, saldo y cómo pagarte',
+          body: 'El depósito y los pagos de avance ya recibidos, el saldo pendiente y los métodos de pago que aceptas (Venmo, Cash App, Zelle, PayPal).',
+        },
+      ],
+    },
+    workedExample: {
+      heading:
+        'Ejemplo: remodelación de cocina de $14,270 con asignación de azulejo y un cambio de luces aprobado',
+      intro:
+        'Trabajo de ejemplo: un cliente contrata a un remodelador para cambiar los gabinetes, la encimera y el salpicadero de una cocina pequeña. El contrato firmado pide un depósito de $4,000 para pedir los gabinetes, un pago de avance de $5,000 cuando los gabinetes están instalados y el saldo al terminar. Incluye una asignación de $450 para el azulejo del salpicadero; el cliente escoge un azulejo de $620 y aprueba la diferencia antes de pedirlo. A medio trabajo, el cliente pide luces debajo de los gabinetes; el remodelador le cotiza $540 por tres luces LED con un interruptor nuevo y consigue un sí por escrito antes de hacerlo. La reconexión de plomería la hace el plomero subcontratado del remodelador y el permiso de la ciudad estaba cotizado en su propia línea.',
+      lines: [
+        {
+          description:
+            'Demolición y retiro de escombros: quitar gabinetes, encimera y salpicadero viejos',
+          quantity: '1 trabajo',
+          rate: '$1,150.00',
+          amount: '$1,150.00',
+        },
+        {
+          description:
+            'Gabinetes suministrados e instalados, bajos y de pared, según el diseño aprobado',
+          quantity: '22 pies lineales',
+          rate: '$310.00',
+          amount: '$6,820.00',
+        },
+        {
+          description:
+            'Encimera de cuarzo: plantilla, fabricación e instalación, con corte para el fregadero',
+          quantity: '42 pies cuadrados',
+          rate: '$85.00',
+          amount: '$3,570.00',
+        },
+        {
+          description:
+            'Instalación de azulejo del salpicadero (mano de obra y materiales de colocación)',
+          quantity: '30 pies cuadrados',
+          rate: '$28.00',
+          amount: '$840.00',
+        },
+        {
+          description:
+            'Azulejo del salpicadero escogido por el cliente (asignación $450; selección $620)',
+          quantity: '1 selección',
+          rate: '$620.00',
+          amount: '$620.00',
+        },
+        {
+          description:
+            'Plomería (subcontratada): reconectar fregadero, llave, triturador y lavaplatos',
+          quantity: '1 trabajo',
+          rate: '$480.00',
+          amount: '$480.00',
+        },
+        {
+          description: 'Cambio aprobado: luces LED debajo de los gabinetes con interruptor nuevo',
+          quantity: '3 luces',
+          rate: '$180.00',
+          amount: '$540.00',
+        },
+        {
+          description: 'Permiso de construcción (cuota de la ciudad)',
+          quantity: '1 permiso',
+          rate: '$250.00',
+          amount: '$250.00',
+        },
+      ],
+      total: '$14,270.00',
+      notes:
+        'Total del trabajo: $14,270.00 (contrato original $13,560.00 + $170.00 de azulejo sobre la asignación + $540.00 del cambio de luces aprobado). Depósito recibido al firmar: $4,000.00. Pago de avance recibido con los gabinetes instalados: $5,000.00. Saldo pendiente: $5,270.00 antes de la fecha de vencimiento. Selección de azulejo y cambio de luces aprobados por escrito antes del trabajo. Paga por Zelle o Venmo (datos abajo).',
+      takeaways: [
+        'Números de ejemplo solo para el formato. Usa el alcance, las unidades y los precios de tu contrato firmado, y agrega la línea del permiso solo si lo sacaste.',
+        'En la factura gratis, cobra una línea por el saldo (por ejemplo "Remodelación de cocina según contrato, saldo después de $9,000 recibidos", $5,270) y deja la lista y la cuenta completa en las notas, porque las líneas gratis no pueden ser negativas.',
+        'Escribir la asignación al lado de la línea del azulejo, y poner las luces en su propia línea de "Cambio aprobado", le muestra al cliente exactamente por qué el total cambió del precio del contrato.',
+      ],
+    },
+    depositTips: {
+      heading: 'Consejos de depósito y pagos de avance para remodelaciones',
+      paragraphs: [
+        'La mayoría de las remodelaciones se pagan por etapas: un depósito al firmar que cubre pedir materiales como los gabinetes, pagos de avance ligados a etapas claras (gabinetes instalados, inspección aprobada) y el saldo al terminar. Liga cada pago a algo que el cliente pueda ver terminado, no solo a una fecha. Algunos estados limitan cuánto puede cobrar un contratista por adelantado; revisa las reglas de tu estado.',
+        'Escribe el calendario de pagos en el contrato que firma el cliente y repítelo en cada factura: el monto del contrato, lo que ya se pagó y para qué es esta factura.',
+        'Con PaidQuick Pro, una cotización puede pedir un depósito que el cliente aprueba desde un enlace, y los pagos parciales se llevan en la factura; cada pago cuenta cuando confirmas que lo recibiste, y el saldo se actualiza.',
+      ],
+    },
+    changeOrderTips: {
+      heading: 'Órdenes de cambio: pedidos nuevos, daños escondidos, selecciones más caras',
+      paragraphs: [
+        'Las remodelaciones cambian cuando se abren las paredes y el cliente ve cómo queda el cuarto: pide luces o un contacto extra, aparece madera podrida detrás del fregadero, o escoge un azulejo más caro que la asignación. Antes de hacer el trabajo extra o pedir el material, dile al cliente qué es, cuánto cuesta y cómo cambia el calendario, y consigue un sí por escrito, aunque sea un mensaje de texto.',
+        'En la factura, pon cada cambio en su propia línea con fecha, por ejemplo "Cambio aprobado (10 dic): luces LED debajo de los gabinetes con interruptor nuevo", en vez de subir el precio de las líneas originales. Muestra el monto original del contrato y el nuevo total para que la cuenta sea fácil de seguir.',
+        'Con PaidQuick Pro puedes enviar una orden de cambio desde la cotización; el cliente la aprueba o la rechaza desde un enlace, y los cambios aprobados pasan a la factura.',
+      ],
+    },
   },
   'servicio-de-arboles': {
     slug: 'servicio-de-arboles',
