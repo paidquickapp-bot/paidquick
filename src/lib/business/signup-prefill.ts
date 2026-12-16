@@ -63,3 +63,15 @@ export function takeSignupPrefill(
     return {};
   }
 }
+
+/**
+ * One-step sign-up (William, Dec 15, 2026): the form asks only for email + password, but the
+ * auth library needs a display name. Use the business name typed on the invoice when there is
+ * one, otherwise the part of the email before "@". The owner can change it later in Profile.
+ */
+export function deriveAccountName(input: { businessName?: string | null; email: string }): string {
+  const business = clean(input.businessName);
+  if (business) return business;
+  const local = input.email.trim().split('@')[0]?.trim() ?? '';
+  return local.slice(0, MAX_LENGTH) || 'PaidQuick user';
+}

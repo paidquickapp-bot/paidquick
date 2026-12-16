@@ -14,7 +14,7 @@ import { isGoogleAdsTagLoaded } from '@/lib/business/google-ads';
 import { trackMetaEvent } from '@/lib/business/meta-pixel';
 import { isProPlanKey, PRO_MONTHLY_PRICE_USD } from '@/lib/business/pro';
 import { trackSignupEvent } from '@/lib/business/product-events-client';
-import { takeSignupPrefill } from '@/lib/business/signup-prefill';
+import { deriveAccountName, takeSignupPrefill } from '@/lib/business/signup-prefill';
 import { trackTikTokEvent } from '@/lib/business/tiktok-pixel';
 import {
   trialEligibilityResponseSchema,
@@ -32,7 +32,8 @@ function waitForPixels(): Promise<void> {
 // Email + password sign-up. Composes the template's base shadcn primitives
 // (Button/Input/Label) styled through the theme tokens. Restyle freely — this
 // file is user-owned. Calls better-auth's authClient.signUp.email; better-auth
-// requires a name field, so we collect one. On success the session cookie is
+// requires a name field; we derive it (deriveAccountName) so the form is email + password
+// only (one-step sign-up, Dec 15, 2026). On success the session cookie is
 // set by the catch-all route handler and the page reloads.
 export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean }) {
   const copy = useUiCopy().auth;
@@ -40,7 +41,6 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
   // Server messages are English; the Spanish UI shows its own wording for known cases.
   const serverMessage = (message: string | null | undefined, fallback: string) =>
     language === 'es' ? fallback : (message ?? fallback);
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [businessName, setBusinessName] = useState('');
@@ -118,7 +118,8 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
         : '/dashboard';
     trackTikTokEvent('RegistrationStart', { content_name: 'paidquick_account' });
     const { error: signUpError } = await signUp.email({
-      name,
+      // One-step sign-up: no name field; the display name comes from the business name or email.
+      name: deriveAccountName({ businessName, email }),
       email,
       password,
       callbackURL: destination,
@@ -197,18 +198,6 @@ export function SignUpForm({ isTrialSignup = false }: { isTrialSignup?: boolean 
 
   return (
     <form onSubmit={handleSubmit} className={`flex flex-col gap-3 ${styles.form}`} noValidate>
-      <Label htmlFor="sign-up-name">{copy.name}</Label>
-      <Input
-        id="sign-up-name"
-        name="name"
-        type="text"
-        autoComplete="name"
-        className={styles.input}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        required
-        aria-invalid={error ? true : undefined}
-      />
       <Label htmlFor="sign-up-email">{copy.email}</Label>
       <Input
         id="sign-up-email"
