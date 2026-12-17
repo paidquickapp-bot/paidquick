@@ -74,19 +74,29 @@ export function PaymentsWorkspace() {
         </CardContent>
       </Card>
     );
+  // Free account (option 1, William Dec 16, 2026): saved invoices, who still owes you, Mark paid
+  // and a plain share link. Pay buttons, reports, emails and reminders stay Pro.
   if (access?.active !== true)
     return (
-      <Card className="border-primary/20 shadow-lg shadow-primary/10">
-        <CardHeader>
-          <CardTitle>{copy.lockedTitle}</CardTitle>
-          <CardDescription>{copy.lockedBody}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild>
-            <Link href="/pro">{copy.startTrial}</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="grid gap-6">
+        <Card className="border-primary/20">
+          <CardHeader>
+            <CardTitle>{copy.free.title}</CardTitle>
+            <CardDescription className="max-w-2xl leading-6">{copy.free.body}</CardDescription>
+            <p className="max-w-2xl text-sm text-muted-foreground">{copy.free.linkNote}</p>
+            <p className="max-w-2xl text-sm text-muted-foreground">{copy.free.proLine}</p>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href="/invoice">{copy.free.newInvoice}</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/pro">{copy.free.seePro}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <InvoiceStatusDashboard plan="free" />
+      </div>
     );
   return (
     <div className="grid gap-6">

@@ -23,6 +23,7 @@ import {
   paymentTermsDaysBetween,
 } from '@/lib/business/invoice-defaults';
 import { preflightInvoicePdf } from '@/lib/business/invoice-pdf-delivery';
+import { FREE_INVOICE_TEMPLATE } from '@/lib/business/invoice-templates';
 import {
   findUnresolvedPaymentPlaceholders,
   resolveInvoicePaymentText,
@@ -131,31 +132,48 @@ export async function createHostedInvoice(input: {
   useAutomaticNumber?: boolean;
   paymentRequest?: PaymentRequest | null;
   language?: DocumentLanguage;
+  /**
+   * 'free' = a signed-in free account (option 1, Dec 16, 2026): saved to the list with a running
+   * number, but no saved-client lookup, logo, accent, deposit request, late fee or Pay buttons.
+   */
+  plan?: 'free' | 'pro';
 }) {
-  const recipient = await resolveSavedClientRecipient({
-    userId: input.userId,
-    clientName: input.draft.clientName,
-    snapshotEmail: input.clientEmail,
-    savedClientId: input.savedClientId,
-  });
+  const free = input.plan === 'free';
+  const recipient = free
+    ? { email: input.clientEmail.trim(), savedClientId: null }
+    : await resolveSavedClientRecipient({
+        userId: input.userId,
+        clientName: input.draft.clientName,
+        snapshotEmail: input.clientEmail,
+        savedClientId: input.savedClientId,
+      });
   const language =
     input.language ??
-    (await resolveSavedClientLanguage({
-      userId: input.userId,
-      savedClientId: recipient.savedClientId,
-    }));
+    (free
+      ? 'en'
+      : await resolveSavedClientLanguage({
+          userId: input.userId,
+          savedClientId: recipient.savedClientId,
+        }));
   const token = createToken();
-  const settings = await prisma.invoicePaymentSettings.findUnique({
-    where: { userId: input.userId },
-  });
-  const brandingRow = await prisma.invoiceBrandingSettings.findUnique({
-    where: { userId: input.userId },
-  });
+  const settings = free
+    ? null
+    : await prisma.invoicePaymentSettings.findUnique({
+        where: { userId: input.userId },
+      });
+  const brandingRow = free
+    ? null
+    : await prisma.invoiceBrandingSettings.findUnique({
+        where: { userId: input.userId },
+      });
   const branding = invoiceBrandingResponseSchema.parse({
     invoiceAccentColor: brandingRow?.invoiceAccentColor ?? null,
     logoDataUrl: brandingRow?.logoDataUrl ?? null,
-    hidePaidQuickFooter: brandingRow?.hidePaidQuickFooter ?? DEFAULT_PRO_HIDE_PAIDQUICK_FOOTER,
+    hidePaidQuickFooter: free
+      ? false
+      : (brandingRow?.hidePaidQuickFooter ?? DEFAULT_PRO_HIDE_PAIDQUICK_FOOTER),
   });
+  const paymentRequest = free ? null : (input.paymentRequest ?? null);
   const invoice = await runSerializableTransaction(async (transaction) => {
     const defaultsRow = await transaction.invoiceDefaults.upsert({
       where: { userId: input.userId },
@@ -203,7 +221,12 @@ export async function createHostedInvoice(input: {
         input.draft.invoiceNumber,
       ),
     };
-    const document = buildInvoiceDocument(draft, input.template, branding, input.options, {
+    const template = free ? FREE_INVOICE_TEMPLATE : input.template;
+    const documentOptions: InvoiceEditorOptions | undefined =
+      free && input.options
+        ? { ...input.options, logoDataUrl: null, accentColor: null }
+        : input.options;
+    const document = buildInvoiceDocument(draft, template, branding, documentOptions, {
       paymentTermsDays,
       fallbackBusinessName: input.senderName,
     });
@@ -211,8 +234,8 @@ export async function createHostedInvoice(input: {
     const options = {
       currency: input.options?.currency ?? 'USD',
       discount: input.options?.discount ?? '',
-      logoDataUrl: branding.logoDataUrl ?? input.options?.logoDataUrl ?? null,
-      ...(input.options?.accentColor ? { accentColor: input.options.accentColor } : {}),
+      logoDataUrl: free ? null : (branding.logoDataUrl ?? input.options?.logoDataUrl ?? null),
+      ...(!free && input.options?.accentColor ? { accentColor: input.options.accentColor } : {}),
     } satisfies InvoiceEditorOptions;
     const created = await transaction.hostedInvoice.create({
       data: {
@@ -227,14 +250,15 @@ export async function createHostedInvoice(input: {
         documentSpec: document.documentSpec,
         sourceDraft: {
           draft,
-          template: input.template,
+          template,
           options,
-          paymentRequest: input.paymentRequest ?? null,
+          paymentRequest,
           paymentTermsDays,
+          ...(free ? { plan: 'free' } : {}),
         } as unknown as Prisma.InputJsonValue,
-        paymentRequestCents: input.paymentRequest?.amountCents ?? null,
-        paymentRequestKind: input.paymentRequest?.kind ?? null,
-        lateFeeEnabled: defaults.lateFeeEnabled,
+        paymentRequestCents: paymentRequest?.amountCents ?? null,
+        paymentRequestKind: paymentRequest?.kind ?? null,
+        lateFeeEnabled: free ? false : defaults.lateFeeEnabled,
         lateFeeDays: defaults.lateFeeDays,
       },
     });

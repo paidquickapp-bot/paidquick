@@ -1,7 +1,15 @@
-// @polsia:user-owned — Pro hosted-invoice lifecycle dashboard island.
+// @polsia:user-owned — hosted-invoice lifecycle dashboard island (Pro, and free accounts since Dec 2026).
 'use client';
 
-import { ExternalLink, LoaderCircle, MessageSquareText, RefreshCw, Repeat2 } from 'lucide-react';
+import {
+  Download,
+  ExternalLink,
+  Link2,
+  LoaderCircle,
+  MessageSquareText,
+  RefreshCw,
+  Repeat2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { AccountantExportActions } from '@/components/custom/accountant-export-actions';
@@ -21,6 +29,7 @@ import { buildReminderMessage, buildShareMessage, buildSmsUrl } from '@/lib/busi
 import {
   type HostedInvoiceListItem,
   hostedInvoiceListResponseSchema,
+  invoiceShareResponseSchema,
   type MoneyOwedSummary,
 } from '@/lib/contracts/hosted-invoice';
 import {
@@ -31,6 +40,15 @@ import {
 import type { UiLanguage } from '@/lib/i18n/ui-language';
 
 type InvoicesCopy = DashboardCopy['invoices'];
+/** 'free' = a signed-in free account (option 1, Dec 2026): no Pro-only actions. */
+type DashboardPlan = 'pro' | 'free';
+
+/** The token-scoped PDF of a hosted invoice, derived from its link (/invoice/<token>). */
+function hostedPdfUrl(hostedUrl: string): string {
+  const url = new URL(hostedUrl);
+  const token = url.pathname.split('/').filter(Boolean).pop() ?? '';
+  return `${url.origin}/api/invoices/${token}/pdf`;
+}
 
 /** Customer-facing money (SMS/share text) keeps the US English format of the document. */
 function documentMoney(cents: number, currency = 'USD'): string {
@@ -114,10 +132,11 @@ function SummaryCard({ label, value }: { label: string; value: number | null }) 
   );
 }
 
-export function InvoiceStatusDashboard() {
+export function InvoiceStatusDashboard({ plan = 'pro' }: { plan?: DashboardPlan } = {}) {
   const { language } = useUiLanguage();
   const dashboardCopy = useDashboardCopy();
   const copy = dashboardCopy.invoices;
+  const free = plan === 'free';
   const money = useMoney();
   const [items, setItems] = useState<HostedInvoiceListItem[]>([]);
   const [summary, setSummary] = useState<MoneyOwedSummary | null>(null);
@@ -156,7 +175,7 @@ export function InvoiceStatusDashboard() {
               <CardTitle>{copy.title}</CardTitle>
               <CardDescription>{copy.description}</CardDescription>
             </div>
-            <AccountantExportActions />
+            {free ? null : <AccountantExportActions />}
           </div>
         </CardHeader>
         <CardContent>
@@ -178,12 +197,14 @@ export function InvoiceStatusDashboard() {
               </Button>
             </div>
           ) : items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{copy.empty}</p>
+            <p className="text-sm text-muted-foreground">
+              {free ? dashboardCopy.payments.free.empty : copy.empty}
+            </p>
           ) : (
             <>
               <div className="grid gap-3 sm:hidden">
                 {items.map((item) => (
-                  <InvoiceCard key={item.id} invoice={item} onSaved={load} />
+                  <InvoiceCard key={item.id} invoice={item} onSaved={load} plan={plan} />
                 ))}
               </div>
               <div className="hidden overflow-x-auto sm:block">
@@ -251,7 +272,7 @@ export function InvoiceStatusDashboard() {
                           ) : null}
                         </td>
                         <td className="px-2 py-4">
-                          <InvoiceActions invoice={item} onSaved={load} />
+                          <InvoiceActions invoice={item} onSaved={load} plan={plan} />
                         </td>
                       </tr>
                     ))}
@@ -262,7 +283,7 @@ export function InvoiceStatusDashboard() {
           )}
         </CardContent>
       </Card>
-      <InvoiceEstimatesPanel />
+      {free ? null : <InvoiceEstimatesPanel />}
     </div>
   );
 }
@@ -270,9 +291,11 @@ export function InvoiceStatusDashboard() {
 function InvoiceCard({
   invoice,
   onSaved,
+  plan,
 }: {
   invoice: HostedInvoiceListItem;
   onSaved: () => void;
+  plan: DashboardPlan;
 }) {
   const { language } = useUiLanguage();
   const copy = useDashboardCopy().invoices;
@@ -325,7 +348,7 @@ function InvoiceCard({
       {invoice.status === 'paid' ? (
         <p className="text-xs text-muted-foreground">{copy.paidOutside}</p>
       ) : null}
-      <InvoiceActions invoice={invoice} onSaved={onSaved} />
+      <InvoiceActions invoice={invoice} onSaved={onSaved} plan={plan} />
     </article>
   );
 }
@@ -333,12 +356,15 @@ function InvoiceCard({
 function InvoiceActions({
   invoice,
   onSaved,
+  plan,
 }: {
   invoice: HostedInvoiceListItem;
   onSaved: () => void;
+  plan: DashboardPlan;
 }) {
   const copy = useDashboardCopy().invoices;
   const unpaid = invoice.remainingCents > 0;
+  if (plan === 'free') return <FreeInvoiceActions invoice={invoice} onSaved={onSaved} />;
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -416,6 +442,119 @@ function InvoiceActions({
           />
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Free account actions: repeat, re-download the PDF, share a plain read-only link from the
+ * owner's own phone, and Mark paid (full amount). Pay buttons, emails, partial payments,
+ * photos and reminders stay Pro.
+ */
+function FreeInvoiceActions({
+  invoice,
+  onSaved,
+}: {
+  invoice: HostedInvoiceListItem;
+  onSaved: () => void;
+}) {
+  const copy = useDashboardCopy().invoices;
+  const freeCopy = useDashboardCopy().payments.free;
+  const unpaid = invoice.remainingCents > 0;
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkError, setLinkError] = useState(false);
+
+  async function turnOnLink() {
+    setLinkBusy(true);
+    setLinkError(false);
+    try {
+      await apiFetch(`/api/invoices/${encodeURIComponent(invoice.id)}/share`, {
+        method: 'POST',
+        schema: invoiceShareResponseSchema,
+      });
+      onSaved();
+    } catch {
+      setLinkError(true);
+    } finally {
+      setLinkBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild type="button" size="sm">
+          <Link
+            href={`/invoice?duplicate=${encodeURIComponent(invoice.id)}`}
+            aria-label={copy.repeatInvoiceAria(invoice.invoiceNumber)}
+            title={copy.repeatInvoiceTitle}
+          >
+            <Repeat2 aria-hidden="true" />
+            {copy.repeatInvoice}
+          </Link>
+        </Button>
+        <Button asChild type="button" variant="outline" size="sm">
+          <a href={hostedPdfUrl(invoice.hostedUrl)} target="_blank" rel="noreferrer">
+            <Download aria-hidden="true" />
+            {freeCopy.downloadPdf}
+          </a>
+        </Button>
+        {unpaid ? <ManualPaymentDialog invoice={invoice} mode="full" onSaved={onSaved} /> : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {invoice.sentAt ? (
+          <>
+            <Button asChild type="button" variant="outline" size="sm">
+              <a href={invoice.hostedUrl} target="_blank" rel="noreferrer">
+                {copy.openLink}
+                <ExternalLink aria-hidden="true" />
+              </a>
+            </Button>
+            <ShareLinkActions
+              url={invoice.hostedUrl}
+              phone={invoice.clientPhone}
+              message={buildShareMessage({
+                kind: 'invoice',
+                language: invoice.language,
+                clientName: invoice.clientName,
+                documentNumber: invoice.invoiceNumber,
+                total: documentMoney(
+                  invoice.remainingCents > 0 ? invoice.remainingCents : invoice.totalCents,
+                  invoice.currency,
+                ),
+                link: invoice.hostedUrl,
+              })}
+            />
+            {unpaid ? (
+              <Button asChild type="button" variant="outline" size="sm">
+                <a
+                  href={buildSmsUrl(textReminderMessage(invoice), invoice.clientPhone)}
+                  aria-label={copy.textReminderAria(invoice.invoiceNumber)}
+                >
+                  <MessageSquareText aria-hidden="true" />
+                  {copy.textReminder}
+                </a>
+              </Button>
+            ) : null}
+          </>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void turnOnLink()}
+            disabled={linkBusy}
+          >
+            <Link2 aria-hidden="true" />
+            {freeCopy.shareLink}
+          </Button>
+        )}
+      </div>
+      {linkError ? (
+        <p className="text-sm text-destructive" role="alert">
+          {freeCopy.linkError}
+        </p>
+      ) : null}
     </div>
   );
 }

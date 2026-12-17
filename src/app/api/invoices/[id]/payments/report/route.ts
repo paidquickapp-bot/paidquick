@@ -3,6 +3,7 @@ import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { canonicalUrl } from '@/lib/business/canonical-url';
+import { isFreePlanInvoice } from '@/lib/business/free-account';
 import {
   getHostedInvoiceFinancials,
   requestedPaymentAmount,
@@ -15,6 +16,7 @@ import {
 } from '@/lib/business/invoice-payments';
 import { projectInvoiceStatus } from '@/lib/business/invoice-status';
 import { paymentMethodLabel } from '@/lib/business/payment-links';
+import { ownerHasProAccess } from '@/lib/business/pro-access';
 import {
   paymentReportMethodSchema,
   paymentReportRequestSchema,
@@ -45,6 +47,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id: token } = await params;
   const invoice = await prisma.hostedInvoice.findUnique({ where: { token } });
   if (!invoice) return NextResponse.json({ error: 'Hosted invoice not found.' }, { status: 404 });
+  // Pay buttons and "I've paid" reports are Pro; a free account's invoice link is read-only.
+  if (isFreePlanInvoice(invoice.sourceDraft) && !(await ownerHasProAccess(invoice.userId))) {
+    return NextResponse.json(
+      { error: 'Online payment is not available for this invoice.' },
+      { status: 403 },
+    );
+  }
 
   let body: unknown;
   try {

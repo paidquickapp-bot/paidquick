@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const routeMocks = vi.hoisted(() => ({
   findInvoice: vi.fn(),
   getHostedInvoiceFinancials: vi.fn(),
+  ownerPro: true,
 }));
 
 const transaction = {
@@ -26,6 +27,9 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 vi.mock('@/lib/business/canonical-url', () => ({ canonicalUrl: (path: string) => path }));
+vi.mock('@/lib/business/pro-access', () => ({
+  ownerHasProAccess: async () => routeMocks.ownerPro,
+}));
 vi.mock('@/lib/business/hosted-invoice-financials', () => ({
   getHostedInvoiceFinancials: routeMocks.getHostedInvoiceFinancials,
   requestedPaymentAmount: (_request: unknown, remaining: number) => remaining,
@@ -116,6 +120,7 @@ function financialReport(value: typeof report | typeof confirmedReport) {
 
 describe('hosted-invoice duplicate payment reports', () => {
   beforeEach(() => {
+    routeMocks.ownerPro = true;
     routeMocks.findInvoice.mockReset();
     routeMocks.getHostedInvoiceFinancials.mockReset();
     transaction.invoicePayment.findMany.mockReset();
@@ -138,6 +143,16 @@ describe('hosted-invoice duplicate payment reports', () => {
     transaction.invoicePayment.findMany.mockResolvedValue([]);
     transaction.invoiceOfflinePayment.findMany.mockResolvedValue([]);
     transaction.invoicePaymentReport.findMany.mockResolvedValue([]);
+  });
+
+  it('refuses "I\'ve paid" reports on a free account\'s read-only invoice link', async () => {
+    routeMocks.ownerPro = false;
+    routeMocks.findInvoice.mockResolvedValue({ ...invoice, sourceDraft: { plan: 'free' } });
+
+    const response = await POST(request(), { params: Promise.resolve({ id: invoice.token }) });
+
+    expect(response.status).toBe(403);
+    expect(transaction.invoicePaymentReport.create).not.toHaveBeenCalled();
   });
 
   it('returns the existing awaiting report instead of stacking a duplicate', async () => {
@@ -175,5 +190,14 @@ describe('hosted-invoice duplicate payment reports', () => {
       summary: { paidCents: 25000, remainingCents: 75000, reportedCents: 0 },
     });
     expect(transaction.invoicePaymentReport.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps "I\'ve paid" reports on invoices made with Pro, even if the owner has no Pro now', async () => {
+    routeMocks.ownerPro = false;
+    transaction.invoicePaymentReport.findFirst.mockResolvedValue(report);
+
+    const response = await POST(request(), { params: Promise.resolve({ id: invoice.token }) });
+
+    expect(response.status).toBe(200);
   });
 });

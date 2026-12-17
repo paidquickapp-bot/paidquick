@@ -3,6 +3,7 @@ import 'server-only';
 
 import { z } from 'zod';
 import { canonicalUrl, hostedInvoicePath } from '@/lib/business/canonical-url';
+import { isFreePlanInvoice } from '@/lib/business/free-account';
 import { assertInvoicePaymentInstructionsResolved } from '@/lib/business/hosted-invoice-delivery';
 import { getHostedInvoiceFinancials } from '@/lib/business/hosted-invoice-financials';
 import {
@@ -151,6 +152,11 @@ export async function sendInvoiceReminders(now = new Date()): Promise<{
         continue;
       }
 
+      // Automatic reminders are Pro: invoices saved by a free account never get them.
+      if (isFreePlanInvoice(invoice.sourceDraft)) {
+        result.skipped += 1;
+        continue;
+      }
       const document = documentSpecSchema.safeParse(invoice.documentSpec);
       const dueDate = document.success ? extractDueDate(document.data.meta) : null;
       if (

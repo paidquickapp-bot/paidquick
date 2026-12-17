@@ -1,8 +1,9 @@
-// @polsia:user-owned — Pro hosted-invoice creation API.
+// @polsia:user-owned — hosted-invoice save + list API (Pro, and free accounts since Dec 2026).
 import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { canonicalUrl, hostedInvoicePath } from '@/lib/business/canonical-url';
+import { freeInvoiceClientEmail } from '@/lib/business/free-account';
 import { createHostedInvoice } from '@/lib/business/hosted-invoice-delivery';
 import { getHostedInvoiceFinancials } from '@/lib/business/hosted-invoice-financials';
 import {
@@ -11,15 +12,17 @@ import {
   validateInvoice,
 } from '@/lib/business/invoice';
 import { projectInvoiceStatus } from '@/lib/business/invoice-status';
+import { FREE_INVOICE_TEMPLATE } from '@/lib/business/invoice-templates';
 import {
   claimDraftAttachments,
   countJobAttachmentsByInvoice,
 } from '@/lib/business/job-attachments';
 import { aggregateMoneyOwed, type MoneyOwedPaymentEvent } from '@/lib/business/money-owed';
-import { requireProAccess } from '@/lib/business/pro-access';
+import { requireAccountAccess } from '@/lib/business/pro-access';
 import { SavedClientRecipientUnavailableError } from '@/lib/business/saved-client-recipient';
 import { findSharePhone, partyContactSegment } from '@/lib/business/share-links';
 import {
+  freeHostedInvoiceSaveRequestSchema,
   hostedInvoiceCreateRequestSchema,
   hostedInvoiceCreateResponseSchema,
   hostedInvoiceListResponseSchema,
@@ -41,12 +44,13 @@ function validationErrors(error: {
 }
 
 export async function POST(request: Request) {
-  let user: Awaited<ReturnType<typeof requireProAccess>>;
+  let access: Awaited<ReturnType<typeof requireAccountAccess>>;
   try {
-    user = await requireProAccess(request);
+    access = await requireAccountAccess(request);
   } catch (response) {
     return response as Response;
   }
+  const { user, pro } = access;
 
   let body: unknown;
   try {
@@ -55,9 +59,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ errors: { form: 'Send a valid JSON body.' } }, { status: 400 });
   }
 
-  const parsed = hostedInvoiceCreateRequestSchema.safeParse(body);
+  const parsed = (
+    pro ? hostedInvoiceCreateRequestSchema : freeHostedInvoiceSaveRequestSchema
+  ).safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ errors: validationErrors(parsed.error) }, { status: 400 });
+  }
+  if (!pro && parsed.data.paymentRequest) {
+    return NextResponse.json(
+      { error: 'Deposit and partial payment requests are part of PaidQuick Pro.' },
+      { status: 403 },
+    );
   }
 
   const validationDraft = parsed.data.useAutomaticNumber
@@ -81,21 +93,26 @@ export async function POST(request: Request) {
     const { invoice, document, hostedUrl } = await createHostedInvoice({
       userId: user.id,
       senderName: user.name,
-      clientEmail: parsed.data.clientEmail,
-      savedClientId: parsed.data.savedClientId,
+      clientEmail: pro
+        ? parsed.data.clientEmail
+        : freeInvoiceClientEmail(parsed.data.clientEmail || parsed.data.draft.clientContact),
+      savedClientId: pro ? parsed.data.savedClientId : null,
       draft: parsed.data.draft,
-      template: parsed.data.template,
+      template: pro ? parsed.data.template : FREE_INVOICE_TEMPLATE,
       options,
       paymentTermsDays: parsed.data.paymentTermsDays,
-      paymentRequest: parsed.data.paymentRequest ?? null,
+      paymentRequest: pro ? (parsed.data.paymentRequest ?? null) : null,
       language: parsed.data.language,
       useAutomaticNumber: parsed.data.useAutomaticNumber,
+      plan: pro ? 'pro' : 'free',
     });
-    await claimDraftAttachments({
-      draftId: parsed.data.attachmentDraftId,
-      userId: user.id,
-      owner: { invoiceId: invoice.id },
-    });
+    if (pro) {
+      await claimDraftAttachments({
+        draftId: parsed.data.attachmentDraftId,
+        userId: user.id,
+        owner: { invoiceId: invoice.id },
+      });
+    }
 
     return NextResponse.json(
       hostedInvoiceCreateResponseSchema.parse({
@@ -119,9 +136,9 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  let user: Awaited<ReturnType<typeof requireProAccess>>;
+  let user: Awaited<ReturnType<typeof requireAccountAccess>>['user'];
   try {
-    user = await requireProAccess(request);
+    ({ user } = await requireAccountAccess(request));
   } catch (response) {
     return response as Response;
   }

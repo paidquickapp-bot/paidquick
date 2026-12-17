@@ -71,3 +71,38 @@ export async function requireProAccess(request: Request): Promise<SessionUser> {
 
   return user;
 }
+
+/**
+ * Free account (option 1, William Dec 16, 2026): any signed-in account may save invoices, see who
+ * still owes it, mark invoices paid and share a plain link. `pro` says whether Pro-only parts
+ * (Pay buttons, QR, PaidQuick emails, deposits, partial payments, photos, reminders) are allowed.
+ * A billing check that fails answers 503, the same as requireProAccess, so a paying member is
+ * never silently downgraded to the free behavior.
+ */
+export async function requireAccountAccess(
+  request: Request,
+): Promise<{ user: SessionUser; pro: boolean }> {
+  const user = await requireAuth(request);
+  try {
+    return { user, pro: await hasProEntitlement(user) };
+  } catch {
+    throw NextResponse.json({ error: 'Unable to verify Pro access right now.' }, { status: 503 });
+  }
+}
+
+/**
+ * Whether a hosted invoice's owner has Pro right now (public invoice pages and client actions).
+ * When the check itself fails, Pro features stay on so a paying member's clients are never blocked.
+ */
+export async function ownerHasProAccess(userId: string): Promise<boolean> {
+  const owner = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true, role: true },
+  });
+  if (!owner) return false;
+  try {
+    return await hasProEntitlement(owner);
+  } catch {
+    return true;
+  }
+}

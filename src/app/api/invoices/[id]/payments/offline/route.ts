@@ -2,6 +2,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
+import { isFreeOfflinePaymentAllowed } from '@/lib/business/free-account';
 import {
   normalizePaymentRequest,
   requestedPaymentAmount,
@@ -12,7 +13,7 @@ import {
   validatePaymentAmount,
 } from '@/lib/business/invoice-payments';
 import { projectInvoiceStatus } from '@/lib/business/invoice-status';
-import { requireProAccess } from '@/lib/business/pro-access';
+import { requireAccountAccess } from '@/lib/business/pro-access';
 import { recordInvoicePaidEvent } from '@/lib/business/product-events';
 import {
   fullOfflinePaymentResponseSchema,
@@ -31,12 +32,13 @@ function isSerializationConflict(error: unknown): boolean {
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  let user: Awaited<ReturnType<typeof requireProAccess>>;
+  let access: Awaited<ReturnType<typeof requireAccountAccess>>;
   try {
-    user = await requireProAccess(request);
+    access = await requireAccountAccess(request);
   } catch (response) {
     return response as Response;
   }
+  const { user, pro } = access;
 
   let body: unknown;
   try {
@@ -49,6 +51,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? 'Choose an offline payment method.' },
       { status: 400 },
+    );
+  }
+  // Free accounts can mark an invoice paid in full; partial payments are Pro.
+  if (!pro && !isFreeOfflinePaymentAllowed(parsed.data.mode)) {
+    return NextResponse.json(
+      { error: 'Partial payments are part of PaidQuick Pro. Use Mark paid for the full amount.' },
+      { status: 403 },
     );
   }
 

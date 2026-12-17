@@ -13,7 +13,10 @@ const routeMocks = vi.hoisted(() => ({
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/business/pro-access', () => ({
-  requireProAccess: routeMocks.requireProAccess,
+  requireAccountAccess: async (request: Request) => ({
+    user: await routeMocks.requireProAccess(request),
+    pro: false,
+  }),
 }));
 vi.mock('@/lib/db', () => ({
   prisma: {

@@ -146,6 +146,17 @@ export function ProWorkspace() {
     const trialEnded = access?.trialEligible === false;
     return (
       <div className={styles.workspace}>
+        <Card className="bg-card">
+          <CardContent className="pt-6">
+            <Button asChild size="default" className="h-auto min-h-9 whitespace-normal">
+              <Link href="/dashboard/payments">
+                <FileText aria-hidden="true" />
+                {copy.freeInvoicesLink}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
         <InvoiceDefaultsSettings />
         <Card className="border-primary/20 bg-card shadow-lg shadow-primary/10">
           <CardHeader className="space-y-3">

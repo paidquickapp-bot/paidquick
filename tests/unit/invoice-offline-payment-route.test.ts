@@ -8,6 +8,7 @@ const routeMocks = vi.hoisted(() => ({
   findInvoice: vi.fn(),
   recordInvoicePaidEvent: vi.fn(),
   requireProAccess: vi.fn(),
+  pro: true,
   documentTotalCents: 10050,
 }));
 
@@ -29,7 +30,12 @@ vi.mock('@/lib/db', () => ({
     hostedInvoice: { findFirst: routeMocks.findInvoice },
   },
 }));
-vi.mock('@/lib/business/pro-access', () => ({ requireProAccess: routeMocks.requireProAccess }));
+vi.mock('@/lib/business/pro-access', () => ({
+  requireAccountAccess: async (request: Request) => ({
+    user: await routeMocks.requireProAccess(request),
+    pro: routeMocks.pro,
+  }),
+}));
 vi.mock('@/lib/business/product-events', () => ({
   recordInvoicePaidEvent: routeMocks.recordInvoicePaidEvent,
 }));
@@ -67,6 +73,7 @@ function request(amountCents: number) {
 describe('external payment balance boundary', () => {
   beforeEach(() => {
     routeMocks.documentTotalCents = 10050;
+    routeMocks.pro = true;
     routeMocks.createOfflinePayment.mockReset();
     routeMocks.findInvoice.mockReset();
     routeMocks.recordInvoicePaidEvent.mockReset();
@@ -140,5 +147,12 @@ describe('external payment balance boundary', () => {
         status: 'reported',
       },
     });
+  });
+
+  it('free account: a partial payment is Pro, so it is refused without creating a payment', async () => {
+    routeMocks.pro = false;
+    const response = await POST(request(25), { params: Promise.resolve({ id: 'invoice-1' }) });
+    expect(response.status).toBe(403);
+    expect(transaction.invoiceOfflinePayment.create).not.toHaveBeenCalled();
   });
 });

@@ -77,6 +77,11 @@ const guides: Guide[] = [
         title: 'Send it to your client',
         body: 'Attach the PDF to a text, WhatsApp message or email. Your draft stays saved in this browser while you work, so you can come back and change it.',
       },
+      {
+        title: 'Optional: save it with a free account',
+        body: 'Create a free account (no card) and tap "Save invoice" next to Download PDF. Saved invoices get running numbers and are listed under Payments with who still owes you. Tap "Mark invoice paid" when the money arrives, or "Share link" to send a plain, read-only invoice link from your own phone.',
+        tip: 'Pay buttons, a QR code, emails from PaidQuick and automatic reminders are part of Pro.',
+      },
     ],
     cta: { label: 'Open the invoice maker', href: '/invoice' },
   },

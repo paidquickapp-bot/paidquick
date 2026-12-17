@@ -74,7 +74,7 @@ describe('InvoiceDownloadSignupPrompt', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('offers one next step: save this client with a free account (no-card trial, back to /invoice)', async () => {
+  it('offers one next step: save this invoice with a plain free account (back to /invoice)', async () => {
     await render(true, 'en', {
       invoiceNumber: 'INV-1050',
       clientName: 'Maria Lopez',
@@ -82,19 +82,20 @@ describe('InvoiceDownloadSignupPrompt', () => {
     });
     const text = container.textContent ?? '';
     expect(text).toContain('Invoice downloaded · #INV-1050 · $2,450.00');
-    expect(text).toContain('Save this client and see who still owes you');
+    expect(text).toContain('Save this invoice and see who still owes you');
     expect(text).toContain('Maria Lopez');
     expect(text).toContain('Not paid yet');
-    expect(text).toContain("Maria Lopez's info is ready next time, no retyping");
-    expect(text).toContain("Save client — it's free");
-    expect(text).toContain('7 days of Pro free, no card');
-    expect(text).toContain('Your invoice stays filled in.');
+    expect(text).toContain("Repeat Maria Lopez's invoice next time, no retyping");
+    expect(text).toContain("Save invoice — it's free");
+    expect(text).toContain('Free account, no card.');
+    expect(text).toContain('Pay buttons and automatic reminders are part of Pro ($5/month).');
+    expect(text).not.toContain('7 days of Pro free');
     expect(text).toContain('No thanks, make another invoice');
     expect(text).not.toContain('free reminder');
-    expect(text).toContain('Payment reminders sent for you (Pro, free for 7 days)');
-    expect(hrefs()).toEqual(['/signup?plan=monthly&from=invoice-save-client&next=%2Finvoice']);
+    expect(text).toContain('Share a link to the invoice from your own phone');
+    expect(hrefs()).toEqual(['/signup?from=invoice-save-invoice&next=%2Finvoice']);
     expect(container.querySelector('a')?.getAttribute('data-paidquick-funnel')).toBe(
-      'free-trial-cta',
+      'free-account-cta',
     );
     expect(container.querySelector('label')?.textContent).toBe('Your email');
     expect(tracked.events).toEqual(['signup_prompt_shown']);
@@ -105,7 +106,7 @@ describe('InvoiceDownloadSignupPrompt', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Invoice downloaded');
     expect(text).toContain('Your client');
-    expect(text).toContain("Your client's info is ready next time, no retyping");
+    expect(text).toContain("Repeat your client's invoice next time, no retyping");
   });
 
   it('prefills the email from the invoice and carries the typed email to /signup', async () => {
@@ -116,16 +117,18 @@ describe('InvoiceDownloadSignupPrompt', () => {
     expect(JSON.parse(window.sessionStorage.getItem('paidquick:signup-prefill') ?? '{}')).toEqual({
       email: 'pat@example.com',
     });
+    // The restored invoice is saved once, automatically, right after sign-up.
+    expect(window.sessionStorage.getItem('paidquick:save-invoice-after-signup')).toBe('1');
   });
 
   it('shows the prompt in Spanish when the page language is Spanish', async () => {
     await render(true, 'es');
-    expect(container.textContent).toContain('Guarda este cliente y ve quién todavía te debe');
-    expect(container.textContent).toContain('Guardar cliente — es gratis');
+    expect(container.textContent).toContain('Guarda esta factura y ve quién todavía te debe');
+    expect(container.textContent).toContain('Guardar factura — es gratis');
     expect(container.textContent).toContain('Sin pagar');
     expect(container.textContent).toContain('No, gracias, hacer otra factura');
     expect(container.textContent).toContain(
-      'Te enviamos los recordatorios de pago (Pro, gratis 7 días)',
+      'Comparte un enlace a la factura desde tu propio teléfono',
     );
   });
 

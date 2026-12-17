@@ -87,7 +87,11 @@ export function HostedInvoice({ token }: { token: string }) {
     const result = await apiFetch(`/api/invoices/${encodeURIComponent(token)}`, {
       schema: hostedInvoicePublicResponseSchema,
     });
-    setInvoice({ ...result, trialAttribution: Boolean(result.trialAttribution) });
+    setInvoice({
+      ...result,
+      trialAttribution: Boolean(result.trialAttribution),
+      plain: Boolean(result.plain),
+    });
     setReportMethod((current) => current || result.payments.methods[0]?.key || '');
     setReportAmount(
       (current) =>
@@ -351,149 +355,167 @@ export function HostedInvoice({ token }: { token: string }) {
         {invoice.attachments && invoice.attachments.length > 0 ? (
           <JobAttachmentsGallery attachments={invoice.attachments} language={invoice.language} />
         ) : null}
-        <section className={styles.paymentSection} aria-labelledby="payment-heading">
-          <div className={styles.paymentIntro}>
-            <div>
-              <h3 id="payment-heading" className="flex items-center gap-2 text-lg font-semibold">
-                <ExternalLink className="size-5 text-primary" aria-hidden="true" /> {copy.payNow}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{copy.paymentDisclosure}</p>
+        {invoice.plain ? (
+          // Free account (option 1): read-only page; payment details are in the notes above.
+          <>
+            {isPaid ? (
+              <output className={styles.success}>
+                <CheckCircle2 aria-hidden="true" /> {copy.paidInFull}
+              </output>
+            ) : null}
+            <p className="border-t border-border/70 pt-3 text-center text-xs text-muted-foreground">
+              {copy.sentWith}
+            </p>
+          </>
+        ) : (
+          <section className={styles.paymentSection} aria-labelledby="payment-heading">
+            <div className={styles.paymentIntro}>
+              <div>
+                <h3 id="payment-heading" className="flex items-center gap-2 text-lg font-semibold">
+                  <ExternalLink className="size-5 text-primary" aria-hidden="true" /> {copy.payNow}
+                </h3>
+                <p className="mt-1 text-sm text-muted-foreground">{copy.paymentDisclosure}</p>
+              </div>
+              <InvoiceQrCode
+                qr={invoice.qr}
+                language={invoice.language}
+                className={styles.qrCard}
+              />
             </div>
-            <InvoiceQrCode qr={invoice.qr} language={invoice.language} className={styles.qrCard} />
-          </div>
-          {isPaid ? (
-            <output className={styles.success}>
-              <CheckCircle2 aria-hidden="true" /> {copy.paidInFull}
-            </output>
-          ) : isReported ? (
-            <output className={styles.reported}>{copy.paymentReportedLong}</output>
-          ) : (
-            <div className={styles.methodGrid}>
-              {invoice.payments.methods.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{copy.noPaymentDestinations}</p>
-              ) : (
-                invoice.payments.methods.map((method) => (
-                  <div
-                    className={styles.methodCard}
-                    id={`payment-method-${method.key}`}
-                    key={method.key}
-                  >
-                    <div className={styles.methodDetails}>
-                      <div className={styles.methodHeading}>
-                        <PaymentProviderLogo
-                          methodKey={method.key}
-                          label={method.label}
-                          className={styles.methodLogo}
-                        />
-                        <h4>{localizedPaymentMethodLabel(method.label, invoice.language)}</h4>
-                      </div>
-                      <p>{method.value}</p>
-                      <p className={styles.prefill}>
-                        {localizedPaymentInstructionText(method.prefillNote, invoice.language)}
-                      </p>
-                    </div>
-                    {method.actionUrl ? (
-                      <Button
-                        asChild
-                        type="button"
-                        className={styles.providerButton}
-                        style={
-                          {
-                            '--provider-color': getPaymentProviderStyle(method.key)?.color,
-                            '--provider-accent': getPaymentProviderStyle(method.key)?.accentColor,
-                            '--provider-background':
-                              getPaymentProviderStyle(method.key)?.color === '#003087'
-                                ? 'linear-gradient(135deg, #003087 0 78%, #009CDE 78%)'
-                                : getPaymentProviderStyle(method.key)?.color,
-                          } as CSSProperties
-                        }
-                      >
-                        <a href={method.actionUrl} target="_blank" rel="noopener noreferrer">
+            {isPaid ? (
+              <output className={styles.success}>
+                <CheckCircle2 aria-hidden="true" /> {copy.paidInFull}
+              </output>
+            ) : isReported ? (
+              <output className={styles.reported}>{copy.paymentReportedLong}</output>
+            ) : (
+              <div className={styles.methodGrid}>
+                {invoice.payments.methods.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{copy.noPaymentDestinations}</p>
+                ) : (
+                  invoice.payments.methods.map((method) => (
+                    <div
+                      className={styles.methodCard}
+                      id={`payment-method-${method.key}`}
+                      key={method.key}
+                    >
+                      <div className={styles.methodDetails}>
+                        <div className={styles.methodHeading}>
                           <PaymentProviderLogo
                             methodKey={method.key}
                             label={method.label}
-                            className={styles.methodButtonLogo}
+                            className={styles.methodLogo}
                           />
-                          {actionLabel(
-                            method,
-                            paymentAmount,
-                            invoice.currency ?? 'USD',
-                            invoice.language,
-                          )}
-                          <ExternalLink aria-hidden="true" />
-                        </a>
-                      </Button>
-                    ) : (
-                      <div className="mt-3 rounded-lg border border-dashed bg-muted/40 p-3 text-sm">
-                        <strong className="block">{copy.paymentInstructions}</strong>
-                        <span className="mt-1 block whitespace-pre-wrap">{method.value}</span>
+                          <h4>{localizedPaymentMethodLabel(method.label, invoice.language)}</h4>
+                        </div>
+                        <p>{method.value}</p>
+                        <p className={styles.prefill}>
+                          {localizedPaymentInstructionText(method.prefillNote, invoice.language)}
+                        </p>
                       </div>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-          {!isPaid && !isReported && invoice.payments.methods.length > 0 ? (
-            <div className={styles.reportBox}>
-              <div>
-                <h4>{copy.ivePaid}</h4>
-                <p>{copy.reportInstructions}</p>
+                      {method.actionUrl ? (
+                        <Button
+                          asChild
+                          type="button"
+                          className={styles.providerButton}
+                          style={
+                            {
+                              '--provider-color': getPaymentProviderStyle(method.key)?.color,
+                              '--provider-accent': getPaymentProviderStyle(method.key)?.accentColor,
+                              '--provider-background':
+                                getPaymentProviderStyle(method.key)?.color === '#003087'
+                                  ? 'linear-gradient(135deg, #003087 0 78%, #009CDE 78%)'
+                                  : getPaymentProviderStyle(method.key)?.color,
+                            } as CSSProperties
+                          }
+                        >
+                          <a href={method.actionUrl} target="_blank" rel="noopener noreferrer">
+                            <PaymentProviderLogo
+                              methodKey={method.key}
+                              label={method.label}
+                              className={styles.methodButtonLogo}
+                            />
+                            {actionLabel(
+                              method,
+                              paymentAmount,
+                              invoice.currency ?? 'USD',
+                              invoice.language,
+                            )}
+                            <ExternalLink aria-hidden="true" />
+                          </a>
+                        </Button>
+                      ) : (
+                        <div className="mt-3 rounded-lg border border-dashed bg-muted/40 p-3 text-sm">
+                          <strong className="block">{copy.paymentInstructions}</strong>
+                          <span className="mt-1 block whitespace-pre-wrap">{method.value}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
               </div>
-              <div className={styles.reportFields}>
-                <label htmlFor="report-amount" className="grid gap-1 text-sm font-medium">
-                  {copy.amountCurrency} ({invoice.currency})
-                  <input
-                    id="report-amount"
-                    className="h-10 rounded-md border border-input bg-background px-3"
-                    inputMode="decimal"
-                    value={reportAmount}
-                    onChange={(event) => setReportAmount(event.target.value)}
-                  />
-                </label>
-                <label htmlFor="report-method" className="grid gap-1 text-sm font-medium">
-                  {copy.method}
-                  <select
-                    id="report-method"
-                    className="h-10 rounded-md border border-input bg-background px-3"
-                    value={reportMethod}
-                    onChange={(event) => setReportMethod(event.target.value)}
+            )}
+            {!isPaid && !isReported && invoice.payments.methods.length > 0 ? (
+              <div className={styles.reportBox}>
+                <div>
+                  <h4>{copy.ivePaid}</h4>
+                  <p>{copy.reportInstructions}</p>
+                </div>
+                <div className={styles.reportFields}>
+                  <label htmlFor="report-amount" className="grid gap-1 text-sm font-medium">
+                    {copy.amountCurrency} ({invoice.currency})
+                    <input
+                      id="report-amount"
+                      className="h-10 rounded-md border border-input bg-background px-3"
+                      inputMode="decimal"
+                      value={reportAmount}
+                      onChange={(event) => setReportAmount(event.target.value)}
+                    />
+                  </label>
+                  <label htmlFor="report-method" className="grid gap-1 text-sm font-medium">
+                    {copy.method}
+                    <select
+                      id="report-method"
+                      className="h-10 rounded-md border border-input bg-background px-3"
+                      value={reportMethod}
+                      onChange={(event) => setReportMethod(event.target.value)}
+                    >
+                      {invoice.payments.methods.map((method) => (
+                        <option value={method.key} key={method.key}>
+                          {localizedPaymentMethodLabel(method.label, invoice.language)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label htmlFor="report-note" className="grid gap-1 text-sm font-medium">
+                    {copy.noteOptional}
+                    <Textarea
+                      id="report-note"
+                      value={reportNote}
+                      onChange={(event) => setReportNote(event.target.value)}
+                      placeholder={copy.notePlaceholder}
+                      maxLength={500}
+                      rows={2}
+                    />
+                  </label>
+                  <Button
+                    type="button"
+                    onClick={() => void reportPayment()}
+                    disabled={reportBusy || !reportMethod}
                   >
-                    {invoice.payments.methods.map((method) => (
-                      <option value={method.key} key={method.key}>
-                        {localizedPaymentMethodLabel(method.label, invoice.language)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label htmlFor="report-note" className="grid gap-1 text-sm font-medium">
-                  {copy.noteOptional}
-                  <Textarea
-                    id="report-note"
-                    value={reportNote}
-                    onChange={(event) => setReportNote(event.target.value)}
-                    placeholder={copy.notePlaceholder}
-                    maxLength={500}
-                    rows={2}
-                  />
-                </label>
-                <Button
-                  type="button"
-                  onClick={() => void reportPayment()}
-                  disabled={reportBusy || !reportMethod}
-                >
-                  {reportBusy ? copy.reporting : copy.reportPayment}
-                </Button>
+                    {reportBusy ? copy.reporting : copy.reportPayment}
+                  </Button>
+                </div>
               </div>
-            </div>
-          ) : null}
-          {invoice.payments.report?.status === 'confirmed' ? (
-            <output className={styles.success}>{copy.paymentConfirmed}</output>
-          ) : null}
-          {invoice.payments.report?.status === 'rejected' ? (
-            <output className={styles.reported}>{copy.paymentRejected}</output>
-          ) : null}
-        </section>
+            ) : null}
+            {invoice.payments.report?.status === 'confirmed' ? (
+              <output className={styles.success}>{copy.paymentConfirmed}</output>
+            ) : null}
+            {invoice.payments.report?.status === 'rejected' ? (
+              <output className={styles.reported}>{copy.paymentRejected}</output>
+            ) : null}
+          </section>
+        )}
       </article>
     </main>
   );

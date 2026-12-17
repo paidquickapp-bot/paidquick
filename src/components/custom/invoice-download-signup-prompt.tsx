@@ -5,6 +5,7 @@ import { ArrowRight, Check, CircleCheck, UserPlus, X, Zap } from 'lucide-react';
 import Link from 'next/link';
 import posthog from 'posthog-js';
 import { useEffect, useId, useRef, useState } from 'react';
+import { markSaveAfterSignup } from '@/components/custom/free-invoice-save';
 import { useUiCopy } from '@/components/custom/ui-language';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
@@ -38,8 +39,11 @@ function trackSignupPromptEvent(event: SignupPromptEvent): void {
   }
 }
 
-/** E5 wording approved Nov 14, 2026; v2 = full-card layout William approved Dec 8, 2026. */
-export const SIGNUP_PROMPT_VARIANT = 'save_client_v2';
+/**
+ * E5 wording approved Nov 14, 2026; v2 = full-card layout William approved Dec 8, 2026;
+ * v3 = plain free account that saves this invoice (option 1, William Dec 16, 2026).
+ */
+export const SIGNUP_PROMPT_VARIANT = 'save_invoice_v3';
 const SESSION_SHOWN_STORAGE_KEY = 'paidquick:invoice-download-signup-shown';
 
 /** True once the prompt was already shown earlier in this browser session (at most once). */
@@ -61,11 +65,10 @@ export const INVOICE_TRIAL_SIGNUP_HREF = '/signup?plan=monthly&from=invoice';
 /** After-download offer: start the no-card trial, then come straight back to this invoice. */
 export const INVOICE_PAY_LINK_TRIAL_HREF = '/signup?plan=monthly&from=invoice&next=%2Finvoice';
 /**
- * After-download "Save this client" offer: a free account that starts the no-card Pro trial (so
- * Money owed is available), then returns to the filled-in invoice. Same proven path as the pay link.
+ * After-download "Save this invoice" offer (option 1, Dec 16, 2026): a plain free account (no
+ * trial), then back to the filled-in invoice, which is saved automatically once.
  */
-export const INVOICE_SAVE_CLIENT_SIGNUP_HREF =
-  '/signup?plan=monthly&from=invoice-save-client&next=%2Finvoice';
+export const INVOICE_SAVE_CLIENT_SIGNUP_HREF = '/signup?from=invoice-save-invoice&next=%2Finvoice';
 
 export function isSignupPromptDismissed(value: string | null, now = Date.now()): boolean {
   if (!value) return false;
@@ -124,7 +127,7 @@ export function InvoiceUpgradeOffers({ compact = false }: { compact?: boolean })
 
 /**
  * Shown under the download button after a guest's successful download: ONE next step, a free
- * account that saves this client (with the no-card Pro trial so Money owed shows who still owes).
+ * account that saves this invoice (option 1: saved list, who still owes you, Mark paid, plain link).
  * Shows the invoice just made as a "Not paid yet" card, three plain benefits, and an email box
  * that carries the address to /signup through sessionStorage (never the URL).
  * Never blocks or delays the download; at most once per browser session; never for signed-in users.
@@ -193,6 +196,7 @@ export function InvoiceDownloadSignupPrompt({
     const typed = buildSignupPrefill({ businessName, businessContact: email });
     const fromInvoice = buildSignupPrefill({ businessName, businessContact });
     saveSignupPrefill(sessionStore, { ...fromInvoice, ...typed });
+    markSaveAfterSignup(sessionStore);
   }
 
   const visible = downloaded && !isPending && !session?.user && !dismissed;
@@ -214,11 +218,7 @@ export function InvoiceDownloadSignupPrompt({
   const downloadedDetails = [number ? `#${number.replace(/^#/, '')}` : '', total]
     .filter(Boolean)
     .join(' · ');
-  const benefits = [
-    copy.benefitOwed,
-    copy.benefitReminders,
-    copy.benefitNoRetyping(clientName ?? ''),
-  ];
+  const benefits = [copy.benefitOwed, copy.benefitLink, copy.benefitNoRetyping(clientName ?? '')];
 
   return (
     <section className={styles.prompt} aria-label={copy.aria}>
@@ -286,7 +286,7 @@ export function InvoiceDownloadSignupPrompt({
           <Link
             ref={ctaRef}
             href={INVOICE_SAVE_CLIENT_SIGNUP_HREF}
-            data-paidquick-funnel="free-trial-cta"
+            data-paidquick-funnel="free-account-cta"
             onClick={saveAndContinue}
           >
             {copy.saveClientCta}

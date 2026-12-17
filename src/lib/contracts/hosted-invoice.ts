@@ -80,12 +80,24 @@ export const hostedInvoiceCreateRequestSchema = z.object({
     .optional(),
 });
 
+/** Free account save (option 1): the client email is optional because PaidQuick sends nothing. */
+export const freeHostedInvoiceSaveRequestSchema = hostedInvoiceCreateRequestSchema.extend({
+  clientEmail: z.string().trim().max(320).optional().default(''),
+});
+
 export const hostedInvoiceCreateResponseSchema = z.object({
   id: z.string().min(1),
   hostedUrl: z.string().url(),
   fileName: z.string().min(1),
   invoiceNumber: z.string().min(1),
-  clientEmail: z.string().email(),
+  clientEmail: z.union([z.string().email(), z.literal('')]),
+});
+
+/** Free account: the owner turned on the read-only link to share it from their own phone. */
+export const invoiceShareResponseSchema = z.object({
+  hostedUrl: z.string().url(),
+  pdfUrl: z.string().url(),
+  sharedAt: z.string().datetime(),
 });
 
 export const hostedInvoiceSendRequestSchema = z.object({
@@ -130,6 +142,8 @@ export const hostedInvoicePublicResponseSchema = z.object({
   payments: hostedInvoicePaymentResponseSchema,
   paymentRequest: paymentRequestSchema.nullable().optional(),
   trialAttribution: z.boolean().default(false),
+  /** The owner has no Pro: a plain read-only page (no Pay buttons, QR or "I've paid"). */
+  plain: z.boolean().default(false),
   /** Pro job photos and attached files (permits, receipts), in display order. */
   attachments: z.array(jobAttachmentSchema).optional(),
 });

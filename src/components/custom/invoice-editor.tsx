@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DocumentLanguageToggle } from '@/components/custom/document-language-select';
 import { FreeInvoiceEmailOptIn } from '@/components/custom/free-invoice-email-opt-in';
+import { FreeInvoiceSave } from '@/components/custom/free-invoice-save';
 import { FreeReminderMessages } from '@/components/custom/free-reminder-messages';
 import { HowToLink } from '@/components/custom/how-to-link';
 import { InvoiceDownloadSignupPrompt } from '@/components/custom/invoice-download-signup-prompt';
@@ -456,6 +457,9 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     [pdfDraft, effectiveOptions, effectiveTemplate, effectiveBranding, paymentTermsDays],
   );
   const totals = calculateInvoiceTotals(draft, invoiceOptions);
+  // Free account (option 1): the invoice can be saved once it would pass the server's checks.
+  const freeSaveReady =
+    totals.totalCents > 0 && Object.keys(validateInvoice(pdfDraft, effectiveOptions)).length === 0;
   // Same localized layout the PDF gets, so the preview matches the download.
   const previewLayout = readInvoiceLayout(
     localizeDocumentSpec(result.documentSpec, documentLanguage, editorMode),
@@ -2531,6 +2535,16 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
                     }
                     attachmentDraftId={activePro ? attachmentDraftId : null}
                     onInvoiceCreated={setAttachedInvoiceId}
+                  />
+                ) : hasSignedInUser && proStatusKnown && editorMode === 'invoice' ? (
+                  <FreeInvoiceSave
+                    draft={pdfDraft}
+                    options={effectiveOptions}
+                    paymentTermsDays={paymentTermsDays}
+                    language={documentLanguage}
+                    canSave={freeSaveReady}
+                    onBeforeSave={validateBeforeDownload}
+                    onSaved={(invoiceNumber) => updateDraft('invoiceNumber', invoiceNumber)}
                   />
                 ) : null}
               </>

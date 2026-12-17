@@ -12,7 +12,7 @@ import {
 } from '@/lib/business/invoice-defaults';
 import { isInvoiceTemplate } from '@/lib/business/invoice-templates';
 import { resolveInvoicePaymentText } from '@/lib/business/payment-links';
-import { requireProAccess } from '@/lib/business/pro-access';
+import { requireAccountAccess } from '@/lib/business/pro-access';
 import {
   hostedInvoiceDuplicateResponseSchema,
   invoiceDraftSchema,
@@ -146,9 +146,10 @@ function reconstructSource(invoice: {
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  let user: Awaited<ReturnType<typeof requireProAccess>>;
+  // Free accounts can repeat a saved invoice too; the editor keeps Pro-only parts locked.
+  let user: Awaited<ReturnType<typeof requireAccountAccess>>['user'];
   try {
-    user = await requireProAccess(request);
+    ({ user } = await requireAccountAccess(request));
   } catch (response) {
     return response as Response;
   }

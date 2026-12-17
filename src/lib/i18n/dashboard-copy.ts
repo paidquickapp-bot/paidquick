@@ -85,6 +85,7 @@ const en = {
     choosePlan: `Choose your plan · from ${MONTHLY}/month`,
     startTrial: `Start ${TRIAL_DAYS}-day free trial · no card needed`,
     seePro: 'See PaidQuick Pro',
+    freeInvoicesLink: 'Your invoices and who still owes you',
     badgeOwner: 'Owner access is active',
     badgeQa: 'QA Pro access is active',
     badgePro: 'Pro access is active',
@@ -181,6 +182,21 @@ const en = {
     lockedBody:
       'Save your own provider links or instructions, add them to new hosted invoices and emails, and let clients report payments for your confirmation.',
     startTrial: `Start My ${TRIAL_DAYS}-Day Free Trial`,
+    /** Free account (option 1, Dec 2026): saved invoices, who still owes you, Mark paid, plain link. */
+    free: {
+      title: 'Your invoices',
+      body: 'Free account: every invoice you save is listed here with who still owes you. Tap Mark invoice paid when the money arrives, and share a plain link to any invoice from your own phone.',
+      proLine:
+        'Pro adds Pay buttons, a QR code, emails from PaidQuick, “I’ve paid” reports, deposits, partial payments and automatic reminders.',
+      seePro: 'See PaidQuick Pro',
+      newInvoice: 'Make an invoice',
+      empty: 'No saved invoices yet. Make an invoice while signed in and tap Save invoice.',
+      shareLink: 'Share link',
+      linkError: 'The link could not be created. Try again.',
+      downloadPdf: 'PDF',
+      linkNote:
+        'Your client sees the invoice and the payment details in your notes. Pay buttons are part of Pro.',
+    },
     activityTitle: 'Invoice payment activity',
     activityDescription:
       'Legacy payment activity plus client-reported provider payments. Reported payments remain pending until you confirm them.',
@@ -560,6 +576,7 @@ const es: DashboardCopy = {
     choosePlan: `Elige tu plan · desde ${MONTHLY}/mes`,
     startTrial: `Empezar prueba gratis de ${TRIAL_DAYS} días · sin tarjeta`,
     seePro: 'Ver PaidQuick Pro',
+    freeInvoicesLink: 'Tus facturas y quién todavía te debe',
     badgeOwner: 'Acceso de dueño activo',
     badgeQa: 'Acceso Pro de QA activo',
     badgePro: 'Acceso Pro activo',
@@ -657,6 +674,21 @@ const es: DashboardCopy = {
     lockedBody:
       'Guarda tus propios enlaces o instrucciones de pago, agrégalos a tus facturas en línea y correos, y deja que tus clientes te reporten sus pagos para que los confirmes.',
     startTrial: `Empezar mi prueba gratis de ${TRIAL_DAYS} días`,
+    free: {
+      title: 'Tus facturas',
+      body: 'Cuenta gratis: cada factura que guardas aparece aquí, con quién todavía te debe. Toca Marcar como pagada cuando llegue el dinero y comparte un enlace sencillo de cualquier factura desde tu propio teléfono.',
+      proLine:
+        'Pro agrega botones de pago, código QR, correos de PaidQuick, avisos de “Ya pagué”, depósitos, pagos parciales y recordatorios automáticos.',
+      seePro: 'Ver PaidQuick Pro',
+      newInvoice: 'Hacer una factura',
+      empty:
+        'Todavía no tienes facturas guardadas. Haz una factura con tu sesión iniciada y toca Guardar factura.',
+      shareLink: 'Compartir enlace',
+      linkError: 'No se pudo crear el enlace. Inténtalo de nuevo.',
+      downloadPdf: 'PDF',
+      linkNote:
+        'Tu cliente ve la factura y los datos de pago de tus notas. Los botones de pago son parte de Pro.',
+    },
     activityTitle: 'Actividad de pagos',
     activityDescription:
       'Pagos anteriores y pagos reportados por tus clientes. Los pagos reportados quedan pendientes hasta que los confirmes.',

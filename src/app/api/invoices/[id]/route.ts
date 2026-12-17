@@ -10,6 +10,7 @@ import {
   localizedPaymentInstructionText,
   localizedPaymentMethodLabel,
 } from '@/lib/business/document-language';
+import { isFreePlanInvoice } from '@/lib/business/free-account';
 import { getHostedInvoiceFinancials } from '@/lib/business/hosted-invoice-financials';
 import { buildHostedInvoiceQr } from '@/lib/business/hosted-invoice-qr';
 import { effectiveInvoiceBusinessName, storedInvoiceBusinessName } from '@/lib/business/invoice';
@@ -21,6 +22,7 @@ import { getInvoiceCurrency } from '@/lib/business/invoice-currency';
 import { invoicePaymentTermsLabel, paymentTermsDaysBetween } from '@/lib/business/invoice-defaults';
 import { projectInvoiceStatus } from '@/lib/business/invoice-status';
 import { listJobAttachments } from '@/lib/business/job-attachments';
+import { ownerHasProAccess } from '@/lib/business/pro-access';
 import { getTrialAccountState } from '@/lib/business/pro-trial-usage';
 import {
   brandedDocumentSpecSchema,
@@ -66,12 +68,19 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const viewedInvoice = await prisma.hostedInvoice.findUnique({ where: { id: invoice.id } });
   const currentInvoice = viewedInvoice ?? invoice;
 
-  const [financials, estimateDepositPaidCents, trialState, attachments] = await Promise.all([
-    getHostedInvoiceFinancials(currentInvoice),
-    getConfirmedEstimateDepositPaidCents(currentInvoice),
-    getTrialAccountState(currentInvoice.userId),
-    listJobAttachments({ type: 'invoice', id: currentInvoice.id }),
-  ]);
+  const [financials, estimateDepositPaidCents, trialState, attachments, ownerPro] =
+    await Promise.all([
+      getHostedInvoiceFinancials(currentInvoice),
+      getConfirmedEstimateDepositPaidCents(currentInvoice),
+      getTrialAccountState(currentInvoice.userId),
+      listJobAttachments({ type: 'invoice', id: currentInvoice.id }),
+      isFreePlanInvoice(currentInvoice.sourceDraft)
+        ? ownerHasProAccess(currentInvoice.userId)
+        : Promise.resolve(true),
+    ]);
+  // Saved by a free account (option 1) and the owner still has no Pro: a plain read-only page.
+  // Payment details stay in the notes as text. Invoices made with Pro keep today's behavior.
+  const plain = !ownerPro;
   const trialAttribution = Boolean(
     trialState.trial &&
       !trialState.converted &&
@@ -133,14 +142,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       documentSpec: localizeDocumentSpec(documentSpec, language, 'invoice'),
       payments: {
         ...payments,
-        methods: payments.methods.map((method) => ({
+        methods: (plain ? [] : payments.methods).map((method) => ({
           ...method,
           label: localizedPaymentMethodLabel(method.label, language),
           prefillNote: localizedPaymentInstructionText(method.prefillNote, language),
         })),
       },
       trialAttribution,
-      attachments,
+      plain,
+      attachments: plain ? [] : attachments,
     }),
   );
 }

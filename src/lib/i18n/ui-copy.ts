@@ -326,19 +326,19 @@ const en = {
     nextCta: 'Send it as a pay link',
     nextNote: `Free for ${TRIAL_DAYS} days, no card. Then ${MONTHLY}/month or ${YEARLY}/year. Your invoice stays filled in.`,
     downloadedTitle: 'Invoice downloaded',
-    saveClientTitle: 'Save this client and see who still owes you',
+    saveClientTitle: 'Save this invoice and see who still owes you',
     clientFallback: 'Your client',
     notPaidYet: 'Not paid yet',
     benefitOwed: 'See who paid and who still owes you',
-    benefitReminders: `Payment reminders sent for you (Pro, free for ${TRIAL_DAYS} days)`,
+    benefitLink: 'Share a link to the invoice from your own phone',
     benefitNoRetyping: (clientName: string) =>
       clientName.trim()
-        ? `${clientName.trim()}'s info is ready next time, no retyping`
-        : "Your client's info is ready next time, no retyping",
+        ? `Repeat ${clientName.trim()}'s invoice next time, no retyping`
+        : "Repeat your client's invoice next time, no retyping",
     emailLabel: 'Your email',
     emailPlaceholder: 'you@yourbusiness.com',
-    saveClientCta: "Save client — it's free",
-    saveClientNote: `No credit card. Starts with ${TRIAL_DAYS} days of Pro free, no card, then choose a plan (${MONTHLY}/month or ${YEARLY}/year paid once) or keep using the free invoice tools. Your invoice stays filled in.`,
+    saveClientCta: "Save invoice — it's free",
+    saveClientNote: `Free account, no card. Pay buttons and automatic reminders are part of Pro (${MONTHLY}/month).`,
     noThanks: 'No thanks, make another invoice',
   },
   startPage: {
@@ -399,6 +399,14 @@ const en = {
     deliveryFailed: 'The email could not be delivered. Your hosted invoice is saved; retry below.',
     genericError: 'We could not send this invoice. Please try again.',
   },
+  /** Free account (option 1, Dec 2026): save the invoice to the account's list. */
+  freeSave: {
+    save: 'Save invoice',
+    saving: 'Saving…',
+    saved: (invoiceNumber: string) => `Saved as ${invoiceNumber}.`,
+    seeList: 'See who still owes you',
+    error: 'The invoice could not be saved. Your PDF still works. Try again.',
+  },
   savedClient: {
     label: 'Saved client',
     manual: 'Enter a recipient manually',
@@ -440,7 +448,8 @@ const en = {
     signupReferTitle: 'Create a free account to get your referral link',
     signupReferDescription:
       'Earn $2 every month for each contractor who joins Pro through your link, plus $10 for every yearly plan. Already have an account? Sign in below and you’ll go straight to Refer & Earn.',
-    signupFreeDescription: 'Create your free account to make invoices, estimates, and budgets.',
+    signupFreeDescription:
+      'Free account, no card: save your invoices, see who still owes you, mark them paid and share a plain invoice link.',
     trialLimits: (days: number) =>
       `Start with a ${days}-day free trial, no card needed. Includes 10 client emails (estimates, invoices or change orders) and 20 reminders. Making and downloading PDFs is unlimited.`,
     pricingSummary: (monthly: number, yearly: number, savings: number, days = 7) =>
@@ -801,19 +810,19 @@ const es: UiCopy = {
     nextCta: 'Enviarla como enlace de pago',
     nextNote: `Gratis por ${TRIAL_DAYS} días, sin tarjeta. Después, ${MONTHLY} al mes o ${YEARLY} al año. Tu factura se queda llena.`,
     downloadedTitle: 'Factura descargada',
-    saveClientTitle: 'Guarda este cliente y ve quién todavía te debe',
+    saveClientTitle: 'Guarda esta factura y ve quién todavía te debe',
     clientFallback: 'Tu cliente',
     notPaidYet: 'Sin pagar',
     benefitOwed: 'Ve quién ya pagó y quién todavía te debe',
-    benefitReminders: `Te enviamos los recordatorios de pago (Pro, gratis ${TRIAL_DAYS} días)`,
+    benefitLink: 'Comparte un enlace a la factura desde tu propio teléfono',
     benefitNoRetyping: (clientName: string) =>
       clientName.trim()
-        ? `Los datos de ${clientName.trim()} quedan listos para la próxima, sin volver a escribirlos`
-        : 'Los datos de tu cliente quedan listos para la próxima, sin volver a escribirlos',
+        ? `Repite la factura de ${clientName.trim()} la próxima vez, sin volver a escribir`
+        : 'Repite la factura de tu cliente la próxima vez, sin volver a escribir',
     emailLabel: 'Tu correo electrónico',
     emailPlaceholder: 'tu@tunegocio.com',
-    saveClientCta: 'Guardar cliente — es gratis',
-    saveClientNote: `Sin tarjeta de crédito. Empieza con ${TRIAL_DAYS} días de Pro gratis, sin tarjeta; después elige un plan (${MONTHLY} al mes o ${YEARLY} al año en un solo pago) o sigue usando las herramientas gratis de facturas. Tu factura se queda llena.`,
+    saveClientCta: 'Guardar factura — es gratis',
+    saveClientNote: `Cuenta gratis, sin tarjeta. Los botones de pago y los recordatorios automáticos son parte de Pro (${MONTHLY} al mes).`,
     noThanks: 'No, gracias, hacer otra factura',
   },
   startPage: {
@@ -876,6 +885,13 @@ const es: UiCopy = {
       'No se pudo entregar el correo. Tu factura en línea está guardada; vuelve a intentarlo abajo.',
     genericError: 'No pudimos enviar esta factura. Inténtalo de nuevo.',
   },
+  freeSave: {
+    save: 'Guardar factura',
+    saving: 'Guardando…',
+    saved: (invoiceNumber: string) => `Guardada como ${invoiceNumber}.`,
+    seeList: 'Ver quién todavía te debe',
+    error: 'No se pudo guardar la factura. Tu PDF sigue funcionando. Inténtalo de nuevo.',
+  },
   savedClient: {
     label: 'Cliente guardado',
     manual: 'Escribir el destinatario a mano',
@@ -918,7 +934,7 @@ const es: UiCopy = {
     signupReferDescription:
       'Gana $2 cada mes por cada contratista que se una a Pro con tu enlace, más $10 por cada plan anual. ¿Ya tienes cuenta? Inicia sesión abajo e irás directo a Refiere y gana.',
     signupFreeDescription:
-      'Crea tu cuenta gratis para hacer facturas, cotizaciones y presupuestos.',
+      'Cuenta gratis, sin tarjeta: guarda tus facturas, ve quién todavía te debe, márcalas como pagadas y comparte un enlace sencillo de la factura.',
     trialLimits: (days: number) =>
       `Empieza con ${days} días de prueba gratis, sin tarjeta. Incluye 10 correos a clientes (cotizaciones, facturas u órdenes de cambio) y 20 recordatorios. Hacer y descargar PDF es ilimitado.`,
     pricingSummary: (monthly: number, yearly: number, savings: number, days = 7) =>

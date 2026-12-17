@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { canonicalUrl, hostedInvoicePath } from '@/lib/business/canonical-url';
 import { normalizeClientEmail } from '@/lib/business/client-portal';
+import { isFreePlanInvoice } from '@/lib/business/free-account';
 import {
   getHostedInvoiceFinancials,
   requestedPaymentAmount,
@@ -15,6 +16,7 @@ import {
   centsToUsd,
   validatePaymentAmount,
 } from '@/lib/business/invoice-payments';
+import { ownerHasProAccess } from '@/lib/business/pro-access';
 import {
   resolveSavedClientRecipient,
   SavedClientRecipientUnavailableError,
@@ -37,6 +39,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id: token } = await params;
   const invoice = await prisma.hostedInvoice.findUnique({ where: { token } });
   if (!invoice) return NextResponse.json({ error: 'Hosted invoice not found.' }, { status: 404 });
+  // Pay buttons and "I've paid" reports are Pro; a free account's invoice link is read-only.
+  if (isFreePlanInvoice(invoice.sourceDraft) && !(await ownerHasProAccess(invoice.userId))) {
+    return NextResponse.json(
+      { error: 'Online payment is not available for this invoice.' },
+      { status: 403 },
+    );
+  }
   let recipient: Awaited<ReturnType<typeof resolveSavedClientRecipient>>;
   try {
     recipient = await resolveSavedClientRecipient({
