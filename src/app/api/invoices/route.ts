@@ -3,7 +3,7 @@ import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { canonicalUrl, hostedInvoicePath } from '@/lib/business/canonical-url';
-import { freeInvoiceClientEmail } from '@/lib/business/free-account';
+import { freeInvoiceClientEmail, invoiceIssuedAt } from '@/lib/business/free-account';
 import { createHostedInvoice } from '@/lib/business/hosted-invoice-delivery';
 import { getHostedInvoiceFinancials } from '@/lib/business/hosted-invoice-financials';
 import {
@@ -198,7 +198,7 @@ export async function GET(request: Request) {
           reportedCents: payments.summary.reportedCents,
           report: payments.report,
           status: projectInvoiceStatus({
-            sentAt: invoice.sentAt,
+            sentAt: invoiceIssuedAt(invoice),
             firstViewedAt: invoice.firstViewedAt,
             dueDate,
             summary: payments.summary,

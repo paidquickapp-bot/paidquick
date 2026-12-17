@@ -2,7 +2,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
-import { isFreeOfflinePaymentAllowed } from '@/lib/business/free-account';
+import { invoiceIssuedAt, isFreeOfflinePaymentAllowed } from '@/lib/business/free-account';
 import {
   normalizePaymentRequest,
   requestedPaymentAmount,
@@ -196,7 +196,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     const status = projectInvoiceStatus({
-      sentAt: invoice.sentAt,
+      sentAt: invoiceIssuedAt(invoice),
       firstViewedAt: invoice.firstViewedAt,
       dueDate: document.data.meta?.find((row) => row.label === 'Due date')?.value ?? '',
       summary: transactionResult.summary,

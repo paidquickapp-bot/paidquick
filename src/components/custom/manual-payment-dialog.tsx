@@ -57,6 +57,9 @@ function paymentMethodLabels(
     cash: copy.methodCash,
     check: copy.methodCheck,
     zelle: copy.methodZelle,
+    venmo: copy.methodVenmo,
+    cashApp: copy.methodCashApp,
+    paypal: copy.methodPaypal,
     other: copy.methodOther,
   };
 }
@@ -278,6 +281,9 @@ export function ManualPaymentDialog({
                 <SelectItem value="cash">{methodLabels.cash}</SelectItem>
                 <SelectItem value="check">{methodLabels.check}</SelectItem>
                 <SelectItem value="zelle">{methodLabels.zelle}</SelectItem>
+                <SelectItem value="venmo">{methodLabels.venmo}</SelectItem>
+                <SelectItem value="cashApp">{methodLabels.cashApp}</SelectItem>
+                <SelectItem value="paypal">{methodLabels.paypal}</SelectItem>
                 <SelectItem value="other">{methodLabels.other}</SelectItem>
               </SelectContent>
             </Select>

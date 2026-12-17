@@ -2,6 +2,7 @@
 
 import 'server-only';
 
+import { invoiceIssuedAt } from '@/lib/business/free-account';
 import { getInvoiceCurrency } from '@/lib/business/invoice-currency';
 import { projectLateFee } from '@/lib/business/invoice-late-fees';
 import { summarizePayments } from '@/lib/business/invoice-payments';
@@ -252,7 +253,7 @@ export const invoiceSource = defineCsvSource<InvoiceRow, EmptyFilters>({
             settledCents: summary.paidCents,
             remainingCents: summary.remainingCents,
             status: projectInvoiceStatus({
-              sentAt: invoice.sentAt,
+              sentAt: invoiceIssuedAt(invoice),
               firstViewedAt: invoice.firstViewedAt,
               dueDate: dueDate ?? '',
               summary,

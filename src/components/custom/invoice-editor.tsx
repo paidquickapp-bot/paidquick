@@ -420,6 +420,7 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
   const proStatusKnown = invoiceUsageState === 'ready';
   const hasSignedInUser = Boolean(session?.user);
   const activePro = invoiceUsage?.activePro === true && hasSignedInUser;
+  const freeAccountNumberApplied = useRef(false);
   // Free tier: one basic template, no logo and the default accent. Pro unlocks the rest.
   const effectiveTemplate: InvoiceTemplate = activePro ? template : FREE_INVOICE_TEMPLATE;
   const attachmentTarget: JobAttachmentTarget = attachedInvoiceId
@@ -902,6 +903,20 @@ export function InvoiceEditor({ compactStart = false }: InvoiceEditorProps) {
     invoiceStartedTracked.current = true;
     void trackProductEvent('invoice_started', { dedupeHint: 'invoice-editor' });
   };
+
+  // D-1217-1 (Dec 17, 2026): a free account's Save invoice always takes the account's next running
+  // number, so the preview shows that number before saving instead of a restored or guest number.
+  useEffect(() => {
+    if (freeAccountNumberApplied.current) return;
+    if (!hasSignedInUser || !proStatusKnown || activePro || editorMode !== 'invoice') return;
+    if (!nextInvoiceNumber) return;
+    freeAccountNumberApplied.current = true;
+    setDraft((current) =>
+      current.invoiceNumber === nextInvoiceNumber
+        ? current
+        : { ...current, invoiceNumber: nextInvoiceNumber },
+    );
+  }, [hasSignedInUser, proStatusKnown, activePro, editorMode, nextInvoiceNumber]);
 
   const updateDraft = <K extends keyof InvoiceDraft>(key: K, value: InvoiceDraft[K]) => {
     markInvoiceStarted();

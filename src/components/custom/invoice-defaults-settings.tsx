@@ -112,7 +112,7 @@ export function InvoiceDefaultsSettings() {
     return (
       <DashboardCard
         title="Invoice defaults"
-        description="Set separate invoice and estimate numbering for new PaidQuick Pro records."
+        description="Set the numbering for new saved invoices and estimates."
         action={<Settings2 className="size-5 text-primary" aria-hidden="true" />}
       >
         <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
@@ -130,7 +130,7 @@ export function InvoiceDefaultsSettings() {
     return (
       <DashboardCard
         title="Invoice defaults"
-        description="Set separate invoice and estimate numbering for new PaidQuick Pro records."
+        description="Set the numbering for new saved invoices and estimates."
         action={<Settings2 className="size-5 text-primary" aria-hidden="true" />}
       >
         <div className="flex flex-wrap items-center gap-3">
@@ -148,7 +148,7 @@ export function InvoiceDefaultsSettings() {
   return (
     <DashboardCard
       title="Invoice defaults"
-      description="Set separate invoice and estimate numbering for new PaidQuick Pro records."
+      description="Set the numbering for new saved invoices and estimates."
       action={<Settings2 className="size-5 text-primary" aria-hidden="true" />}
     >
       <form className="grid gap-4" onSubmit={(event) => void save(event)}>

@@ -78,7 +78,7 @@ const en = {
     lockedTitle: 'Your private workspace is ready when you are.',
     pausedBody: 'Pro access is paused. Your account data is saved, and Free features keep working.',
     lockedBody:
-      'Set your invoice defaults now for future PaidQuick Pro invoices. The rest of this workspace is reserved for active Pro members.',
+      'Your invoice numbering and default notes apply to the invoices you save. Pay buttons, reminders, deposits and the rest of this workspace come with Pro.',
     pricingLine: `Pro: ${MONTHLY}/month, or ${YEARLY}/year paid once (save ${SAVE}%).`,
     remindersPaused: (count: number) =>
       `${count} reminders paused, pick a plan to keep them going.`,
@@ -171,7 +171,7 @@ const en = {
     },
   },
   payments: {
-    kicker: 'PaidQuick Pro',
+    kicker: 'PaidQuick',
     title: 'Money owed',
     intro:
       'Keep an eye on outstanding invoices, follow up on overdue balances, and confirm client payment reports from one place.',
@@ -294,6 +294,9 @@ const en = {
     methodCash: 'Cash',
     methodCheck: 'Check',
     methodZelle: 'Zelle',
+    methodVenmo: 'Venmo',
+    methodCashApp: 'Cash App',
+    methodPaypal: 'PayPal',
     methodOther: 'Other',
     markPaid: 'Mark invoice paid',
     recordPayment: 'Record payment',
@@ -569,7 +572,7 @@ const es: DashboardCopy = {
     pausedBody:
       'Tu acceso a Pro está en pausa. Los datos de tu cuenta están guardados y las funciones gratis siguen funcionando.',
     lockedBody:
-      'Configura ahora los valores predeterminados de tus futuras facturas de PaidQuick Pro. El resto de este espacio es para miembros con Pro activo.',
+      'Tu numeración de facturas y tus notas predeterminadas se usan en las facturas que guardas. Los botones de pago, los recordatorios, los depósitos y el resto de este espacio vienen con Pro.',
     pricingLine: `Pro: ${MONTHLY}/mes o ${YEARLY}/año en un solo pago (ahorras ${SAVE}%).`,
     remindersPaused: (count: number) =>
       `${count} ${plural(count, 'recordatorio en pausa', 'recordatorios en pausa')}. Elige un plan para que sigan saliendo.`,
@@ -663,7 +666,7 @@ const es: DashboardCopy = {
     },
   },
   payments: {
-    kicker: 'PaidQuick Pro',
+    kicker: 'PaidQuick',
     title: 'Quién todavía te debe',
     intro:
       'Revisa tus facturas con saldo pendiente, dale seguimiento a las vencidas y confirma los pagos que reporten tus clientes, todo en un solo lugar.',
@@ -790,6 +793,9 @@ const es: DashboardCopy = {
     methodCash: 'Efectivo',
     methodCheck: 'Cheque',
     methodZelle: 'Zelle',
+    methodVenmo: 'Venmo',
+    methodCashApp: 'Cash App',
+    methodPaypal: 'PayPal',
     methodOther: 'Otro',
     markPaid: 'Marcar como pagada',
     recordPayment: 'Registrar pago',

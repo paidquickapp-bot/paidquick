@@ -109,7 +109,15 @@ export const hostedInvoicePaymentResponseSchema = z.object({
   report: paymentReportSchema.nullable(),
 });
 
-export const offlinePaymentMethodSchema = z.enum(['cash', 'check', 'zelle', 'other']);
+export const offlinePaymentMethodSchema = z.enum([
+  'cash',
+  'check',
+  'zelle',
+  'venmo',
+  'cashApp',
+  'paypal',
+  'other',
+]);
 export const offlinePaymentModeSchema = z.enum(['full', 'partial']);
 
 export const offlinePaymentRequestSchema = z

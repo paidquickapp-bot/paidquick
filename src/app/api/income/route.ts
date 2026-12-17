@@ -2,6 +2,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
+import { invoiceIssuedAt } from '@/lib/business/free-account';
 import { aggregateIncome } from '@/lib/business/income';
 import { projectLateFee } from '@/lib/business/invoice-late-fees';
 import { summarizePayments } from '@/lib/business/invoice-payments';
@@ -34,6 +35,8 @@ export async function GET(request: Request) {
         clientName: true,
         documentSpec: true,
         sentAt: true,
+        createdAt: true,
+        sourceDraft: true,
         firstViewedAt: true,
         lateFeeEnabled: true,
         lateFeeDays: true,
@@ -143,7 +146,7 @@ export async function GET(request: Request) {
         ...invoice,
         totalCents,
         status: projectInvoiceStatus({
-          sentAt: invoice.sentAt,
+          sentAt: invoiceIssuedAt(invoice),
           firstViewedAt: invoice.firstViewedAt,
           dueDate: invoice.dueDate,
           summary,

@@ -27,3 +27,18 @@ export function freeInvoiceClientEmail(contact: string | null | undefined): stri
 export function isFreeOfflinePaymentAllowed(mode: string | undefined): boolean {
   return mode === 'full';
 }
+
+/**
+ * When a free account's invoice counts as issued (D-1217-2, Dec 17, 2026). A free account hands
+ * the invoice to the client itself (PDF or its own share), so a saved free invoice counts toward
+ * "who still owes you" from the moment it is saved. Pro invoices still count from sentAt. This
+ * only feeds status and totals; the public link still opens only after Share link sets sentAt.
+ */
+export function invoiceIssuedAt(invoice: {
+  sentAt: Date | null;
+  createdAt: Date;
+  sourceDraft: unknown;
+}): Date | null {
+  if (invoice.sentAt) return invoice.sentAt;
+  return isFreePlanInvoice(invoice.sourceDraft) ? invoice.createdAt : null;
+}
